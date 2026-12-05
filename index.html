@@ -6,215 +6,788 @@
     <meta name="theme-color" content="#071a35" />
     <title>PrepMode | Prepare. Practise. Excel.</title>
     <link rel="stylesheet" href="styles.css" />
-  </head>
-  <script>
-        const firebaseConfig = {
-              apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
-                    authDomain: "prepmode-8606d.firebaseapp.com",
-                          projectId: "prepmode-8606d",
-                                storageBucket: "prepmode-8606d.firebasestorage.app",
-                                      messagingSenderId: "368292500686",
-                                            appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
-                                                  measurementId: "G-ZZ3V5C9KX7"
-                                                      };
 
-                                                          if (!firebase.apps.length) {
-                                                                firebase.initializeApp(firebaseConfig);
-                                                                    }
-                                                                        const auth = firebase.auth();
-                                                                          </script>
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <style>
+      .pm-auth-card {
+        max-width: 440px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        background: #ffffff;
+        border-left: 4px solid #1d4ed8;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #0f172a;
+      }
+      .pm-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+      .pm-tab-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .pm-field {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+      }
+      .pm-input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 4px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-sizing: border-box;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 0.95rem;
+      }
+      .pm-submit-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        background: #1d4ed8;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .pm-submit-btn:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+      .pm-banner {
+        display: none;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+      }
+      .pm-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        background: #071a35;
+        color: #ffffff;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .pm-logout-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #dc2626;
+        color: #ffffff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .access-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-top: 8px;
+      }
+      .access-locked {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .access-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .access-approved {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .request-access-btn {
+        margin-top: 10px;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        background: #1d4ed8;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .request-access-btn:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+      .locked-feature-box {
+        border: 1px dashed #94a3b8;
+        border-radius: 10px;
+        padding: 16px;
+        margin: 14px 0;
+        background: #f8fafc;
+      }
+    </style>
+  </head>
 
   <body>
-    <header class="navbar">
-      <a href="index.html" class="logo">PrepMode</a>
-      <nav>
-        <a href="#home">Home</a>
-        <a href="#subjects">Subjects</a>
-        <a href="#about">About</a>
-      </nav>
-      <a href="#subjects" class="nav-button">Start Learning</a>
-    </header>
+    <!-- AUTH GATE (Visible when signed out) -->
+    <section id="auth-section" class="pm-auth-card">
+      <div class="pm-tabs">
+        <button type="button" id="tab-login" class="pm-tab-btn">Sign In</button>
+        <button type="button" id="tab-signup" class="pm-tab-btn">Create Account</button>
+      </div>
 
-    <main>
-      <section class="hero" id="home">
-        <p class="eyebrow">YOUR WAEC & JAMB SUCCESS PARTNER</p>
-        <h1>Prepare smarter.<br /><span>Perform better.</span></h1>
-        <p class="hero-text">
-          Learn important concepts, practise examination questions and build the
-          confidence to excel.
-        </p>
-        <a href="#subjects" class="primary-button">Explore Subjects →</a>
-        <p class="hero-note">Learn at your pace. Improve every day.</p>
-      </section>
+      <div id="auth-message" class="pm-banner" role="alert"></div>
 
-      <section class="subjects" id="subjects">
-        <p class="eyebrow">YOUR LEARNING JOURNEY</p>
-        <h2>Explore Your Subjects</h2>
-        <p class="section-description">
-          Choose a subject and begin strengthening your knowledge.
-        </p>
-
-        <div class="subject-grid">
-          <article class="subject-card">
-            <span>📖</span>
-            <h3>Use of English</h3>
-            <p>Grammar, comprehension and vocabulary.</p>
-          </article>
-
-          <article class="subject-card">
-            <span>🧬</span>
-            <h3>Biology</h3>
-            <p>Explore life, organisms and biological systems.</p>
-          </article>
-
-          <article class="subject-card">
-            <span>⚗️</span>
-            <h3>Chemistry</h3>
-            <p>Understand matter, reactions and calculations.</p>
-          </article>
-
-          <article class="subject-card">
-            <span>⚡</span>
-            <h3>Physics</h3>
-            <p>Explore forces, energy and physical principles.</p>
-          </article>
-
-          <article class="subject-card">
-            <span>📐</span>
-            <h3>Mathematics</h3>
-            <p>Develop your reasoning and problem-solving skills.</p>
-          </article>
+      <!-- SIGN IN FORM -->
+      <form id="login-form" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">PrepMode Student Login</h2>
+        <label class="pm-field">
+          Email
+          <input
+            type="email"
+            id="login-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <label class="pm-field">
+          Password
+          <input
+            type="password"
+            id="login-password"
+            class="pm-input"
+            placeholder="Enter password"
+            autocomplete="current-password"
+          />
+        </label>
+        <div style="text-align: right; margin-bottom: 14px;">
+          <a
+            href="#reset"
+            id="show-reset-link"
+            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
+          >
+            Forgot Password?
+          </a>
         </div>
-      </section>
+        <button type="submit" id="login-submit-btn" class="pm-submit-btn">Sign In</button>
+      </form>
 
-      <section class="about" id="about">
-        <h2>Welcome to PrepMode</h2>
-        <p>
-          A learning platform designed to help students prepare effectively for
-          WAEC and JAMB examinations.
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="signup-form" style="display: none;" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">Student Registration</h2>
+        <label class="pm-field">
+          First Name *
+          <input type="text" id="signup-first-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Middle Name (Optional)
+          <input type="text" id="signup-middle-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Last Name (Surname) *
+          <input type="text" id="signup-last-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Date of Birth *
+          <input type="date" id="signup-dob" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          State of Origin *
+          <select id="signup-state" class="pm-input">
+            <option value="">-- Select State --</option>
+            <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option>
+            <option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option>
+            <option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option>
+            <option>Ekiti</option><option>Enugu</option><option>FCT - Abuja</option><option>Gombe</option>
+            <option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option>
+            <option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+            <option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option>
+            <option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option>
+            <option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+            <option>Zamfara</option>
+          </select>
+        </label>
+        <label class="pm-field">
+          Email *
+          <input
+            type="email"
+            id="signup-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <label class="pm-field">
+          Password (min. 6 characters) *
+          <input
+            type="password"
+            id="signup-password"
+            class="pm-input"
+            placeholder="At least 6 characters"
+            autocomplete="new-password"
+          />
+        </label>
+        <button type="submit" id="signup-submit-btn" class="pm-submit-btn">
+          Register Account
+        </button>
+      </form>
+
+      <!-- FORGOTTEN PASSWORD FORM -->
+      <form id="reset-form" style="display: none;" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">Reset Password</h2>
+        <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
+          Enter your registered email address to receive a password reset link.
         </p>
-      </section>
-            <section id="subject-workspace" class="subject-workspace" hidden>
-                      <div class="workspace-top">
-                                <button type="button" id="close-workspace-btn" class="secondary-btn">← All Subjects</button>
-                                          <h2 id="workspace-subject-title"></h2>
-                                                  </div>
+        <label class="pm-field">
+          Email
+          <input
+            type="email"
+            id="reset-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <button type="submit" id="reset-submit-btn" class="pm-submit-btn">
+          Send Reset Link
+        </button>
+        <div style="text-align: center; margin-top: 12px;">
+          <a
+            href="#login"
+            id="back-to-login"
+            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
+          >
+            Back to Sign In
+          </a>
+        </div>
+      </form>
+    </section>
 
-                                                          <div id="workspace-topics" class="list"></div>
-                                                                  <div id="workspace-chapters" class="list" hidden></div>
-                                                                          <article id="workspace-lesson" class="card" hidden></article>
-                                                                                </section>
-                                                                                
-            <div class="lesson-actions">
-                      <button type="button" id="start-quiz-btn" class="primary-btn">Take Chapter Quiz</button>
-                            </div>
+    <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
+    <div id="app-dashboard" style="display: none;">
+      <div class="pm-topbar">
+        <div>
+          <strong>PrepMode</strong>
+          <span
+            id="student-greeting"
+            style="margin-left: 10px; font-size: 0.88rem; color: #93c5fd;"
+          ></span>
+        </div>
+        <button type="button" id="logout-btn" class="pm-logout-btn">Sign Out</button>
+      </div>
 
-                                  <section id="quiz-box" class="card quiz-box" hidden>
-                                          <div class="quiz-header">
-                                                    <h3>Chapter Practice Quiz</h3>
-                                                              <span id="quiz-score" class="score-badge"></span>
-                                                                      </div>
-                                                                              <div id="quiz-questions"></div>
-                                                                                      <button type="button" id="submit-quiz-btn" class="primary-btn">Submit Answers</button>
-                                                                                            </section>
+      <header class="navbar">
+        <a href="index.html" class="logo">PrepMode</a>
+        <nav>
+          <a href="#home">Home</a>
+          <a href="#subjects">Subjects</a>
+          <a href="#about">About</a>
+        </nav>
+        <a href="#subjects" class="nav-button">Start Learning</a>
+      </header>
 
-    </main>
+      <main>
+        <section class="hero" id="home">
+          <p class="eyebrow">YOUR WAEC & JAMB SUCCESS PARTNER</p>
+          <h1>Prepare smarter.<br /><span>Perform better.</span></h1>
+          <p class="hero-text">
+            Learn important concepts, practise examination questions and build the
+            confidence to excel.
+          </p>
+          <a href="#subjects" class="primary-button">Explore Subjects →</a>
+          <p class="hero-note">Request access for each feature before opening it.</p>
+        </section>
 
-    <footer>
-      <a href="#home" class="logo">PrepMode</a>
-      <p>Prepare. Practise. Excel.</p>
-      <p>© 2026 PrepMode. All rights reserved.</p>
-    </footer>
-    <!-- Logged-in Student Header (hidden until signed in) -->
-  <header id="student-header" style="display: none; justify-content: space-between; align-items: center; padding: 12px 20px; background: #071a35; color: #ffffff; font-family: system-ui, sans-serif;">
-    <div>
-        <strong style="font-size: 1.05rem;">PrepMode</strong>
-            <span id="student-greeting" style="margin-left: 12px; font-size: 0.9rem; color: #93c5fd;"></span>
-              </div>
-                <button type="button" id="logout-btn" style="padding: 8px 14px; border: none; border-radius: 6px; background: #dc2626; color: #fff; font-weight: 600; cursor: pointer;">Sign Out</button>
-                </header>
-                
-                <!-- Wrap your existing PrepMode subjects/dashboard content inside this <main> tag -->
-                <main id="app-dashboard" style="display: none;">
-                  <!-- Your PrepMode subjects, notes, and exams go here -->
-                  </main>
-                  -->
-<section id="auth-section" style="max-width: 440px; margin: 2rem auto; padding: 1.5rem; background: #ffffff; border-left: 4px solid #1d4ed8; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); font-family: system-ui, sans-serif; color: #0f172a;">
-    <div style="display: flex; gap: 8px; margin-bottom: 1rem;">
-        <button type="button" id="tab-login" style="flex: 1; padding: 10px; border: none; border-radius: 6px; background: #071a35; color: #fff; font-weight: 600; cursor: pointer;">Sign In</button>
-            <button type="button" id="tab-signup" style="flex: 1; padding: 10px; border: none; border-radius: 6px; background: #e2e8f0; color: #0f172a; font-weight: 600; cursor: pointer;">Create Account</button>
-              </div>
+        <section class="subjects" id="subjects">
+          <p class="eyebrow">YOUR LEARNING JOURNEY</p>
+          <h2>Explore Your Subjects</h2>
+          <p class="section-description">
+            Request access for each subject to unlock it.
+          </p>
 
-                <p id="auth-message" style="display: none; padding: 10px; border-radius: 6px; font-size: 0.9rem; margin-bottom: 1rem;"></p>
+          <div id="feature-notice" class="pm-banner"></div>
 
-                  <!-- LOGIN FORM -->
-                    <form id="login-form">
-                        <h2 style="margin-top: 0; color: #071a35;">PrepMode Student Login</h2>
-                            <label style="display: block; margin-bottom: 10px;">Email
-                                  <input type="email" id="login-email" required placeholder="student@example.com" style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                      </label>
-                                          <label style="display: block; margin-bottom: 10px;">Password
-                                                <input type="password" id="login-password" required placeholder="Enter password" style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                    </label>
-                                                        <div style="text-align: right; margin-bottom: 14px;">
-                                                              <a href="#" id="show-reset-link" style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;">Forgot Password?</a>
-                                                                  </div>
-                                                                      <button type="submit" style="width: 100%; padding: 12px; border: none; border-radius: 6px; background: #1d4ed8; color: #fff; font-weight: 600; cursor: pointer;">Sign In</button>
-                                                                        </form>
+          <div class="subject-grid">
+            <article class="subject-card" data-feature="use-of-english" data-label="Use of English">
+              <span>📖</span>
+              <h3>Use of English</h3>
+              <p>Grammar, comprehension and vocabulary.</p>
+              <div class="feature-gate-ui"></div>
+            </article>
 
-                                                                          <!-- SIGN UP FORM -->
-                                                                            <form id="signup-form" style="display: none;">
-                                                                                <h2 style="margin-top: 0; color: #071a35;">Student Registration</h2>
-                                                                                    <label style="display: block; margin-bottom: 10px;">First Name *
-                                                                                          <input type="text" id="signup-first-name" required style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                                                              </label>
-                                                                                                  <label style="display: block; margin-bottom: 10px;">Middle Name (Optional)
-                                                                                                        <input type="text" id="signup-middle-name" style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                                                                            </label>
-                                                                                                                <label style="display: block; margin-bottom: 10px;">Last Name (Surname) *
-                                                                                                                      <input type="text" id="signup-last-name" required style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                                                                                          </label>
-                                                                                                                              <label style="display: block; margin-bottom: 10px;">Date of Birth *
-                                                                                                                                    <input type="date" id="signup-dob" required style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                                                                                                        </label>
-                                                                                                                                            <label style="display: block; margin-bottom: 10px;">State of Origin *
-                                                                                                                                                  <select id="signup-state" required style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; background: #fff;">
-                                                                                                                                                          <option value="">-- Select State --</option>
-                                                                                                                                                                  <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option>
-                                                                                                                                                                          <option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option>
-                                                                                                                                                                                  <option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option>
-                                                                                                                                                                                          <option>Ekiti</option><option>Enugu</option><option>FCT - Abuja</option><option>Gombe</option>
-                                                                                                                                                                                                  <option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option>
-                                                                                                                                                                                                          <option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option>
-                                                                                                                                                                                                                  <option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option>
-                                                                                                                                                                                                                          <option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option>
-                                                                                                                                                                                                                                  <option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option>
-                                                                                                                                                                                                                                          <option>Zamfara</option>
-                                                                                                                                                                                                                                                </select>
-                                                                                                                                                                                                                                                    </label>
-                                                                                                                                                                                                                                                        <label style="display: block; margin-bottom: 10px;">Email *
-                                                                                                                                                                                                                                                              <input type="email" id="signup-email" required placeholder="student@example.com" style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                                                                                                                                                                                                                                  </label>
-                                                                                                                                                                                                                                                                      <label style="display: block; margin-bottom: 14px;">Password (min. 6 characters) *
-                                                                                                                                                                                                                                                                            <input type="password" id="signup-password" required minlength="6" style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                                                                                                                                                                                                                                                </label>
-                                                                                                                                                                                                                                                                                    <button type="submit" style="width: 100%; padding: 12px; border: none; border-radius: 6px; background: #1d4ed8; color: #fff; font-weight: 600; cursor: pointer;">Register Account</button>
-                                                                                                                                                                                                                                                                                      </form>
+            <article class="subject-card" data-feature="biology" data-label="Biology">
+              <span>🧬</span>
+              <h3>Biology</h3>
+              <p>Explore life, organisms and biological systems.</p>
+              <div class="feature-gate-ui"></div>
+            </article>
 
-                                                                                                                                                                                                                                                                                        <!-- FORGOT PASSWORD FORM -->
-                                                                                                                                                                                                                                                                                          <form id="reset-form" style="display: none;">
-                                                                                                                                                                                                                                                                                              <h2 style="margin-top: 0; color: #071a35;">Reset Password</h2>
-                                                                                                                                                                                                                                                                                                  <p style="font-size: 0.9rem; color: #475569;">Enter your registered email and we'll send you a password reset link.</p>
-                                                                                                                                                                                                                                                                                                      <label style="display: block; margin-bottom: 14px;">Email
-                                                                                                                                                                                                                                                                                                            <input type="email" id="reset-email" required placeholder="student@example.com" style="width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-                                                                                                                                                                                                                                                                                                                </label>
-                                                                                                                                                                                                                                                                                                                    <button type="submit" style="width: 100%; padding: 12px; border: none; border-radius: 6px; background: #1d4ed8; color: #fff; font-weight: 600; cursor: pointer;">Send Reset Link</button>
-                                                                                                                                                                                                                                                                                                                        <div style="text-align: center; margin-top: 12px;">
-                                                                                                                                                                                                                                                                                                                              <a href="#" id="back-to-login" style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;">Back to Sign In</a>
-                                                                                                                                                                                                                                                                                                                                  </div>
-                                                                                                                                                                                                                                                                                                                                    </form>
-                                                                                                                                                                                                                                                                                                                                    </section>
-                                                                                                                                                                                                                                                                                                                                    
-    <script src="script.js"></script>
+            <article class="subject-card" data-feature="chemistry" data-label="Chemistry">
+              <span>⚗️</span>
+              <h3>Chemistry</h3>
+              <p>Understand matter, reactions and calculations.</p>
+              <div class="feature-gate-ui"></div>
+            </article>
+
+            <article class="subject-card" data-feature="physics" data-label="Physics">
+              <span>⚡</span>
+              <h3>Physics</h3>
+              <p>Explore forces, energy and physical principles.</p>
+              <div class="feature-gate-ui"></div>
+            </article>
+
+            <article class="subject-card" data-feature="mathematics" data-label="Mathematics">
+              <span>📐</span>
+              <h3>Mathematics</h3>
+              <p>Develop your reasoning and problem-solving skills.</p>
+              <div class="feature-gate-ui"></div>
+            </article>
+          </div>
+
+          <div class="locked-feature-box" data-feature="workspace" data-label="Learning Workspace & Lessons">
+            <h3>Learning Workspace & Lessons</h3>
+            <p>Access structured topics, chapters, and study notes.</p>
+            <div class="feature-gate-ui"></div>
+          </div>
+
+          <div class="locked-feature-box" data-feature="quiz" data-label="Chapter Practice Quiz">
+            <h3>Chapter Practice Quiz</h3>
+            <p>Practise exam questions and track your score.</p>
+            <div class="feature-gate-ui"></div>
+          </div>
+        </section>
+
+        <section class="about" id="about">
+          <h2>Welcome to PrepMode</h2>
+          <p>
+            A learning platform designed to help students prepare effectively for
+            WAEC and JAMB examinations.
+          </p>
+        </section>
+
+        <section id="subject-workspace" class="subject-workspace" hidden>
+          <div class="workspace-top">
+            <button type="button" id="close-workspace-btn" class="secondary-btn">
+              ← All Subjects
+            </button>
+            <h2 id="workspace-subject-title"></h2>
+          </div>
+
+          <div id="workspace-topics" class="list"></div>
+          <div id="workspace-chapters" class="list" hidden></div>
+          <article id="workspace-lesson" class="card" hidden></article>
+        </section>
+
+        <div class="lesson-actions" id="quiz-trigger-wrap" style="display: none;">
+          <button type="button" id="start-quiz-btn" class="primary-btn">
+            Take Chapter Quiz
+          </button>
+        </div>
+
+        <section id="quiz-box" class="card quiz-box" hidden>
+          <div class="quiz-header">
+            <h3>Chapter Practice Quiz</h3>
+            <span id="quiz-score" class="score-badge"></span>
+          </div>
+          <div id="quiz-questions"></div>
+          <button type="button" id="submit-quiz-btn" class="primary-btn">
+            Submit Answers
+          </button>
+        </section>
+      </main>
+
+      <footer>
+        <a href="#home" class="logo">PrepMode</a>
+        <p>Prepare. Practise. Excel.</p>
+        <p>© 2026 PrepMode. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        if (typeof firebase === "undefined") {
+          const msg = document.getElementById("auth-message");
+          if (msg) {
+            msg.style.display = "block";
+            msg.style.background = "#fee2e2";
+            msg.style.color = "#991b1b";
+            msg.textContent = "Firebase SDK failed to load. Check your internet connection or ad blocker.";
+          }
+          return;
+        }
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+          authDomain: "prepmode-8606d.firebaseapp.com",
+          projectId: "prepmode-8606d",
+          storageBucket: "prepmode-8606d.firebasestorage.app",
+          messagingSenderId: "368292500686",
+          appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+          measurementId: "G-ZZ3V5C9KX7"
+        };
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const authSection = document.getElementById("auth-section");
+        const appDashboard = document.getElementById("app-dashboard");
+        const studentGreeting = document.getElementById("student-greeting");
+        const authMessage = document.getElementById("auth-message");
+        const featureNotice = document.getElementById("feature-notice");
+
+        const tabLogin = document.getElementById("tab-login");
+        const tabSignup = document.getElementById("tab-signup");
+        const loginForm = document.getElementById("login-form");
+        const signupForm = document.getElementById("signup-form");
+        const resetForm = document.getElementById("reset-form");
+        const showResetLink = document.getElementById("show-reset-link");
+        const backToLoginLink = document.getElementById("back-to-login");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        const loginBtn = document.getElementById("login-submit-btn");
+        const signupBtn = document.getElementById("signup-submit-btn");
+        const resetBtn = document.getElementById("reset-submit-btn");
+
+        let currentUser = null;
+        let studentProfile = {
+          fullName: "",
+          approvedFeatures: [],
+          requestedFeatures: []
+        };
+
+        function showAuthBanner(text, isError = false) {
+          authMessage.textContent = text;
+          authMessage.style.display = "block";
+          authMessage.style.background = isError ? "#fee2e2" : "#dcfce7";
+          authMessage.style.color = isError ? "#991b1b" : "#166534";
+        }
+
+        function hideAuthBanner() {
+          authMessage.style.display = "none";
+          authMessage.textContent = "";
+        }
+
+        function showFeatureBanner(text, isError = false) {
+          featureNotice.textContent = text;
+          featureNotice.style.display = "block";
+          featureNotice.style.background = isError ? "#fee2e2" : "#dbeafe";
+          featureNotice.style.color = isError ? "#991b1b" : "#1e3a8a";
+        }
+
+        function setTab(mode) {
+          hideAuthBanner();
+          loginForm.style.display = mode === "login" ? "block" : "none";
+          signupForm.style.display = mode === "signup" ? "block" : "none";
+          resetForm.style.display = mode === "reset" ? "block" : "none";
+
+          tabLogin.style.background = mode === "login" ? "#071a35" : "#e2e8f0";
+          tabLogin.style.color = mode === "login" ? "#ffffff" : "#0f172a";
+
+          tabSignup.style.background = mode === "signup" ? "#071a35" : "#e2e8f0";
+          tabSignup.style.color = mode === "signup" ? "#ffffff" : "#0f172a";
+        }
+
+        tabLogin.addEventListener("click", () => setTab("login"));
+        tabSignup.addEventListener("click", () => setTab("signup"));
+        showResetLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          setTab("reset");
+        });
+        backToLoginLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          setTab("login");
+        });
+
+        function getFeatureState(featureKey) {
+          const approved = studentProfile.approvedFeatures || [];
+          const requested = studentProfile.requestedFeatures || [];
+          if (approved.includes(featureKey)) return "approved";
+          if (requested.includes(featureKey)) return "pending";
+          return "locked";
+        }
+
+        function renderFeatureGates() {
+          document.querySelectorAll("[data-feature]").forEach((el) => {
+            const key = el.getAttribute("data-feature");
+            const label = el.getAttribute("data-label");
+            const box = el.querySelector(".feature-gate-ui");
+            if (!box) return;
+
+            const state = getFeatureState(key);
+            if (state === "approved") {
+              box.innerHTML = `
+                <div><span class="access-badge access-approved">Access Approved</span></div>
+                <button type="button" class="request-access-btn" onclick="openApprovedFeature('${key}', '${label}')">
+                  Open ${label}
+                </button>
+              `;
+            } else if (state === "pending") {
+              box.innerHTML = `
+                <div><span class="access-badge access-pending">Pending Approval</span></div>
+                <button type="button" class="request-access-btn" disabled>
+                  Access Requested
+                </button>
+              `;
+            } else {
+              box.innerHTML = `
+                <div><span class="access-badge access-locked">Access Required</span></div>
+                <button type="button" class="request-access-btn" onclick="requestFeatureAccess('${key}', '${label}')">
+                  Request Access
+                </button>
+              `;
+            }
+          });
+
+          const quizWrap = document.getElementById("quiz-trigger-wrap");
+          if (quizWrap) {
+            quizWrap.style.display = getFeatureState("quiz") === "approved" ? "block" : "none";
+          }
+        }
+
+        window.requestFeatureAccess = async function (featureKey, featureLabel) {
+          if (!currentUser) {
+            showFeatureBanner("Please sign in first.", true);
+            return;
+          }
+          if (getFeatureState(featureKey) !== "locked") return;
+
+          if (!studentProfile.requestedFeatures.includes(featureKey)) {
+            studentProfile.requestedFeatures.push(featureKey);
+          }
+          renderFeatureGates();
+          showFeatureBanner(`Access request sent for ${featureLabel} (Pending Approval).`);
+
+          try {
+            await db.collection("students").doc(currentUser.uid).set(
+              {
+                uid: currentUser.uid,
+                email: currentUser.email,
+                requestedFeatures: firebase.firestore.FieldValue.arrayUnion(featureKey),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              },
+              { merge: true }
+            );
+
+            await db
+              .collection("accessRequests")
+              .doc(`${currentUser.uid}_${featureKey}`)
+              .set(
+                {
+                  uid: currentUser.uid,
+                  studentEmail: currentUser.email,
+                  studentName: studentProfile.fullName || currentUser.displayName || currentUser.email,
+                  featureKey,
+                  featureLabel,
+                  status: "pending",
+                  requestedAt: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                { merge: true }
+              );
+          } catch (err) {
+            showFeatureBanner(`Saved locally, but Firestore sync gave: ${err.message}`, true);
+          }
+        };
+
+        window.openApprovedFeature = function (featureKey, featureLabel) {
+          if (getFeatureState(featureKey) !== "approved") {
+            showFeatureBanner(`${featureLabel} is locked until approved.`, true);
+            return;
+          }
+
+          if (featureKey === "quiz") {
+            const quizBox = document.getElementById("quiz-box");
+            quizBox.hidden = false;
+            quizBox.scrollIntoView({ behavior: "smooth" });
+            return;
+          }
+
+          const ws = document.getElementById("subject-workspace");
+          ws.hidden = false;
+          document.getElementById("workspace-subject-title").textContent = featureLabel;
+          document.getElementById("workspace-topics").innerHTML =
+            `<p><strong>${featureLabel}</strong> is unlocked. Ready for study content.</p>`;
+          ws.scrollIntoView({ behavior: "smooth" });
+        };
+
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const email = document.getElementById("login-email").value.trim();
+          const password = document.getElementById("login-password").value;
+
+          if (!email || !password) {
+            showAuthBanner("Please enter both your email and password.", true);
+            return;
+          }
+
+          loginBtn.disabled = true;
+          loginBtn.textContent = "Signing in...";
+
+          try {
+            await auth.signInWithEmailAndPassword(email, password);
+          } catch (err) {
+            showAuthBanner(err.message || "Sign in failed.", true);
+          } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Sign In";
+          }
+        });
+
+        signupForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const firstName = document.getElementById("signup-first-name").value.trim();
+          const middleName = document.getElementById("signup-middle-name").value.trim();
+          const lastName = document.getElementById("signup-last-name").value.trim();
+          const dob = document.getElementById("signup-dob").value;
+          const stateOfOrigin = document.getElementById("signup-state").value;
+          const email = document.getElementById("signup-email").value.trim();
+          const password = document.getElementById("signup-password").value;
+
+          if (!firstName || !lastName || !dob || !stateOfOrigin || !email || password.length < 6) {
+            showAuthBanner(
+              "Please fill in all required fields and use a password of at least 6 characters.",
+              true
+            );
+            return;
+          }
+
+          signupBtn.disabled = true;
+          signupBtn.textContent = "Creating account...";
+
+          try {
+            const cred = await auth.createUserWithEmailAndPassword(email, password);
+            const uid = cred.user.uid;
+            const fullName = [firstName, middleName, lastName].filter(Boolean).join(" ");
+
+            try {
+              await cred.user.updateProfile({ displayName: fullName });
+            } catch (_) {}
+
+            studentProfile = {
+              fullName,
+              approvedFeatures: [],
+              requestedFeatures: []
+            };
+
+            try {
+              await db.collection("students").doc(uid).set({
+                uid,
+                firstName,
+                middleName,
+                lastName,
+                fullName,
+                dob,
+                stateOfOrigin,
+                email,
+                approvedFeatures: [],
+                requestedFeatures: [],
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+            } catch (dbErr) {
+              console.warn("Firestore profile write warning:", dbErr);
+            }
+          } catch (err) {
+            showAuthBanner(err.message || "Account creation failed.", true);
+          } finally {
+            signupBtn.disabled = false;
+            signupBtn.textContent = "Register Account";
+          }
+        });
+
+        resetForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const email = document.getElementById("reset-email").value.trim();
+          if (!email) {
+            showAuthBanner("Please enter your email address.", true);
+            return;
+          }
+
+          resetBtn.disabled = true;
+          resetBtn.textContent = "Sending link...";
+
+          try {
+            await auth.sendPasswordResetEmail(email);
+            showAuthBanner("Password reset link sent. Check your email inbox and spam folder.");
+          } catch (err) {
+            showAuthBanner(err.message || "Could not send reset link.", true);
+          } finally {
+            resetBtn.disabled = false;
+            resetBtn.textContent = "Send Reset Link";
+          }
+        });
+
+        logoutBtn.addEventListener("click", async () => {
+          try {
+            await auth.signOut();
+          } catch (err) {
+            showFeatureBanner(err.message || "Sign out failed.", true);
+          }
+        });
+
+        auth.onAuthStateChanged(async (user) => {
+          currentUser = user;
+
+          if (!user) {
+            studentProfile = { fullName: "", approvedFeatures: [], requestedFeatures: [] };
+            appDashboard.style.display = "none";
+            authSection.style.display = "block";
+            setTab("login");
+            return;
+          }
+
+          authSection.style.display = "none";
+          appDashboard.style.display = "block";
+
+          let displayLabel = user.displayName || user.email;
+          studentProfile = {
+            fullName: user.displayName || user.email,
+            approvedFeatures: [],
+            requestedFeatures: []
+          };
+
+          try {
+            const snap = await db.collection("students").doc(user.uid).get();
+            if (snap.exists) {
+              const d = snap.data() || {};
+              studentProfile = {
+                fullName: d.fullName || user.displayName || user.email,
+                approvedFeatures: Array.isArray(d.approvedFeatures) ? d.approvedFeatures : [],
+                requestedFeatures: Array.isArray(d.requestedFeatures) ? d.requestedFeatures : []
+              };
+              if (d.firstName) {
+                displayLabel = `${d.firstName} (${user.email})`;
+              }
+            }
+          } catch (_) {
+            // Keep default profile state if Firestore read isn't available yet
+          }
+
+          studentGreeting.textContent = `Welcome, ${displayLabel}`;
+          renderFeatureGates();
+        });
+      })();
+    </script>
   </body>
 </html>
