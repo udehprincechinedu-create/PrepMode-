@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics - PrepMode</title>
+  <style>
+    :root {
+      --primary-blue: #0056d2;
+      --primary-hover: #0041a3;
+      --navy-dark: #0b192c;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-blue);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-light);
+      transition: background 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Hero Banner */
+    .subject-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, #132c4e 100%);
+      color: #ffffff;
+      padding: 2.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .subject-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .subject-hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .subject-hero p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* Quick Section Search */
+    .search-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header-row h2 {
+      font-size: 1.25rem;
+      color: var(--navy-dark);
+    }
+
+    .section-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Sections Grid */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 680px) {
+      .sections-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Individual Section Card */
+    .section-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-icon {
+      font-size: 1.65rem;
+      background-color: var(--badge-bg);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-top: 0.15rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.15rem;
+    }
+
+    /* Topic Links Container (Ready for your links) */
+    .topic-links-box {
+      border-top: 1px dashed var(--border-color);
+      padding-top: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .topic-placeholder {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background-color: var(--bg-light);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Styling for when you add real <a> topic links */
+    .topic-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-dark);
+      background-color: var(--bg-light);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .topic-link:hover {
+      background-color: var(--badge-bg);
+      color: var(--primary-blue);
+      border-color: #bfdbfe;
+    }
+
+    .topic-link span {
+      color: var(--primary-blue);
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="brand">PrepMode</a>
+    <a href="index.html#subjects" class="back-btn">← Back to Subjects</a>
+  </header>
+
+  <!-- Subject Hero -->
+  <section class="subject-hero">
+    <span class="subject-badge">WAEC & JAMB Syllabus</span>
+    <h1>⚡ Physics</h1>
+    <p>Explore fundamental forces, energy, waves, electricity, and modern electronics organized by syllabus section.</p>
+    <div class="search-wrapper">
+      <input
+        type="text"
+        id="sectionSearch"
+        class="search-input"
+        placeholder="Filter sections (e.g., Mechanics, Waves, Electricity)..."
+        onkeyup="filterSections()"
+      />
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+    <div class="section-header-row">
+      <h2>Course Sections</h2>
+      <span class="section-count">5 Core Sections</span>
+    </div>
+
+    <div class="sections-grid" id="sectionsGrid">
+
+      <!-- Section 1: Mechanics -->
+      <article class="section-card" data-title="mechanics">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚙️</div>
+            <div>
+              <div class="section-meta">Section 01</div>
+              <h3 class="section-title">Mechanics</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Measurements, scalars and vectors, motion, forces, work, energy, power, equilibrium, and circular/simple harmonic motion.
+          </p>
+        </div>
+
+        <!-- Add topic links inside this div later -->
+        <div class="topic-links-box">
+          <div class="topic-placeholder">
+            <span>Topics coming soon</span>
+            <span>0 topics</span>
+          </div>
+          <!-- Example format for when you add links:
+          <a href="physics/mechanics-motion.html" class="topic-link">Motion & Equations of Motion <span>→</span></a>
+          -->
+        </div>
+      </article>
+
+      <!-- Section 2: Heat and Properties -->
+      <article class="section-card" data-title="heat and properties">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🌡️</div>
+            <div>
+              <div class="section-meta">Section 02</div>
+              <h3 class="section-title">Heat and Properties</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Temperature and measurement, thermal expansion, gas laws, heat capacity, latent heat, heat transfer, and properties of matter.
+          </p>
+        </div>
+
+        <div class="topic-links-box">
+          <div class="topic-placeholder">
+            <span>Topics coming soon</span>
+            <span>0 topics</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Section 3: Waves, Sound and Light -->
+      <article class="section-card" data-title="waves, sound and light">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🌊</div>
+            <div>
+              <div class="section-meta">Section 03</div>
+              <h3 class="section-title">Waves, Sound and Light</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Wave properties, reflection, refraction, lenses, optical instruments, dispersion, electromagnetic spectrum, and sound waves.
+          </p>
+        </div>
+
+        <div class="topic-links-box">
+          <div class="topic-placeholder">
+            <span>Topics coming soon</span>
+            <span>0 topics</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Section 4: Electricity and Magnetism -->
+      <article class="section-card" data-title="electricity and magnetism">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧲</div>
+            <div>
+              <div class="section-meta">Section 04</div>
+              <h3 class="section-title">Electricity and Magnetism</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Electrostatics, current electricity, electric circuits, cells, magnetic fields, electromagnetic induction, and A.C. circuits.
+          </p>
+        </div>
+
+        <div class="topic-links-box">
+          <div class="topic-placeholder">
+            <span>Topics coming soon</span>
+            <span>0 topics</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Section 5: Modern Physics and Electronics -->
+      <article class="section-card" data-title="modern physics and electronics">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚛️</div>
+            <div>
+              <div class="section-meta">Section 05</div>
+              <h3 class="section-title">Modern Physics and Electronics</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Atomic structure, radioactivity, nuclear energy, wave-particle duality, semiconductors, diodes, and basic electronics.
+          </p>
+        </div>
+
+        <div class="topic-links-box">
+          <div class="topic-placeholder">
+            <span>Topics coming soon</span>
+            <span>0 topics</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    PrepMode &bull; Your WAEC &amp; JAMB Success Partner
+  </footer>
+
+  <script>
+    function filterSections() {
+      const query = document.getElementById("sectionSearch").value.toLowerCase();
+      const cards = document.querySelectorAll(".section-card");
+
+      cards.forEach((card) => {
+        const title = card.getAttribute("data-title");
+        const text = card.textContent.toLowerCase();
+        card.style.display = title.includes(query) || text.includes(query) ? "flex" : "none";
+      });
+    }
+  </script>
+</body>
+</html>
