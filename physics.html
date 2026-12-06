@@ -214,27 +214,16 @@
     .section-desc {
       color: var(--text-muted);
       font-size: 0.92rem;
-      margin-bottom: 1.15rem;
     }
 
     /* Topic Links Container (Ready for your links) */
-    .topic-links-box {
+    .topic-links-box:not(:empty) {
       border-top: 1px dashed var(--border-color);
       padding-top: 0.9rem;
+      margin-top: 1.15rem;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-    }
-
-    .topic-placeholder {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      background-color: var(--bg-light);
-      padding: 0.55rem 0.75rem;
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
 
     /* Styling for when you add real <a> topic links */
@@ -322,13 +311,8 @@
           </p>
         </div>
 
-        <!-- Add topic links inside this div later -->
         <div class="topic-links-box">
-          <div class="topic-placeholder">
-            <span>Topics coming soon</span>
-            <span>0 topics</span>
-          </div>
-          <!-- Example format for when you add links:
+          <!-- Add topic links here later:
           <a href="physics/mechanics-motion.html" class="topic-link">Motion & Equations of Motion <span>→</span></a>
           -->
         </div>
@@ -349,12 +333,7 @@
           </p>
         </div>
 
-        <div class="topic-links-box">
-          <div class="topic-placeholder">
-            <span>Topics coming soon</span>
-            <span>0 topics</span>
-          </div>
-        </div>
+        <div class="topic-links-box"></div>
       </article>
 
       <!-- Section 3: Waves, Sound and Light -->
@@ -372,12 +351,7 @@
           </p>
         </div>
 
-        <div class="topic-links-box">
-          <div class="topic-placeholder">
-            <span>Topics coming soon</span>
-            <span>0 topics</span>
-          </div>
-        </div>
+        <div class="topic-links-box"></div>
       </article>
 
       <!-- Section 4: Electricity and Magnetism -->
@@ -395,12 +369,7 @@
           </p>
         </div>
 
-        <div class="topic-links-box">
-          <div class="topic-placeholder">
-            <span>Topics coming soon</span>
-            <span>0 topics</span>
-          </div>
-        </div>
+        <div class="topic-links-box"></div>
       </article>
 
       <!-- Section 5: Modern Physics and Electronics -->
@@ -418,12 +387,7 @@
           </p>
         </div>
 
-        <div class="topic-links-box">
-          <div class="topic-placeholder">
-            <span>Topics coming soon</span>
-            <span>0 topics</span>
-          </div>
-        </div>
+        <div class="topic-links-box"></div>
       </article>
 
     </div>
