@@ -95,47 +95,8 @@
         font-weight: 600;
         cursor: pointer;
       }
-      .access-badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        margin-top: 8px;
-      }
-      .access-locked {
-        background: #fee2e2;
-        color: #991b1b;
-      }
-      .access-pending {
-        background: #fef3c7;
-        color: #92400e;
-      }
-      .access-approved {
-        background: #dcfce7;
-        color: #166534;
-      }
-      .request-access-btn {
-        margin-top: 10px;
-        padding: 8px 14px;
-        border: none;
-        border-radius: 6px;
-        background: #1d4ed8;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 0.85rem;
+      .subject-card[data-href] {
         cursor: pointer;
-      }
-      .request-access-btn:disabled {
-        background: #94a3b8;
-        cursor: not-allowed;
-      }
-      .locked-feature-box {
-        border: 1px dashed #94a3b8;
-        border-radius: 10px;
-        padding: 16px;
-        margin: 14px 0;
-        background: #f8fafc;
       }
     </style>
   </head>
@@ -308,67 +269,48 @@
             confidence to excel.
           </p>
           <a href="#subjects" class="primary-button">Explore Subjects →</a>
-          <p class="hero-note">Request access for each feature before opening it.</p>
+          <p class="hero-note">Select a subject below to begin exploring topics.</p>
         </section>
 
         <section class="subjects" id="subjects">
           <p class="eyebrow">YOUR LEARNING JOURNEY</p>
           <h2>Explore Your Subjects</h2>
           <p class="section-description">
-            Request access for each subject to unlock it.
+            Choose a subject to open its topics, lessons, and practice questions.
           </p>
 
           <div id="feature-notice" class="pm-banner"></div>
 
           <div class="subject-grid">
-            <article class="subject-card" data-feature="use-of-english" data-label="Use of English">
+            <article class="subject-card" data-subject="english" data-label="Use of English" data-href="english.html">
               <span>📖</span>
               <h3>Use of English</h3>
               <p>Grammar, comprehension and vocabulary.</p>
-              <div class="feature-gate-ui"></div>
             </article>
 
-            <article class="subject-card" data-feature="biology" data-label="Biology">
+            <article class="subject-card" data-subject="biology" data-label="Biology" data-href="biology.html">
               <span>🧬</span>
               <h3>Biology</h3>
               <p>Explore life, organisms and biological systems.</p>
-              <div class="feature-gate-ui"></div>
             </article>
 
-            <article class="subject-card" data-feature="chemistry" data-label="Chemistry">
+            <article class="subject-card" data-subject="chemistry" data-label="Chemistry" data-href="chemistry.html">
               <span>⚗️</span>
               <h3>Chemistry</h3>
               <p>Understand matter, reactions and calculations.</p>
-              <div class="feature-gate-ui"></div>
             </article>
 
-         <article class="subject-card" data-feature="physics" onclick="if(!this.querySelector('.request-access, button')) window.location.href='physics.html';" style="cursor: pointer;">
-  <span>⚡</span>
-  <h3>Physics</h3>
-  <p>Explore forces, energy and physical principles.</p>
-  <div class="feature-gate"></div>
-</article>
+            <article class="subject-card" data-subject="physics" data-label="Physics" data-href="physics.html">
+              <span>⚡</span>
+              <h3>Physics</h3>
+              <p>Explore forces, energy and physical principles.</p>
+            </article>
 
-
-
-            <article class="subject-card" data-feature="mathematics" data-label="Mathematics">
+            <article class="subject-card" data-subject="mathematics" data-label="Mathematics" data-href="mathematics.html">
               <span>📐</span>
               <h3>Mathematics</h3>
               <p>Develop your reasoning and problem-solving skills.</p>
-              <div class="feature-gate-ui"></div>
             </article>
-          </div>
-
-          <div class="locked-feature-box" data-feature="workspace" data-label="Learning Workspace & Lessons">
-            <h3>Learning Workspace & Lessons</h3>
-            <p>Access structured topics, chapters, and study notes.</p>
-            <div class="feature-gate-ui"></div>
-          </div>
-
-          <div class="locked-feature-box" data-feature="quiz" data-label="Chapter Practice Quiz">
-            <h3>Chapter Practice Quiz</h3>
-            <p>Practise exam questions and track your score.</p>
-            <div class="feature-gate-ui"></div>
           </div>
         </section>
 
@@ -378,36 +320,6 @@
             A learning platform designed to help students prepare effectively for
             WAEC and JAMB examinations.
           </p>
-        </section>
-
-        <section id="subject-workspace" class="subject-workspace" hidden>
-          <div class="workspace-top">
-            <button type="button" id="close-workspace-btn" class="secondary-btn">
-              ← All Subjects
-            </button>
-            <h2 id="workspace-subject-title"></h2>
-          </div>
-
-          <div id="workspace-topics" class="list"></div>
-          <div id="workspace-chapters" class="list" hidden></div>
-          <article id="workspace-lesson" class="card" hidden></article>
-        </section>
-
-        <div class="lesson-actions" id="quiz-trigger-wrap" style="display: none;">
-          <button type="button" id="start-quiz-btn" class="primary-btn">
-            Take Chapter Quiz
-          </button>
-        </div>
-
-        <section id="quiz-box" class="card quiz-box" hidden>
-          <div class="quiz-header">
-            <h3>Chapter Practice Quiz</h3>
-            <span id="quiz-score" class="score-badge"></span>
-          </div>
-          <div id="quiz-questions"></div>
-          <button type="button" id="submit-quiz-btn" class="primary-btn">
-            Submit Answers
-          </button>
         </section>
       </main>
 
@@ -467,13 +379,6 @@
         const signupBtn = document.getElementById("signup-submit-btn");
         const resetBtn = document.getElementById("reset-submit-btn");
 
-        let currentUser = null;
-        let studentProfile = {
-          fullName: "",
-          approvedFeatures: [],
-          requestedFeatures: []
-        };
-
         function showAuthBanner(text, isError = false) {
           authMessage.textContent = text;
           authMessage.style.display = "block";
@@ -517,116 +422,15 @@
           setTab("login");
         });
 
-        function getFeatureState(featureKey) {
-          const approved = studentProfile.approvedFeatures || [];
-          const requested = studentProfile.requestedFeatures || [];
-          if (approved.includes(featureKey)) return "approved";
-          if (requested.includes(featureKey)) return "pending";
-          return "locked";
-        }
-
-        function renderFeatureGates() {
-          document.querySelectorAll("[data-feature]").forEach((el) => {
-            const key = el.getAttribute("data-feature");
-            const label = el.getAttribute("data-label");
-            const box = el.querySelector(".feature-gate-ui");
-            if (!box) return;
-
-            const state = getFeatureState(key);
-            if (state === "approved") {
-              box.innerHTML = `
-                <div><span class="access-badge access-approved">Access Approved</span></div>
-                <button type="button" class="request-access-btn" onclick="openApprovedFeature('${key}', '${label}')">
-                  Open ${label}
-                </button>
-              `;
-            } else if (state === "pending") {
-              box.innerHTML = `
-                <div><span class="access-badge access-pending">Pending Approval</span></div>
-                <button type="button" class="request-access-btn" disabled>
-                  Access Requested
-                </button>
-              `;
-            } else {
-              box.innerHTML = `
-                <div><span class="access-badge access-locked">Access Required</span></div>
-                <button type="button" class="request-access-btn" onclick="requestFeatureAccess('${key}', '${label}')">
-                  Request Access
-                </button>
-              `;
+        // Subject card navigation to dedicated subject pages
+        document.querySelectorAll(".subject-card[data-href]").forEach((card) => {
+          card.addEventListener("click", () => {
+            const targetUrl = card.getAttribute("data-href");
+            if (targetUrl) {
+              window.location.href = targetUrl;
             }
           });
-
-          const quizWrap = document.getElementById("quiz-trigger-wrap");
-          if (quizWrap) {
-            quizWrap.style.display = getFeatureState("quiz") === "approved" ? "block" : "none";
-          }
-        }
-
-        window.requestFeatureAccess = async function (featureKey, featureLabel) {
-          if (!currentUser) {
-            showFeatureBanner("Please sign in first.", true);
-            return;
-          }
-          if (getFeatureState(featureKey) !== "locked") return;
-
-          if (!studentProfile.requestedFeatures.includes(featureKey)) {
-            studentProfile.requestedFeatures.push(featureKey);
-          }
-          renderFeatureGates();
-          showFeatureBanner(`Access request sent for ${featureLabel} (Pending Approval).`);
-
-          try {
-            await db.collection("students").doc(currentUser.uid).set(
-              {
-                uid: currentUser.uid,
-                email: currentUser.email,
-                requestedFeatures: firebase.firestore.FieldValue.arrayUnion(featureKey),
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-              },
-              { merge: true }
-            );
-
-            await db
-              .collection("accessRequests")
-              .doc(`${currentUser.uid}_${featureKey}`)
-              .set(
-                {
-                  uid: currentUser.uid,
-                  studentEmail: currentUser.email,
-                  studentName: studentProfile.fullName || currentUser.displayName || currentUser.email,
-                  featureKey,
-                  featureLabel,
-                  status: "pending",
-                  requestedAt: firebase.firestore.FieldValue.serverTimestamp()
-                },
-                { merge: true }
-              );
-          } catch (err) {
-            showFeatureBanner(`Saved locally, but Firestore sync gave: ${err.message}`, true);
-          }
-        };
-
-        window.openApprovedFeature = function (featureKey, featureLabel) {
-          if (getFeatureState(featureKey) !== "approved") {
-            showFeatureBanner(`${featureLabel} is locked until approved.`, true);
-            return;
-          }
-
-          if (featureKey === "quiz") {
-            const quizBox = document.getElementById("quiz-box");
-            quizBox.hidden = false;
-            quizBox.scrollIntoView({ behavior: "smooth" });
-            return;
-          }
-
-          const ws = document.getElementById("subject-workspace");
-          ws.hidden = false;
-          document.getElementById("workspace-subject-title").textContent = featureLabel;
-          document.getElementById("workspace-topics").innerHTML =
-            `<p><strong>${featureLabel}</strong> is unlocked. Ready for study content.</p>`;
-          ws.scrollIntoView({ behavior: "smooth" });
-        };
+        });
 
         loginForm.addEventListener("submit", async (e) => {
           e.preventDefault();
@@ -636,7 +440,7 @@
           const password = document.getElementById("login-password").value;
 
           if (!email || !password) {
-            showAuthBanner("Please enter both your email and password.", true);
+            showAuthBanner("Please enter both email and password.", true);
             return;
           }
 
@@ -665,13 +469,17 @@
           const email = document.getElementById("signup-email").value.trim();
           const password = document.getElementById("signup-password").value;
 
-          if (!firstName || !lastName || !dob || !stateOfOrigin || !email || password.length < 6) {
-            showAuthBanner(
-              "Please fill in all required fields and use a password of at least 6 characters.",
-              true
-            );
+          if (!firstName || !lastName || !dob || !stateOfOrigin || !email || !password) {
+            showAuthBanner("Please fill in all required fields marked with *.", true);
             return;
           }
+
+          if (password.length < 6) {
+            showAuthBanner("Password must be at least 6 characters.", true);
+            return;
+          }
+
+          const fullName = [firstName, middleName, lastName].filter(Boolean).join(" ");
 
           signupBtn.disabled = true;
           signupBtn.textContent = "Creating account...";
@@ -679,17 +487,10 @@
           try {
             const cred = await auth.createUserWithEmailAndPassword(email, password);
             const uid = cred.user.uid;
-            const fullName = [firstName, middleName, lastName].filter(Boolean).join(" ");
 
             try {
               await cred.user.updateProfile({ displayName: fullName });
             } catch (_) {}
-
-            studentProfile = {
-              fullName,
-              approvedFeatures: [],
-              requestedFeatures: []
-            };
 
             try {
               await db.collection("students").doc(uid).set({
@@ -701,8 +502,6 @@
                 dob,
                 stateOfOrigin,
                 email,
-                approvedFeatures: [],
-                requestedFeatures: [],
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
               });
             } catch (dbErr) {
@@ -749,10 +548,7 @@
         });
 
         auth.onAuthStateChanged(async (user) => {
-          currentUser = user;
-
           if (!user) {
-            studentProfile = { fullName: "", approvedFeatures: [], requestedFeatures: [] };
             appDashboard.style.display = "none";
             authSection.style.display = "block";
             setTab("login");
@@ -763,31 +559,20 @@
           appDashboard.style.display = "block";
 
           let displayLabel = user.displayName || user.email;
-          studentProfile = {
-            fullName: user.displayName || user.email,
-            approvedFeatures: [],
-            requestedFeatures: []
-          };
 
           try {
             const snap = await db.collection("students").doc(user.uid).get();
             if (snap.exists) {
               const d = snap.data() || {};
-              studentProfile = {
-                fullName: d.fullName || user.displayName || user.email,
-                approvedFeatures: Array.isArray(d.approvedFeatures) ? d.approvedFeatures : [],
-                requestedFeatures: Array.isArray(d.requestedFeatures) ? d.requestedFeatures : []
-              };
               if (d.firstName) {
                 displayLabel = `${d.firstName} (${user.email})`;
               }
             }
           } catch (_) {
-            // Keep default profile state if Firestore read isn't available yet
+            // Keep default profile label if Firestore read isn't available yet
           }
 
           studentGreeting.textContent = `Welcome, ${displayLabel}`;
-          renderFeatureGates();
         });
       })();
     </script>
