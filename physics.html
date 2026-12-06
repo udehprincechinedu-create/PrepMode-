@@ -169,12 +169,14 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
     .section-card:hover {
       transform: translateY(-2px);
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: #bfdbfe;
     }
 
     .card-top {
@@ -214,43 +216,22 @@
     .section-desc {
       color: var(--text-muted);
       font-size: 0.92rem;
+      margin-bottom: 1rem;
     }
 
-    /* Topic Links Container (Ready for your links) */
-    .topic-links-box:not(:empty) {
-      border-top: 1px dashed var(--border-color);
-      padding-top: 0.9rem;
-      margin-top: 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    /* Styling for when you add real <a> topic links */
-    .topic-link {
-      display: flex;
-      justify-content: space-between;
+    .section-open-link {
+      display: inline-flex;
       align-items: center;
+      gap: 0.35rem;
       text-decoration: none;
-      color: var(--text-dark);
-      background-color: var(--bg-light);
-      padding: 0.65rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-    }
-
-    .topic-link:hover {
-      background-color: var(--badge-bg);
-      color: var(--primary-blue);
-      border-color: #bfdbfe;
-    }
-
-    .topic-link span {
       color: var(--primary-blue);
       font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    .section-card:hover .section-open-link {
+      color: var(--primary-hover);
     }
 
     footer {
@@ -297,7 +278,7 @@
     <div class="sections-grid" id="sectionsGrid">
 
       <!-- Section 1: Mechanics -->
-      <article class="section-card" data-title="mechanics">
+      <article class="section-card" data-title="mechanics" data-href="mechanics.html">
         <div>
           <div class="card-top">
             <div class="section-icon">⚙️</div>
@@ -310,16 +291,11 @@
             Measurements, scalars and vectors, motion, forces, work, energy, power, equilibrium, and circular/simple harmonic motion.
           </p>
         </div>
-
-        <div class="topic-links-box">
-          <!-- Add topic links here later:
-          <a href="physics/mechanics-motion.html" class="topic-link">Motion & Equations of Motion <span>→</span></a>
-          -->
-        </div>
+        <a href="mechanics.html" class="section-open-link">Open Section <span>→</span></a>
       </article>
 
       <!-- Section 2: Heat and Properties -->
-      <article class="section-card" data-title="heat and properties">
+      <article class="section-card" data-title="heat and properties" data-href="heat.html">
         <div>
           <div class="card-top">
             <div class="section-icon">🌡️</div>
@@ -332,12 +308,11 @@
             Temperature and measurement, thermal expansion, gas laws, heat capacity, latent heat, heat transfer, and properties of matter.
           </p>
         </div>
-
-        <div class="topic-links-box"></div>
+        <a href="heat.html" class="section-open-link">Open Section <span>→</span></a>
       </article>
 
       <!-- Section 3: Waves, Sound and Light -->
-      <article class="section-card" data-title="waves, sound and light">
+      <article class="section-card" data-title="waves, sound and light" data-href="waves.html">
         <div>
           <div class="card-top">
             <div class="section-icon">🌊</div>
@@ -350,12 +325,11 @@
             Wave properties, reflection, refraction, lenses, optical instruments, dispersion, electromagnetic spectrum, and sound waves.
           </p>
         </div>
-
-        <div class="topic-links-box"></div>
+        <a href="waves.html" class="section-open-link">Open Section <span>→</span></a>
       </article>
 
       <!-- Section 4: Electricity and Magnetism -->
-      <article class="section-card" data-title="electricity and magnetism">
+      <article class="section-card" data-title="electricity and magnetism" data-href="electricity.html">
         <div>
           <div class="card-top">
             <div class="section-icon">🧲</div>
@@ -368,12 +342,11 @@
             Electrostatics, current electricity, electric circuits, cells, magnetic fields, electromagnetic induction, and A.C. circuits.
           </p>
         </div>
-
-        <div class="topic-links-box"></div>
+        <a href="electricity.html" class="section-open-link">Open Section <span>→</span></a>
       </article>
 
       <!-- Section 5: Modern Physics and Electronics -->
-      <article class="section-card" data-title="modern physics and electronics">
+      <article class="section-card" data-title="modern physics and electronics" data-href="modern.html">
         <div>
           <div class="card-top">
             <div class="section-icon">⚛️</div>
@@ -386,8 +359,7 @@
             Atomic structure, radioactivity, nuclear energy, wave-particle duality, semiconductors, diodes, and basic electronics.
           </p>
         </div>
-
-        <div class="topic-links-box"></div>
+        <a href="modern.html" class="section-open-link">Open Section <span>→</span></a>
       </article>
 
     </div>
@@ -408,6 +380,16 @@
         card.style.display = title.includes(query) || text.includes(query) ? "flex" : "none";
       });
     }
+
+    document.querySelectorAll(".section-card[data-href]").forEach((card) => {
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        const target = card.getAttribute("data-href");
+        if (target) {
+          window.location.href = target;
+        }
+      });
+    });
   </script>
 </body>
 </html>
