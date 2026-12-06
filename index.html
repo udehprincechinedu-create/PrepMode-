@@ -342,11 +342,13 @@
               <div class="feature-gate-ui"></div>
             </article>
 
-         <article class="subject-card" onclick="window.location.href='physics.html'" style="cursor: pointer;">
-           <span>⚡</span>
-            <h3>Physics</h3>
-           <p>Explore forces, energy and physical principles.</p>
-         </article>
+         <article class="subject-card" data-feature="physics" onclick="if(!this.querySelector('.request-access, button')) window.location.href='physics.html';" style="cursor: pointer;">
+  <span>⚡</span>
+  <h3>Physics</h3>
+  <p>Explore forces, energy and physical principles.</p>
+  <div class="feature-gate"></div>
+</article>
+
 
 
             <article class="subject-card" data-feature="mathematics" data-label="Mathematics">
