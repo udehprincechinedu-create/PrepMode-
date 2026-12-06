@@ -552,4 +552,24 @@ const CHAPTER_QUIZZES = {
                                                                                                                                                                         await logoutStudent();
                                                                                                                                                                           showMessage("You have been signed out.");
                                                                                                                                                                           });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+
+document.addEventListener("click", (event) => {
+  const physicsCard = event.target.closest('[data-feature="physics"]');
+  if (!physicsCard) return;
+
+  // Do not redirect if the card is still locked or the user clicked a request/unlock button
+  const clickedRequestOrLock = event.target.closest(
+    ".locked, .request-access, [data-request], [disabled]"
+  );
+  if (physicsCard.classList.contains("locked") || clickedRequestOrLock) {
+    return;
+  }
+
+  // Only redirect if clicking an open/approved trigger or the card itself when unlocked
+  const openTrigger = event.target.closest(
+    ".open-feature, .open-btn, [data-action='open'], a, button"
+  );
+  if (openTrigger || !event.target.closest(".feature-gate")) {
+    window.location.href = "physics.html";
+  }
+});
