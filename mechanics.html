@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mechanics - PrepMode</title>
+  <style>
+    :root {
+      --primary-blue: #0056d2;
+      --primary-hover: #0041a3;
+      --navy-dark: #0b192c;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    .brand-cursive {
+      font-family: "Brush Script MT", "Lucida Handwriting", "Segoe Script", cursive;
+      font-style: italic;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-decoration: none;
+      letter-spacing: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-light);
+      transition: background 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Hero Banner */
+    .subject-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, #132c4e 100%);
+      color: #ffffff;
+      padding: 2.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .subject-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .subject-hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .subject-hero p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* Quick Section Search */
+    .search-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header-row h2 {
+      font-size: 1.25rem;
+      color: var(--navy-dark);
+    }
+
+    .section-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Sections Grid */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 680px) {
+      .sections-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Individual Section Card */
+    .section-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: #bfdbfe;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-icon {
+      font-size: 1.65rem;
+      background-color: var(--badge-bg);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-top: 0.15rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--primary-blue);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    .section-card:hover .section-open-link {
+      color: var(--primary-hover);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="brand brand-cursive">PrepMode</a>
+    <a href="physics.html" class="back-btn">← Back to Physics</a>
+  </header>
+
+  <!-- Subject Hero -->
+  <section class="subject-hero">
+    <span class="subject-badge">Physics &bull; WAEC &amp; JAMB Syllabus</span>
+    <h1>⚙️ Mechanics</h1>
+    <p>Explore units and vectors, kinematics, dynamics, circular and harmonic motion, gravitation, energy, elasticity, and fluids.</p>
+    <div class="search-wrapper">
+      <input
+        type="text"
+        id="sectionSearch"
+        class="search-input"
+        placeholder="Filter topics (e.g., Projectile, Momentum, Friction, Fluid)..."
+        onkeyup="filterSections()"
+      />
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+    <div class="section-header-row">
+      <h2>Mechanics Topics</h2>
+      <span class="section-count">18 Core Topics</span>
+    </div>
+
+    <div class="sections-grid" id="sectionsGrid">
+
+      <!-- Topic 01: Units and Measurements -->
+      <article class="section-card" data-title="units and measurements" data-href="units.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">📏</div>
+            <div>
+              <div class="section-meta">Topic 01</div>
+              <h3 class="section-title">Units and Measurements</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Fundamental and derived SI units, dimensional analysis, vernier callipers, micrometer screw gauges, and measurement errors.
+          </p>
+        </div>
+        <a href="units.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 02: Scalars and Vectors -->
+      <article class="section-card" data-title="scalars and vectors" data-href="Scalars.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧭</div>
+            <div>
+              <div class="section-meta">Topic 02</div>
+              <h3 class="section-title">Scalars and Vectors</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Scalar vs. vector quantities, vector representation, parallelogram and triangle laws, resolution of vectors, and resultant forces.
+          </p>
+        </div>
+        <a href="Scalars.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 03: Position, Distance and Displacement -->
+      <article class="section-card" data-title="position, distance and displacement" data-href="position.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">📍</div>
+            <div>
+              <div class="section-meta">Topic 03</div>
+              <h3 class="section-title">Position, Distance and Displacement</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Coordinate frames of reference, scalar path length versus directed displacement, speed, velocity, and position-time graphs.
+          </p>
+        </div>
+        <a href="position.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 04: Motion -->
+      <article class="section-card" data-title="motion" data-href="motion.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🏃</div>
+            <div>
+              <div class="section-meta">Topic 04</div>
+              <h3 class="section-title">Motion</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Translational, rotational, oscillatory, and random motion, relative velocity, and velocity-time and acceleration-time graphs.
+          </p>
+        </div>
+        <a href="motion.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 05: Equations of Uniformly Accelerated Motion -->
+      <article class="section-card" data-title="equations of uniformly accelerated motion" data-href="equations.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧮</div>
+            <div>
+              <div class="section-meta">Topic 05</div>
+              <h3 class="section-title">Equations of Uniformly Accelerated Motion</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Kinematic equations for constant acceleration along a straight line and vertical free-fall motion under gravity.
+          </p>
+        </div>
+        <a href="equations.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 06: Projectile Motion -->
+      <article class="section-card" data-title="projectile motion" data-href="projectile.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🎯</div>
+            <div>
+              <div class="section-meta">Topic 06</div>
+              <h3 class="section-title">Projectile Motion</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Two-dimensional parabolic trajectories, time of flight, maximum height, horizontal range, and range on inclined planes.
+          </p>
+        </div>
+        <a href="projectile.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 07: Impulse and Momentum -->
+      <article class="section-card" data-title="impulse and momentum" data-href="impulse.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">💥</div>
+            <div>
+              <div class="section-meta">Topic 07</div>
+              <h3 class="section-title">Impulse and Momentum</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Linear momentum, impulse-momentum theorem, conservation of linear momentum, and elastic versus inelastic collisions.
+          </p>
+        </div>
+        <a href="impulse.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 08: Forces and Force Field -->
+      <article class="section-card" data-title="forces and force field" data-href="forces.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧲</div>
+            <div>
+              <div class="section-meta">Topic 08</div>
+              <h3 class="section-title">Forces and Force Field</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Contact and non-contact forces, Newton's laws of motion, force fields, field lines, and action-reaction pairs.
+          </p>
+        </div>
+        <a href="forces.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 09: Circular Motion -->
+      <article class="section-card" data-title="circular motion" data-href="circular.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🎡</div>
+            <div>
+              <div class="section-meta">Topic 09</div>
+              <h3 class="section-title">Circular Motion</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Angular displacement, angular velocity, centripetal acceleration, centripetal force, banking of roads, and conical pendulums.
+          </p>
+        </div>
+        <a href="circular.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 10: Simple Harmonic Motion (SHM) -->
+      <article class="section-card" data-title="simple harmonic motion shm" data-href="simple.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">〰️</div>
+            <div>
+              <div class="section-meta">Topic 10</div>
+              <h3 class="section-title">Simple Harmonic Motion (SHM)</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Restoring force, amplitude, period, frequency, simple pendulums, mass-spring systems, and energy exchanges in SHM.
+          </p>
+        </div>
+        <a href="simple.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 11: Gravitational Field -->
+      <article class="section-card" data-title="gravitational field" data-href="gravitational.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🌍</div>
+            <div>
+              <div class="section-meta">Topic 11</div>
+              <h3 class="section-title">Gravitational Field</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Newton's law of universal gravitation, gravitational field intensity, potential, variation of g, and escape velocity.
+          </p>
+        </div>
+        <a href="gravitational.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 12: Equilibrium of Forces -->
+      <article class="section-card" data-title="equilibrium of forces" data-href="equilibrium.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚖️</div>
+            <div>
+              <div class="section-meta">Topic 12</div>
+              <h3 class="section-title">Equilibrium of Forces</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Translational and rotational equilibrium, moments of a force, principle of moments, couples, centre of gravity, and stability.
+          </p>
+        </div>
+        <a href="equilibrium.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 13: Frictional Force -->
+      <article class="section-card" data-title="frictional force" data-href="frictional.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🛑</div>
+            <div>
+              <div class="section-meta">Topic 13</div>
+              <h3 class="section-title">Frictional Force</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Static and kinetic friction, coefficient of friction, normal reaction, inclined planes, and advantages and disadvantages of friction.
+          </p>
+        </div>
+        <a href="frictional.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 14: Work, Energy and Power -->
+      <article class="section-card" data-title="work, energy and power" data-href="work.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚡</div>
+            <div>
+              <div class="section-meta">Topic 14</div>
+              <h3 class="section-title">Work, Energy and Power</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Mechanical work, kinetic and potential energy, conservation of mechanical energy, power, and energy transformation.
+          </p>
+        </div>
+        <a href="work.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 15: Machines -->
+      <article class="section-card" data-title="machines" data-href="machines.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🛠️</div>
+            <div>
+              <div class="section-meta">Topic 15</div>
+              <h3 class="section-title">Machines</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Levers, pulleys, inclined planes, wheel and axle, screw jack, mechanical advantage, velocity ratio, and efficiency.
+          </p>
+        </div>
+        <a href="machines.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 16: Elasticity -->
+      <article class="section-card" data-title="elasticity" data-href="elasticity.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🔩</div>
+            <div>
+              <div class="section-meta">Topic 16</div>
+              <h3 class="section-title">Elasticity</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Hooke's law, elastic limit, yield point, tensile stress and strain, Young's modulus, and strain energy stored in springs.
+          </p>
+        </div>
+        <a href="elasticity.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 17: Pressure -->
+      <article class="section-card" data-title="pressure" data-href="pressure.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🌡️</div>
+            <div>
+              <div class="section-meta">Topic 17</div>
+              <h3 class="section-title">Pressure</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Pressure in solids and liquids, hydrostatic pressure formula, Pascal's principle, hydraulic press, barometers, and manometers.
+          </p>
+        </div>
+        <a href="pressure.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 18: Fluid Mechanics -->
+      <article class="section-card" data-title="fluid mechanics" data-href="fluid.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">💧</div>
+            <div>
+              <div class="section-meta">Topic 18</div>
+              <h3 class="section-title">Fluid Mechanics</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Upthrust, Archimedes' principle, principle of floatation, density and relative density, viscosity, and fluid flow.
+          </p>
+        </div>
+        <a href="fluid.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    <span class="brand-cursive">PrepMode</span> &bull; Your WAEC &amp; JAMB Success Partner
+  </footer>
+
+  <script>
+    function filterSections() {
+      const query = document.getElementById("sectionSearch").value.toLowerCase();
+      const cards = document.querySelectorAll(".section-card");
+
+      cards.forEach((card) => {
+        const title = card.getAttribute("data-title");
+        const text = card.textContent.toLowerCase();
+        card.style.display = title.includes(query) || text.includes(query) ? "fl
