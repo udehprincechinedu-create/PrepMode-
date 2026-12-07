@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electricity and Magnetism - PrepMode</title>
+  <style>
+    :root {
+      --primary-blue: #0056d2;
+      --primary-hover: #0041a3;
+      --navy-dark: #0b192c;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    .brand-cursive {
+      font-family: "Brush Script MT", "Lucida Handwriting", "Segoe Script", cursive;
+      font-style: italic;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-decoration: none;
+      letter-spacing: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-light);
+      transition: background 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Hero Banner */
+    .subject-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, #132c4e 100%);
+      color: #ffffff;
+      padding: 2.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .subject-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .subject-hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .subject-hero p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* Quick Section Search */
+    .search-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header-row h2 {
+      font-size: 1.25rem;
+      color: var(--navy-dark);
+    }
+
+    .section-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Sections Grid */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 680px) {
+      .sections-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Individual Section Card */
+    .section-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: #bfdbfe;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-icon {
+      font-size: 1.65rem;
+      background-color: var(--badge-bg);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-top: 0.15rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--primary-blue);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    .section-card:hover .section-open-link {
+      color: var(--primary-hover);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="brand brand-cursive">PrepMode</a>
+    <a href="physics.html" class="back-btn">← Back to Physics</a>
+  </header>
+
+  <!-- Subject Hero -->
+  <section class="subject-hero">
+    <span class="subject-badge">Physics &bull; WAEC &amp; JAMB Syllabus</span>
+    <h1>⚡ Electricity and Magnetism</h1>
+    <p>Explore electrostatics, capacitors, cells, DC circuits, electrical power, magnetic fields, electromagnetic induction, AC circuits, and conduction in fluids.</p>
+    <div class="search-wrapper">
+      <input
+        type="text"
+        id="sectionSearch"
+        class="search-input"
+        placeholder="Filter topics (e.g., Electrostatics, Capacitors, Current, Induction, AC)..."
+        onkeyup="filterSections()"
+      />
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+    <div class="section-header-row">
+      <h2>Electricity and Magnetism Topics</h2>
+      <span class="section-count">10 Core Topics</span>
+    </div>
+
+    <div class="sections-grid" id="sectionsGrid">
+
+      <!-- Topic 01: Electrostatics -->
+      <article class="section-card" data-title="electrostatics" data-href="electrostatics.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚡</div>
+            <div>
+              <div class="section-meta">Topic 01</div>
+              <h3 class="section-title">Electrostatics</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Electric charges, charging methods, Coulomb's law, electric field intensity, electric potential, gold-leaf electroscope, and lightning conductors.
+          </p>
+        </div>
+        <a href="electrostatics.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 02: Capacitors -->
+      <article class="section-card" data-title="capacitors" data-href="capacitors.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🔋</div>
+            <div>
+              <div class="section-meta">Topic 02</div>
+              <h3 class="section-title">Capacitors</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Capacitance, parallel-plate capacitors, dielectric materials, series and parallel combinations, and energy stored in a charged capacitor.
+          </p>
+        </div>
+        <a href="capacitors.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 03: Electric Cells -->
+      <article class="section-card" data-title="electric cells" data-href="electric-cells.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🪫</div>
+            <div>
+              <div class="section-meta">Topic 03</div>
+              <h3 class="section-title">Electric Cells</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Primary and secondary cells, electromotive force (e.m.f.), terminal potential difference, internal resistance, cell defects, and charging batteries.
+          </p>
+        </div>
+        <a href="electric-cells.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 04: Current Electricity -->
+      <article class="section-card" data-title="current electricity" data-href="current.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🔌</div>
+            <div>
+              <div class="section-meta">Topic 04</div>
+              <h3 class="section-title">Current Electricity</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Electric current, Ohm's law, series and parallel resistors, resistivity, potentiometer, Wheatstone bridge, and ammeter/voltmeter shunts and multipliers.
+          </p>
+        </div>
+        <a href="current.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 05: Electrical Energy and Power -->
+      <article class="section-card" data-title="electrical energy and power" data-href="electrical-energy.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">💡</div>
+            <div>
+              <div class="section-meta">Topic 05</div>
+              <h3 class="section-title">Electrical Energy and Power</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Joule heating, electric power formulas, kilowatt-hour billing, domestic wiring, fuses, circuit breakers, and electrical safety.
+          </p>
+        </div>
+        <a href="electrical-energy.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 06: Magnets and Magnetic Fields -->
+      <article class="section-card" data-title="magnets and magnetic fields" data-href="magnets.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧲</div>
+            <div>
+              <div class="section-meta">Topic 06</div>
+              <h3 class="section-title">Magnets and Magnetic Fields</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Magnetic poles, magnetic field lines, neutral points, Earth's magnetic field, angle of dip and declination, magnetization, and demagnetization.
+          </p>
+        </div>
+        <a href="magnets.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 07: Force on a Current-Carrying Conductor in a Magnetic Field -->
+      <article class="section-card" data-title="force on a current-carrying conductor in a magnetic field" data-href="magnetic-force.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧭</div>
+            <div>
+              <div class="section-meta">Topic 07</div>
+              <h3 class="section-title">Force on a Current-Carrying Conductor in a Magnetic Field</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Fleming's left-hand rule, magnetic flux density, force between parallel conductors, moving-coil galvanometer, and DC electric motors.
+          </p>
+        </div>
+        <a href="magnetic-force.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 08: Electromagnetic Induction, Inductance and Eddy Currents -->
+      <article class="section-card" data-title="electromagnetic induction, inductance and eddy currents" data-href="electromagnetic-induction.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🌀</div>
+            <div>
+              <div class="section-meta">Topic 08</div>
+              <h3 class="section-title">Electromagnetic Induction, Inductance and Eddy Currents</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Faraday's and Lenz's laws, Fleming's right-hand rule, generators, transformers, self and mutual inductance, and eddy current damping and heating.
+          </p>
+        </div>
+        <a href="electromagnetic-induction.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 09: Simple AC Circuits -->
+      <article class="section-card" data-title="simple ac circuits" data-href="ac-circuits">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">〰️</div>
+            <div>
+              <div class="section-meta">Topic 09</div>
+              <h3 class="section-title">Simple AC Circuits</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Peak and root-mean-square (r.m.s.) values, inductive and capacitive reactance, impedance, phase angle, resonance, and AC power factor.
+          </p>
+        </div>
+        <a href="ac-circuits" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 10: Conduction of Electricity Through Liquids and Gases -->
+      <article class="section-card" data-title="conduction of electricity through liquids and gases" data-href="conduction-of-electricity.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧪</div>
+            <div>
+              <div class="section-meta">Topic 10</div>
+              <h3 class="section-title">Conduction of Electricity Through Liquids and Gases</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Electrolytes and ions, Faraday's laws of electrolysis, electrochemical equivalent, voltameters, and discharge through gases at low pressure.
+          </p>
+        </div>
+        <a href="conduction-of-electricity.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    <span class="brand-cursive">PrepMode</span> &bull; Your WAEC &amp; JAMB Success Partner
+  </footer>
+
+  <script>
+    function filterSections() {
+      const query = document.getElementById("sectionSearch").value.toLowerCase();
+      const cards = document.querySelectorAll(".section-card");
+
+      cards.forEach((card) => {
+        const title = card.getAttribute("data-title");
+        const text = card.textContent.toLowerCase();
+        card.style.display = title.includes(query) || text.includes(query) ? "flex" : "none";
+      });
+    }
+
+    document.querySelectorAll(".section-card[data-href]").forEach((card) => {
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        const target = card.getAttribute("data-href");
+        if (target) {
+          window.location.href = target;
+        }
+      });
+    });
+  </script>
+</body>
+  </html>
+  
