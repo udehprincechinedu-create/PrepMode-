@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organic Chemistry - PrepMode</title>
+  <style>
+    :root {
+      --primary-blue: #0056d2;
+      --primary-hover: #0041a3;
+      --navy-dark: #0b192c;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    .brand-cursive {
+      font-family: "Brush Script MT", "Lucida Handwriting", "Segoe Script", cursive;
+      font-style: italic;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-decoration: none;
+      letter-spacing: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-light);
+      transition: background 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Hero Banner */
+    .subject-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, #132c4e 100%);
+      color: #ffffff;
+      padding: 2.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .subject-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .subject-hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .subject-hero p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* Quick Section Search */
+    .search-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header-row h2 {
+      font-size: 1.25rem;
+      color: var(--navy-dark);
+    }
+
+    .section-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Sections Grid */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 680px) {
+      .sections-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Individual Section Card */
+    .section-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: #bfdbfe;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-icon {
+      font-size: 1.65rem;
+      background-color: var(--badge-bg);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-top: 0.15rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--primary-blue);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    .section-card:hover .section-open-link {
+      color: var(--primary-hover);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="brand brand-cursive">PrepMode</a>
+    <a href="chemistry.html" class="back-btn">← Back to Chemistry</a>
+  </header>
+
+  <!-- Subject Hero -->
+  <section class="subject-hero">
+    <span class="subject-badge">Chemistry &bull; WAEC &amp; JAMB Syllabus</span>
+    <h1>🧬 Organic Chemistry</h1>
+    <p>Explore functional groups, hydrocarbons, aromatics, alcohols, carbonyls, carboxylic acids, esters, amines, biomolecules, and polymers.</p>
+    <div class="search-wrapper">
+      <input
+        type="text"
+        id="sectionSearch"
+        class="search-input"
+        placeholder="Filter topics (e.g., Hydrocarbons, Benzene, Alkanols, Esters, Polymers)..."
+        onkeyup="filterSections()"
+      />
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+    <div class="section-header-row">
+      <h2>Organic Chemistry Topics</h2>
+      <span class="section-count">12 Core Topics</span>
+    </div>
+
+    <div class="sections-grid" id="sectionsGrid">
+
+      <!-- Topic 01: Introduction to organic chemistry -->
+      <article class="section-card" data-title="introduction to organic chemistry" data-href="organic-chemistry.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧪</div>
+            <div>
+              <div class="section-meta">Topic 01</div>
+              <h3 class="section-title">Introduction to organic chemistry</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Catenation of carbon, homologous series, functional groups, IUPAC nomenclature, structural and stereoisomerism, and qualitative analysis.
+          </p>
+        </div>
+        <a href="organic-chemistry.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 02: Hydrocarbons -->
+      <article class="section-card" data-title="hydrocarbons" data-href="hydrocarbons.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🔥</div>
+            <div>
+              <div class="section-meta">Topic 02</div>
+              <h3 class="section-title">Hydrocarbons</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Alkanes, alkenes, and alkynes, preparation, substitution and addition reactions, tests for unsaturation, and crude oil and cracking.
+          </p>
+        </div>
+        <a href="hydrocarbons.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 03: Benzene and aromatic compounds -->
+      <article class="section-card" data-title="benzene and aromatic compounds" data-href="benzene.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⬡</div>
+            <div>
+              <div class="section-meta">Topic 03</div>
+              <h3 class="section-title">Benzene and aromatic compounds</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Kekule and resonance structure of benzene, delocalized pi electrons, electrophilic substitution, nitration, halogenation, and methylbenzene.
+          </p>
+        </div>
+        <a href="benzene.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 04: Alcohols (Alkanols) -->
+      <article class="section-card" data-title="alcohols alkanols" data-href="alkanols.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🍷</div>
+            <div>
+              <div class="section-meta">Topic 04</div>
+              <h3 class="section-title">Alcohols (Alkanols)</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Primary, secondary, and tertiary alkanols, fermentation and hydration, oxidation, dehydration, esterification, and Lucas and iodoform tests.
+          </p>
+        </div>
+        <a href="alkanols.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 05: Aldehydes (Alkanals) and Ketones (Alkanones) -->
+      <article class="section-card" data-title="aldehydes alkanals and ketones alkanones" data-href="aldehydes.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚗️</div>
+            <div>
+              <div class="section-meta">Topic 05</div>
+              <h3 class="section-title">Aldehydes (Alkanals) and Ketones (Alkanones)</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Carbonyl group structure, preparation by alcohol oxidation, nucleophilic addition, reduction, and Tollens' and Fehling's tests for alkanals.
+          </p>
+        </div>
+        <a href="aldehydes.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 06: Carboxylic acids (Alkanoic acids) -->
+      <article class="section-card" data-title="carboxylic acids alkanoic acids" data-href="carboxylic.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🍋</div>
+            <div>
+              <div class="section-meta">Topic 06</div>
+              <h3 class="section-title">Carboxylic acids (Alkanoic acids)</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Carboxyl functional group, hydrogen bonding and acidity, reactions with metals, bases, and carbonates, ester formation, and reduction to alkanols.
+          </p>
+        </div>
+        <a href="carboxylic.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 07: Esters(Alkyl Alkanoates) -->
+      <article class="section-card" data-title="esters alkyl alkanoates" data-href="esters.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🌸</div>
+            <div>
+              <div class="section-meta">Topic 07</div>
+              <h3 class="section-title">Esters(Alkyl Alkanoates)</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Fischer esterification, fruity fragrances and flavourings, acid and alkaline hydrolysis (saponification), and uses in solvents and plastics.
+          </p>
+        </div>
+        <a href="esters.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 08: Amines -->
+      <article class="section-card" data-title="amines" data-href="amines.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🧬</div>
+            <div>
+              <div class="section-meta">Topic 08</div>
+              <h3 class="section-title">Amines</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Primary, secondary, and tertiary amines, basicity and lone-pair donation, salt formation with acids, and dyes, drugs, and polymers.
+          </p>
+        </div>
+        <a href="amines.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 09: Carbohydrates -->
+      <article class="section-card" data-title="carbohydrates" data-href="carbohydrates.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🌾</div>
+            <div>
+              <div class="section-meta">Topic 09</div>
+              <h3 class="section-title">Carbohydrates</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Monosaccharides (glucose, fructose), disaccharides (maltose, sucrose, lactose), polysaccharides (starch, cellulose, glycogen), hydrolysis, and tests.
+          </p>
+        </div>
+        <a href="carbohydrates.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 10: Proteins -->
+      <article class="section-card" data-title="proteins" data-href="proteins.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🥩</div>
+            <div>
+              <div class="section-meta">Topic 10</div>
+              <h3 class="section-title">Proteins</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Amino acids, zwitterions, peptide bonds, primary and secondary structures, hydrolysis, denaturation, enzymes, and Biuret and ninhydrin tests.
+          </p>
+        </div>
+        <a href="proteins.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 11: Lipids(Fat and Oil) -->
+      <article class="section-card" data-title="lipids fat and oil" data-href="lipids.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🫒</div>
+            <div>
+              <div class="section-meta">Topic 11</div>
+              <h3 class="section-title">Lipids(Fat and Oil)</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Triglycerides of glycerol and fatty acids, saturated fats versus unsaturated oils, hydrogenation (margarine), rancidity, and soap manufacture.
+          </p>
+        </div>
+        <a href="lipids.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 12: Polymers -->
+      <article class="section-card" data-title="polymers" data-href="polymers.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🔗</div>
+            <div>
+              <div class="section-meta">Topic 12</div>
+              <h3 class="section-title">Polymers</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Natural and synthetic polymers, addition and condensation polymerization, polythene, PVC, nylon, terylene, vulcanization, and environmental impact.
+          </p>
+        </div>
+        <a href="polymers.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    <span class="brand-cursive">PrepMode</span> &bull; Your WAEC &amp; JAMB Success Partner
+  </footer>
+
+  <script>
+    function filterSections() {
+      const query = document.getElementById("sectionSearch").value.toLowerCase();
+      const cards = document.querySelectorAll(".section-card");
+
+      cards.forEach((card) => {
+        const title = card.getAttribute("data-title");
+        const text = card.textContent.toLowerCase();
+        card.style.display = title.includes(query) || text.includes(query) ? "flex" : "none";
+      });
+    }
+
+    document.querySelectorAll(".section-card[data-href]").forEach((card) => {
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        const target = card.getAttribute("data-href");
+        if (target) {
+          window.location.href = target;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
