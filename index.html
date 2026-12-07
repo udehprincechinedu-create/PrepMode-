@@ -422,16 +422,6 @@
           setTab("login");
         });
 
-        // Subject card navigation to dedicated subject pages
-        document.querySelectorAll(".subject-card[data-href]").forEach((card) => {
-          card.addEventListener("click", () => {
-            const targetUrl = card.getAttribute("data-href");
-            if (targetUrl) {
-              window.location.href = targetUrl;
-            }
-          });
-        });
-
         loginForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           hideAuthBanner();
@@ -484,7 +474,7 @@
           signupBtn.disabled = true;
           signupBtn.textContent = "Creating account...";
 
-                    try {
+          try {
             const cred = await auth.createUserWithEmailAndPassword(email, password);
             const uid = cred.user.uid;
 
@@ -507,9 +497,6 @@
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
           } catch (err) {
-            showAuthBanner(err.message || "Account creation failed.", true);
-          }
-
             showAuthBanner(err.message || "Account creation failed.", true);
           } finally {
             signupBtn.disabled = false;
@@ -560,21 +547,61 @@
           authSection.style.display = "none";
           appDashboard.style.display = "block";
 
-          let displayLabel = user.displayName || user.email;
-
+          let profile = null;
           try {
-            const snap = await db.collection("students").doc(user.uid).get();
+            const snap = await db.collection("users").doc(user.uid).get();
             if (snap.exists) {
-              const d = snap.data() || {};
-              if (d.firstName) {
-                displayLabel = `${d.firstName} (${user.email})`;
-              }
+              profile = snap.data() || {};
             }
-          } catch (_) {
-            // Keep default profile label if Firestore read isn't available yet
-          }
+          } catch (_) {}
+
+          const displayLabel = profile?.firstName
+            ? `${profile.firstName} (${user.email})`
+            : user.displayName || user.email;
 
           studentGreeting.textContent = `Welcome, ${displayLabel}`;
+
+          const isAdmin = profile?.role === "admin";
+          const isActive = isAdmin || profile?.accountStatus === "active";
+          const approved = Array.isArray(profile?.approvedFeatures)
+            ? profile.approvedFeatures
+            : [];
+
+          if (!isAdmin && profile?.accountStatus !== "active") {
+            showFeatureBanner(
+              "Your account is pending approval. Contact an admin to activate access to subjects.",
+              true
+            );
+          }
+
+          document.querySelectorAll(".subject-card[data-href]").forEach((card) => {
+            const subject = card.getAttribute("data-subject");
+            const label = card.getAttribute("data-label") || subject;
+            const targetUrl = card.getAttribute("data-href");
+            const featureKey = `subject:${subject}`;
+            const hasAccess = isActive && (isAdmin || approved.includes(featureKey));
+
+            card.style.opacity = hasAccess ? "1" : "0.6";
+            card.onclick = () => {
+              if (!isActive) {
+                showFeatureBanner(
+                  `Your account status is "${profile?.accountStatus || "pending"}". An admin must activate your account first.`,
+                  true
+                );
+                return;
+              }
+              if (!hasAccess) {
+                showFeatureBanner(
+                  `${label} is locked for your account. Request access for "${featureKey}" or ask an admin to approve it.`,
+                  true
+                );
+                return;
+              }
+              if (targetUrl) {
+                window.location.href = targetUrl;
+              }
+            };
+          });
         });
       })();
     </script>
