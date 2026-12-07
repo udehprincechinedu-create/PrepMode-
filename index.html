@@ -484,7 +484,7 @@
           signupBtn.disabled = true;
           signupBtn.textContent = "Creating account...";
 
-          try {
+                    try {
             const cred = await auth.createUserWithEmailAndPassword(email, password);
             const uid = cred.user.uid;
 
@@ -492,22 +492,24 @@
               await cred.user.updateProfile({ displayName: fullName });
             } catch (_) {}
 
-            try {
-              await db.collection("students").doc(uid).set({
-                uid,
-                firstName,
-                middleName,
-                lastName,
-                fullName,
-                dob,
-                stateOfOrigin,
-                email,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-              });
-            } catch (dbErr) {
-              console.warn("Firestore profile write warning:", dbErr);
-            }
+            await db.collection("users").doc(uid).set({
+              email,
+              fullName,
+              firstName,
+              middleName,
+              lastName,
+              dob,
+              stateOfOrigin,
+              role: "student",
+              accountStatus: "pending",
+              approvedFeatures: [],
+              requestedFeatures: [],
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
           } catch (err) {
+            showAuthBanner(err.message || "Account creation failed.", true);
+          }
+
             showAuthBanner(err.message || "Account creation failed.", true);
           } finally {
             signupBtn.disabled = false;
