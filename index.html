@@ -238,6 +238,7 @@
     </section>
 
     <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
+    <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
     <div id="app-dashboard" style="display: none;">
       <div class="pm-topbar">
         <div>
@@ -247,7 +248,17 @@
             style="margin-left: 10px; font-size: 0.88rem; color: #93c5fd;"
           ></span>
         </div>
-        <button type="button" id="logout-btn" class="pm-logout-btn">Sign Out</button>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <a
+            id="admin-link"
+            href="admin.html"
+            class="pm-logout-btn"
+            style="display: none; text-decoration: none;"
+          >
+            Admin Control Center
+          </a>
+          <button type="button" id="logout-btn" class="pm-logout-btn">Sign Out</button>
+        </div>
       </div>
 
       <header class="navbar">
