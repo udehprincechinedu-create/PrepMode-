@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Principles of Chemistry - PrepMode</title>
+  <style>
+    :root {
+      --primary-blue: #0056d2;
+      --primary-hover: #0041a3;
+      --navy-dark: #0b192c;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    .brand-cursive {
+      font-family: "Brush Script MT", "Lucida Handwriting", "Segoe Script", cursive;
+      font-style: italic;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-decoration: none;
+      letter-spacing: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-light);
+      transition: background 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Hero Banner */
+    .subject-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, #132c4e 100%);
+      color: #ffffff;
+      padding: 2.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .subject-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .subject-hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .subject-hero p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* Quick Section Search */
+    .search-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header-row h2 {
+      font-size: 1.25rem;
+      color: var(--navy-dark);
+    }
+
+    .section-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Sections Grid */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 680px) {
+      .sections-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Individual Section Card */
+    .section-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: #bfdbfe;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-icon {
+      font-size: 1.65rem;
+      background-color: var(--badge-bg);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-top: 0.15rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: var(--primary-blue);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    .section-card:hover .section-open-link {
+      color: var(--primary-hover);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="brand brand-cursive">PrepMode</a>
+    <a href="chemistry.html" class="back-btn">← Back to Chemistry</a>
+  </header>
+
+  <!-- Subject Hero -->
+  <section class="subject-hero">
+    <span class="subject-badge">Chemistry &bull; WAEC &amp; JAMB Syllabus</span>
+    <h1>🧪 Principles of Chemistry</h1>
+    <p>Explore purification of mixtures, chemical laws and stoichiometry, kinetic theory and gas laws, periodicity, bonding, and nuclear reactions.</p>
+    <div class="search-wrapper">
+      <input
+        type="text"
+        id="sectionSearch"
+        class="search-input"
+        placeholder="Filter topics (e.g., Separation, Gas Laws, Periodic Table, Bonding)..."
+        onkeyup="filterSections()"
+      />
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+    <div class="section-header-row">
+      <h2>Principles of Chemistry Topics</h2>
+      <span class="section-count">6 Core Topics</span>
+    </div>
+
+    <div class="sections-grid" id="sectionsGrid">
+
+      <!-- Topic 01: Separation of Mixtures and Purification of Chemical Substances -->
+      <article class="section-card" data-title="separation of mixtures and purification of chemical substances" data-href="separation-of-mixtures.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚗️</div>
+            <div>
+              <div class="section-meta">Topic 01</div>
+              <h3 class="section-title">Separation of Mixtures and Purification of Chemical Substances</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Pure substances versus mixtures, filtration, distillation, chromatography, crystallization, sublimation, decantation, and purity criteria.
+          </p>
+        </div>
+        <a href="separation-of-mixtures.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 02: Chemical Combination -->
+      <article class="section-card" data-title="chemical combination" data-href="chemical-combination.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">⚖️</div>
+            <div>
+              <div class="section-meta">Topic 02</div>
+              <h3 class="section-title">Chemical Combination</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Laws of conservation of mass, definite and multiple proportions, mole concept, empirical and molecular formulas, and stoichiometric calculations.
+          </p>
+        </div>
+        <a href="chemical-combination.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 03: Kinetic Theory of Matter and Gas Laws -->
+      <article class="section-card" data-title="kinetic theory of matter and gas laws" data-href="gas-laws.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🎈</div>
+            <div>
+              <div class="section-meta">Topic 03</div>
+              <h3 class="section-title">Kinetic Theory of Matter and Gas Laws</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Kinetic postulates, Boyle's, Charles's, and Gay-Lussac's laws, ideal gas equation, Graham's law of diffusion, and molar volume of gases.
+          </p>
+        </div>
+        <a href="gas-laws.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 04: Periodic table -->
+      <article class="section-card" data-title="periodic table" data-href="periodic-table.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">📊</div>
+            <div>
+              <div class="section-meta">Topic 04</div>
+              <h3 class="section-title">Periodic table</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Periodic law, groups and periods, s-, p-, d-, and f-block elements, and periodic trends in atomic radius, ionization energy, and electronegativity.
+          </p>
+        </div>
+        <a href="periodic-table.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 05: Chemical bonding -->
+      <article class="section-card" data-title="chemical bonding" data-href="chemical-bonding.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">🔗</div>
+            <div>
+              <div class="section-meta">Topic 05</div>
+              <h3 class="section-title">Chemical bonding</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Ionic (electrovalent), covalent, dative, metallic, and hydrogen bonding, van der Waals forces, molecular shapes, and intermolecular properties.
+          </p>
+        </div>
+        <a href="chemical-bonding.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+      <!-- Topic 06: Nuclear Chemistry -->
+      <article class="section-card" data-title="nuclear chemistry" data-href="nuclear-chemistry.html">
+        <div>
+          <div class="card-top">
+            <div class="section-icon">☢️</div>
+            <div>
+              <div class="section-meta">Topic 06</div>
+              <h3 class="section-title">Nuclear Chemistry</h3>
+            </div>
+          </div>
+          <p class="section-desc">
+            Radioactive decay modes, half-life calculations, nuclear fission and fusion, artificial transmutation, and uses and hazards of radioisotopes.
+          </p>
+        </div>
+        <a href="nuclear-chemistry.html" class="section-open-link">Open Topic <span>→</span></a>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    <span class="brand-cursive">PrepMode</span> &bull; Your WAEC &amp; JAMB Success Partner
+  </footer>
+
+  <script>
+    function filterSections() {
+      const query = document.getElementById("sectionSearch").value.toLowerCase();
+      const cards = document.querySelectorAll(".section-card");
+
+      cards.forEach((card) => {
+        const title = card.getAttribute("data-title");
+        const text = card.textContent.toLowerCase();
+        card.style.display = title.includes(query) || text.includes(query) ? "flex" : "none";
+      });
+    }
+
+    document.querySelectorAll(".section-card[data-href]").forEach((card) => {
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        const target = card.getAttribute("data-href");
+        if (target) {
+          window.location.href = target;
+        }
+      });
+    });
+  </script>
+</body>
+        </html>
+        
