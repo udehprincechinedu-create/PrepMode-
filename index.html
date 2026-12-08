@@ -590,7 +590,7 @@
             const label = card.getAttribute("data-label") || subject;
             const targetUrl = card.getAttribute("data-href");
             const featureKey = `subject:${subject}`;
-            const hasAccess = isActive && (isAdmin || approved.includes(featureKey));
+            const hasAccess = isActive && (isAdmin || approved.includes(featureKey);
 
             card.style.opacity = hasAccess ? "1" : "0.6";
             card.onclick = () => {
