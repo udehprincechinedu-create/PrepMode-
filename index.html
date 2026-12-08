@@ -431,6 +431,21 @@
           featureNotice.textContent = "";
         }
 
+        function clearFirebaseStorage() {
+          try {
+            Object.keys(localStorage).forEach((key) => {
+              if (key.startsWith("firebase:")) {
+                localStorage.removeItem(key);
+              }
+            });
+            Object.keys(sessionStorage).forEach((key) => {
+              if (key.startsWith("firebase:")) {
+                sessionStorage.removeItem(key);
+              }
+            });
+          } catch (_) {}
+        }
+
         function showSignedOutUI() {
           if (adminLink) adminLink.style.display = "none";
           if (studentGreeting) studentGreeting.textContent = "";
@@ -560,14 +575,33 @@
           resetBtn.textContent = "Sending link...";
 
           try {
-            await auth.signOut();
-            showSignedOutUI();
+            await auth.sendPasswordResetEmail(email);
+            showAuthBanner("Password reset link sent. Check your email inbox or spam folder.");
           } catch (err) {
-            showFeatureBanner(err.message || "Sign out failed.", true);
+            showAuthBanner(err.message || "Could not send reset link.", true);
           } finally {
-            logoutBtn.disabled = false;
-            logoutBtn.textContent = "Sign Out";
+            resetBtn.disabled = false;
+            resetBtn.textContent = "Send Reset Link";
           }
+        });
+
+        logoutBtn.addEventListener("click", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          logoutBtn.disabled = true;
+          logoutBtn.textContent = "Signing out...";
+
+          try {
+            await auth.signOut();
+          } catch (err) {
+            console.warn("Firebase signOut warning:", err);
+          }
+
+          clearFirebaseStorage();
+          showSignedOutUI();
+          logoutBtn.disabled = false;
+          logoutBtn.textContent = "Sign Out";
         });
 
         auth.onAuthStateChanged(async (user) => {
