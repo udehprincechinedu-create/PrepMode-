@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — SSCE &amp; UTME Chemistry | Chapter 1: Elements, Compounds, Mixtures &amp; Separation Techniques</title>
+
+  <!-- Google Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040f21',
+              900: '#071a35',
+              800: '#0c274d',
+              700: '#13386b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #0284c7;
+      --pm-accent-dark: #0369a1;
+      --pm-accent-soft: #e0f2fe;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 3.2vw, 2.75rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      line-height: 1.25;
+    }
+
+    h3 {
+      font-size: clamp(1.02rem, 1.5vw, 1.25rem);
+      line-height: 1.3;
+    }
+
+    svg {
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    canvas {
+      max-width: 100%;
+      width: 100%;
+      display: block;
+    }
+
+    /* Mandatory Cursive Branding Class */
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(7, 26, 53, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid var(--pm-accent);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .exam-tip {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 0.15rem;
+      font-size: 0.88em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.2rem 0.08rem 0.2rem;
+    }
+    .frac > span:last-child {
+      padding: 0.08rem 0.2rem 0 0.2rem;
+    }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+    }
+    .table-wrap th {
+      background-color: #071a35;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.85rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAINTENANCE MODE OVERLAY -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-50 bg-[#071a35] text-white flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-navy-800 border border-sky-700/60 rounded-2xl p-6 sm:p-8 text-center shadow-2xl space-y-4">
+      <div class="brand-cursive text-4xl text-sky-300" data-platform-brand>PrepMode</div>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold uppercase tracking-wider">Scheduled Platform Maintenance</span>
+      <h2 class="text-xl sm:text-2xl font-extrabold">System Under Maintenance</h2>
+      <p id="maintenance-message" class="text-sm text-slate-200 leading-relaxed">
+        The <span class="brand-cursive text-xl text-sky-300" data-platform-brand>PrepMode</span> learning and examination platform is currently undergoing scheduled maintenance by the administrator. Please check back shortly.
+      </p>
+      <div class="pt-2 flex flex-wrap justify-center gap-3">
+        <button id="maintenance-signout-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#071a35] text-white shadow-lg border-b border-sky-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-sky-900/50 hover:bg-sky-800 text-sky-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="brand-cursive text-2xl sm:text-3xl text-sky-300 leading-none block" data-platform-brand>PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">SSCE &amp; UTME Chemistry</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#lecture-notes" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes (1A&ndash;1G)</a>
+        <a href="#topic-1a" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">2D Virtual Labs</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">Chapter 1 Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="user-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Verifying...</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Topic Pills -->
+    <div class="lg:hidden bg-[#0a2244] border-t border-sky-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="#topic-1a" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1A Elements/Mixtures</a>
+      <a href="#topic-1b" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1B Changes</a>
+      <a href="#topic-1c" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1C Purity</a>
+      <a href="#topic-1d" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1D MP/BP/Density</a>
+      <a href="#topic-1e" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1E Distillation/Sublimation</a>
+      <a href="#topic-1f" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1F Crystallisation/Chromatography</a>
+      <a href="#topic-1g" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1G Magnet/Filtration/Centrifuge</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">Exam</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden backdrop-blur-xs"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#071a35] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-sky-900 flex items-center justify-between">
+      <div>
+        <span class="brand-cursive text-2xl text-sky-300" data-platform-brand>PrepMode</span>
+        <p class="text-xs text-slate-300">Chemistry Chapter 1 Index</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="#topic-1a" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1A. Elements, Compounds &amp; Mixtures</a>
+      <a href="#topic-1b" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1B. Chemical &amp; Physical Changes</a>
+      <a href="#topic-1c" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1C. Pure &amp; Impure Substances</a>
+      <a href="#topic-1d" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1D. Boiling, Melting, Freezing &amp; Density</a>
+      <a href="#topic-1e" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1E. Evaporation, Distillation &amp; Sublimation</a>
+      <a href="#topic-1f" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1F. Crystallisation &amp; Chromatography</a>
+      <a href="#topic-1g" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1G. Magnetisation, Decantation, Filtration &amp; Centrifugation</a>
+      <div class="pt-3 mt-3 border-t border-sky-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">Chapter 1 Assessment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ADMIN ANNOUNCEMENT BANNER -->
+  <div id="admin-announcement-bar" class="hidden bg-sky-900 text-sky-100 border-b border-sky-700 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded bg-sky-400 text-navy-950 font-extrabold text-[11px] uppercase shrink-0">Announcement</span>
+      <span id="admin-announcement-text" class="font-medium"></span>
+    </div>
+  </div>
+
+  <!-- TARGETED NOTIFICATIONS PANEL -->
+  <div id="notifications-bar" class="hidden bg-indigo-50 border-b border-indigo-200 px-4 py-2.5 text-xs sm:text-sm text-indigo-950">
+    <div id="notifications-list" class="max-w-7xl mx-auto space-y-1"></div>
+  </div>
+
+  <!-- ACCESS & ACCOUNT STATUS NOTICE -->
+  <div id="access-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[11px] shrink-0">Access Notice</span>
+        <span id="access-banner-text">Checking student profile...</span>
+      </div>
+      <a href="index.html" class="text-sky-700 font-bold underline shrink-0">Sign In at Portal &rarr;</a>
+    </div>
+  </div>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#071a35] via-[#0d2b57] to-[#0369a1] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-sky-900">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-semibold mb-4">
+        <span>WAEC SSCE &amp; JAMB UTME Chemistry Syllabus</span>
+        <span>&bull;</span>
+        <span id="hero-subject-status">Chapter 1: Nature of Matter &amp; Separation Techniques</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="brand-cursive text-3xl sm:text-5xl lg:text-6xl text-sky-300 mr-1" data-platform-brand>PrepMode</span>
+        SSCE &amp; UTME Chemistry &mdash; Chapter 1: Elements, Compounds, Mixtures &amp; Separation Techniques
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete classroom lecture notes (Topics 1A&ndash;1G covering all 12 separation techniques), labelled laboratory apparatus diagrams, five interactive 2D simulators, and a proctored dual-section mastery assessment (50 MCQs + 50 Fill-in-the-Gaps) with instant corrections.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="#topic-1a" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Read Lecture Notes (1A&ndash;1G)
+        </a>
+        <a href="#topic-1e" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+          Separation Techniques &amp; Labs
+        </a>
+        <a href="#assessment-hub" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Chapter 1 Assessment
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">12 Techniques</div>
+          <div class="text-slate-200">Complete Lab Procedures</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">5 Interactive Labs</div>
+          <div class="text-slate-200">Particles, Curves, R<sub>f</sub> &amp; More</div>
+        </div>
+        <div id="hero-q-box" class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div id="hero-q-count" class="text-sky-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div id="hero-q-sub" class="text-slate-200">50 MCQs + 50 Fill-in-the-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div id="hero-duration" class="text-sky-300 font-extrabold text-base sm:text-lg">60 Minutes</div>
+          <div class="text-slate-200">30m MCQ + 30m Fill-in-Gaps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="lecture-notes" class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Chemistry Chapter 1</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Matter &amp; Separation</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1A. Elements, Compounds &amp; Mixtures</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1B. Chemical &amp; Physical Changes</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1C. Pure &amp; Impure Substances</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1D. Boiling, Melting, Freezing &amp; Density</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1E. Evaporation, Distillation &amp; Sublimation</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1F. Crystallisation &amp; Chromatography</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1G. Magnet, Decantation, Filtration &amp; Centrifuge</a>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1A. Elements, Compounds &amp; Mixtures</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1B. Chemical &amp; Physical Changes</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1C. Pure &amp; Impure Substances</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1D. Boiling, Melting, Freezing &amp; Density</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1E. Evaporation, Distillation &amp; Sublimation</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1F. Crystallisation &amp; Chromatography</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1G. Magnet, Decantation, Filtration &amp; Centrifuge</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-center text-xs font-bold shadow transition">
+            Go to Assessment Hub &rarr;
+          </a>
+        </div>
+      </aside>
+
+      <!-- LECTURE NOTES & ASSESSMENT COLUMN -->
+      <div id="notes-container" class="flex-1 min-w-0 space-y-8">
+
+        <!-- ADMIN-PUBLISHED EXTRA CHAPTERS & NOTES CONTAINER -->
+        <div id="admin-published-content" class="hidden space-y-6"></div>
+
+        <!-- TOPIC 1A: ELEMENTS, COMPOUNDS AND MIXTURES -->
+        <article id="topic-1a" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1A</span>
+            <span>Classification of Matter</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">A. Elements, Compounds and Mixtures</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Everything around us&mdash;from the air we breathe in Lagos, the crude oil pumped in the Niger Delta, to the table salt (<code>NaCl</code>) in our kitchen&mdash;is made of <strong>matter</strong> (anything that has mass and occupies space). Chemists classify matter into <strong>elements</strong>, <strong>compounds</strong>, and <strong>mixtures</strong>.
+            </p>
+
+            <h3 class="text-lg font-bold text-slate-900 pt-1">1. Elements</h3>
+            <p>
+              An <strong>element</strong> is a pure substance that cannot be split into simpler substances by any ordinary chemical reaction. Every atom in a given element has the <strong>same atomic number</strong> (number of protons). Elements are grouped into three classes:
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Metals:</strong> Lustrous, malleable, ductile, good conductors of heat and electricity (e.g., Iron <code>Fe</code>, Copper <code>Cu</code>, Aluminium <code>Al</code>, Gold <code>Au</code>, Sodium <code>Na</code>).</li>
+              <li><strong>Non-metals:</strong> Dull (when solid), brittle, poor conductors of heat and electricity except graphite (e.g., Oxygen <code>O<sub>2</sub></code>, Sulphur <code>S</code>, Chlorine <code>Cl<sub>2</sub></code>, Carbon <code>C</code>, Nitrogen <code>N<sub>2</sub></code>).</li>
+              <li><strong>Metalloids (Semi-metals):</strong> Show intermediate properties between metals and non-metals (e.g., Silicon <code>Si</code>, Boron <code>B</code>, Germanium <code>Ge</code>, Arsenic <code>As</code>).</li>
+            </ul>
+
+            <h3 class="text-lg font-bold text-slate-900 pt-1">2. Compounds</h3>
+            <p>
+              A <strong>compound</strong> is a pure substance formed when two or more different elements combine <strong>chemically</strong> in a <strong>fixed ratio by mass</strong>. The constituents lose their individual properties and form a brand-new substance with distinct chemical and physical properties.
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Water (<code>H<sub>2</sub>O</code>):</strong> Formed from flammable hydrogen gas and oxygen gas (which supports combustion), yet liquid water extinguishes fire! Fixed mass ratio <code>H : O = 2 : 16 = 1 : 8</code>.</li>
+              <li><strong>Sodium chloride (<code>NaCl</code>):</strong> Formed from reactive sodium metal and toxic green chlorine gas, yet yields harmless edible table salt.</li>
+              <li><strong>Iron(II) sulphide (<code>FeS</code>):</strong> Formed when iron filings and yellow sulphur powder are strongly heated together (<code>Fe + S &rarr; FeS</code>).</li>
+            </ul>
+
+            <h3 class="text-lg font-bold text-slate-900 pt-1">3. Mixtures</h3>
+            <p>
+              A <strong>mixture</strong> consists of two or more substances (elements and/or compounds) combined <strong>physically</strong> in <strong>any proportion</strong>. No chemical bond is formed, each constituent retains its original properties, and components can be separated by physical methods.
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Homogeneous Mixture (Single Phase):</strong> Uniform composition throughout; boundaries between components are invisible (e.g., clean air, salt dissolved in water, brass alloy of <code>Cu + Zn</code>, petroleum).</li>
+              <li><strong>Heterogeneous Mixture (Two or More Phases):</strong> Non-uniform composition; distinct parts are visible (e.g., garri and sand, oil and water, muddy river water, granite rock, smoke).</li>
+            </ul>
+
+            <div class="table-wrap my-4">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>Compound (e.g., Heated <code>FeS</code>)</th>
+                    <th>Mixture (e.g., Unheated <code>Fe + S</code>)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Composition</strong></td>
+                    <td>Always fixed and definite by mass (represented by a chemical formula).</td>
+                    <td>Variable; components can be mixed in any proportion (no single formula).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Properties</strong></td>
+                    <td>Completely different from those of its constituent elements.</td>
+                    <td>Sum of the individual properties of its constituents (e.g., magnet still attracts <code>Fe</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Energy Change</strong></td>
+                    <td>Heat/light is usually evolved or absorbed during formation.</td>
+                    <td>Little or no heat/light change occurs on mixing.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Separation</strong></td>
+                    <td>Cannot be separated by physical means; requires chemical reaction or electrolysis.</td>
+                    <td>Easily separated by physical techniques (magnet, filtration, distillation, etc.).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Interactive Lab 1: Element, Compound & Mixture Particle Lab -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 1: Elements, Compounds &amp; Mixtures Simulator</span>
+                <span id="matter-mode-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">Mixture (Fe + S)</span>
+              </div>
+              <canvas id="matter-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="flex flex-wrap gap-2 text-xs font-bold">
+                <button type="button" data-matter="element" class="matter-btn px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-sky-100">1. Element (Fe)</button>
+                <button type="button" data-matter="mixture" class="matter-btn px-3 py-2 rounded-lg border-2 border-sky-600 bg-sky-100 text-sky-950">2. Mixture (Fe + S)</button>
+                <button type="button" data-matter="compound" class="matter-btn px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-sky-100">3. Compound (FeS)</button>
+                <button id="matter-magnet-btn" type="button" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white">Test with Magnet</button>
+                <button id="matter-heat-btn" type="button" class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white">Heat Strongly (React)</button>
+              </div>
+              <div id="matter-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1B: CHEMICAL AND PHYSICAL CHANGES -->
+        <article id="topic-1b" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1B</span>
+            <span>Transformations of Matter</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">B. Chemical and Physical Changes</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <ul class="list-disc pl-5 space-y-2">
+              <li>
+                <strong>Physical Change:</strong> A change in which <strong>no new substance</strong> is formed, which is generally <strong>easily reversible</strong>, involves no change in the mass of the substance, and usually involves only a small heat change (e.g., melting of ice or candle wax, boiling of water, dissolving sugar/salt in water, magnetization of iron, sublimation of iodine or ammonium chloride).
+              </li>
+              <li>
+                <strong>Chemical Change:</strong> A change in which <strong>one or more new substances</strong> with entirely new properties are formed, which is <strong>not easily reversible</strong>, involves a noticeable energy change (heat/light), and shows a change in mass of the individual solid/reactant even though total mass of reactants and products is conserved (e.g., burning of wood/paper/candle wick, rusting of iron, fermentation of palm wine, slaking of quicklime <code>CaO + H<sub>2</sub>O &rarr; Ca(OH)<sub>2</sub></code>, electrolysis of acidified water).
+              </li>
+            </ul>
+
+            <div class="table-wrap my-4">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Criterion</th>
+                    <th>Physical Change</th>
+                    <th>Chemical Change</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>New Substance</strong></td>
+                    <td>None formed; chemical formula remains unchanged.</td>
+                    <td>At least one new substance with a new formula is formed.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Reversibility</strong></td>
+                    <td>Easily reversed by physical means (cooling, evaporation).</td>
+                    <td>Generally irreversible by simple physical means.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Heat / Light Energy</strong></td>
+                    <td>Small energy change (latent heat during state change).</td>
+                    <td>Considerable heat/light often absorbed or evolved.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mass of Substance</strong></td>
+                    <td>No change in mass of the substance itself.</td>
+                    <td>Individual solid mass may increase (rusting) or decrease (burning), though total closed-system mass is conserved.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="exam-tip">
+              <div class="font-bold text-amber-900 text-xs uppercase tracking-wider mb-1">Classic WAEC &amp; JAMB Distinctions</div>
+              <ul class="list-disc pl-5 text-xs sm:text-sm text-amber-950 space-y-1">
+                <li><strong>Heating hydrated copper(II) tetraoxosulphate(VI) (<code>CuSO<sub>4</sub>&middot;5H<sub>2</sub>O</code>):</strong> Blue crystals turn into white anhydrous <code>CuSO<sub>4</sub></code> powder and steam&mdash;this is a <strong>chemical change</strong> (even though adding water restores the blue colour).</li>
+                <li><strong>Sublimation of ammonium chloride (<code>NH<sub>4</sub>Cl</code>):</strong> Often tested as a physical change of state for purification, though thermally it involves reversible dissociation (<code>NH<sub>4</sub>Cl &rightleftharpoons; NH<sub>3</sub> + HCl</code>).</li>
+                <li><strong>Burning of a candle:</strong> Involves <em>both</em> physical change (melting of wax) and chemical change (combustion of wax vapour into <code>CO<sub>2</sub></code> and <code>H<sub>2</sub>O</code>).</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1C: PURE AND IMPURE SUBSTANCES -->
+        <article id="topic-1c" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1C</span>
+            <span>Testing Chemical Purity</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">C. Pure and Impure Substances</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              In chemistry, a <strong>pure substance</strong> consists of only one type of element or one type of compound with no foreign particles mixed in. An <strong>impure substance</strong> is a mixture containing small amounts of other substances (impurities).
+            </p>
+
+            <h3 class="text-lg font-bold text-slate-900 pt-1">Criteria of Purity</h3>
+            <ol class="list-decimal pl-5 space-y-1.5 text-sm">
+              <li><strong>Sharp, Constant Melting Point (for solids):</strong> A pure solid melts completely at a single, exact temperature (e.g., pure ice melts at <code>0 &deg;C</code>; pure naphthalene melts at <code>80.2 &deg;C</code>).</li>
+              <li><strong>Sharp, Constant Boiling Point (for liquids):</strong> A pure liquid boils at a fixed temperature at standard atmospheric pressure (e.g., pure water boils at <code>100 &deg;C</code> at <code>760 mmHg</code>).</li>
+              <li><strong>Single Spot on a Paper Chromatogram:</strong> A pure soluble dye or drug produces only <strong>one spot</strong> on a chromatogram.</li>
+              <li><strong>Fixed Density and Refractive Index:</strong> Pure substances have exact, reproducible density and refractive index values.</li>
+            </ol>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1">
+              <div><strong>Effect of Impurities on Melting Point:</strong> Impurities <strong>lower (depress)</strong> the melting point and cause the solid to melt gradually over a <strong>wide temperature range</strong> (e.g., adding <code>NaCl</code> to ice lowers its melting point below <code>0 &deg;C</code>).</div>
+              <div><strong>Effect of Impurities on Boiling Point:</strong> Non-volatile impurities <strong>raise (elevate)</strong> the boiling point of a liquid above its normal value (e.g., brine boils above <code>100 &deg;C</code>).</div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm">
+              <strong>Worked Example 1C.1:</strong> A sample of aspirin is expected to melt sharply at <code>135 &deg;C</code>. In the laboratory, it begins melting at <code>126 &deg;C</code> and finishes melting at <code>131 &deg;C</code>. What conclusion can be drawn?
+              <p class="mt-1"><strong>Solution:</strong> Because the melting point is <strong>lower than <code>135 &deg;C</code></strong> and spread over a <strong><code>5 &deg;C</code> range</strong> rather than sharp, the aspirin sample is <strong>impure</strong> and requires purification by recrystallisation.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1D: BOILING POINTS, MELTING POINTS, DENSITY AND FREEZING POINTS -->
+        <article id="topic-1d" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1D</span>
+            <span>Physical Constants &amp; Phase Changes</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">D. Boiling Points, Melting Points, Density and Freezing Points</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <ul class="list-disc pl-5 space-y-2 text-sm">
+              <li><strong>Melting Point (m.p.):</strong> The constant temperature at which a pure solid changes into a liquid at standard atmospheric pressure (<code>1 atm = 760 mmHg = 101.3 kPa</code>).</li>
+              <li><strong>Freezing Point (f.p.):</strong> The constant temperature at which a pure liquid changes into a solid. For any pure substance at the same pressure, <strong>freezing point equals melting point</strong> (e.g., water freezes at <code>0 &deg;C</code> and ice melts at <code>0 &deg;C</code>).</li>
+              <li><strong>Boiling Point (b.p.):</strong> The constant temperature at which the saturated vapour pressure of a liquid becomes equal to the external atmospheric pressure, causing bubbles of vapour to form throughout the liquid.</li>
+              <li><strong>Effect of Pressure on Boiling Point:</strong> Reducing external pressure lowers the boiling point (water boils below <code>100 &deg;C</code> on high altitudes such as Jos Plateau or Mount Cameroon); increasing external pressure raises the boiling point (used in pressure cookers to cook beans faster above <code>100 &deg;C</code>).</li>
+            </ul>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1.5">
+              <div><strong>Density (<code>&rho;</code>):</strong> Mass per unit volume of a substance: <code>&rho; = <span class="frac"><span>m</span><span>V</span></span></code></div>
+              <div><strong>Units:</strong> <code>g cm<sup>&minus;3</sup></code> (<code>g/mL</code>) or SI unit <code>kg m<sup>&minus;3</sup></code>, where <code>1 g cm<sup>&minus;3</sup> = 1,000 kg m<sup>&minus;3</sup></code>.</div>
+              <div><strong>Relative Density (Specific Gravity):</strong> Ratio of density of a substance to density of water at <code>4 &deg;C</code> (no units). Substances with <code>&rho; &lt; 1.0 g cm<sup>&minus;3</sup></code> (such as kerosene, petrol, palm oil) float on water.</div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm">
+              <strong>Worked Example 1D.1:</strong> A liquid sample has a mass of <code>42.5 g</code> and occupies a volume of <code>50.0 cm<sup>3</sup></code>. Calculate its density in <code>g cm<sup>&minus;3</sup></code> and <code>kg m<sup>&minus;3</sup></code>, and state whether it floats or sinks in water (<code>&rho;<sub>water</sub> = 1.00 g cm<sup>&minus;3</sup></code>).
+              <p class="mt-1"><strong>Solution:</strong> <code>&rho; = 42.5 g &divide; 50.0 cm<sup>3</sup> = 0.85 g cm<sup>&minus;3</sup> = 850 kg m<sup>&minus;3</sup></code>. Since <code>0.85 g cm<sup>&minus;3</sup> &lt; 1.00 g cm<sup>&minus;3</sup></code>, the liquid floats on water.</p>
+            </div>
+
+            <!-- Interactive Lab 2: Heating & Cooling Curve / Purity Simulator -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 2: Heating Curve &amp; Impurity Effect Simulator</span>
+                <span id="curve-purity-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Pure Water (Sharp 0 &deg;C &amp; 100 &deg;C)</span>
+              </div>
+              <canvas id="curve-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div>
+                  <label for="impurity-slider" class="block text-xs font-bold text-slate-700 mb-1">Dissolved Impurity Level: <span id="impurity-val" class="text-sky-700">0% (Pure)</span></label>
+                  <input id="impurity-slider" type="range" min="0" max="10" step="1" value="0" class="w-full accent-sky-600 cursor-pointer" />
+                </div>
+                <div class="flex gap-2 text-xs font-bold">
+                  <button id="curve-pure-btn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white">Reset to Pure</button>
+                  <button id="curve-impure-btn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white">Add Salt Impurity</button>
+                </div>
+              </div>
+              <div id="curve-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1E: SEPARATION TECHNIQUES — EVAPORATION, DISTILLATION & SUBLIMATION -->
+        <article id="topic-1e" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1E</span>
+            <span>Separation Techniques (Part 1: Thermal &amp; Phase-Change)</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">E. Evaporation, Simple Distillation, Fractional Distillation &amp; Sublimation</h2>
+
+          <div class="mt-4 space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
+
+            <!-- 1. Evaporation -->
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <h3 class="text-lg font-extrabold text-slate-900">1. Evaporation</h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm">
+                <li><strong>Principle:</strong> Difference in volatility (boiling point) between a <strong>non-volatile soluble solid (solute)</strong> and a <strong>volatile liquid (solvent)</strong>. The solvent escapes as vapour, leaving the solid behind.</li>
+                <li><strong>Apparatus &amp; Procedure:</strong> Pour the solution (e.g., aqueous <code>NaCl</code>) into an evaporating dish and heat gently over a Bunsen flame, sand bath, or water bath until all liquid evaporates.</li>
+                <li><strong>Key Limitation:</strong> The solvent is lost to the atmosphere, and heat-sensitive solids (such as sugar, which chars, or hydrated salts like <code>CuSO<sub>4</sub>&middot;5H<sub>2</sub>O</code>, which lose water of crystallisation) decompose if heated to dryness.</li>
+              </ul>
+            </div>
+
+            <!-- 2. Simple Distillation -->
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <h3 class="text-lg font-extrabold text-slate-900">2. Simple Distillation</h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm">
+                <li><strong>Principle:</strong> Recovering a <strong>pure liquid (distillate)</strong> from a solution containing non-volatile dissolved solids or from a mixture of two miscible liquids whose boiling points differ by <strong>more than 30 &deg;C</strong>.</li>
+                <li><strong>Apparatus &amp; Setup Rules:</strong> Distillation flask with <strong>anti-bumping granules</strong> (porcelain chips to promote smooth boiling), thermometer with its bulb positioned <strong>level with the side-arm</strong> leading to the condenser, <strong>Liebig condenser</strong>, and conical receiver flask.</li>
+                <li><strong>Crucial Precaution:</strong> Cooling water must enter the Liebig condenser at the <strong>lowest point (bottom)</strong> and exit at the <strong>highest point (top)</strong> (counter-current flow) so the water jacket stays completely full for maximum condensation.</li>
+                <li><strong>Examples:</strong> Obtaining pure distilled water from sea water, tap water, or ink.</li>
+              </ul>
+            </div>
+
+            <!-- 3. Fractional Distillation -->
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <h3 class="text-lg font-extrabold text-slate-900">3. Fractional Distillation</h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm">
+                <li><strong>Principle:</strong> Separating two or more <strong>miscible liquids</strong> whose boiling points are close together (less than <code>25&ndash;30 &deg;C</code> apart).</li>
+                <li><strong>Role of Fractionating Column:</strong> Fitted vertically between the flask and condenser and packed with glass beads/rings to provide a large surface area for repeated condensation and re-vaporization. The more volatile liquid (lower boiling point) distils over first.</li>
+                <li><strong>Industrial &amp; Lab Examples:</strong> Separating ethanol (b.p. <code>78 &deg;C</code>) and water (b.p. <code>100 &deg;C</code>); refining Nigerian crude oil into petrol, kerosene, diesel, and bitumen; separating liquefied air into nitrogen (<code>&minus;196 &deg;C</code>) and oxygen (<code>&minus;183 &deg;C</code>).</li>
+              </ul>
+
+              <div class="bg-white border border-slate-200 rounded-xl p-3">
+                <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled Diagram: Fractional Distillation Apparatus</div>
+                <svg viewBox="0 0 640 215" class="w-full h-auto max-h-52 mx-auto" role="img" aria-label="Labelled diagram of fractional distillation apparatus">
+                  <rect x="0" y="0" width="640" height="215" rx="10" fill="#f8fafc" />
+                  <!-- Round-bottom flask -->
+                  <circle cx="140" cy="152" r="36" fill="#bae6fd" stroke="#0284c7" stroke-width="2" />
+                  <rect x="130" y="96" width="20" height="24" fill="#e2e8f0" stroke="#334155" stroke-width="1.5" />
+                  <!-- Flame -->
+                  <path d="M134,205 Q140,188 146,205 Z" fill="#f97316" />
+                  <!-- Fractionating column -->
+                  <rect x="128" y="38" width="24" height="58" fill="#f1f5f9" stroke="#334155" stroke-width="1.5" />
+                  <circle cx="136" cy="52" r="3.5" fill="#94a3b8" /><circle cx="144" cy="60" r="3.5" fill="#94a3b8" />
+                  <circle cx="136" cy="68" r="3.5" fill="#94a3b8" /><circle cx="144" cy="76" r="3.5" fill="#94a3b8" />
+                  <circle cx="136" cy="84" r="3.5" fill="#94a3b8" />
+                  <!-- Thermometer -->
+                  <rect x="138" y="10" width="4" height="44" fill="#dc2626" />
+                  <circle cx="140" cy="54" r="4" fill="#dc2626" />
+                  <!-- Side arm & Liebig condenser -->
+                  <line x1="152" y1="54" x2="395" y2="128" stroke="#334155" stroke-width="4" />
+                  <rect x="195" y="62" width="165" height="24" transform="rotate(17 195 62)" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+                  <!-- Receiver flask -->
+                  <polygon points="395,126 378,185 426,185 409,126" fill="#dcfce7" stroke="#15803d" stroke-width="1.8" />
+                  <!-- Labels -->
+                  <text x="165" y="22" font-size="10" font-weight="700" fill="#dc2626">Thermometer (bulb at side-arm)</text>
+                  <text x="20" y="72" font-size="10" font-weight="700" fill="#0f172a">Fractionating Column</text>
+                  <text x="20" y="84" font-size="9" fill="#475569">(Glass beads)</text>
+                  <text x="285" y="55" font-size="10" font-weight="700" fill="#0369a1">Liebig Condenser</text>
+                  <text x="335" y="135" font-size="9" font-weight="700" fill="#0284c7">Water IN (Bottom)</text>
+                  <text x="205" y="48" font-size="9" font-weight="700" fill="#0284c7">Water OUT (Top)</text>
+                  <text x="440" y="165" font-size="10" font-weight="700" fill="#15803d">Pure Distillate</text>
+                  <text x="50" y="156" font-size="10" font-weight="700" fill="#0c4a6e">Ethanol + Water</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Interactive Lab 3: Fractional Distillation Simulator -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 3: Fractional Distillation (Ethanol 78 &deg;C + Water 100 &deg;C)</span>
+                <span id="distil-fraction-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Heating Mixture...</span>
+              </div>
+              <canvas id="distil-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div>
+                  <label for="distil-temp-slider" class="block text-xs font-bold text-slate-700 mb-1">Column Head Temperature: <span id="distil-temp-val" class="text-sky-700">78 &deg;C</span></label>
+                  <input id="distil-temp-slider" type="range" min="50" max="105" step="1" value="78" class="w-full accent-sky-600 cursor-pointer" />
+                </div>
+                <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200">
+                  <span class="text-xs font-bold text-slate-700">Condenser Cooling Water:</span>
+                  <button id="distil-water-toggle" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">ON (Flowing)</button>
+                </div>
+              </div>
+              <div id="distil-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+
+            <!-- 4. Sublimation -->
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+              <h3 class="text-lg font-extrabold text-slate-900">4. Sublimation</h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm">
+                <li><strong>Principle:</strong> Certain solids change <strong>directly from solid to gas (vapour)</strong> on heating without passing through the liquid state, and re-solidify (deposit) directly on a cool surface.</li>
+                <li><strong>Common Substances that Sublime:</strong> Ammonium chloride (<code>NH<sub>4</sub>Cl</code>), iodine crystals (<code>I<sub>2</sub></code>), naphthalene / camphor, dry ice (solid <code>CO<sub>2</sub></code>), benzoic acid, and anhydrous iron(III) chloride (<code>FeCl<sub>3</sub></code>).</li>
+                <li><strong>Apparatus &amp; Procedure:</strong> Heat a mixture such as <code>NH<sub>4</sub>Cl + NaCl</code> in an evaporating dish covered with an <strong>inverted glass funnel</strong> plugged with cotton wool at the stem. Pure <code>NH<sub>4</sub>Cl</code> sublimes and deposits on the cooler inner walls of the funnel (called the <strong>sublimate</strong>), leaving <code>NaCl</code> in the dish.</li>
+              </ul>
+              <svg viewBox="0 0 640 165" class="w-full h-auto max-h-40 mx-auto bg-white rounded-xl border border-slate-200" role="img" aria-label="Labelled diagram of sublimation setup">
+                <rect x="0" y="0" width="640" height="165" rx="10" fill="#ffffff" />
+                <polygon points="320,32 230,118 410,118" fill="#f1f5f9" stroke="#334155" stroke-width="2" />
+                <rect x="313" y="14" width="14" height="18" fill="#f1f5f9" stroke="#334155" stroke-width="1.5" />
+                <ellipse cx="320" cy="14" rx="10" ry="6" fill="#cbd5e1" />
+                <path d="M225,118 Q320,145 415,118 Z" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+                <line x1="255" y1="96" x2="275" y2="76" stroke="#0284c7" stroke-width="4" />
+                <line x1="385" y1="96" x2="365" y2="76" stroke="#0284c7" stroke-width="4" />
+                <text x="345" y="18" font-size="10" font-weight="700" fill="#334155">Cotton wool plug</text>
+                <text x="415" y="75" font-size="10" font-weight="700" fill="#0369a1">Pure sublimate (e.g., NH4Cl / I2)</text>
+                <text x="425" y="128" font-size="10" font-weight="700" fill="#b45309">Non-volatile residue (e.g., NaCl)</text>
+                <text x="120" y="95" font-size="10" font-weight="700" fill="#334155">Inverted Glass Funnel</text>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1F: CRYSTALLISATION, RECRYSTALLISATION & CHROMATOGRAPHY -->
+        <article id="topic-1f" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1F</span>
+            <span>Separation Techniques (Part 2: Crystallisation &amp; Chromatography)</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">F. Simple &amp; Fractional Crystallisation, Recrystallisation, Paper &amp; Column Chromatography</h2>
+
+          <div class="mt-4 space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
+
+            <!-- 5 & 6. Crystallisation & Recrystallisation -->
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+              <h3 class="text-lg font-extrabold text-slate-900">5. Simple &amp; Fractional Crystallisation and 6. Recrystallisation</h3>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li>
+                  <strong>Simple Crystallisation:</strong> Used to obtain pure, well-formed crystals of a soluble solid that decomposes on strong heating or contains <strong>water of crystallisation</strong> (e.g., blue <code>CuSO<sub>4</sub>&middot;5H<sub>2</sub>O</code>, <code>FeSO<sub>4</sub>&middot;7H<sub>2</sub>O</code>, <code>Na<sub>2</sub>CO<sub>3</sub>&middot;10H<sub>2</sub>O</code>). The solution is heated to saturation point (checked with a glass rod) and cooled slowly so pure crystals form while soluble impurities remain dissolved in the <strong>mother liquor</strong>.
+                </li>
+                <li>
+                  <strong>Fractional Crystallisation:</strong> Used to separate a mixture of two or more soluble solids dissolved in the same solvent when their <strong>solubilities differ markedly at different temperatures</strong> (e.g., separating potassium trioxonitrate(V) <code>KNO<sub>3</sub></code>, whose solubility drops steeply on cooling, from <code>NaCl</code>, whose solubility changes very little with temperature).
+                </li>
+                <li>
+                  <strong>Recrystallisation (Purification of an Impure Crystalline Solid):</strong>
+                  <ol class="list-decimal pl-5 mt-1 space-y-1">
+                    <li>Dissolve the impure solid in the <strong>minimum volume of hot suitable solvent</strong> (in which the solid is very soluble when hot, but sparingly soluble when cold).</li>
+                    <li>Filter the hot solution rapidly through a fluted filter paper to remove <strong>insoluble impurities</strong>.</li>
+                    <li>Allow the hot filtrate to cool slowly so pure crystals form while <strong>soluble impurities</strong> stay in solution.</li>
+                    <li>Filter off the crystals, wash with a small amount of <strong>cold solvent</strong>, and dry between filter papers or in a desiccator. Verify purity by checking its <strong>sharp melting point</strong>.</li>
+                  </ol>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 7. Paper Chromatography -->
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+              <h3 class="text-lg font-extrabold text-slate-900">7. Paper Chromatography</h3>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Principle:</strong> Separates components of a soluble mixture (such as dyes in ink, amino acids, or plant pigments) based on their <strong>different rates of movement</strong> across a stationary phase (water trapped in cellulose fibres of filter paper) carried by a moving liquid <strong>mobile phase (solvent)</strong>.</li>
+                <li><strong>Essential Precautions:</strong>
+                  <ul class="list-disc pl-5 mt-1">
+                    <li>Draw the baseline (origin) in <strong>lead pencil</strong>&mdash;never ink, because ink contains dyes that will dissolve and interfere with the chromatogram.</li>
+                    <li>Keep the baseline and spots <strong>above the solvent level</strong> in the beaker/tank so the spots do not wash directly into the solvent reservoir.</li>
+                    <li>Cover the tank with a lid to keep the chamber saturated with solvent vapour and prevent uneven evaporation.</li>
+                  </ul>
+                </li>
+                <li><strong>Retardation Factor (<code>R<sub>f</sub></code>):</strong>
+                  <div class="formula-box my-1.5 text-xs sm:text-sm">
+                    <code>R<sub>f</sub> = <span class="frac"><span>Distance moved by solute spot from baseline</span><span>Distance moved by solvent front from baseline</span></span></code>
+                    &nbsp;&nbsp;(Always dimensionless with <code>0 &lt; R<sub>f</sub> &lt; 1</code>)
+                  </div>
+                </li>
+              </ul>
+
+              <div class="worked-example text-xs sm:text-sm">
+                <strong>Worked Example 1F.1:</strong> On a paper chromatogram, the solvent front travels <code>10.0 cm</code> from the pencil baseline, while a green dye spot travels <code>6.5 cm</code>. Calculate its <code>R<sub>f</sub></code> value.
+                <p class="mt-1"><strong>Solution:</strong> <code>R<sub>f</sub> = 6.5 cm &divide; 10.0 cm = 0.65</code>.</p>
+              </div>
+            </div>
+
+            <!-- Interactive Lab 4: Paper Chromatography & Rf Simulator -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 4: Paper Chromatography &amp; R<sub>f</sub> Calculator</span>
+                <button id="chrom-run-btn" type="button" class="text-xs font-bold px-3 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition">Run / Reset Solvent Front</button>
+              </div>
+              <canvas id="chrom-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                <div class="sm:col-span-2">
+                  <label for="chrom-front-slider" class="block text-xs font-bold text-slate-700 mb-1">Solvent Front Distance (cm): <span id="chrom-front-val" class="text-sky-700">8.0 cm</span></label>
+                  <input id="chrom-front-slider" type="range" min="4.0" max="10.0" step="0.5" value="8.0" class="w-full accent-sky-600 cursor-pointer" />
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="chrom-rf-input" type="number" step="0.01" placeholder="R_f of Blue spot" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+                  <button id="chrom-check-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">Check R<sub>f</sub></button>
+                </div>
+              </div>
+              <div id="chrom-readout" class="text-xs bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+
+            <!-- 8. Column Chromatography -->
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <h3 class="text-lg font-extrabold text-slate-900">8. Column Chromatography</h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm">
+                <li><strong>Principle:</strong> A vertical glass column is packed with a solid adsorbent <strong>stationary phase</strong> (such as alumina <code>Al<sub>2</sub>O<sub>3</sub></code>, silica gel, or calcium carbonate). The mixture is placed at the top and washed down with a liquid solvent (<strong>eluent / mobile phase</strong>).</li>
+                <li><strong>Separation Mechanism:</strong> Components with weak adsorption to the stationary phase travel faster and exit (<strong>elute</strong>) first at the bottom tap, while strongly adsorbed components move slowly and are collected later in separate fractions. Used to separate plant chlorophyll pigments and purify pharmaceuticals.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1G: MAGNETISATION, DECANTATION, FILTRATION & CENTRIFUGATION -->
+        <article id="topic-1g" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1G</span>
+            <span>Separation Techniques (Part 3: Mechanical, Magnetic &amp; Density Methods)</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">G. Magnetisation, Decantation, Filtration &amp; Centrifugation</h2>
+
+          <div class="mt-4 space-y-5 text-sm sm:text-base text-slate-700 leading-relaxed">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 9. Magnetisation -->
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">9. Magnetisation (Magnetic Separation)</h3>
+                <p class="text-xs sm:text-sm">
+                  <strong>Principle:</strong> Separates magnetic/ferromagnetic substances (<strong>iron, steel, nickel, cobalt</strong>) from non-magnetic substances (such as sulphur powder, sand, sawdust, or copper turnings) using a bar magnet or electromagnet.
+                </p>
+                <p class="text-xs text-slate-600">
+                  <strong>Example:</strong> Passing a magnet wrapped in polythene over a mixture of iron filings and sulphur powder lifts out the iron filings cleanly.
+                </p>
+              </div>
+
+              <!-- 10. Decantation -->
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">10. Decantation (and Separating Funnel)</h3>
+                <p class="text-xs sm:text-sm">
+                  <strong>Principle:</strong> Separates components based on <strong>difference in density</strong>. Either a dense insoluble solid settles at the bottom and the clear upper liquid (<strong>supernatant</strong>) is poured off carefully, or two <strong>immiscible liquids</strong> (e.g., kerosene/palm oil and water) are separated using a <strong>separating funnel</strong> by running off the denser lower layer first.
+                </p>
+              </div>
+
+              <!-- 11. Filtration -->
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">11. Filtration</h3>
+                <p class="text-xs sm:text-sm">
+                  <strong>Principle:</strong> Separates an <strong>insoluble solid</strong> from a liquid using porous filter paper folded into a cone inside a filter funnel. The solid retained on the filter paper is called the <strong>residue</strong>, while the clear liquid passing through is the <strong>filtrate</strong>.
+                </p>
+                <p class="text-xs text-slate-600">
+                  <strong>Example:</strong> Separating sand or chalk suspension from water, or isolating insoluble silver chloride (<code>AgCl</code>) precipitate.
+                </p>
+              </div>
+
+              <!-- 12. Centrifugation -->
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">12. Centrifugation</h3>
+                <p class="text-xs sm:text-sm">
+                  <strong>Principle:</strong> Rapid spinning in a centrifuge generates strong outward centrifugal force that forces <strong>denser suspended or colloidal particles</strong> to the bottom of the test tube far faster than gravity settling. Always balance opposite tubes with equal volumes.
+                </p>
+                <p class="text-xs text-slate-600">
+                  <strong>Applications:</strong> Separating red blood cells from blood plasma in Nigerian medical laboratories, cream from milk, and fine precipitates too small for filter paper.
+                </p>
+              </div>
+            </div>
+
+            <!-- Labelled SVG: Separating Funnel & Filtration -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled Diagrams: Separating Funnel (Immiscible Liquids) &amp; Filtration</div>
+              <svg viewBox="0 0 640 175" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Separating funnel and filtration apparatus">
+                <rect x="0" y="0" width="640" height="175" rx="10" fill="#f8fafc" />
+                <!-- Separating Funnel -->
+                <polygon points="105,20 195,20 160,92 140,92" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                <polygon points="113,34 187,34 176,56 124,56" fill="#fde047" />
+                <polygon points="124,56 176,56 160,92 140,92" fill="#38bdf8" />
+                <rect x="146" y="92" width="8" height="32" fill="#38bdf8" stroke="#334155" stroke-width="1.5" />
+                <rect x="139" y="102" width="22" height="6" fill="#dc2626" />
+                <rect x="125" y="128" width="50" height="34" fill="#e0f2fe" stroke="#334155" stroke-width="1.5" />
+                <text x="202" y="48" font-size="10" font-weight="700" fill="#854d0e">Less dense oil/kerosene</text>
+                <text x="202" y="76" font-size="10" font-weight="700" fill="#0369a1">Denser water layer</text>
+                <text x="172" y="108" font-size="10" font-weight="700" fill="#dc2626">Tap</text>
+                <text x="150" y="172" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">Separating Funnel</text>
+
+                <!-- Filtration -->
+                <polygon points="405,22 485,22 450,82 440,82" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                <polygon points="424,54 466,54 450,82 440,82" fill="#b45309" />
+                <rect x="442" y="82" width="6" height="24" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+                <rect x="420" y="112" width="50" height="46" fill="#bae6fd" stroke="#334155" stroke-width="1.5" />
+                <text x="492" y="42" font-size="10" font-weight="700" fill="#334155">Filter paper &amp; funnel</text>
+                <text x="492" y="68" font-size="10" font-weight="700" fill="#92400e">Residue (insoluble solid)</text>
+                <text x="480" y="140" font-size="10" font-weight="700" fill="#0369a1">Clear Filtrate</text>
+                <text x="445" y="172" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">Filtration</text>
+              </svg>
+            </div>
+
+            <!-- Interactive Lab 5: Mixture Separation Strategy & Density Calculator -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive Lab 5: Multi-Step Mixture Separation &amp; Density Tool</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+                  <label for="mix-scenario-select" class="block text-xs font-bold text-slate-700">Choose Mixture to Separate:</label>
+                  <select id="mix-scenario-select" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800">
+                    <option value="fe_nh4cl_sand_nacl">Iron filings + NH4Cl + Sand + NaCl</option>
+                    <option value="kerosene_water">Kerosene + Water (Immiscible liquids)</option>
+                    <option value="ethanol_water">Ethanol (78 °C) + Water (100 °C)</option>
+                    <option value="kno3_nacl">Potassium trioxonitrate(V) + NaCl</option>
+                    <option value="blood_cells">Red blood cells suspended in plasma</option>
+                  </select>
+                  <div id="mix-steps-output" class="text-xs text-slate-700 leading-relaxed pt-1"></div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+                  <div class="text-xs font-bold text-slate-700">Live Density (&rho; = m / V) &amp; Buoyancy Checker:</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label for="dens-mass" class="block text-[11px] font-semibold text-slate-600">Mass m (g):</label>
+                      <input id="dens-mass" type="number" step="0.1" value="39.5" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+                    </div>
+                    <div>
+                      <label for="dens-vol" class="block text-[11px] font-semibold text-slate-600">Volume V (cm&sup3;):</label>
+                      <input id="dens-vol" type="number" step="0.1" value="50.0" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+                    </div>
+                  </div>
+                  <div id="dens-output" class="text-xs text-slate-800 bg-sky-50 p-2.5 rounded-lg border border-sky-200"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSESSMENT HUB & PROCTORED EXAMINATION ENGINE -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-sky-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#071a35] text-sky-300 text-xs font-bold uppercase tracking-wider">Chapter 1 Assessment</span>
+              <h2 id="assessment-title-heading" class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                <span class="brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1" data-platform-brand>PrepMode</span>
+                SSCE &amp; UTME Chemistry &mdash; Chapter 1 Assessment
+              </h2>
+            </div>
+            <div id="exam-attempt-pill" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Checking Eligibility...
+            </div>
+          </div>
+
+          <p id="assessment-meta-desc" class="text-sm text-slate-600 leading-relaxed">
+            Covers all Chapter 1 topics (Elements, Compounds, Mixtures, Physical/Chemical Changes, Purity, MP/BP/Density/FP, and all 12 Separation Techniques) in <strong>60 minutes total</strong>: <strong>Section A (50 MCQs &mdash; 30 minutes)</strong> and <strong>Section B (50 Fill-in-the-Gaps Questions &mdash; 30 minutes)</strong>.
+          </p>
+
+          <div id="assessment-gate-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div id="gate-message" class="text-sm text-slate-800 font-medium">
+              Verifying your assessment approval and attempt status...
+            </div>
+            <div id="gate-actions" class="flex flex-wrap items-center gap-3"></div>
+          </div>
+
+          <!-- Active Timed Examination Workspace -->
+          <div id="active-exam-workspace" class="hidden mt-6 space-y-5">
+            <div class="sticky top-2 z-30 bg-[#071a35] text-white rounded-2xl p-3.5 sm:p-4 shadow-xl border border-sky-700 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="brand-cursive text-xl sm:text-2xl text-sky-300" data-platform-brand>PrepMode</span>
+                  <span id="exam-section-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-xs font-bold text-sky-100">SECTION A: 50 MCQs</span>
+                </div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 50</div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                  Incidents: 0
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/50 text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-sky-300">Time Left</div>
+                  <div id="exam-timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">30:00</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
+                <span>Question Navigator</span>
+                <span id="autosave-indicator" class="text-emerald-700">Auto-save Ready</span>
+              </div>
+              <div id="question-palette" class="grid grid-cols-10 gap-1"></div>
+            </div>
+
+            <div id="question-render-area" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-xs sm:text-sm transition">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm transition">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition">
+                Submit Section A &amp; Proceed to Section B &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Instant Results & Full 100-Question Corrections -->
+          <div id="exam-results-workspace" class="hidden mt-6 space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 8 EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-3 sm:p-5 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#071a35] text-white p-4 sm:p-5 flex items-center justify-between">
+        <div>
+          <span class="brand-cursive text-2xl text-sky-300" data-platform-brand>PrepMode</span>
+          <h3 class="text-base sm:text-lg font-extrabold">8 Examination Rules &amp; Integrity Notice</h3>
+        </div>
+        <button id="close-rules-modal-btn" type="button" aria-label="Close Rules" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li><strong>Authorized Attempt Limit:</strong> You may take this assessment only within your approved attempt allowance (default <code>1</code> attempt plus any admin-granted bonus attempt).</li>
+          <li><strong>Two Timed Sections (60 Minutes Total):</strong> Section A has <strong>50 MCQs (30 minutes)</strong> and Section B has <strong>50 Fill-in-the-Gaps Questions (30 minutes)</strong>. Each section auto-submits when its timer reaches <code>00:00</code>.</li>
+          <li><strong>Server-Anchored Countdown:</strong> Section start times are recorded so refreshing or reconnecting never resets your timer.</li>
+          <li><strong>Full-Screen &amp; Focus Mode:</strong> When full-screen mode is enabled by administrator settings, the exam launches in full-screen view with study navigation hidden.</li>
+          <li><strong>Tab-Switch &amp; Focus Monitoring:</strong> Switching tabs, minimizing, or losing window focus is logged with timestamps for administrator review.</li>
+          <li><strong>Escalation &amp; Review:</strong> Repeated integrity events trigger warnings and escalate to the Admin Control Centre for review without auto-declaring guilt.</li>
+          <li><strong>Clipboard &amp; Context-Menu Controls:</strong> Copy, cut, paste, and right-click may be blocked according to active administrator security rules.</li>
+          <li><strong>Honest Individual Work:</strong> Complete all questions independently without unauthorized aids.</li>
+        </ol>
+
+        <label class="mt-4 flex items-start gap-2.5 p-3 rounded-xl bg-sky-50 border border-sky-200 cursor-pointer">
+          <input id="rules-agree-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-sky-700 shrink-0" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-900">
+            I have read and agree to all 8 <span class="brand-cursive text-lg text-sky-700" data-platform-brand>PrepMode</span> Examination Rules.
+          </span>
+        </label>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+          Start Examination
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Submission</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="main-footer" class="bg-[#071a35] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="text-center sm:text-left">
+        <span class="brand-cursive text-2xl sm:text-3xl text-sky-300" data-platform-brand>PrepMode</span>
+        <p class="text-slate-400 mt-1">SSCE &amp; UTME Chemistry &bull; Chapter 1: Elements, Compounds, Mixtures &amp; Separation Techniques</p>
+      </div>
+      <div class="text-center sm:text-right text-slate-400">
+        <p>&copy; 2026 <span class="brand-cursive text-lg text-sky-300" data-platform-brand>PrepMode</span>. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- COMPLETE APPLICATION LOGIC -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. FIREBASE COMPAT v10 CONFIG & CENTRAL STATE
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const state = {
+        user: null,
+        isAdmin: false,
+        userData: null,
+        hasChemistryAccess: false,
+        hasAssessmentAccess: false,
+        pendingRequest: false,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        platform: {
+          platformName: 'PrepMode',
+          accentColor: '#0284c7',
+          maintenance: 'off',
+          announcement: ''
+        },
+        subjectChemistryActive: true,
+        assessmentConfig: {
+          title: 'PrepMode SSCE & UTME Chemistry — Chapter 1 Assessment',
+          mcqCount: 50,
+          gapCount: 50,
+          durationMinutes: 60,
+          negativeMarking: false,
+          defaultAttempts: 1,
+          published: true
+        },
+        security: {
+          level: 'STRICT',
+          escalationThreshold: 3,
+          consequence: 'flag_for_review',
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: true,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        },
+        exam: {
+          active: false,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: null,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null,
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        }
+      };
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const map = {
+          info: 'bg-slate-900 text-white border-sky-400',
+          success: 'bg-emerald-900 text-white border-emerald-400',
+          warning: 'bg-amber-900 text-amber-50 border-amber-400',
+          danger: 'bg-rose-900 text-white border-rose-400'
+        };
+        const div = document.createElement('div');
+        div.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${map[type] || map.info}`;
+        div.textContent = msg;
+        container.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          setTimeout(() => div.remove(), 350);
+        }, 4200);
+      }
+
+      async function performSignOut() {
+        try {
+          await auth.signOut();
+        } catch (err) {
+          console.error('Sign out error:', err);
+        } finally {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('firebase:')) localStorage.removeItem(k);
+          });
+          Object.keys(sessionStorage).forEach((k) => {
+            if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+          });
+          state.user = null;
+          state.userData = null;
+          state.isAdmin = false;
+          window.location.href = 'index.html';
+        }
+      }
+
+      document.getElementById('sign-out-btn').addEventListener('click', performSignOut);
+      document.getElementById('maintenance-signout-btn').addEventListener('click', performSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      function openDrawer() {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.drawer-link').forEach((el) => el.addEventListener('click', closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 2. LIVE ADMIN CONTROL CENTRE SYNC (admin.html COLLECTIONS)
+       * ------------------------------------------------------------------- */
+      function applyPlatformSettings(data) {
+        if (!data) return;
+        if (data.platformName && String(data.platformName).trim()) {
+          state.platform.platformName = String(data.platformName).trim();
+          document.querySelectorAll('[data-platform-brand]').forEach((el) => {
+            el.textContent = state.platform.platformName;
+          });
+        }
+        if (data.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(data.accentColor)) {
+          state.platform.accentColor = data.accentColor;
+          document.documentElement.style.setProperty('--pm-accent', data.accentColor);
+        }
+        state.platform.maintenance = data.maintenance === 'on' ? 'on' : 'off';
+        state.platform.announcement = data.announcement ? String(data.announcement).trim() : '';
+
+        const annBar = document.getElementById('admin-announcement-bar');
+        const annText = document.getElementById('admin-announcement-text');
+        if (state.platform.announcement) {
+          annText.textContent = state.platform.announcement;
+          annBar.classList.remove('hidden');
+        } else {
+          annBar.classList.add('hidden');
+        }
+        enforceMaintenanceScreen();
+      }
+
+      function enforceMaintenanceScreen() {
+        const maintEl = document.getElementById('maintenance-screen');
+        if (state.platform.maintenance === 'on' && !state.isAdmin) {
+          maintEl.classList.remove('hidden');
+        } else {
+          maintEl.classList.add('hidden');
+        }
+      }
+
+      async function syncAdminCollections() {
+        try {
+          const genSnap = await db.collection('platformSettings').doc('general').get();
+          if (genSnap.exists) applyPlatformSettings(genSnap.data());
+
+          const secSnap = await db.collection('platformSettings').doc('examSecurity').get();
+          if (secSnap.exists) {
+            const s = secSnap.data();
+            state.security = {
+              level: s.level || 'STRICT',
+              escalationThreshold: Number(s.escalationThreshold || 3),
+              consequence: s.consequence || 'flag_for_review',
+              tabSwitch: s.tabSwitch !== false,
+              pageVisibility: s.pageVisibility !== false,
+              fullScreen: s.fullScreen !== false,
+              copyBlock: s.copyBlock !== false,
+              pasteBlock: s.pasteBlock !== false,
+              contextMenuBlock: s.contextMenuBlock !== false,
+              activityLogging: s.activityLogging !== false,
+              autoSubmit: s.autoSubmit !== false,
+              autoSave: s.autoSave !== false,
+              networkLogging: s.networkLogging !== false,
+              interruptionWarnings: s.interruptionWarnings !== false
+            };
+          }
+
+          const subjSnap = await db.collection('subjects').get();
+          subjSnap.forEach((doc) => {
+            const d = doc.data();
+            const keyMatch = doc.id === 'subject:chemistry' || d.featureKey === 'subject:chemistry' || String(d.name || '').toLowerCase() === 'chemistry';
+            if (keyMatch && typeof d.active === 'boolean') {
+              state.subjectChemistryActive = d.active;
+            }
+          });
+          document.getElementById('hero-subject-status').textContent = state.subjectChemistryActive
+            ? 'Chapter 1: Nature of Matter & Separation Techniques (Active)'
+            : 'Chapter 1: Nature of Matter & Separation Techniques';
+
+          const assessSnap = await db.collection('assessments').get();
+          assessSnap.forEach((doc) => {
+            const a = doc.data();
+            const matchesCh1 = doc.id === 'chemistry_ch1' || a.chapterId === 'chemistry_ch1' || (String(a.subject || '').toLowerCase() === 'chemistry' && (String(a.chapter || '').toLowerCase().includes('elements') || String(a.chapter || '').toLowerCase().includes('separation')));
+            if (matchesCh1 && a.published !== false) {
+              state.assessmentConfig = {
+                title: a.title || state.assessmentConfig.title,
+                mcqCount: Number(a.mcqCount || 50),
+                gapCount: Number(a.gapCount || 50),
+                durationMinutes: Number(a.durationMinutes || 60),
+                negativeMarking: Boolean(a.negativeMarking),
+                defaultAttempts: Number(a.defaultAttempts || 1),
+                published: true
+              };
+            }
+          });
+
+          document.getElementById('assessment-title-heading').innerHTML = `
+            <span class="brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1" data-platform-brand>${state.platform.platformName}</span>
+            ${state.assessmentConfig.title}
+          `;
+          document.getElementById('hero-duration').textContent = `${state.assessmentConfig.durationMinutes} Minutes`;
+
+          const publishedContainer = document.getElementById('admin-published-content');
+          const pubItems = [];
+
+          const chapSnap = await db.collection('chapters').where('published', '==', true).get();
+          chapSnap.forEach((doc) => {
+            const c = doc.data();
+            if (String(c.subject || '').toLowerCase() === 'chemistry') {
+              pubItems.push({ kind: 'Chapter Supplement', title: c.title || 'Published Chapter Note', body: c.summary || c.content || '' });
+            }
+          });
+
+          const notesSnap = await db.collection('lectureNotes').where('status', '==', 'published').get();
+          notesSnap.forEach((doc) => {
+            const n = doc.data();
+            if (String(n.subject || '').toLowerCase() === 'chemistry') {
+              pubItems.push({ kind: 'Published Lecture Note', title: n.title || 'Additional Note', body: n.content || n.body || '' });
+            }
+          });
+
+          if (pubItems.length > 0) {
+            publishedContainer.innerHTML = pubItems.map((item) => `
+              <article class="lecture-card p-5 sm:p-6 border-l-4 border-sky-600">
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">${item.kind}</div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${item.title}</h3>
+                <div class="mt-2 text-sm text-slate-700 leading-relaxed whitespace-pre-line">${item.body}</div>
+              </article>
+            `).join('');
+            publishedContainer.classList.remove('hidden');
+          } else {
+            publishedContainer.classList.add('hidden');
+          }
+        } catch (err) {
+          console.warn('Admin collection sync notice:', err.message);
+        }
+      }
+
+      async function loadTargetedNotifications() {
+        try {
+          const snap = await db.collection('notifications').get();
+          const matched = [];
+          snap.forEach((doc) => {
+            const n = doc.data();
+            const target = n.target || 'all';
+            const isMatch = target === 'all' || target === 'subject:chemistry' || (target === 'pending' && state.pendingRequest);
+            if (isMatch && (n.message || n.title)) {
+              matched.push(`${n.title ? n.title + ': ' : ''}${n.message || ''}`);
+            }
+          });
+          const bar = document.getElementById('notifications-bar');
+          const list = document.getElementById('notifications-list');
+          if (matched.length > 0) {
+            list.innerHTML = matched.map((m) => `<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span><span>${m}</span></div>`).join('');
+            bar.classList.remove('hidden');
+          } else {
+            bar.classList.add('hidden');
+          }
+        } catch (err) {
+          console.warn('Notifications fetch skipped:', err.message);
+        }
+      }
+
+      auth.onAuthStateChanged(async (user) => {
+        const nameEl = document.getElementById('user-display-name');
+        const dotEl = document.getElementById('user-status-dot');
+        const banner = document.getElementById('access-banner');
+        const bannerText = document.getElementById('access-banner-text');
+
+        await syncAdminCollections();
+
+        if (!user) {
+          state.user = null;
+          state.userData = null;
+          state.isAdmin = false;
+          state.hasChemistryAccess = true;
+          state.hasAssessmentAccess = false;
+          nameEl.textContent = 'Guest Preview';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          banner.classList.remove('hidden');
+          bannerText.textContent = 'Viewing Chemistry Chapter 1 notes and 2D labs in preview mode. Sign in with an active PrepMode student account to request assessment access and record exam attempts.';
+          await loadTargetedNotifications();
+          renderAssessmentGate();
+          return;
+        }
+
+        state.user = user;
+        try {
+          const uDoc = await db.collection('users').doc(user.uid).get();
+          const uData = uDoc.exists ? uDoc.data() : {};
+          state.userData = uData;
+          state.isAdmin = uData.role === 'admin';
+          enforceMaintenanceScreen();
+
+          const displayName = uData.fullName || uData.name || user.displayName || user.email || 'Student';
+          nameEl.textContent = displayName;
+
+          const features = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          state.bonusAttempts = Number(uData.bonusAttempts || 0);
+
+          const statusActive = uData.accountStatus === 'active';
+          const hasSub = features.includes('subject:chemistry');
+          state.hasChemistryAccess = state.isAdmin || (statusActive && hasSub && state.subjectChemistryActive);
+
+          state.hasAssessmentAccess = state.isAdmin || (statusActive && features.includes('assessment:chemistry_ch1'));
+
+          if (!state.hasAssessmentAccess) {
+            const reqSnap = await db.collection('accessRequests').where('uid', '==', user.uid).get();
+            reqSnap.forEach((doc) => {
+              const r = doc.data();
+              if (r.featureKey === 'assessment:chemistry_ch1') {
+                if (r.status === 'pending') state.pendingRequest = true;
+                if (r.status === 'approved' && statusActive) state.hasAssessmentAccess = true;
+              }
+            });
+          }
+
+          if (state.hasChemistryAccess) {
+            dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            banner.classList.add('hidden');
+          } else {
+            dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+            banner.classList.remove('hidden');
+            bannerText.textContent = `Signed in as ${displayName} (status: "${uData.accountStatus || 'pending'}"). Full study access requires an active account with subject:chemistry enabled.`;
+          }
+
+          const resSnap = await db.collection('examResults').where('uid', '==', user.uid).get();
+          let completed = 0;
+          let latest = null;
+          resSnap.forEach((doc) => {
+            const r = doc.data();
+            if (r.status === 'completed' && String(r.subject || '').toLowerCase() === 'chemistry') {
+              completed += 1;
+              latest = r;
+            }
+          });
+          state.completedAttempts = completed;
+
+          await loadTargetedNotifications();
+
+          const sessDoc = await db.collection('examSessions').doc(`${user.uid}_chemistry_ch1`).get();
+          if (sessDoc.exists && sessDoc.data().status === 'in_progress') {
+            resumeExamSession(sessDoc.data());
+            return;
+          }
+
+          renderAssessmentGate(latest);
+        } catch (err) {
+          console.error('Error loading user profile:', err);
+          nameEl.textContent = user.email || 'Student';
+          renderAssessmentGate();
+        }
+      });
+
+      function renderAssessmentGate(latestResult = null) {
+        const pill = document.getElementById('exam-attempt-pill');
+        const msg = document.getElementById('gate-message');
+        const actions = document.getElementById('gate-actions');
+        actions.innerHTML = '';
+
+        if (!state.user) {
+          pill.textContent = 'Sign-In Required';
+          msg.innerHTML = 'Sign in with an approved <strong>PrepMode</strong> student account to request assessment access and start the timed examination. Lecture notes and 2D labs remain open for study.';
+          const link = document.createElement('a');
+          link.href = 'index.html';
+          link.className = 'px-4 py-2.5 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow transition';
+          link.textContent = 'Go to Sign-In';
+          actions.appendChild(link);
+          return;
+        }
+
+        if (!state.hasAssessmentAccess) {
+          pill.textContent = state.pendingRequest ? 'Pending Admin Approval' : 'Access Not Approved';
+          pill.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+
+          if (state.pendingRequest) {
+            msg.innerHTML = 'Your request for <strong>assessment:chemistry_ch1</strong> is currently <strong>pending</strong> administrator approval. You can read all Chapter 1 lecture notes and use all 2D labs while waiting.';
+          } else {
+            msg.innerHTML = 'You can read all lecture notes freely. To take this assessment, click below to request approval for <strong>assessment:chemistry_ch1</strong> from the administrator.';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow transition';
+            btn.textContent = 'Request Assessment Access';
+            btn.addEventListener('click', submitAssessmentAccessRequest);
+            actions.appendChild(btn);
+          }
+          return;
+        }
+
+        const allowedAttempts = state.assessmentConfig.defaultAttempts + state.bonusAttempts;
+        const remaining = Math.max(0, allowedAttempts - state.completedAttempts);
+
+        if (remaining <= 0) {
+          pill.textContent = `Attempts Exhausted (${state.completedAttempts}/${allowedAttempts})`;
+          pill.className = 'px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900';
+          msg.innerHTML = `You have used all authorized attempts (<strong>${state.completedAttempts} of ${allowedAttempts}</strong>) for Chemistry Chapter 1. Administrator approval for a bonus attempt is required to retake this assessment.`;
+          if (latestResult) {
+            const box = document.createElement('div');
+            box.className = 'w-full p-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-800';
+            box.innerHTML = `<strong>Latest Score:</strong> Section A: ${latestResult.mcqScore}/50 &bull; Section B: ${latestResult.subjectiveScore}/50 &bull; Total: <strong>${latestResult.totalScore}/100 (${latestResult.percentage}%)</strong>`;
+            actions.appendChild(box);
+          }
+          return;
+        }
+
+        pill.textContent = `Approved • ${remaining} Attempt Left`;
+        pill.className = 'px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900';
+        msg.innerHTML = `Assessment unlocked: <strong>50 MCQs (30 mins)</strong> + <strong>50 Fill-in-the-Gaps Questions (30 mins)</strong>.`;
+
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-lg transition';
+        startBtn.textContent = 'View 8 Rules & Start Assessment';
+        startBtn.addEventListener('click', openRulesModal);
+        actions.appendChild(startBtn);
+      }
+
+      async function submitAssessmentAccessRequest() {
+        if (!state.user) return;
+        const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || state.user.email || 'Student';
+        try {
+          await db.collection('accessRequests').add({
+            uid: state.user.uid,
+            email: state.user.email || '',
+            studentName,
+            featureKey: 'assessment:chemistry_ch1',
+            status: 'pending',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          state.pendingRequest = true;
+          showToast('Access request submitted to the administrator.', 'success');
+          await loadTargetedNotifications();
+          renderAssessmentGate();
+        } catch (err) {
+          console.error('Failed to submit access request:', err);
+          showToast('Unable to submit access request right now.', 'danger');
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. FIVE INTERACTIVE 2D SIMULATIONS & VIRTUAL LABS
+       * ------------------------------------------------------------------- */
+      function initSimulations() {
+        /* Lab 1: Element, Compound & Mixture Simulator */
+        const mCanvas = document.getElementById('matter-canvas');
+        const mBadge = document.getElementById('matter-mode-badge');
+        const mReadout = document.getElementById('matter-readout');
+        let matterMode = 'mixture';
+        let magnetActive = false;
+
+        const feSeeds = [
+          { x: 0.18, y: 0.35 }, { x: 0.34, y: 0.65 }, { x: 0.52, y: 0.32 },
+          { x: 0.68, y: 0.68 }, { x: 0.80, y: 0.42 }, { x: 0.26, y: 0.52 }
+        ];
+        const sSeeds = [
+          { x: 0.24, y: 0.72 }, { x: 0.42, y: 0.38 }, { x: 0.60, y: 0.55 },
+          { x: 0.74, y: 0.28 }, { x: 0.48, y: 0.75 }, { x: 0.84, y: 0.66 }
+        ];
+
+        function drawMatter() {
+          if (!mCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = mCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          mCanvas.width = rect.width * dpr;
+          mCanvas.height = rect.height * dpr;
+          const ctx = mCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(14, 16, w - 28, h - 32);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(14, 16, w - 28, h - 32);
+
+          if (magnetActive) {
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(w - 75, 22, 48, 22);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('MAGNET', w - 51, 36);
+          }
+
+          if (matterMode === 'element') {
+            mBadge.textContent = 'Element: Pure Iron (Fe)';
+            feSeeds.concat([{ x: 0.44, y: 0.48 }, { x: 0.62, y: 0.35 }]).forEach((p, idx) => {
+              const px = magnetActive ? w - 65 - (idx % 3) * 16 : p.x * w;
+              const py = magnetActive ? 58 + Math.floor(idx / 3) * 18 : p.y * h;
+              ctx.fillStyle = '#475569';
+              ctx.beginPath();
+              ctx.arc(px, py, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = 'bold 9px JetBrains Mono, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('Fe', px, py + 3);
+            });
+            mReadout.innerHTML = '<strong>Pure Element (Fe):</strong> Contains only one type of atom (Iron). ' + (magnetActive ? 'All iron atoms are strongly attracted to the magnet.' : 'Click <strong>Test with Magnet</strong> to observe ferromagnetic attraction.');
+          } else if (matterMode === 'mixture') {
+            mBadge.textContent = 'Mixture: Fe + S (Unheated)';
+            feSeeds.forEach((p, idx) => {
+              const px = magnetActive ? w - 65 - (idx % 3) * 16 : p.x * w;
+              const py = magnetActive ? 58 + Math.floor(idx / 3) * 18 : p.y * h;
+              ctx.fillStyle = '#475569';
+              ctx.beginPath();
+              ctx.arc(px, py, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = 'bold 9px JetBrains Mono, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('Fe', px, py + 3);
+            });
+            sSeeds.forEach((p) => {
+              ctx.fillStyle = '#eab308';
+              ctx.beginPath();
+              ctx.arc(p.x * w, p.y * h, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#0f172a';
+              ctx.font = 'bold 9px JetBrains Mono, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('S', p.x * w, p.y * h + 3);
+            });
+            mReadout.innerHTML = '<strong>Physical Mixture (Fe + S):</strong> Iron and sulphur particles remain unbonded. ' + (magnetActive ? '<span class="text-emerald-700 font-bold">Magnet separates the iron filings cleanly from yellow sulphur!</span>' : 'Click <strong>Test with Magnet</strong> to separate physically, or <strong>Heat Strongly</strong> to trigger a chemical change.');
+          } else {
+            mBadge.textContent = 'Compound: Iron(II) Sulphide (FeS)';
+            feSeeds.forEach((p) => {
+              const cx = p.x * w;
+              const cy = p.y * h;
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + 16, cy);
+              ctx.stroke();
+
+              ctx.fillStyle = '#1e293b';
+              ctx.beginPath();
+              ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = 'bold 8px JetBrains Mono, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('Fe', cx, cy + 3);
+
+              ctx.fillStyle = '#ca8a04';
+              ctx.beginPath();
+              ctx.arc(cx + 16, cy, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.fillText('S', cx + 16, cy + 3);
+            });
+            mReadout.innerHTML = '<strong>Chemical Compound (FeS):</strong> Fixed 1:1 chemical bond formed by heating. ' + (magnetActive ? '<span class="text-rose-700 font-bold">No attraction!</span> Iron has lost its magnetic property upon forming FeS.' : 'Notice how each Fe atom is chemically bonded to one S atom.');
+          }
+        }
+
+        document.querySelectorAll('.matter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            matterMode = btn.dataset.matter;
+            magnetActive = false;
+            document.querySelectorAll('.matter-btn').forEach((b) => {
+              b.className = 'matter-btn px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-sky-100';
+            });
+            btn.className = 'matter-btn px-3 py-2 rounded-lg border-2 border-sky-600 bg-sky-100 text-sky-950';
+            drawMatter();
+          });
+        });
+        document.getElementById('matter-magnet-btn').addEventListener('click', () => {
+          magnetActive = !magnetActive;
+          drawMatter();
+        });
+        document.getElementById('matter-heat-btn').addEventListener('click', () => {
+          matterMode = 'compound';
+          magnetActive = false;
+          document.querySelectorAll('.matter-btn').forEach((b) => {
+            b.className = b.dataset.matter === 'compound'
+              ? 'matter-btn px-3 py-2 rounded-lg border-2 border-sky-600 bg-sky-100 text-sky-950'
+              : 'matter-btn px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-sky-100';
+          });
+          drawMatter();
+          showToast('Exothermic reaction: Fe + S → FeS (new compound formed)!', 'info');
+        });
+
+        /* Lab 2: Heating Curve & Impurity Simulator */
+        const cCanvas = document.getElementById('curve-canvas');
+        const impSlider = document.getElementById('impurity-slider');
+        const impVal = document.getElementById('impurity-val');
+        const cBadge = document.getElementById('curve-purity-badge');
+        const cReadout = document.getElementById('curve-readout');
+
+        function drawCurve() {
+          if (!cCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = cCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          cCanvas.width = rect.width * dpr;
+          cCanvas.height = rect.height * dpr;
+          const ctx = cCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const imp = parseInt(impSlider.value, 10);
+          impVal.textContent = imp === 0 ? '0% (Pure Water)' : `${imp}% Dissolved Salt`;
+
+          const padL = 42, padR = 20, padT = 18, padB = 28;
+          const pw = w - padL - padR;
+          const ph = h - padT - padB;
+
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT);
+          ctx.lineTo(padL, padT + ph);
+          ctx.lineTo(padL + pw, padT + ph);
+          ctx.stroke();
+
+          function yForTemp(t) {
+            return padT + ph - ((t + 20) / 145) * ph;
+          }
+
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.setLineDash([4, 4]);
+          [0, 100].forEach((refT) => {
+            const ry = yForTemp(refT);
+            ctx.beginPath();
+            ctx.moveTo(padL, ry);
+            ctx.lineTo(padL + pw, ry);
+            ctx.stroke();
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${refT}°C`, padL - 5, ry + 3);
+          });
+          ctx.setLineDash([]);
+
+          const mpStart = -imp * 0.8;
+          const mpEnd = -imp * 0.3;
+          const bpStart = 100 + imp * 0.5;
+          const bpEnd = 100 + imp * 1.1;
+
+          const pts = [
+            { x: 0.0, t: -18 },
+            { x: 0.16, t: mpStart },
+            { x: 0.36, t: mpEnd },
+            { x: 0.62, t: bpStart },
+            { x: 0.86, t: bpEnd },
+            { x: 1.0, t: 120 }
+          ];
+
+          ctx.strokeStyle = imp === 0 ? '#0284c7' : '#d97706';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          pts.forEach((pt, i) => {
+            const px = padL + pt.x * pw;
+            const py = yForTemp(pt.t);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '11px Plus Jakarta Sans, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Heating Time →', padL + pw / 2, h - 8);
+
+          if (imp === 0) {
+            cBadge.textContent = 'Pure Water (Sharp 0 °C & 100 °C)';
+            cBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+            cReadout.innerHTML = '<strong>Pure Substance:</strong> Flat horizontal plateaus at <strong>0 &deg;C (melting)</strong> and <strong>100 &deg;C (boiling)</strong> because absorbed latent heat breaks intermolecular forces at constant temperature.';
+          } else {
+            cBadge.textContent = 'Impure Sample (Depressed MP, Elevated BP)';
+            cBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+            cReadout.innerHTML = `<strong>Impure Substance:</strong> Melting occurs over a lowered range (<strong>${mpStart.toFixed(1)} &deg;C to ${mpEnd.toFixed(1)} &deg;C</strong>) and boiling is elevated (<strong>${bpStart.toFixed(1)} &deg;C to ${bpEnd.toFixed(1)} &deg;C</strong>).`;
+          }
+        }
+
+        impSlider.addEventListener('input', drawCurve);
+        document.getElementById('curve-pure-btn').addEventListener('click', () => {
+          impSlider.value = '0';
+          drawCurve();
+        });
+        document.getElementById('curve-impure-btn').addEventListener('click', () => {
+          impSlider.value = '7';
+          drawCurve();
+        });
+
+        /* Lab 3: Fractional Distillation Simulator */
+        const dCanvas = document.getElementById('distil-canvas');
+        const dSlider = document.getElementById('distil-temp-slider');
+        const dTempVal = document.getElementById('distil-temp-val');
+        const dBadge = document.getElementById('distil-fraction-badge');
+        const dReadout = document.getElementById('distil-readout');
+        const dWaterBtn = document.getElementById('distil-water-toggle');
+        let condenserWaterOn = true;
+
+        function drawDistil() {
+          if (!dCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = dCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          dCanvas.width = rect.width * dpr;
+          dCanvas.height = rect.height * dpr;
+          const ctx = dCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const temp = parseInt(dSlider.value, 10);
+          dTempVal.textContent = `${temp} °C`;
+
+          const cx1 = Math.max(60, w * 0.22);
+          ctx.fillStyle = '#bae6fd';
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx1, h - 52, 32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.strokeStyle = '#334155';
+          ctx.fillRect(cx1 - 11, 28, 22, h - 112);
+          ctx.strokeRect(cx1 - 11, 28, 22, h - 112);
+
+          const cx2 = Math.min(w - 60, w * 0.78);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(cx1 + 11, 44);
+          ctx.lineTo(cx2 - 14, h - 75);
+          ctx.stroke();
+
+          ctx.fillStyle = condenserWaterOn ? '#38bdf8' : '#fee2e2';
+          ctx.strokeStyle = condenserWaterOn ? '#0284c7' : '#dc2626';
+          ctx.lineWidth = 1.5;
+          const midX = (cx1 + cx2) / 2;
+          const midY = (44 + h - 75) / 2;
+          ctx.fillRect(midX - 55, midY - 12, 110, 24);
+          ctx.strokeRect(midX - 55, midY - 12, 110, 24);
+
+          ctx.fillStyle = temp >= 78 && condenserWaterOn ? '#86efac' : '#f1f5f9';
+          ctx.strokeStyle = '#15803d';
+          ctx.fillRect(cx2 - 22, h - 72, 44, 52);
+          ctx.strokeRect(cx2 - 22, h - 72, 44, 52);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Head: ${temp}°C`, cx1, 18);
+          ctx.fillText(condenserWaterOn ? 'Jacket: Water IN (bottom) → OUT (top)' : 'WARNING: Condenser Water OFF!', midX, midY + 4);
+          ctx.fillText('Receiver', cx2, h - 8);
+
+          if (!condenserWaterOn) {
+            dBadge.textContent = 'Vapour Escaping (Condenser Off)';
+            dBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+            dReadout.innerHTML = '<strong class="text-rose-700">Unsafe / No Condensation:</strong> Turn condenser cooling water <strong>ON</strong> (entering from bottom, exiting at top) to condense vapours.';
+          } else if (temp < 78) {
+            dBadge.textContent = 'Below 78 °C (No Distillate Yet)';
+            dBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-800';
+            dReadout.innerHTML = 'Temperature is below the boiling point of both ethanol (<code>78 &deg;C</code>) and water (<code>100 &deg;C</code>).';
+          } else if (temp < 96) {
+            dBadge.textContent = '1st Fraction: Pure Ethanol (78 °C)';
+            dBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+            dReadout.innerHTML = '<strong>First Fraction Distilling:</strong> More volatile <strong>Ethanol (b.p. 78 &deg;C)</strong> rises through the fractionating column and condenses into the receiver while water refluxes back.';
+          } else {
+            dBadge.textContent = '2nd Fraction: Water (100 °C)';
+            dBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900';
+            dReadout.innerHTML = '<strong>Second Fraction Distilling:</strong> After ethanol has been collected, <strong>Water (b.p. 100 &deg;C)</strong> distils over cleanly.';
+          }
+        }
+
+        dSlider.addEventListener('input', drawDistil);
+        dWaterBtn.addEventListener('click', () => {
+          condenserWaterOn = !condenserWaterOn;
+          dWaterBtn.textContent = condenserWaterOn ? 'ON (Flowing)' : 'OFF (Dry)';
+          dWaterBtn.className = condenserWaterOn
+            ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold'
+            : 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold';
+          drawDistil();
+        });
+
+        /* Lab 4: Paper Chromatography & Rf Calculator */
+        const chCanvas = document.getElementById('chrom-canvas');
+        const chSlider = document.getElementById('chrom-front-slider');
+        const chFrontVal = document.getElementById('chrom-front-val');
+        const chInput = document.getElementById('chrom-rf-input');
+        const chReadout = document.getElementById('chrom-readout');
+
+        const BLUE_RF = 0.75;
+        const RED_RF = 0.40;
+
+        function drawChrom() {
+          if (!chCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = chCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          chCanvas.width = rect.width * dpr;
+          chCanvas.height = rect.height * dpr;
+          const ctx = chCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const frontCm = parseFloat(chSlider.value);
+          chFrontVal.textContent = `${frontCm.toFixed(1)} cm`;
+
+          const paperW = Math.min(240, w * 0.62);
+          const paperX = (w - paperW) / 2;
+          const topY = 16;
+          const botY = h - 18;
+          const baseY = botY - 26;
+          const pxPerCm = (baseY - topY - 12) / 10;
+          const frontY = baseY - frontCm * pxPerCm;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(paperX, topY, paperW, botY - topY);
+          ctx.strokeRect(paperX, topY, paperW, botY - topY);
+
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+          ctx.fillRect(paperX, baseY + 10, paperW, botY - (baseY + 10));
+
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(paperX + 8, baseY);
+          ctx.lineTo(paperX + paperW - 8, baseY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(paperX + 8, frontY);
+          ctx.lineTo(paperX + paperW - 8, frontY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const blueDist = +(frontCm * BLUE_RF).toFixed(2);
+          const redDist = +(frontCm * RED_RF).toFixed(2);
+          const blueY = baseY - blueDist * pxPerCm;
+          const redY = baseY - redDist * pxPerCm;
+
+          const cols = [
+            { x: paperX + paperW * 0.25, label: 'Mix', spots: [{ y: redY, c: '#dc2626' }, { y: blueY, c: '#2563eb' }] },
+            { x: paperX + paperW * 0.55, label: 'Red', spots: [{ y: redY, c: '#dc2626' }] },
+            { x: paperX + paperW * 0.80, label: 'Blue', spots: [{ y: blueY, c: '#2563eb' }] }
+          ];
+
+          cols.forEach((col) => {
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(col.label, col.x, baseY + 11);
+            col.spots.forEach((sp) => {
+              ctx.fillStyle = sp.c;
+              ctx.beginPath();
+              ctx.arc(col.x, sp.y, 7, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          });
+
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Solvent front: ${frontCm.toFixed(1)} cm`, paperX + paperW + 8, frontY + 3);
+          ctx.fillStyle = '#2563eb';
+          ctx.fillText(`Blue: ${blueDist.toFixed(2)} cm`, paperX + paperW + 8, blueY + 3);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillText(`Red: ${redDist.toFixed(2)} cm`, paperX + paperW + 8, redY + 3);
+
+          chReadout.innerHTML = `Pencil baseline at <code>0.0 cm</code>. Mixture separates into <strong>2 spots</strong> (matching Red and Blue standards). Calculate <code>R<sub>f</sub>(Blue) = ${blueDist.toFixed(2)} / ${frontCm.toFixed(1)}</code> and check above!`;
+        }
+
+        chSlider.addEventListener('input', drawChrom);
+        document.getElementById('chrom-run-btn').addEventListener('click', () => {
+          chSlider.value = chSlider.value === '8' ? '6.0' : '8.0';
+          drawChrom();
+        });
+        document.getElementById('chrom-check-btn').addEventListener('click', () => {
+          const val = parseFloat(chInput.value);
+          if (isNaN(val)) {
+            showToast('Enter the R_f value for the Blue spot first.', 'warning');
+            return;
+          }
+          if (Math.abs(val - BLUE_RF) < 0.02) {
+            showToast(`Correct! R_f = ${BLUE_RF.toFixed(2)} (dimensionless, 0 < R_f < 1).`, 'success');
+          } else {
+            showToast(`Not quite. Divide Blue spot distance by Solvent front distance (= ${BLUE_RF.toFixed(2)}).`, 'danger');
+          }
+        });
+
+        /* Lab 5: Multi-Step Separation & Density Tool */
+        const mixSel = document.getElementById('mix-scenario-select');
+        const mixOut = document.getElementById('mix-steps-output');
+        const scenarios = {
+          fe_nh4cl_sand_nacl: '<strong>Step 1 (Magnetisation):</strong> Remove iron filings with a magnet.<br><strong>Step 2 (Sublimation):</strong> Heat gently under an inverted funnel to collect pure <code>NH<sub>4</sub>Cl</code> sublimate.<br><strong>Step 3 (Dissolution &amp; Filtration):</strong> Add water to dissolve <code>NaCl</code>; filter off insoluble sand as residue.<br><strong>Step 4 (Evaporation / Crystallisation):</strong> Recover solid <code>NaCl</code> from the filtrate.',
+          kerosene_water: '<strong>Technique (Separating Funnel / Decantation):</strong> Pour the immiscible mixture into a separating funnel, allow two layers to form (denser water at bottom, less dense kerosene on top), and open the tap to drain the lower water layer.',
+          ethanol_water: '<strong>Technique (Fractional Distillation):</strong> Heat in a round-bottom flask fitted with a glass-bead fractionating column and Liebig condenser. Ethanol (b.p. <code>78 &deg;C</code>) distils over first before water (b.p. <code>100 &deg;C</code>).',
+          kno3_nacl: '<strong>Technique (Fractional Crystallisation):</strong> Prepare a hot saturated solution of both salts and cool. Less soluble <code>KNO<sub>3</sub></code> crystallises out first while <code>NaCl</code> remains in the mother liquor.',
+          blood_cells: '<strong>Technique (Centrifugation):</strong> Spin balanced tubes at high speed in a centrifuge; denser red blood cells pack at the bottom while straw-coloured plasma remains on top.'
+        };
+        function updateMixScenario() {
+          mixOut.innerHTML = scenarios[mixSel.value] || '';
+        }
+        mixSel.addEventListener('change', updateMixScenario);
+        updateMixScenario();
+
+        const dMass = document.getElementById('dens-mass');
+        const dVol = document.getElementById('dens-vol');
+        const dOut = document.getElementById('dens-output');
+        function updateDensityCalc() {
+          const m = parseFloat(dMass.value);
+          const v = parseFloat(dVol.value);
+          if (!Number.isFinite(m) || !Number.isFinite(v) || v <= 0) {
+            dOut.innerHTML = 'Enter valid positive mass and volume.';
+            return;
+          }
+          const rhoG = m / v;
+          const rhoKg = rhoG * 1000;
+          const floatTxt = rhoG < 1.0 ? 'Floats in water (&rho; &lt; 1.0 g/cm&sup3;)' : rhoG > 1.0 ? 'Sinks in water (&rho; &gt; 1.0 g/cm&sup3;)' : 'Neutral buoyancy in water';
+          dOut.innerHTML = `Density: <strong>${rhoG.toFixed(3)} g cm<sup>&minus;3</sup></strong> (<strong>${rhoKg.toFixed(0)} kg m<sup>&minus;3</sup></strong>) &bull; <strong>${floatTxt}</strong>`;
+        }
+        dMass.addEventListener('input', updateDensityCalc);
+        dVol.addEventListener('input', updateDensityCalc);
+        updateDensityCalc();
+
+        function redrawAll() {
+          drawMatter();
+          drawCurve();
+          drawDistil();
+          drawChrom();
+          }
+        redrawAll();
+        window.addEventListener('resize', redrawAll);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => redrawAll());
+          [mCanvas, cCanvas, dCanvas, chCanvas].forEach((cvs) => {
+            if (cvs && cvs.parentElement) ro.observe(cvs.parentElement);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. QUESTION BANK: 50 MCQs (SECTION A) + 50 FILL-IN-THE-GAPS (SECTION B)
+       * ------------------------------------------------------------------- */
+      const RAW_MCQ_BANK = [
+        { id: 'MCQ01', topic: '1A', q: 'Which of the following substances is an element?', options: ['Brass', 'Water', 'Sulphur', 'Air'], ans: 2, why: 'Sulphur (S) consists of only one type of atom; brass and air are mixtures, and water (H₂O) is a compound.' },
+        { id: 'MCQ02', topic: '1A', q: 'Which of the following is a compound?', options: ['Crude oil', 'Sodium chloride', 'Stainless steel', 'Sea water'], ans: 1, why: 'Sodium chloride (NaCl) is chemically combined in a fixed 1:1 ratio; crude oil, steel, and sea water are mixtures.' },
+        { id: 'MCQ03', topic: '1A', q: 'A mixture differs from a compound because a mixture:', options: ['Has a fixed chemical formula', 'Is formed with a large heat evolution', 'Has variable composition and can be separated physically', 'Consists of only one type of atom'], ans: 2, why: 'Mixtures have variable proportions and retain individual component properties for physical separation.' },
+        { id: 'MCQ04', topic: '1A', q: 'Which of the following is a metalloid (semi-metal)?', options: ['Silicon', 'Calcium', 'Chlorine', 'Potassium'], ans: 0, why: 'Silicon (Si) exhibits properties intermediate between metals and non-metals.' },
+        { id: 'MCQ05', topic: '1A', q: 'When iron filings and sulphur powder are heated strongly together, the black product formed is:', options: ['A homogeneous mixture', 'A compound called iron(II) sulphide', 'An alloy of iron', 'Pure carbon'], ans: 1, why: 'Strong heating induces a chemical reaction: Fe + S → FeS (a non-magnetic compound).' },
+        { id: 'MCQ06', topic: '1A', q: 'Which of the following is a homogeneous mixture?', options: ['Garri and sand', 'Palm oil and water', 'Clean filtered air', 'Muddy river water'], ans: 2, why: 'Clean air is a uniform single-phase gaseous mixture of N₂, O₂, Ar, and CO₂.' },
+        { id: 'MCQ07', topic: '1B', q: 'Which of the following is a physical change?', options: ['Rusting of an iron nail', 'Burning of magnesium ribbon', 'Melting of candle wax', 'Fermentation of palm wine'], ans: 2, why: 'Melting wax changes state without forming a new chemical substance and is easily reversible.' },
+        { id: 'MCQ08', topic: '1B', q: 'Which observation confirms that a chemical change has taken place?', options: ['Ice melts into liquid water', 'A new substance with different properties is formed', 'Salt dissolves completely in warm water', 'Iodine sublimes on gentle warming'], ans: 1, why: 'Formation of at least one new substance is the defining hallmark of a chemical change.' },
+        { id: 'MCQ09', topic: '1B', q: 'Heating blue hydrated copper(II) tetraoxosulphate(VI) crystals (CuSO<sub>4</sub>&middot;5H<sub>2</sub>O) to form white anhydrous CuSO<sub>4</sub> is a:', options: ['Physical change because the colour can return', 'Chemical change involving dehydration', 'Nuclear change', 'Fractional distillation'], ans: 1, why: 'Chemical bonds holding water of crystallisation are broken to form new substances (CuSO₄ and H₂O).' },
+        { id: 'MCQ10', topic: '1B', q: 'Which of the following processes involves BOTH physical and chemical changes?', options: ['Dissolving sugar in tea', 'Burning of a wax candle', 'Magnetising an iron bar', 'Boiling distilled water'], ans: 1, why: 'The wax melts (physical change) and burns in oxygen to CO₂ and H₂O (chemical change).' },
+        { id: 'MCQ11', topic: '1C', q: 'The purity of a solid organic compound is best confirmed by determining its:', options: ['Mass on a balance', 'Sharp melting point', 'Colour in sunlight', 'Volume in water'], ans: 1, why: 'A pure crystalline solid melts sharply at a single constant temperature.' },
+        { id: 'MCQ12', topic: '1C', q: 'Adding common salt (NaCl) as an impurity to pure ice will:', options: ['Raise its melting point above 0 &deg;C', 'Lower its melting point below 0 &deg;C and broaden the melting range', 'Have no effect on melting point', 'Turn it into a gas immediately'], ans: 1, why: 'Impurities depress the melting point and cause melting over a temperature range.' },
+        { id: 'MCQ13', topic: '1C', q: 'Dissolving a non-volatile solute in pure water causes the boiling point of the water to:', options: ['Decrease below 100 &deg;C', 'Increase above 100 &deg;C', 'Remain strictly 100.0 &deg;C', 'Drop to 0 &deg;C'], ans: 1, why: 'Non-volatile impurities cause boiling point elevation above 100 °C.' },
+        { id: 'MCQ14', topic: '1C', q: 'On a paper chromatogram, a pure substance produces:', options: ['Two distinct spots', 'A continuous streak from baseline to top', 'Only one single spot', 'No movement even when soluble'], ans: 2, why: 'A single pure chemical species moves at one characteristic rate, giving a single spot.' },
+        { id: 'MCQ15', topic: '1D', q: 'For a pure substance at standard atmospheric pressure, its freezing point is:', options: ['Always higher than its melting point', 'Always lower than its melting point', 'Equal to its melting point', 'Equal to its boiling point'], ans: 2, why: 'Melting (solid → liquid) and freezing (liquid → solid) occur at the exact same temperature for a pure substance.' },
+        { id: 'MCQ16', topic: '1D', q: 'Water boils at a temperature lower than 100 &deg;C on the Jos Plateau because:', options: ['Water is purer in Jos', 'Atmospheric pressure is lower at high altitude', 'Gravity is stronger in Jos', 'Air contains more nitrogen'], ans: 1, why: 'A liquid boils when its vapour pressure equals external atmospheric pressure; lower pressure requires a lower temperature.' },
+        { id: 'MCQ17', topic: '1D', q: 'During the flat horizontal plateau of a heating curve while pure ice is melting at 0 &deg;C, the heat supplied is used to:', options: ['Increase the kinetic energy of molecules', 'Overcome intermolecular forces (latent heat of fusion)', 'Raise the thermometer reading to 100 &deg;C', 'Break covalent O&ndash;H bonds'], ans: 1, why: 'During phase change, temperature stays constant as latent heat overcomes intermolecular attractions.' },
+        { id: 'MCQ18', topic: '1D', q: 'What is the density in g cm<sup>&minus;3</sup> of 60 g of a liquid occupying 75 cm<sup>3</sup>?', options: ['0.80 g cm<sup>&minus;3</sup>', '1.25 g cm<sup>&minus;3</sup>', '4,500 g cm<sup>&minus;3</sup>', '0.15 g cm<sup>&minus;3</sup>'], ans: 0, why: 'ρ = m / V = 60 g / 75 cm³ = 0.80 g cm⁻³.' },
+        { id: 'MCQ19', topic: '1D', q: 'A density of 0.85 g cm<sup>&minus;3</sup> expressed in SI units (kg m<sup>&minus;3</sup>) is:', options: ['8.5 kg m<sup>&minus;3</sup>', '85 kg m<sup>&minus;3</sup>', '850 kg m<sup>&minus;3</sup>', '8,500 kg m<sup>&minus;3</sup>'], ans: 2, why: 'Multiply g cm⁻³ by 1,000 to convert to kg m⁻³: 0.85 × 1,000 = 850 kg m⁻³.' },
+        { id: 'MCQ20', topic: '1E', q: 'Which separation technique recovers ONLY the dissolved solid from an aqueous solution while the solvent escapes?', options: ['Simple distillation', 'Evaporation to dryness', 'Decantation', 'Separating funnel'], ans: 1, why: 'In evaporation, the solvent vaporizes into the air and only the solute residue remains.' },
+        { id: 'MCQ21', topic: '1E', q: 'To obtain pure water from sea water, the most suitable method is:', options: ['Filtration', 'Simple distillation', 'Sublimation', 'Magnetisation'], ans: 1, why: 'Simple distillation vaporizes water from dissolved salts and condenses it as pure distillate.' },
+        { id: 'MCQ22', topic: '1E', q: 'In a Liebig condenser, cooling water should enter at the bottom and leave at the top in order to:', options: ['Prevent the glass from melting', 'Ensure the condenser jacket remains completely filled with cold water', 'Increase the boiling point of the liquid', 'Dissolve impurities'], ans: 1, why: 'Counter-current bottom-to-top water flow fills the jacket completely for efficient condensation.' },
+        { id: 'MCQ23', topic: '1E', q: 'Anti-bumping granules are added to a distillation flask to:', options: ['Lower the boiling point', 'Promote smooth, even boiling without violent splashing', 'Absorb water vapour', 'Catalyse decomposition'], ans: 1, why: 'Porous porcelain chips provide nucleation sites for gentle bubble formation.' },
+        { id: 'MCQ24', topic: '1E', q: 'Which mixture is best separated by fractional distillation?', options: ['Sand and water', 'Ethanol (b.p. 78 &deg;C) and water (b.p. 100 &deg;C)', 'Iron filings and sulphur', 'Ammonium chloride and sodium chloride'], ans: 1, why: 'Ethanol and water are miscible liquids with close boiling points (22 °C apart), requiring a fractionating column.' },
+        { id: 'MCQ25', topic: '1E', q: 'The glass beads packed inside a fractionating column serve to:', options: ['Filter out insoluble solids', 'Provide a large surface area for repeated condensation and vaporization', 'React chemically with water', 'Cool the Bunsen burner'], ans: 1, why: 'Large surface area enables multiple vaporization-condensation cycles to separate close-boiling fractions.' },
+        { id: 'MCQ26', topic: '1E', q: 'Which of the following solids undergoes sublimation when heated?', options: ['Sodium chloride (NaCl)', 'Ammonium chloride (NH<sub>4</sub>Cl)', 'Calcium trioxocarbonate(IV) (CaCO<sub>3</sub>)', 'Copper(II) oxide (CuO)'], ans: 1, why: 'NH₄Cl changes directly from solid to vapour on heating and re-solidifies on a cool surface.' },
+        { id: 'MCQ27', topic: '1E', q: 'A mixture of iodine crystals and sand can be separated most easily by:', options: ['Filtration', 'Sublimation', 'Centrifugation', 'Decantation'], ans: 1, why: 'Iodine sublimes on gentle heating while sand remains behind.' },
+        { id: 'MCQ28', topic: '1F', q: 'Why is crystallisation preferred over evaporation to dryness for obtaining hydrated copper(II) tetraoxosulphate(VI) crystals?', options: ['CuSO<sub>4</sub>&middot;5H<sub>2</sub>O is insoluble in water', 'Heating to dryness drives off water of crystallisation and decomposes the salt', 'Crystallisation requires no solvent', 'Evaporation takes several years'], ans: 1, why: 'Strong heating to dryness removes water of crystallisation, leaving anhydrous white powder instead of blue crystals.' },
+        { id: 'MCQ29', topic: '1F', q: 'A mixture of potassium trioxonitrate(V) (KNO<sub>3</sub>) and sodium chloride (NaCl) is separated by:', options: ['Sublimation', 'Fractional crystallisation', 'Magnetic separation', 'Simple decantation'], ans: 1, why: 'KNO₃ solubility decreases sharply on cooling while NaCl solubility stays nearly constant, enabling fractional crystallisation.' },
+        { id: 'MCQ30', topic: '1F', q: 'During recrystallisation of an impure solid, why is the hot solution filtered before cooling?', options: ['To remove soluble impurities', 'To remove insoluble solid impurities', 'To measure the R<sub>f</sub> value', 'To evaporate all the solvent'], ans: 1, why: 'Hot filtration traps insoluble impurities on the filter paper while the desired solute stays dissolved in the hot filtrate.' },
+        { id: 'MCQ31', topic: '1F', q: 'In paper chromatography, why must the baseline be drawn with a lead pencil instead of a ballpoint pen?', options: ['Pencil is cheaper', 'Pen ink contains dyes that dissolve in the solvent and interfere with the separation', 'Pencil reacts with filter paper', 'Solvent cannot pass over ink'], ans: 1, why: 'Graphite in pencil is insoluble in chromatography solvents, whereas pen ink runs and contaminates the chromatogram.' },
+        { id: 'MCQ32', topic: '1F', q: 'In paper chromatography, the baseline spot must be placed above the solvent level in the beaker so that:', options: ['The paper does not get wet', 'The sample spot does not dissolve directly into the solvent reservoir', 'The solvent evaporates faster', 'Gravity pulls the spot downward'], ans: 1, why: 'Submerging the spot washes the sample into the bulk solvent rather than carrying it up the paper.' },
+        { id: 'MCQ33', topic: '1F', q: 'A dye spot moves 4.8 cm while the solvent front moves 8.0 cm from the baseline. What is the R<sub>f</sub> value of the dye?', options: ['0.48', '0.60', '1.67', '3.20'], ans: 1, why: 'R_f = 4.8 cm / 8.0 cm = 0.60.' },
+        { id: 'MCQ34', topic: '1F', q: 'Which statement about the retardation factor (R<sub>f</sub>) in paper chromatography is ALWAYS true?', options: ['R<sub>f</sub> is measured in centimetres', 'R<sub>f</sub> is greater than 1', '0 &lt; R<sub>f</sub> &lt; 1 for a migrating solute', 'All dyes have the same R<sub>f</sub>'], ans: 2, why: 'A solute cannot move ahead of the solvent front, so R_f is a dimensionless ratio between 0 and 1.' },
+        { id: 'MCQ35', topic: '1F', q: 'In column chromatography, components separate as the eluent flows down the packed column because they have different:', options: ['Boiling points', 'Magnetic properties', 'Rates of adsorption to the stationary phase and solubility in the eluent', 'Densities in air'], ans: 2, why: 'Differential adsorption on alumina/silica and partitioning into the mobile eluent causes components to elute at different times.' },
+        { id: 'MCQ36', topic: '1G', q: 'Which mixture can be separated directly using a bar magnet?', options: ['Sulphur and sand', 'Iron filings and sulphur powder', 'Sugar and salt', 'Ethanol and water'], ans: 1, why: 'Iron is ferromagnetic while sulphur is non-magnetic.' },
+        { id: 'MCQ37', topic: '1G', q: 'Kerosene and water form two distinct liquid layers because they are immiscible and have different densities. They are best separated using:', options: ['A Liebig condenser', 'A separating funnel', 'Paper chromatography', 'Sublimation'], ans: 1, why: 'A separating funnel drains the denser lower water layer cleanly from the less dense upper kerosene layer.' },
+        { id: 'MCQ38', topic: '1G', q: 'In laboratory filtration of a suspension of chalk in water, the chalk left on the filter paper is called the:', options: ['Filtrate', 'Sublimate', 'Residue', 'Distillate'], ans: 2, why: 'The trapped insoluble solid on the filter paper is the residue; the clear liquid passing through is the filtrate.' },
+        { id: 'MCQ39', topic: '1G', q: 'Which method is used in hospital laboratories to separate red blood cells from blood plasma?', options: ['Fractional distillation', 'Centrifugation', 'Sublimation', 'Evaporation'], ans: 1, why: 'Centrifugation spins blood tubes rapidly so denser blood cells sediment to the bottom below the liquid plasma.' },
+        { id: 'MCQ40', topic: '1G', q: 'Why must opposite tubes in a centrifuge be balanced with equal volumes of liquid before spinning?', options: ['To heat the sample evenly', 'To prevent severe vibration and mechanical damage during high-speed rotation', 'To change the boiling point', 'To dissolve precipitates'], ans: 1, why: 'Equal mass distribution keeps the rotor balanced at high rotational speeds.' },
+        { id: 'MCQ41', topic: '1G', q: 'What is the correct sequence of techniques to separate a solid mixture of sand, ammonium chloride, and sodium chloride?', options: ['Filtration &rarr; Evaporation &rarr; Sublimation', 'Sublimation &rarr; Dissolve in water &rarr; Filtration &rarr; Evaporation', 'Magnetisation &rarr; Fractional distillation &rarr; Decantation', 'Chromatography &rarr; Centrifugation &rarr; Filtration'], ans: 1, why: 'Sublimation removes NH₄Cl; adding water dissolves NaCl; filtration removes insoluble sand; evaporation recovers NaCl.' },
+        { id: 'MCQ42', topic: '1A', q: 'Which of the following is an alloy (solid solution mixture) rather than a pure compound?', options: ['Magnesium oxide', 'Brass', 'Calcium chloride', 'Carbon(IV) oxide'], ans: 1, why: 'Brass is a metallic mixture (alloy) of copper and zinc in variable proportions.' },
+        { id: 'MCQ43', topic: '1B', q: 'Which of the following is a chemical change?', options: ['Grinding chalk into fine powder', 'Rusting of iron in moist air', 'Condensation of steam on a cold lid', 'Dissolving sodium chloride in water'], ans: 1, why: 'Rusting forms hydrated iron(III) oxide (Fe₂O₃·xH₂O), a new chemical compound.' },
+        { id: 'MCQ44', topic: '1C', q: 'A colourless liquid boils steadily at 100.0 &deg;C at 760 mmHg and freezes at 0.0 &deg;C. This confirms the liquid is:', options: ['Impure brine', 'Pure water', 'Ethanol', 'A mixture of kerosene and water'], ans: 1, why: 'Sharp melting/freezing point of 0 °C and boiling point of 100 °C at 1 atm are physical constants of pure water.' },
+        { id: 'MCQ45', topic: '1D', q: 'Which of the following liquids will float on pure water (density 1.00 g cm<sup>&minus;3</sup>)?', options: ['Mercury (13.6 g cm<sup>&minus;3</sup>)', 'Tetrachloromethane (1.59 g cm<sup>&minus;3</sup>)', 'Petrol (0.74 g cm<sup>&minus;3</sup>)', 'Concentrated H<sub>2</sub>SO<sub>4</sub> (1.84 g cm<sup>&minus;3</sup>)'], ans: 2, why: 'Petrol has a density less than 1.00 g cm⁻³ and is immiscible with water, so it floats.' },
+        { id: 'MCQ46', topic: '1E', q: 'Refining of Nigerian crude oil into petrol, kerosene, and diesel at Port Harcourt or Warri refinery is based on:', options: ['Simple filtration', 'Fractional distillation', 'Sublimation', 'Magnetic separation'], ans: 1, why: 'Hydrocarbon fractions in crude oil have different boiling point ranges and are separated by fractional distillation.' },
+        { id: 'MCQ47', topic: '1F', q: 'In paper chromatography, colourless spots (such as amino acids) are made visible by spraying with a:', options: ['Anti-bumping granule', 'Locating agent (such as ninhydrin)', 'Separating funnel', 'Liebig condenser'], ans: 1, why: 'A locating agent reacts with colourless separated spots to produce coloured derivatives.' },
+        { id: 'MCQ48', topic: '1F', q: 'In column chromatography, the liquid solvent poured continuously through the column to wash down the components is called the:', options: ['Sublimate', 'Eluent', 'Residue', 'Distillate'], ans: 1, why: 'The moving solvent phase in column chromatography is termed the eluent.' },
+        { id: 'MCQ49', topic: '1G', q: 'Pouring off clear water carefully from settled sand at the bottom of a beaker is called:', options: ['Sublimation', 'Decantation', 'Fractional distillation', 'Recrystallisation'], ans: 1, why: 'Decantation separates a clear supernatant liquid from a settled dense sediment.' },
+        { id: 'MCQ50', topic: '1D', q: 'A solid block has mass 270 g and volume 100 cm<sup>3</sup>. Its density is:', options: ['0.37 g cm<sup>&minus;3</sup>', '2.70 g cm<sup>&minus;3</sup>', '27.0 g cm<sup>&minus;3</sup>', '2,700 g cm<sup>&minus;3</sup>'], ans: 1, why: 'ρ = 270 g / 100 cm³ = 2.70 g cm⁻³.' }
+      ];
+      
+      const RAW_GAP_BANK = [
+        { id: 'GAP01', topic: '1A', q: 'A pure substance that cannot be broken down into simpler substances by ordinary chemical means is called an _____.', answer: 'element' },
+        { id: 'GAP02', topic: '1A', q: 'Elements that show properties intermediate between metals and non-metals are called _____.', answer: 'metalloids', alt: ['metalloid', 'semi-metals', 'semimetals'] },
+        { id: 'GAP03', topic: '1A', q: 'A pure substance formed when two or more elements combine chemically in a fixed ratio by mass is a _____.', answer: 'compound' },
+        { id: 'GAP04', topic: '1A', q: 'When iron filings and sulphur powder are strongly heated together, they form the compound iron(II) sulphide with formula _____.', answer: 'FeS' },
+        { id: 'GAP05', topic: '1A', q: 'A mixture with uniform composition throughout (single phase) is called a _____ mixture.', answer: 'homogeneous' },
+        { id: 'GAP06', topic: '1A', q: 'A mixture with non-uniform composition and distinct visible boundaries (such as garri and sand) is a _____ mixture.', answer: 'heterogeneous' },
+        { id: 'GAP07', topic: '1A', q: 'Brass is an alloy mixture composed mainly of copper and _____.', answer: 'zinc', alt: ['Zn'] },
+        { id: 'GAP08', topic: '1B', q: 'A change in which no new substance is formed and which is easily reversible is a _____ change.', answer: 'physical', alt: ['physical change'] },
+        { id: 'GAP09', topic: '1B', q: 'A change in which one or more new substances with new properties are formed is a _____ change.', answer: 'chemical', alt: ['chemical change'] },
+        { id: 'GAP10', topic: '1B', q: 'The rusting of iron in moist air is an example of a _____ change.', answer: 'chemical', alt: ['chemical change'] },
+        { id: 'GAP11', topic: '1B', q: 'The melting of ice into liquid water is an example of a _____ change.', answer: 'physical', alt: ['physical change'] },
+        { id: 'GAP12', topic: '1C', q: 'A pure crystalline solid melts sharply at a _____ temperature.', answer: 'constant', alt: ['fixed', 'sharp', 'single'] },
+        { id: 'GAP13', topic: '1C', q: 'The presence of impurities _____ the melting point of a pure solid.', answer: 'lowers', alt: ['depresses', 'decreases', 'reduces'] },
+        { id: 'GAP14', topic: '1C', q: 'The presence of non-volatile impurities _____ the boiling point of a pure liquid.', answer: 'raises', alt: ['elevates', 'increases'] },
+        { id: 'GAP15', topic: '1C', q: 'On a paper chromatogram, a pure soluble dye produces only _____ spot.', answer: 'one', alt: ['1', 'a single'] },
+        { id: 'GAP16', topic: '1D', q: 'For a pure substance at the same pressure, its freezing point is equal to its _____ point.', answer: 'melting', alt: ['melting point'] },
+        { id: 'GAP17', topic: '1D', q: 'At standard atmospheric pressure (760 mmHg), pure water boils at _____ &deg;C.', answer: '100', alt: ['100 °C', '100°C'] },
+        { id: 'GAP18', topic: '1D', q: 'At high altitude where atmospheric pressure is lower, the boiling point of water is _____ than 100 &deg;C.', answer: 'lower', alt: ['less'] },
+        { id: 'GAP19', topic: '1D', q: 'Density is defined as mass divided by _____.', answer: 'volume', alt: ['V'] },
+        { id: 'GAP20', topic: '1D', q: 'A density of 1.0 g cm<sup>&minus;3</sup> is equal to _____ kg m<sup>&minus;3</sup>.', answer: '1000', alt: ['1,000'] },
+        { id: 'GAP21', topic: '1D', q: 'A substance with density 0.78 g cm<sup>&minus;3</sup> will _____ on pure water.', answer: 'float', alt: ['floats'] },
+        { id: 'GAP22', topic: '1E', q: 'Recovering common salt from brine by heating away the water into the air is called _____.', answer: 'evaporation' },
+        { id: 'GAP23', topic: '1E', q: 'Recovering pure liquid water from sea water using a flask and condenser is called simple _____.', answer: 'distillation', alt: ['simple distillation'] },
+        { id: 'GAP24', topic: '1E', q: 'In a Liebig condenser, cooling water enters at the _____ and exits at the top.', answer: 'bottom', alt: ['lowest point'] },
+        { id: 'GAP25', topic: '1E', q: 'Miscible liquids with close boiling points (such as ethanol and water) are separated by _____ distillation.', answer: 'fractional', alt: ['fractional distillation'] },
+        { id: 'GAP26', topic: '1E', q: 'In fractional distillation of ethanol (78 &deg;C) and water (100 &deg;C), _____ distils over first.', answer: 'ethanol' },
+        { id: 'GAP27', topic: '1E', q: 'The fractionating column is packed with glass _____ to increase surface area for condensation and vaporization.', answer: 'beads', alt: ['rings'] },
+        { id: 'GAP28', topic: '1E', q: 'The direct change of a solid to vapour on heating without passing through the liquid state is called _____.', answer: 'sublimation' },
+        { id: 'GAP29', topic: '1E', q: 'Ammonium chloride (NH<sub>4</sub>Cl) and _____ crystals are classic examples of solids that sublime.', answer: 'iodine', alt: ['I2', 'camphor', 'naphthalene'] },
+        { id: 'GAP30', topic: '1F', q: 'Hydrated copper(II) tetraoxosulphate(VI) crystals are obtained from solution by cooling a hot saturated solution in a process called _____.', answer: 'crystallisation', alt: ['crystallization'] },
+        { id: 'GAP31', topic: '1F', q: 'The liquid remaining after crystals have formed during crystallisation is called the _____ liquor.', answer: 'mother', alt: ['mother liquor'] },
+        { id: 'GAP32', topic: '1F', q: 'Separating two soluble salts such as KNO<sub>3</sub> and NaCl using differences in solubility at different temperatures is called _____ crystallisation.', answer: 'fractional', alt: ['fractional crystallisation', 'fractional crystallization'] },
+        { id: 'GAP33', topic: '1F', q: 'Purifying an impure crystalline organic solid by dissolving in minimum hot solvent, filtering hot, and cooling is called _____.', answer: 'recrystallisation', alt: ['recrystallization'] },
+        { id: 'GAP34', topic: '1F', q: 'In paper chromatography, the baseline must be drawn in _____ rather than ink.', answer: 'pencil', alt: ['lead pencil', 'graphite'] },
+        { id: 'GAP35', topic: '1F', q: 'In paper chromatography, the moving liquid that carries the spots up the paper is the _____ phase.', answer: 'mobile', alt: ['mobile phase', 'solvent'] },
+        { id: 'GAP36', topic: '1F', q: 'The retardation factor R<sub>f</sub> equals distance moved by solute divided by distance moved by _____ front.', answer: 'solvent', alt: ['solvent front'] },
+        { id: 'GAP37', topic: '1F', q: 'If a dye moves 3.6 cm and the solvent front moves 9.0 cm, the R<sub>f</sub> value is _____.', answer: '0.4', alt: ['0.40'] },
+        { id: 'GAP38', topic: '1F', q: 'In column chromatography, the vertical glass tube is packed with a solid adsorbent such as silica gel or _____.', answer: 'alumina', alt: ['Al2O3', 'calcium carbonate'] },
+        { id: 'GAP39', topic: '1G', q: 'Iron filings can be separated from sulphur powder using a _____.', answer: 'magnet', alt: ['bar magnet', 'magnetisation'] },
+        { id: 'GAP40', topic: '1G', q: 'Besides iron, two other ferromagnetic metals attracted by a magnet are nickel and _____.', answer: 'cobalt', alt: ['steel'] },
+        { id: 'GAP41', topic: '1G', q: 'Two immiscible liquids of different densities (such as kerosene and water) are separated using a _____ funnel.', answer: 'separating', alt: ['separating funnel'] },
+        { id: 'GAP42', topic: '1G', q: 'Pouring off clear liquid carefully from above a settled dense solid is called _____.', answer: 'decantation' },
+        { id: 'GAP43', topic: '1G', q: 'In filtration, the insoluble solid trapped on the filter paper is called the _____.', answer: 'residue' },
+        { id: 'GAP44', topic: '1G', q: 'In filtration, the clear liquid that passes through the filter paper is called the _____.', answer: 'filtrate' },
+        { id: 'GAP45', topic: '1G', q: 'Rapid spinning to separate dense suspended particles (such as red blood cells from plasma) is called _____.', answer: 'centrifugation' },
+        { id: 'GAP46', topic: '1E', q: 'Porcelain chips placed in a distillation flask to prevent violent boiling are called _____ granules.', answer: 'anti-bumping', alt: ['antibumping', 'boiling'] },
+        { id: 'GAP47', topic: '1E', q: 'In a distillation setup, the thermometer bulb is placed level with the _____ of the distillation flask.', answer: 'side-arm', alt: ['side arm', 'outlet'] },
+        { id: 'GAP48', topic: '1A', q: 'Water has a fixed mass ratio of hydrogen to oxygen of 1 : _____.', answer: '8', alt: ['eight'] },
+        { id: 'GAP49', topic: '1D', q: 'A body of mass 150 g and volume 50 cm<sup>3</sup> has a density of _____ g cm<sup>&minus;3</sup>.', answer: '3', alt: ['3.0', '3.00'] },
+        { id: 'GAP50', topic: '1F', q: 'In paper chromatography, colourless amino acid spots are detected by spraying with a _____ agent.', answer: 'locating', alt: ['locating agent', 'ninhydrin'] }
+      ];
+
+      function shuffleOptionsForAttempt(bank) {
+        return bank.slice(0, 50).map((item) => {
+          const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          for (let i = indexed.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+          }
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: indexed.map((x) => x.text),
+            correctIndex: indexed.findIndex((x) => x.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. RULES MODAL, INTEGRITY MONITORING & SESSION PERSISTENCE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCheck = document.getElementById('rules-agree-checkbox');
+      const confirmStartBtn = document.getElementById('confirm-start-exam-btn');
+
+      function openRulesModal() {
+        rulesCheck.checked = false;
+        confirmStartBtn.disabled = true;
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      }
+      function closeRulesModal() {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+
+      document.getElementById('close-rules-modal-btn').addEventListener('click', closeRulesModal);
+      document.getElementById('cancel-rules-btn').addEventListener('click', closeRulesModal);
+      rulesCheck.addEventListener('change', () => {
+        confirmStartBtn.disabled = !rulesCheck.checked;
+      });
+      confirmStartBtn.addEventListener('click', () => {
+        closeRulesModal();
+        startFreshExam();
+      });
+
+      async function logIncident(reason) {
+        if (!state.exam.active) return;
+        const entry = {
+          reason,
+          section: state.exam.section,
+          timestamp: new Date().toISOString()
+        };
+        state.exam.incidents.push(entry);
+        updateIncidentBadge();
+
+        const count = state.exam.incidents.length;
+        if (state.security.interruptionWarnings) {
+          if (count >= state.security.escalationThreshold) {
+            showToast(`Integrity Escalation (${count} incidents): ${reason}. Flagged for administrator review.`, 'danger');
+          } else {
+            showToast(`Integrity Warning (${count}/${state.security.escalationThreshold}): ${reason}.`, 'warning');
+          }
+        }
+
+        if (state.user && state.exam.sessionDocId && state.security.activityLogging) {
+          try {
+            await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              incidentsCount: count,
+              incidents: state.exam.incidents,
+              networkStatus: state.exam.networkStatus,
+              lastIncidentAt: firebase.firestore.FieldValue.serverTimestamp(),
+              flaggedForReview: count >= state.security.escalationThreshold
+            }, { merge: true });
+          } catch (err) {
+            console.warn('Incident sync warning:', err.message);
+          }
+        }
+      }
+
+      async function persistSessionProgress() {
+        if (!state.user || !state.exam.sessionDocId || !state.security.autoSave) return;
+        const ind = document.getElementById('autosave-indicator');
+        try {
+          await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            networkStatus: state.exam.networkStatus,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          if (ind) ind.textContent = 'Auto-saved';
+        } catch (err) {
+          if (ind) ind.textContent = 'Offline buffer';
+        }
+      }
+
+      async function startFreshExam() {
+        const now = Date.now();
+        state.exam = {
+          active: true,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: shuffleOptionsForAttempt(RAW_MCQ_BANK),
+          sectionBQuestions: RAW_GAP_BANK.slice(0, 50),
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: now,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: state.user ? `${state.user.uid}_chemistry_ch1` : null,
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        };
+
+        enterExamFocusMode();
+
+        if (state.user && state.exam.sessionDocId) {
+          const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || state.user.email || 'Student';
+          try {
+            await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              uid: state.user.uid,
+              studentName,
+              assessmentTitle: state.assessmentConfig.title,
+              startedAt: now,
+              sectionAStartMs: now,
+              sectionBStartMs: null,
+              section: 'A',
+              currentIndex: 0,
+              answersA: {},
+              answersB: {},
+              incidentsCount: 0,
+              incidents: [],
+              networkStatus: state.exam.networkStatus,
+              status: 'in_progress'
+            });
+          } catch (err) {
+            console.warn('Could not create examSessions doc:', err.message);
+          }
+        }
+
+        renderQuestionView();
+        runSectionCountdown();
+      }
+
+      function resumeExamSession(sess) {
+        const now = Date.now();
+        state.exam = {
+          active: true,
+          section: sess.section || 'A',
+          currentIndex: Number(sess.currentIndex || 0),
+          sectionAQuestions: shuffleOptionsForAttempt(RAW_MCQ_BANK),
+          sectionBQuestions: RAW_GAP_BANK.slice(0, 50),
+          answersA: sess.answersA || {},
+          answersB: sess.answersB || {},
+          sectionAStartMs: Number(sess.sectionAStartMs || sess.startedAt || now),
+          sectionBStartMs: sess.sectionBStartMs ? Number(sess.sectionBStartMs) : (sess.section === 'B' ? now : null),
+          timerId: null,
+          incidents: Array.isArray(sess.incidents) ? sess.incidents : [],
+          sessionDocId: `${state.user.uid}_chemistry_ch1`,
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        };
+
+        enterExamFocusMode();
+        updateIncidentBadge();
+        renderQuestionView();
+        runSectionCountdown();
+        showToast('Resumed your active examination session.', 'info');
+      }
+
+      function enterExamFocusMode() {
+        document.body.classList.add('exam-locked');
+        document.getElementById('main-navbar').classList.add('hidden');
+        document.getElementById('desktop-sidebar').classList.add('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('assessment-gate-box').classList.add('hidden');
+        document.getElementById('exam-results-workspace').classList.add('hidden');
+        document.getElementById('active-exam-workspace').classList.remove('hidden');
+
+        if (state.security.fullScreen && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      }
+
+      function updateIncidentBadge() {
+        const badge = document.getElementById('integrity-badge');
+        const c = state.exam.incidents.length;
+        badge.textContent = `Incidents: ${c}`;
+        badge.className = c === 0
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold'
+          : 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold';
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (state.exam.active && document.hidden && (state.security.pageVisibility || state.security.tabSwitch)) {
+          logIncident('Page visibility lost / tab switched');
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        if (state.exam.active && state.security.tabSwitch) {
+          logIncident('Window focus lost');
+        }
+      });
+
+      window.addEventListener('online', () => {
+        state.exam.networkStatus = 'online';
+        if (state.exam.active && state.security.networkLogging) {
+          logIncident('Network reconnected (online)');
+        }
+      });
+
+      window.addEventListener('offline', () => {
+        state.exam.networkStatus = 'offline';
+        if (state.exam.active && state.security.networkLogging) {
+          logIncident('Network disconnected (offline)');
+        }
+      });
+
+      document.addEventListener('copy', (e) => {
+        if (state.exam.active && state.security.copyBlock) {
+          e.preventDefault();
+          logIncident('Copy attempt blocked');
+        }
+      });
+      document.addEventListener('cut', (e) => {
+        if (state.exam.active && state.security.copyBlock) {
+          e.preventDefault();
+          logIncident('Cut attempt blocked');
+        }
+      });
+      document.addEventListener('paste', (e) => {
+        if (state.exam.active && state.security.pasteBlock) {
+          e.preventDefault();
+          logIncident('Paste attempt blocked');
+        }
+      });
+      document.addEventListener('contextmenu', (e) => {
+        if (state.exam.active && state.security.contextMenuBlock) {
+          e.preventDefault();
+          logIncident('Context menu blocked');
+        }
+      });
+
+      function runSectionCountdown() {
+        clearInterval(state.exam.timerId);
+        const THIRTY_MINS_MS = 30 * 60 * 1000;
+
+        function updateClock() {
+          if (!state.exam.active) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const start = state.exam.section === 'A' ? state.exam.sectionAStartMs : state.exam.sectionBStartMs;
+          const remMs = Math.max(0, THIRTY_MINS_MS - (Date.now() - start));
+          const totSec = Math.ceil(remMs / 1000);
+          const mm = String(Math.floor(totSec / 60)).padStart(2, '0');
+          const ss = String(totSec % 60).padStart(2, '0');
+          const el = document.getElementById('exam-timer-display');
+          el.textContent = `${mm}:${ss}`;
+          el.className = totSec <= 180
+            ? 'font-mono text-lg sm:text-xl font-extrabold text-rose-400 animate-pulse'
+            : 'font-mono text-lg sm:text-xl font-extrabold text-amber-300';
+
+          if (remMs <= 0 && state.security.autoSubmit) {
+            clearInterval(state.exam.timerId);
+            if (state.exam.section === 'A') {
+              showToast('Section A time up! Moving to Section B (Fill-in-the-Gaps).', 'warning');
+              moveToSectionB();
+            } else {
+              showToast('Section B time up! Auto-submitting examination.', 'warning');
+              gradeAndFinishExam();
+            }
+          }
+        }
+
+        updateClock();
+        state.exam.timerId = setInterval(updateClock, 500);
+      }
+
+      function renderQuestionView() {
+        const isA = state.exam.section === 'A';
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+
+        document.getElementById('exam-section-badge').textContent = isA
+          ? 'SECTION A: 50 MCQs (30m)'
+          : 'SECTION B: 50 FILL-IN-THE-GAPS (30m)';
+
+        const doneCount = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== '').length;
+        document.getElementById('exam-progress-text').textContent = `Section ${state.exam.section} Answered: ${doneCount} / 50`;
+
+        const palette = document.getElementById('question-palette');
+        palette.innerHTML = '';
+        qs.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const isAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== '';
+          b.className = `h-7 rounded text-[11px] font-bold transition ${
+            i === idx
+              ? 'bg-sky-600 text-white ring-2 ring-sky-300'
+              : isAns
+                ? 'bg-emerald-600 text-white'
+                : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+          }`;
+          b.textContent = i + 1;
+          b.addEventListener('click', () => {
+            state.exam.currentIndex = i;
+            renderQuestionView();
+          });
+          palette.appendChild(b);
+        });
+
+        const area = document.getElementById('question-render-area');
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Question ${idx + 1} of 50 (${q.id})</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">Topic ${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const list = document.createElement('div');
+          list.className = 'space-y-2.5';
+          q.options.forEach((opt, optIdx) => {
+            const picked = ans[q.id] === optIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${
+              picked ? 'border-sky-600 bg-sky-50 text-navy-950 font-semibold' : 'border-slate-200 bg-white hover:border-sky-300 text-slate-800'
+            }`;
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${picked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${letters[optIdx]}</span>
+              <span class="text-sm sm:text-base pt-0.5">${opt}</span>
+            `;
+            btn.addEventListener('click', () => {
+              state.exam.answersA[q.id] = optIdx;
+              persistSessionProgress();
+              renderQuestionView();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-2';
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600">Fill in the missing term, chemical formula, value, or separation method (_____):</label>`;
+          const inp = document.createElement('input');
+          inp.id = 'gap-answer-input';
+          inp.type = 'text';
+          inp.placeholder = 'Type your answer to fill the blank...';
+          inp.className = 'w-full rounded-xl border-2 border-slate-300 focus:border-sky-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium text-slate-900';
+          inp.value = ans[q.id] || '';
+          inp.addEventListener('input', (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            persistSessionProgress();
+            const c = Object.keys(state.exam.answersB).filter((k) => String(state.exam.answersB[k]).trim() !== '').length;
+            document.getElementById('exam-progress-text').textContent = `Section B Answered: ${c} / 50`;
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById('prev-q-btn').disabled = idx === 0;
+        document.getElementById('next-q-btn').disabled = idx === 49;
+        document.getElementById('submit-section-btn').textContent = isA
+          ? 'Submit Section A & Proceed to Section B →'
+          : 'Submit Examination & View Results';
+      }
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex > 0) {
+          state.exam.currentIndex -= 1;
+          renderQuestionView();
+        }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex < 49) {
+          state.exam.currentIndex += 1;
+          renderQuestionView();
+        }
+      });
+
+      const confirmModal = document.getElementById('confirm-submit-modal');
+      let confirmAction = null;
+      function openConfirm(title, body, cb) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        confirmAction = cb;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        if (confirmAction) confirmAction();
+      });
+
+      document.getElementById('submit-section-btn').addEventListener('click', () => {
+        if (state.exam.section === 'A') {
+          const c = Object.keys(state.exam.answersA).length;
+          openConfirm('Submit Section A (MCQs)?', `You have answered ${c} of 50 MCQs. Proceed to Section B (50 Fill-in-the-Gaps)?`, moveToSectionB);
+        } else {
+          const c = Object.keys(state.exam.answersB).filter((k) => String(state.exam.answersB[k]).trim() !== '').length;
+          openConfirm('Submit Final Examination?', `You have answered ${c} of 50 Fill-in-the-Gaps items. Submit for instant grading?`, gradeAndFinishExam);
+        }
+      });
+
+      function moveToSectionB() {
+        state.exam.section = 'B';
+        state.exam.currentIndex = 0;
+        state.exam.sectionBStartMs = Date.now();
+        persistSessionProgress();
+        renderQuestionView();
+        runSectionCountdown();
+        showToast('Section B (50 Fill-in-the-Gaps — 30 Minutes) started.', 'info');
+      }
+
+      function normalizeChemAnswer(str) {
+        return String(str || '')
+          .toLowerCase()
+          .trim()
+          .replace(/−/g, '-')
+          .replace(/₂/g, '2')
+          .replace(/₃/g, '3')
+          .replace(/₄/g, '4')
+          .replace(/₅/g, '5')
+          .replace(/\s+/g, ' ');
+      }
+
+      function markFillGap(studentVal, gapObj) {
+        const s = normalizeChemAnswer(studentVal);
+        if (!s) return false;
+        const primary = normalizeChemAnswer(gapObj.answer);
+        if (s === primary || s.includes(primary)) return true;
+        if (Array.isArray(gapObj.alt)) {
+          for (const a of gapObj.alt) {
+            const na = normalizeChemAnswer(a);
+            if (s === na || s.includes(na)) return true;
+          }
+        }
+        return false;
+      }
+
+      async function gradeAndFinishExam() {
+        clearInterval(state.exam.timerId);
+        state.exam.active = false;
+        document.body.classList.remove('exam-locked');
+
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (e) { /* ignore */ }
+
+        document.getElementById('main-navbar').classList.remove('hidden');
+        document.getElementById('desktop-sidebar').classList.remove('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.remove('hidden'));
+        document.getElementById('active-exam-workspace').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let mcqScore = 0;
+        const topicMap = {};
+
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          const picked = state.exam.answersA[q.id];
+          const ok = picked === q.correctIndex;
+          if (ok) mcqScore += 1;
+          else if (state.assessmentConfig.negativeMarking && picked !== undefined) mcqScore -= 0.25;
+
+          if (!topicMap[q.topic]) topicMap[q.topic] = { ok: 0, tot: 0 };
+          topicMap[q.topic].tot += 1;
+          if (ok) topicMap[q.topic].ok += 1;
+
+          return {
+            num: i + 1,
+            topic: q.topic,
+            q: q.q,
+            mine: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : 'Unanswered',
+            right: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            ok,
+            why: q.why
+          };
+        });
+        mcqScore = Math.max(0, Number(mcqScore.toFixed(2)));
+
+        let gapScore = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          const raw = state.exam.answersB[g.id] || '';
+          const ok = markFillGap(raw, g);
+          if (ok) gapScore += 1;
+
+          if (!topicMap[g.topic]) topicMap[g.topic] = { ok: 0, tot: 0 };
+          topicMap[g.topic].tot += 1;
+          if (ok) topicMap[g.topic].ok += 1;
+
+          return {
+            num: i + 1,
+            topic: g.topic,
+            q: g.q,
+            mine: raw.trim() || 'Unanswered',
+            right: g.answer,
+            ok
+          };
+        });
+
+        const totalScore = Math.max(0, Math.min(100, Number((mcqScore + gapScore).toFixed(2))));
+        const percentage = Number(totalScore.toFixed(1));
+        const attemptNumber = state.completedAttempts + 1;
+        const timeSpent = Math.max(1, Math.round((Date.now() - (state.exam.sectionAStartMs || Date.now())) / 1000));
+        const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || state.user.email || 'Student';
+
+        try {
+          await db.collection('examResults').add({
+            uid: state.user.uid,
+            studentName,
+            subject: 'Chemistry',
+            chapter: 'Elements, Compounds, Mixtures & Separation Techniques',
+            mcqScore,
+            subjectiveScore: gapScore,
+            totalScore,
+            percentage,
+            attemptNumber,
+            timeSpent,
+            incidentsCount: state.exam.incidents.length,
+            status: 'completed',
+            completedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          if (state.exam.sessionDocId) {
+            await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              status: 'completed',
+              completedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          }
+
+          state.completedAttempts = attemptNumber;
+          showToast('Result saved to your PrepMode record.', 'success');
+        } catch (err) {
+          console.error('Failed to save exam result:', err);
+          showToast('Graded locally; cloud sync encountered an error.', 'warning');
+        }
+
+        renderAssessmentGate({ mcqScore, subjectiveScore: gapScore, totalScore, percentage });
+        renderResultsReport({ mcqScore, gapScore, totalScore, percentage, topicMap, reviewA, reviewB });
+      }
+
+      function renderResultsReport({ mcqScore, gapScore, totalScore, percentage, topicMap, reviewA, reviewB }) {
+        const box = document.getElementById('exam-results-workspace');
+        box.classList.remove('hidden');
+
+        const strengths = [];
+        const improve = [];
+        Object.keys(topicMap).sort().forEach((t) => {
+          const pct = (topicMap[t].ok / topicMap[t].tot) * 100;
+          if (pct >= 75) strengths.push(`Topic ${t} (${topicMap[t].ok}/${topicMap[t].tot})`);
+          else if (pct < 55) improve.push(`Topic ${t} (${topicMap[t].ok}/${topicMap[t].tot})`);
+        });
+
+        box.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#071a35] to-[#0c274d] text-white space-y-4 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="brand-cursive text-2xl text-sky-300" data-platform-brand>${state.platform.platformName}</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold">Examination Results &amp; Full Corrections</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold">Completed</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section A (MCQ)</div>
+                <div class="text-xl font-extrabold text-sky-300 mt-0.5">${mcqScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section B (Fill-in-Gaps)</div>
+                <div class="text-xl font-extrabold text-sky-300 mt-0.5">${gapScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score</div>
+                <div class="text-xl font-extrabold text-emerald-300 mt-0.5">${totalScore} / 100</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Percentage</div>
+                <div class="text-xl font-extrabold text-amber-300 mt-0.5">${percentage}%</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm pt-1">
+              <div class="bg-emerald-950/60 border border-emerald-700/50 rounded-xl p-3">
+                <div class="font-bold text-emerald-300 mb-1">Strengths</div>
+                <div class="text-slate-200">${strengths.length ? strengths.join(', ') : 'Steady foundational effort across syllabus sections.'}</div>
+              </div>
+              <div class="bg-amber-950/60 border border-amber-700/50 rounded-xl p-3">
+                <div class="font-bold text-amber-300 mb-1">Areas Needing Improvement</div>
+                <div class="text-slate-200">${improve.length ? improve.join(', ') : 'All topics above 55% — revise worked examples for 90%+ mastery.'}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="text-lg font-extrabold text-slate-900">Section A Corrections (50 MCQs)</h4>
+            ${reviewA.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1.5">
+                <div class="flex items-center justify-between gap-2 font-bold">
+                  <span>Q${r.num} [Topic ${r.topic}]: ${r.q}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] shrink-0 ${r.ok ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${r.ok ? 'Correct' : 'Incorrect'}</span>
+                </div>
+                <div class="text-slate-700">Your Answer: <strong>${r.mine}</strong> &bull; Correct: <strong class="text-emerald-800">${r.right}</strong></div>
+                <div class="text-slate-600 bg-white/80 p-2.5 rounded-lg border border-slate-200"><strong>Explanation:</strong> ${r.why}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-4">
+            <h4 class="text-lg font-extrabold text-slate-900">Section B Corrections (50 Fill-in-the-Gaps)</h4>
+            ${reviewB.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1">
+                <div class="flex items-center justify-between gap-2 font-bold">
+                  <span>G${r.num} [Topic ${r.topic}]: ${r.q}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] shrink-0 ${r.ok ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${r.ok ? 'Correct' : 'Incorrect'}</span>
+                </div>
+                <div class="text-slate-700">Your Answer: <strong>${r.mine}</strong> &bull; Accepted Answer: <strong class="text-emerald-800">${r.right}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initSimulations();
+      });
+    })();
+  </script>
+</body>
+</html>
