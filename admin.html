@@ -52,9 +52,12 @@
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .btn {
+      display: inline-block;
+      text-decoration: none;
       padding: 8px 14px;
       border: none;
       border-radius: 6px;
@@ -254,8 +257,8 @@
       </div>
       <div class="header-actions">
         <a href="index.html" class="btn btn-outline">Student View</a>
-        <button id="refresh-btn" class="btn btn-primary">Refresh</button>
-        <button id="logout-btn" class="btn btn-danger">Sign Out</button>
+        <button type="button" id="refresh-btn" class="btn btn-primary">Refresh</button>
+        <button type="button" id="logout-btn" class="btn btn-danger">Sign Out</button>
       </div>
     </header>
 
@@ -293,228 +296,239 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // 1. Replace with your PrepMode Firebase config
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "prepmode-8606d.firebaseapp.com",
-      projectId: "prepmode-8606d",
-      storageBucket: "prepmode-8606d.appspot.com",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-
-    // Available PrepMode subjects / feature keys (must match keys used on student dashboard)
-    const AVAILABLE_FEATURES = [
-      { key: "english", label: "Use of English" },
-      { key: "mathematics", label: "Mathematics" },
-      { key: "physics", label: "Physics" },
-      { key: "chemistry", label: "Chemistry" },
-      { key: "biology", label: "Biology" }
-    ];
-
-    let allUsers = [];
-
-    const statusScreen = document.getElementById("status-screen");
-    const statusTitle = document.getElementById("status-title");
-    const statusMsg = document.getElementById("status-msg");
-    const adminApp = document.getElementById("admin-app");
-    const userListEl = document.getElementById("user-list");
-    const searchInput = document.getElementById("search-input");
-    const statusFilter = document.getElementById("status-filter");
-
-    function denyAccess(title, message) {
-      adminApp.classList.add("hidden");
-      statusScreen.classList.remove("hidden");
-      statusTitle.textContent = title;
-      statusMsg.textContent = message;
-    }
-
-    // 2. Auth & Admin Role Guard
-    auth.onAuthStateChanged(async (user) => {
-      if (!user) {
-        denyAccess("Not Signed In", "Please sign in with an authorized admin account first.");
-        return;
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
       }
 
-      try {
-        const adminDoc = await db.collection("users").doc(user.uid).get();
-        if (!adminDoc.exists) {
-          denyAccess("Profile Missing", "No Firestore user document found for this account.");
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const AVAILABLE_FEATURES = [
+        { key: "subject:english", label: "Use of English" },
+        { key: "subject:mathematics", label: "Mathematics" },
+        { key: "subject:physics", label: "Physics" },
+        { key: "subject:chemistry", label: "Chemistry" },
+        { key: "subject:biology", label: "Biology" }
+      ];
+
+      let allUsers = [];
+
+      const statusScreen = document.getElementById("status-screen");
+      const statusTitle = document.getElementById("status-title");
+      const statusMsg = document.getElementById("status-msg");
+      const adminApp = document.getElementById("admin-app");
+      const userListEl = document.getElementById("user-list");
+      const searchInput = document.getElementById("search-input");
+      const statusFilter = document.getElementById("status-filter");
+      const logoutBtn = document.getElementById("logout-btn");
+
+      function denyAccess(title, message) {
+        adminApp.classList.add("hidden");
+        statusScreen.classList.remove("hidden");
+        statusTitle.textContent = title;
+        statusMsg.textContent = message;
+      }
+
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          denyAccess("Not Signed In", "Please sign in with an authorized admin account first.");
           return;
         }
 
-        const profile = adminDoc.data();
-        if (profile.role !== "admin" || profile.accountStatus !== "active") {
-          denyAccess("Access Denied", "This page is restricted to active PrepMode administrators.");
-          return;
+        try {
+          const adminDoc = await db.collection("users").doc(user.uid).get();
+          if (!adminDoc.exists) {
+            denyAccess("Profile Missing", "No Firestore user document found for this account.");
+            return;
+          }
+
+          const profile = adminDoc.data();
+          if (profile.role !== "admin" || profile.accountStatus !== "active") {
+            denyAccess("Access Denied", "This page is restricted to active PrepMode administrators.");
+            return;
+          }
+
+          document.getElementById("admin-email-display").textContent = `Signed in as ${user.email}`;
+          statusScreen.classList.add("hidden");
+          adminApp.classList.remove("hidden");
+          loadUsers();
+        } catch (err) {
+          console.error(err);
+          denyAccess("Verification Error", err.message);
         }
-
-        // Verified Admin
-        document.getElementById("admin-email-display").textContent = `Signed in as ${user.email}`;
-        statusScreen.classList.add("hidden");
-        adminApp.classList.remove("hidden");
-        loadUsers();
-      } catch (err) {
-        console.error(err);
-        denyAccess("Verification Error", err.message);
-      }
-    });
-
-    // 3. Load All Users from Firestore
-    async function loadUsers() {
-      userListEl.innerHTML = `<p style="color: var(--muted);">Loading users...</p>`;
-      try {
-        const snapshot = await db.collection("users").get();
-        allUsers = snapshot.docs.map((doc) => ({
-          uid: doc.id,
-          ...doc.data()
-        }));
-        updateStats();
-        renderUsers();
-      } catch (err) {
-        console.error(err);
-        userListEl.innerHTML = `<p style="color: var(--danger);">Failed to load users: ${err.message}</p>`;
-      }
-    }
-
-    function updateStats() {
-      document.getElementById("stat-total").textContent = allUsers.length;
-      document.getElementById("stat-pending").textContent = allUsers.filter(u => u.accountStatus === "pending").length;
-      document.getElementById("stat-active").textContent = allUsers.filter(u => u.accountStatus === "active").length;
-    }
-
-    // 4. Render User Cards
-    function renderUsers() {
-      const query = searchInput.value.trim().toLowerCase();
-      const filter = statusFilter.value;
-
-      const filtered = allUsers.filter((u) => {
-        const matchesStatus = filter === "all" || u.accountStatus === filter;
-        const matchesQuery =
-          !query ||
-          (u.email && u.email.toLowerCase().includes(query)) ||
-          u.uid.toLowerCase().includes(query);
-        return matchesStatus && matchesQuery;
       });
 
-      if (filtered.length === 0) {
-        userListEl.innerHTML = `<p style="color: var(--muted);">No matching user accounts found.</p>`;
-        return;
+      async function loadUsers() {
+        userListEl.innerHTML = `<p style="color: var(--muted);">Loading users...</p>`;
+        try {
+          const snapshot = await db.collection("users").get();
+          allUsers = snapshot.docs.map((doc) => ({
+            uid: doc.id,
+            ...doc.data()
+          }));
+          updateStats();
+          renderUsers();
+        } catch (err) {
+          console.error(err);
+          userListEl.innerHTML = `<p style="color: var(--danger);">Failed to load users: ${err.message}</p>`;
+        }
       }
 
-      userListEl.innerHTML = filtered.map((u) => {
-        const approved = Array.isArray(u.approvedFeatures) ? u.approvedFeatures : [];
-        const requested = Array.isArray(u.requestedFeatures) ? u.requestedFeatures : [];
-        const status = u.accountStatus || "pending";
+      function updateStats() {
+        document.getElementById("stat-total").textContent = allUsers.length;
+        document.getElementById("stat-pending").textContent = allUsers.filter((u) => u.accountStatus === "pending").length;
+        document.getElementById("stat-active").textContent = allUsers.filter((u) => u.accountStatus === "active").length;
+      }
 
-        const chipsHtml = AVAILABLE_FEATURES.map((feat) => {
-          const isApproved = approved.includes(feat.key);
-          const isRequested = requested.includes(feat.key);
+      function renderUsers() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filter = statusFilter.value;
+
+        const filtered = allUsers.filter((u) => {
+          const matchesStatus = filter === "all" || u.accountStatus === filter;
+          const matchesQuery =
+            !query ||
+            (u.email && u.email.toLowerCase().includes(query)) ||
+            u.uid.toLowerCase().includes(query);
+          return matchesStatus && matchesQuery;
+        });
+
+        if (filtered.length === 0) {
+          userListEl.innerHTML = `<p style="color: var(--muted);">No matching user accounts found.</p>`;
+          return;
+        }
+
+        userListEl.innerHTML = filtered.map((u) => {
+          const approved = Array.isArray(u.approvedFeatures) ? u.approvedFeatures : [];
+          const requested = Array.isArray(u.requestedFeatures) ? u.requestedFeatures : [];
+          const status = u.accountStatus || "pending";
+
+          const chipsHtml = AVAILABLE_FEATURES.map((feat) => {
+            const isApproved = approved.includes(feat.key);
+            const isRequested = requested.includes(feat.key);
+            return `
+              <label class="chip ${isApproved ? "approved" : ""} ${isRequested && !isApproved ? "requested" : ""}">
+                <input
+                  type="checkbox"
+                  ${isApproved ? "checked" : ""}
+                  onchange="toggleFeature('${u.uid}', '${feat.key}', this.checked)"
+                />
+                <span>${feat.label}${isRequested && !isApproved ? " (Req)" : ""}</span>
+              </label>
+            `;
+          }).join("");
+
           return `
-            <label class="chip ${isApproved ? "approved" : ""} ${isRequested && !isApproved ? "requested" : ""}">
-              <input 
-                type="checkbox" 
-                ${isApproved ? "checked" : ""} 
-                onchange="toggleFeature('${u.uid}', '${feat.key}', this.checked)"
-              />
-              <span>${feat.label}${isRequested && !isApproved ? " (Req)" : ""}</span>
-            </label>
+            <article class="user-card">
+              <div class="user-top">
+                <div>
+                  <div class="user-email">${u.email || "No email"}</div>
+                  <div class="user-uid">UID: ${u.uid}</div>
+                </div>
+                <div class="badges">
+                  ${u.role === "admin" ? `<span class="badge badge-admin">Admin</span>` : ""}
+                  <span class="badge badge-${status}">${status}</span>
+                </div>
+              </div>
+
+              <div class="features-section">
+                <span class="features-label">Approved Subjects (check to unlock for student):</span>
+                <div class="feature-chips">${chipsHtml}</div>
+              </div>
+
+              <div class="card-actions">
+                <button type="button" class="btn btn-success" onclick="updateAccountStatus('${u.uid}', 'active')">Approve Account</button>
+                <button type="button" class="btn btn-outline" onclick="grantAllFeatures('${u.uid}')">Unlock All Subjects</button>
+                <button type="button" class="btn btn-warning" onclick="updateAccountStatus('${u.uid}', 'pending')">Set Pending</button>
+                <button type="button" class="btn btn-danger" onclick="updateAccountStatus('${u.uid}', 'suspended')">Suspend</button>
+              </div>
+            </article>
           `;
         }).join("");
-
-        return `
-          <article class="user-card">
-            <div class="user-top">
-              <div>
-                <div class="user-email">${u.email || "No email"}</div>
-                <div class="user-uid">UID: ${u.uid}</div>
-              </div>
-              <div class="badges">
-                ${u.role === "admin" ? `<span class="badge badge-admin">Admin</span>` : ""}
-                <span class="badge badge-${status}">${status}</span>
-              </div>
-            </div>
-
-            <div class="features-section">
-              <span class="features-label">Approved Subjects (check to unlock for student):</span>
-              <div class="feature-chips">${chipsHtml}</div>
-            </div>
-
-            <div class="card-actions">
-              <button class="btn btn-success" onclick="updateAccountStatus('${u.uid}', 'active')">Approve Account</button>
-              <button class="btn btn-outline" onclick="grantAllFeatures('${u.uid}')">Unlock All Subjects</button>
-              <button class="btn btn-warning" onclick="updateAccountStatus('${u.uid}', 'pending')">Set Pending</button>
-              <button class="btn btn-danger" onclick="updateAccountStatus('${u.uid}', 'suspended')">Suspend</button>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    // 5. Admin Actions
-    window.updateAccountStatus = async (uid, newStatus) => {
-      try {
-        await db.collection("users").doc(uid).update({ accountStatus: newStatus });
-        const target = allUsers.find((u) => u.uid === uid);
-        if (target) target.accountStatus = newStatus;
-        updateStats();
-        renderUsers();
-      } catch (err) {
-        alert("Error updating status: " + err.message);
-      }
-    };
-
-    window.toggleFeature = async (uid, featureKey, isChecked) => {
-      const target = allUsers.find((u) => u.uid === uid);
-      if (!target) return;
-
-      const current = new Set(Array.isArray(target.approvedFeatures) ? target.approvedFeatures : []);
-      if (isChecked) {
-        current.add(featureKey);
-      } else {
-        current.delete(featureKey);
       }
 
-      const updatedArray = Array.from(current);
-      try {
-        await db.collection("users").doc(uid).update({
-          approvedFeatures: updatedArray
-        });
-        target.approvedFeatures = updatedArray;
-        renderUsers();
-      } catch (err) {
-        alert("Error updating subjects: " + err.message);
-      }
-    };
-
-    window.grantAllFeatures = async (uid) => {
-      const allKeys = AVAILABLE_FEATURES.map((f) => f.key);
-      try {
-        await db.collection("users").doc(uid).update({
-          accountStatus: "active",
-          approvedFeatures: allKeys
-        });
-        const target = allUsers.find((u) => u.uid === uid);
-        if (target) {
-          target.accountStatus = "active";
-          target.approvedFeatures = allKeys;
+      window.updateAccountStatus = async (uid, newStatus) => {
+        try {
+          await db.collection("users").doc(uid).update({ accountStatus: newStatus });
+          const target = allUsers.find((u) => u.uid === uid);
+          if (target) target.accountStatus = newStatus;
+          updateStats();
+          renderUsers();
+        } catch (err) {
+          alert("Error updating status: " + err.message);
         }
-        updateStats();
-        renderUsers();
-      } catch (err) {
-        alert("Error granting full access: " + err.message);
-      }
-    };
+      };
 
-    searchInput.addEventListener("input", renderUsers);
-    statusFilter.addEventListener("change", renderUsers);
-    document.getElementById("refresh-btn").addEventListener("click", loadUsers);
-    document.getElementById("logout-btn").addEventListener("click", () => auth.signOut());
+      window.toggleFeature = async (uid, featureKey, isChecked) => {
+        const target = allUsers.find((u) => u.uid === uid);
+        if (!target) return;
+
+        const current = new Set(Array.isArray(target.approvedFeatures) ? target.approvedFeatures : []);
+        if (isChecked) {
+          current.add(featureKey);
+        } else {
+          current.delete(featureKey);
+        }
+
+        const updatedArray = Array.from(current);
+        try {
+          await db.collection("users").doc(uid).update({
+            approvedFeatures: updatedArray
+          });
+          target.approvedFeatures = updatedArray;
+          renderUsers();
+        } catch (err) {
+          alert("Error updating subjects: " + err.message);
+        }
+      };
+
+      window.grantAllFeatures = async (uid) => {
+        const allKeys = AVAILABLE_FEATURES.map((f) => f.key);
+        try {
+          await db.collection("users").doc(uid).update({
+            accountStatus: "active",
+            approvedFeatures: allKeys
+          });
+          const target = allUsers.find((u) => u.uid === uid);
+          if (target) {
+            target.accountStatus = "active";
+            target.approvedFeatures = allKeys;
+          }
+          updateStats();
+          renderUsers();
+        } catch (err) {
+          alert("Error granting full access: " + err.message);
+        }
+      };
+
+      searchInput.addEventListener("input", renderUsers);
+      statusFilter.addEventListener("change", renderUsers);
+      document.getElementById("refresh-btn").addEventListener("click", loadUsers);
+      logoutBtn.addEventListener("click", async () => {
+        logoutBtn.disabled = true;
+        logoutBtn.textContent = "Signing out...";
+        try {
+          await auth.signOut();
+          denyAccess("Signed Out", "You have signed out of PrepMode.");
+        } catch (err) {
+          alert("Sign out error: " + err.message);
+        } finally {
+          logoutBtn.disabled = false;
+          logoutBtn.textContent = "Sign Out";
+        }
+      });
+    })();
   </script>
 </body>
-  </html>
-  
+</html>
