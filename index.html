@@ -86,6 +86,17 @@
         color: #ffffff;
         font-family: system-ui, -apple-system, sans-serif;
       }
+      .pm-admin-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.88rem;
+        text-decoration: none;
+        cursor: pointer;
+      }
       .pm-logout-btn {
         padding: 6px 12px;
         border: none;
@@ -238,7 +249,6 @@
     </section>
 
     <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
-    <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
     <div id="app-dashboard" style="display: none;">
       <div class="pm-topbar">
         <div>
@@ -252,8 +262,8 @@
           <a
             id="admin-link"
             href="admin.html"
-            class="pm-logout-btn"
-            style="display: none; text-decoration: none;"
+            class="pm-admin-btn"
+            style="display: none;"
           >
             Admin Control Center
           </a>
@@ -376,6 +386,7 @@
         const studentGreeting = document.getElementById("student-greeting");
         const authMessage = document.getElementById("auth-message");
         const featureNotice = document.getElementById("feature-notice");
+        const adminLink = document.getElementById("admin-link");
 
         const tabLogin = document.getElementById("tab-login");
         const tabSignup = document.getElementById("tab-signup");
@@ -407,6 +418,11 @@
           featureNotice.style.display = "block";
           featureNotice.style.background = isError ? "#fee2e2" : "#dbeafe";
           featureNotice.style.color = isError ? "#991b1b" : "#1e3a8a";
+        }
+
+        function hideFeatureBanner() {
+          featureNotice.style.display = "none";
+          featureNotice.textContent = "";
         }
 
         function setTab(mode) {
@@ -529,18 +545,6 @@
           resetBtn.textContent = "Sending link...";
 
           try {
-            await auth.sendPasswordResetEmail(email);
-            showAuthBanner("Password reset link sent. Check your email inbox and spam folder.");
-          } catch (err) {
-            showAuthBanner(err.message || "Could not send reset link.", true);
-          } finally {
-            resetBtn.disabled = false;
-            resetBtn.textContent = "Send Reset Link";
-          }
-        });
-
-        logoutBtn.addEventListener("click", async () => {
-          try {
             await auth.signOut();
           } catch (err) {
             showFeatureBanner(err.message || "Sign out failed.", true);
@@ -549,6 +553,7 @@
 
         auth.onAuthStateChanged(async (user) => {
           if (!user) {
+            if (adminLink) adminLink.style.display = "none";
             appDashboard.style.display = "none";
             authSection.style.display = "block";
             setTab("login");
@@ -557,6 +562,7 @@
 
           authSection.style.display = "none";
           appDashboard.style.display = "block";
+          hideFeatureBanner();
 
           let profile = null;
           try {
@@ -578,6 +584,10 @@
             ? profile.approvedFeatures
             : [];
 
+          if (adminLink) {
+            adminLink.style.display = isAdmin ? "inline-block" : "none";
+          }
+
           if (!isAdmin && profile?.accountStatus !== "active") {
             showFeatureBanner(
               "Your account is pending approval. Contact an admin to activate access to subjects.",
@@ -590,7 +600,7 @@
             const label = card.getAttribute("data-label") || subject;
             const targetUrl = card.getAttribute("data-href");
             const featureKey = `subject:${subject}`;
-            const hasAccess = isActive && (isAdmin || approved.includes(featureKey);
+            const hasAccess = isActive && (isAdmin || approved.includes(featureKey));
 
             card.style.opacity = hasAccess ? "1" : "0.6";
             card.onclick = () => {
