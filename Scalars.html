@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepMode · Physics: Scalars and Vectors (SSCE &amp; UTME)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Pacifico&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071a35;--navy2:#0d2a52;--accent:#0ea5e9;--accent-d:#0369a1;--sky:#e0f2fe;--bg:#f1f6fc;--card:#fff;--ink:#0f2742;--muted:#53677f;--line:#d6e2f0;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#b45309;--warnbg:#fef3c7;--tbh:56px}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:110px}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:clamp(15px,.35vw + 14px,17px);line-height:1.65}
+[hidden]{display:none!important}
+img,svg,canvas{max-width:100%}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;color:var(--navy)}
+h2{font-size:clamp(1.2rem,2.2vw + .8rem,1.7rem)}
+h3{font-size:clamp(1.02rem,1vw + .8rem,1.25rem)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.25em;margin:.5em 0}
+li{margin:.25em 0}
+a{color:var(--accent-d)}
+.brand{font-family:'Dancing Script','Pacifico',cursive;font-weight:700;letter-spacing:.2px}
+.brand.big{font-size:clamp(2.1rem,8vw,3.2rem);color:var(--accent);line-height:1.1}
+.wrap{width:100%;max-width:1100px;margin:0 auto;padding:0 clamp(12px,3vw,24px)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:60;background:#071a35;color:#fff;min-height:var(--tbh)}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:var(--tbh);flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brandlink{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:#fff}
+.brandlink .brand{font-size:clamp(1.5rem,4.5vw,1.9rem);color:#fff}
+.tb-sub{font-size:.8rem;color:#7dd3fc;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tb-user{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#userChip{font-size:.82rem;color:#bae6fd;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subnav{background:var(--navy2);position:sticky;top:var(--tbh);z-index:50;border-bottom:1px solid #1b4177}
+.subnav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:7px;padding-bottom:7px;scrollbar-width:thin}
+.subnav a{flex:0 0 auto;color:#dbeafe;text-decoration:none;font-size:.82rem;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08);min-height:34px;display:inline-flex;align-items:center}
+.subnav a:hover,.subnav a:focus{background:var(--accent);color:#fff}
+/* buttons */
+.btn{appearance:none;border:0;background:var(--accent-d);color:#fff;font:600 .95rem 'Inter',sans-serif;padding:11px 18px;border-radius:10px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:filter .15s,transform .05s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.sm{padding:6px 12px;font-size:.82rem;min-height:36px}
+.btn.ghost{background:transparent;border:1.5px solid #7dd3fc;color:#e0f2fe}
+.btn.line{background:#fff;color:var(--accent-d);border:1.5px solid var(--accent-d)}
+.btn.ok{background:var(--ok)}.btn.red{background:var(--bad)}
+/* banners */
+.banner{padding:10px 0;font-size:.92rem}
+.banner.ann{background:#fef9c3;color:#713f12;border-bottom:1px solid #fde68a}
+.banner.warn{background:var(--warnbg);color:#78350f}
+.notif{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:10px 14px;margin:8px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.notif b{display:block}.notif small{color:var(--muted)}
+.notif button{background:none;border:0;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--muted);min-width:32px;min-height:32px}
+/* hero */
+.hero{background:linear-gradient(135deg,#071a35 0%,#0b3a6f 60%,#0369a1 100%);color:#fff;padding:clamp(26px,6vw,56px) 0}
+.hero h1{color:#fff;font-size:clamp(1.5rem,4.5vw,2.5rem);margin:.2em 0}
+.hero .brand{font-size:clamp(2rem,7vw,3.1rem);color:#7dd3fc;display:block;line-height:1.1}
+.hero p{color:#dbeafe;max-width:62ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:600}
+/* cards & layout */
+main{padding:18px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,28px);margin:18px 0;box-shadow:0 2px 10px rgba(7,26,53,.05)}
+.tno{display:inline-flex;align-items:center;justify-content:center;background:var(--navy);color:#7dd3fc;font-size:.8em;font-weight:800;padding:2px 10px;border-radius:8px;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+@media(max-width:560px){.grid,.grid2{grid-template-columns:1fr}}
+.box{border-radius:12px;padding:12px 16px;margin:14px 0;border-left:5px solid var(--accent)}
+.box.def{background:var(--sky);border-color:var(--accent-d)}
+.box.ex{background:#f0fdf4;border-color:#16a34a}
+.box.pit{background:var(--warnbg);border-color:#d97706}
+.box.ng{background:#f5f3ff;border-color:#7c3aed}
+.box h4{margin:0 0 .3em;font-size:1rem}
+.formula{background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:10px 14px;margin:10px 0;text-align:center;font-size:1.05em;overflow-x:auto;overflow-wrap:anywhere}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:520px}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:600}
+tr:nth-child(even) td{background:#f8fbff}
+.dg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;background:#fbfdff;border:1px solid var(--line);border-radius:12px}
+.dg text{font:600 13px 'Inter',sans-serif;fill:#0f2742}
+.dg .sm{font-size:11.5px;font-weight:500;fill:#475569}
+figure{margin:0}figcaption{text-align:center;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.dgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+/* math */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
+.fr>span:last-child{padding:0 .25em}
+.sq{white-space:nowrap}.rad{border-top:1.5px solid currentColor;padding:0 .15em;margin-left:1px}
+.vec{position:relative;display:inline-block;font-style:italic;font-weight:600}
+.vec::before{content:"→";position:absolute;top:-.62em;left:.05em;font-size:.72em;font-style:normal;font-weight:700}
+sub,sup{line-height:0}
+/* labs */
+.lab{background:#f8fbff;border:2px solid var(--accent);border-radius:14px;padding:clamp(10px,2.5vw,18px);margin:20px 0}
+.lab h3{margin-bottom:.4em}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin:10px 0}
+.ctrls label{font-size:.88rem;font-weight:600;display:flex;flex-direction:column;gap:2px}
+.ctrls input[type=range]{width:100%;accent-color:var(--accent-d);min-height:30px}
+.ctrls input[type=number],.ctrls select,.vrow input,.vrow select{width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.95rem;min-height:40px;background:#fff;color:var(--ink)}
+.seg{display:inline-flex;border:1.5px solid var(--accent-d);border-radius:10px;overflow:hidden;align-self:end;flex-wrap:wrap}
+.seg button{border:0;background:#fff;color:var(--accent-d);padding:9px 14px;font:600 .85rem 'Inter',sans-serif;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--accent-d);color:#fff}
+.cvw{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cvw canvas{display:block;width:100%;touch-action:pan-y}
+.ro{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.92rem;overflow-x:auto;overflow-wrap:anywhere}
+.ro .k{color:var(--accent-d);font-weight:700}
+.vrow{display:grid;grid-template-columns:34px 1fr 1fr 1.2fr 40px;gap:6px;align-items:center;margin:6px 0}
+.vrow span{font-weight:700;color:var(--accent-d)}
+.vrow button{min-height:40px;border:0;border-radius:8px;background:var(--badbg);color:var(--bad);font-weight:700;cursor:pointer}
+@media(max-width:480px){.vrow{grid-template-columns:30px 1fr 1fr 36px}.vrow select{grid-column:2 / 4;grid-row:2}}
+.drillbtns{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fb{padding:8px 12px;border-radius:8px;margin-top:8px;font-weight:600}
+.fb.good{background:var(--okbg);color:var(--ok)}.fb.badf{background:var(--badbg);color:var(--bad)}
+.drillbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.drillbox input[type=text]{padding:9px;border:1.5px solid var(--line);border-radius:8px;font:inherit;min-height:42px;width:min(100%,180px)}
+/* gate */
+.gate{position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#071a35,#0b3a6f);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.gate-card{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:clamp(18px,5vw,32px);text-align:center}
+.gate-card .btn{margin:6px 4px}
+.spin{width:38px;height:38px;border:4px solid var(--sky);border-top-color:var(--accent-d);border-radius:50%;margin:10px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* exam */
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.exgrid div{background:var(--sky);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.exgrid b{display:block;color:var(--navy);font-size:1rem}
+.exhead{position:sticky;top:var(--tbh);z-index:55;background:#071a35;color:#fff;border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.exhead .brand{font-size:1.45rem;color:#7dd3fc}
+.exhead .sec{font-weight:700;font-size:.9rem}
+.timer{font:800 1.3rem 'Inter',monospace;background:#0b3a6f;padding:4px 12px;border-radius:8px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.timer.low{background:#b91c1c;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.6}}
+.exhead .prog{font-size:.82rem;color:#bae6fd}
+.exbtns{display:flex;gap:8px;flex-wrap:wrap}
+.qnav{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px}
+.qnav a{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid var(--line);font-size:.8rem;font-weight:700;text-decoration:none;color:var(--ink);background:#fff}
+.qnav a.done{background:var(--accent-d);color:#fff;border-color:var(--accent-d)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:#fff}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .qt small{display:inline-block;background:var(--sky);color:var(--accent-d);padding:1px 8px;border-radius:6px;margin-right:6px;font-weight:700}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .ol{flex:0 0 28px;height:28px;border-radius:50%;background:var(--sky);color:var(--accent-d);font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.opt.sel{border-color:var(--accent-d);background:#e8f4fd}
+.opt.sel .ol{background:var(--accent-d);color:#fff}
+.fillin{display:inline-block;width:min(100%,170px);padding:6px 9px;border:0;border-bottom:2.5px solid var(--accent-d);background:#f0f9ff;font:600 1rem 'Inter',sans-serif;color:var(--ink);border-radius:6px 6px 0 0;min-height:38px;margin:2px 4px}
+.fillin:focus{outline:2px solid var(--accent);background:#fff}
+.noselect{-webkit-user-select:none;user-select:none}
+body.examing #notesArea,body.examing .hero,body.examing .subnav,body.examing #extraNotes{display:none}
+/* results */
+.score-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.sc{background:var(--navy);color:#fff;border-radius:14px;padding:14px;text-align:center}
+.sc b{display:block;font-size:clamp(1.5rem,5vw,2.1rem);color:#7dd3fc}
+.sc small{color:#bfdbfe}
+.bar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--accent-d)}
+.bar.good i{background:#16a34a}.bar.mid i{background:#d97706}.bar.low i{background:#dc2626}
+.rq{border:1px solid var(--line);border-left-width:6px;border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff}
+.rq.right{border-left-color:#16a34a}.rq.wrong{border-left-color:#dc2626}
+.rq .ropt{padding:6px 10px;border-radius:8px;margin:4px 0;border:1px solid var(--line);font-size:.93rem}
+.rq .ropt.c{background:var(--okbg);border-color:#86efac}
+.rq .ropt.x{background:var(--badbg);border-color:#fca5a5}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px}
+.badge.g{background:var(--okbg);color:var(--ok)}.badge.r{background:var(--badbg);color:var(--bad)}.badge.n{background:var(--sky);color:var(--accent-d)}
+.why{font-size:.88rem;color:var(--muted);margin:2px 0 0 4px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:400;background:rgba(7,26,53,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal-card{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;padding:clamp(16px,4vw,26px)}
+.modal-card ol li{margin:.5em 0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f2742;color:#fff;padding:10px 18px;border-radius:10px;z-index:500;max-width:92vw;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+/* calculator */
+.calc{position:fixed;z-index:450;width:min(264px,92vw);background:#1e293b;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.45);color:#fff;user-select:none;-webkit-user-select:none}
+.calc-h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;cursor:grab;touch-action:none;font-weight:700;font-size:.85rem;border-bottom:1px solid #334155}
+.calc-h button{background:none;border:0;color:#fff;font-size:1.2rem;cursor:pointer;min-width:34px;min-height:30px}
+.calc-d{margin:10px;background:#d9f99d;color:#1a2e05;border-radius:8px;padding:6px 10px;text-align:right;min-height:64px;font-family:'Courier New',monospace;overflow:hidden}
+.calc-d .ex1{font-size:.8rem;min-height:1.1em;overflow-wrap:anywhere;opacity:.75}
+.calc-d .rs{font-size:1.5rem;font-weight:700;overflow-wrap:anywhere}
+.calc-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 10px 12px}
+.calc-k button{min-height:46px;border:0;border-radius:8px;background:#475569;color:#fff;font:700 1.1rem 'Inter',sans-serif;cursor:pointer}
+.calc-k button.op{background:#0369a1}.calc-k button.eq{background:#16a34a}.calc-k button.cl{background:#b91c1c}
+.calc-k button:active{filter:brightness(1.25)}
+footer{background:#071a35;color:#bfdbfe;text-align:center;padding:26px 14px;font-size:.88rem}
+footer .brand{font-size:1.8rem;color:#7dd3fc;display:block}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0369a1"/></marker>
+<marker id="mR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+<marker id="mG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker>
+<marker id="mK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f2742"/></marker>
+<marker id="mO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+</defs></svg>
+
+<div id="gate" class="gate"><div class="gate-card">
+  <div class="brand big pm-name">PrepMode</div>
+  <div class="spin" id="gateSpin"></div>
+  <h2 id="gateTitle">Checking your account…</h2>
+  <p id="gateMsg">Please wait a moment.</p>
+  <div id="gateNotifs" style="text-align:left"></div>
+  <div id="gateActions"></div>
+</div></div>
+
+<div id="app" hidden>
+<header class="topbar"><div class="wrap tb">
+  <a class="brandlink" href="#top"><span class="brand pm-name">PrepMode</span><span class="tb-sub">Physics</span></a>
+  <div class="tb-user"><span id="userChip"></span><button id="signOutBtn" type="button" class="btn sm ghost">Sign Out</button></div>
+</div></header>
+<nav class="subnav" aria-label="Topics"><div class="wrap">
+  <a href="#t1a">1A Definitions</a><a href="#t1b">1B Scalars</a><a href="#t1c">1C Vectors</a><a href="#t1d">1D Differences</a><a href="#t1e">1E Add &amp; Subtract</a><a href="#t1f">1F Resultants</a><a href="#t1g">1G Resolution</a><a href="#t1h">1H Graphical</a><a href="#t1i">1I Relative Velocity</a><a href="#assessment">★ Assessment</a>
+</div></nav>
+
+<div id="annBanner" class="banner ann" hidden><div class="wrap" id="annText"></div></div>
+<div id="maintBanner" class="banner warn" hidden><div class="wrap">Maintenance mode was switched on. Please finish and submit your current section; new sessions are paused.</div></div>
+<div class="wrap" id="notifs"></div>
+
+<section class="hero"><div class="wrap">
+  <span class="brand pm-name">PrepMode</span>
+  <h1>Chapter 1 · Scalars and Vectors</h1>
+  <p>SSCE (WAEC) and UTME (JAMB) Physics. Learn every idea in plain language, try five interactive labs, then test yourself with a timed 100-question assessment.</p>
+  <div class="tags"><span class="tag">Topics 1A–1I</span><span class="tag">5 Interactive Labs</span><span class="tag">50 MCQ + 50 Fill-in-the-Gaps</span><span class="tag">60 minutes total</span></div>
+</div></section>
+
+<main class="wrap">
+<div id="extraNotes"></div>
+<div id="notesArea">
+
+<!-- 1A -->
+<section class="card topic" id="t1a" data-topic="1A">
+<h2><span class="tno">1A</span>Definition of Scalar and Vector Quantities</h2>
+<p>In Physics we describe the world using <b>physical quantities</b>: things we can measure, such as the mass of a bag of rice, the time for a Danfo to reach Ojota, or the force you use to push a stuck car. Every measured quantity has a <b>magnitude</b> (its size, written as a number) and a <b>unit</b> (what the number counts, such as kilogram or second). Some quantities need one more piece of information: <b>direction</b>. That one difference splits all quantities into two families.</p>
+<div class="box def"><h4>Scalar quantity</h4><p>A <b>scalar</b> is a physical quantity that has <b>magnitude only</b> (a number and a unit). Example: a mass of <b>5 kg</b>, a time of <b>30 s</b>, a temperature of <b>35 °C</b>. Saying "towards the north" about a mass makes no sense.</p></div>
+<div class="box def"><h4>Vector quantity</h4><p>A <b>vector</b> is a physical quantity that has <b>both magnitude and direction</b>. Example: a force of <b>5 N towards the east</b>, a velocity of <b>20 m/s due north</b>. If you leave out the direction, the information is incomplete.</p></div>
+<p><b>How vectors are shown.</b> A vector is drawn as an arrow. The <b>length</b> of the arrow (drawn to scale) shows the magnitude, and the <b>arrowhead</b> shows the direction. The start of the arrow is its <b>tail</b>; the pointed end is its <b>head</b>. In print, a vector is written in bold (<b>F</b>) or with an arrow over the letter (<span class="vec">F</span>). Its magnitude is written |<span class="vec">F</span>| or simply F, which is a scalar.</p>
+<figure><svg class="dg" viewBox="0 0 560 210" role="img" aria-label="A scalar shown as a number with unit, and a vector shown as a labelled arrow">
+ <rect x="20" y="40" width="210" height="110" rx="12" fill="#e0f2fe" stroke="#0369a1"/>
+ <text x="125" y="30" text-anchor="middle">SCALAR</text>
+ <text x="125" y="90" text-anchor="middle" style="font-size:26px">5 kg</text>
+ <text x="125" y="118" text-anchor="middle" class="sm">magnitude + unit only</text>
+ <text x="125" y="136" text-anchor="middle" class="sm">(no direction)</text>
+ <text x="395" y="30" text-anchor="middle">VECTOR</text>
+ <line x1="300" y1="110" x2="510" y2="110" stroke="#0369a1" stroke-width="5" marker-end="url(#mB)"/>
+ <circle cx="300" cy="110" r="4" fill="#0f2742"/>
+ <text x="300" y="132" text-anchor="middle" class="sm">tail</text>
+ <text x="505" y="132" text-anchor="end" class="sm">head</text>
+ <text x="405" y="96" text-anchor="middle" style="font-size:20px">5 N</text>
+ <text x="405" y="160" text-anchor="middle" class="sm">length = magnitude (to scale)</text>
+ <text x="405" y="178" text-anchor="middle" class="sm">arrowhead = direction (East →)</text>
+</svg><figcaption>A scalar needs a number and unit; a vector also needs a direction.</figcaption></figure>
+<div class="box ex"><h4>Everyday Nigerian example</h4><p>"The bus travelled <b>120 km</b>" is a scalar statement (distance). "Ibadan is about <b>120 km north-east</b> of Lagos in a straight line" gives direction too, so it is a vector statement (displacement).</p></div>
+<div class="box ex"><h4>Worked example</h4><p><b>Classify:</b> (a) 40 s (b) 10 N downward (c) 2 kg (d) 15 m/s westward.<br>Step 1: check each for a direction. (a) none → scalar. (b) "downward" → vector. (c) none → scalar. (d) "westward" → vector.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>Writing "20 N" and calling it a vector. Without a direction it is only a magnitude.</li><li>Thinking a negative sign means "smaller". For a vector it only means the opposite direction.</li></ul></div>
+</section>
+
+<!-- 1B -->
+<section class="card topic" id="t1b" data-topic="1B">
+<h2><span class="tno">1B</span>Examples of Scalar Quantities</h2>
+<p>A scalar is fully described by a number and its <b>SI unit</b> (the international system of units used in WAEC and JAMB). Scalars are added with ordinary arithmetic: 2 kg + 3 kg = 5 kg.</p>
+<div class="tw"><table><thead><tr><th>Scalar</th><th>Meaning (in simple words)</th><th>SI unit</th><th>Example</th></tr></thead><tbody>
+<tr><td>Distance</td><td>Total length of the path travelled</td><td>metre (m)</td><td>Walking 800 m to school</td></tr>
+<tr><td>Speed</td><td>Distance covered per unit time</td><td>m/s</td><td>A bus at 25 m/s</td></tr>
+<tr><td>Mass</td><td>Amount of matter in a body</td><td>kilogram (kg)</td><td>A 50 kg bag of rice</td></tr>
+<tr><td>Time</td><td>Duration of an event</td><td>second (s)</td><td>A 40 s traffic light</td></tr>
+<tr><td>Temperature</td><td>How hot or cold a body is</td><td>kelvin (K)</td><td>Harmattan morning at 22 °C</td></tr>
+<tr><td>Energy</td><td>Ability to do work</td><td>joule (J)</td><td>Energy used by a pressing iron</td></tr>
+<tr><td>Work</td><td>Force × distance moved along the force</td><td>joule (J)</td><td>Lifting a bucket of water</td></tr>
+<tr><td>Power</td><td>Work done per second</td><td>watt (W)</td><td>A 60 W bulb</td></tr>
+<tr><td>Pressure</td><td>Force per unit area</td><td>pascal (Pa)</td><td>Air in a tyre</td></tr>
+<tr><td>Electric charge</td><td>Amount of electricity on a body</td><td>coulomb (C)</td><td>Charge stored in a capacitor</td></tr>
+<tr><td>Electric current</td><td>Rate of flow of charge</td><td>ampere (A)</td><td>2 A through a heater</td></tr>
+<tr><td>Density</td><td>Mass per unit volume</td><td>kg/m³</td><td>Water: 1000 kg/m³</td></tr>
+<tr><td>Volume</td><td>Space occupied</td><td>m³</td><td>A 20-litre jerrycan = 0.02 m³</td></tr>
+<tr><td>Area</td><td>Size of a surface</td><td>m²</td><td>A 6 m × 5 m room = 30 m²</td></tr>
+</tbody></table></div>
+<figure><svg class="dg" viewBox="0 0 560 190" role="img" aria-label="Three scalar readings: mass, speed and temperature, none with a direction">
+ <rect x="20" y="40" width="130" height="90" rx="10" fill="#e0f2fe" stroke="#0369a1"/>
+ <text x="85" y="30" text-anchor="middle">Mass</text><text x="85" y="92" text-anchor="middle" style="font-size:22px">2 kg</text><text x="85" y="150" text-anchor="middle" class="sm">no direction</text>
+ <path d="M220 130 A60 60 0 0 1 340 130" fill="none" stroke="#0f2742" stroke-width="4"/>
+ <line x1="280" y1="130" x2="320" y2="90" stroke="#dc2626" stroke-width="4"/><circle cx="280" cy="130" r="5" fill="#0f2742"/>
+ <text x="280" y="30" text-anchor="middle">Speed</text><text x="280" y="158" text-anchor="middle">60 km/h</text><text x="280" y="176" text-anchor="middle" class="sm">size only: no direction</text>
+ <rect x="440" y="30" width="16" height="100" rx="8" fill="#fff" stroke="#0f2742" stroke-width="2"/>
+ <rect x="444" y="70" width="8" height="60" fill="#dc2626"/><circle cx="448" cy="138" r="14" fill="#dc2626"/>
+ <text x="448" y="22" text-anchor="middle">Temperature</text><text x="490" y="92" class="sm">30 °C</text><text x="448" y="172" text-anchor="middle" class="sm">no direction</text>
+</svg><figcaption>Mass, speed and temperature are scalars: a number and a unit are enough.</figcaption></figure>
+<div class="box ex"><h4>Worked example</h4><p>A generator uses 3 litres of petrol in the morning and 2 litres in the evening. Total = 3 + 2 = <b>5 litres</b>. Volume is a scalar, so we just add.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li><b>Mass is not weight.</b> Mass (kg) is a scalar; weight (N) is a force and a vector.</li><li><b>Electric current</b> flows along a wire, but it is still a scalar because currents add arithmetically at a junction.</li><li>Speed is a scalar; velocity is its vector partner.</li></ul></div>
+</section>
+
+<!-- 1C -->
+<section class="card topic" id="t1c" data-topic="1C">
+<h2><span class="tno">1C</span>Examples of Vector Quantities</h2>
+<p>Every vector has a magnitude (with unit) <b>and</b> a direction. Always state both.</p>
+<div class="tw"><table><thead><tr><th>Vector</th><th>Meaning</th><th>SI unit</th><th>Direction is…</th></tr></thead><tbody>
+<tr><td>Displacement</td><td>Straight-line change of position from start to finish</td><td>m</td><td>from start towards finish</td></tr>
+<tr><td>Velocity</td><td>Displacement per unit time</td><td>m/s</td><td>direction of motion</td></tr>
+<tr><td>Acceleration</td><td>Change of velocity per unit time</td><td>m/s²</td><td>direction of the change of velocity</td></tr>
+<tr><td>Force</td><td>A push or pull</td><td>newton (N)</td><td>direction of the push or pull</td></tr>
+<tr><td>Weight</td><td>Force of gravity on a body, W = mg</td><td>N</td><td>vertically downward</td></tr>
+<tr><td>Momentum</td><td>Mass × velocity</td><td>kg m/s</td><td>same as the velocity</td></tr>
+<tr><td>Impulse</td><td>Force × time of action</td><td>N s</td><td>same as the force</td></tr>
+<tr><td>Electric field intensity</td><td>Force per unit positive charge</td><td>N/C</td><td>direction of force on a positive charge</td></tr>
+<tr><td>Magnetic field intensity (flux density)</td><td>Strength of a magnetic field</td><td>tesla (T)</td><td>from N pole towards S pole outside a magnet</td></tr>
+<tr><td>Thrust and lift</td><td>Forces on rockets, boats and aeroplanes</td><td>N</td><td>direction in which the force acts</td></tr>
+</tbody></table></div>
+<p><b>Distance and displacement.</b> Distance is the whole path length you walked (scalar). Displacement is only the straight line from where you started to where you stopped, with direction (vector).</p>
+<figure><svg class="dg" viewBox="0 0 560 220" role="img" aria-label="A winding path from A to B compared with the straight displacement arrow">
+ <polyline points="60,170 140,185 200,110 270,150 340,70 420,95 480,50" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="7 5"/>
+ <line x1="60" y1="170" x2="480" y2="50" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/>
+ <circle cx="60" cy="170" r="6" fill="#0f2742"/><circle cx="480" cy="50" r="6" fill="#0f2742"/>
+ <text x="40" y="196">A (start)</text><text x="440" y="34">B (finish)</text>
+ <text x="150" y="130" style="fill:#0369a1">displacement (straight, with direction)</text>
+ <text x="250" y="205" style="fill:#b45309">distance = length of the whole winding path</text>
+</svg><figcaption>Distance follows the path; displacement is the shortcut from A to B.</figcaption></figure>
+<div class="box ex"><h4>Worked example</h4><p>A student walks <b>3 m east</b> then <b>4 m north</b>.<br>Distance = 3 + 4 = <b>7 m</b> (scalar).<br>Displacement = straight line from start to finish. The two legs are at 90°, so by Pythagoras: <span class="sq">√<span class="rad">3² + 4²</span></span> = <span class="sq">√<span class="rad">25</span></span> = <b>5 m</b>, at tan<sup>−1</sup>(4/3) = <b>53.1° north of east</b>.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>Displacement is never longer than distance.</li><li>After a full lap of a circular track, displacement = 0 but distance = the circumference.</li><li>Momentum and impulse are vectors; energy and work are not.</li></ul></div>
+</section>
+
+<!-- 1D -->
+<section class="card topic" id="t1d" data-topic="1D">
+<h2><span class="tno">1D</span>Differences Between Scalars and Vectors</h2>
+<div class="tw"><table><thead><tr><th>Feature</th><th>Scalar</th><th>Vector</th></tr></thead><tbody>
+<tr><td>Description</td><td>Magnitude only</td><td>Magnitude and direction</td></tr>
+<tr><td>Examples</td><td>Distance, speed, mass, time, energy</td><td>Displacement, velocity, force, weight, momentum</td></tr>
+<tr><td>Addition</td><td>Ordinary arithmetic (5 kg + 3 kg = 8 kg)</td><td>Parallelogram or triangle law (direction matters)</td></tr>
+<tr><td>Effect of a minus sign</td><td>Usually means a decrease or a lower value (e.g. −5 °C)</td><td>Means the opposite direction</td></tr>
+<tr><td>Representation</td><td>A number and unit</td><td>An arrow (length = size, head = direction)</td></tr>
+<tr><td>Can be resolved into components?</td><td>No</td><td>Yes</td></tr>
+<tr><td>Can change without magnitude changing?</td><td>No</td><td>Yes, if only its direction changes</td></tr>
+</tbody></table></div>
+<h3>Directional rules</h3>
+<ul><li>Choose one direction as <b>positive</b> (for example east or upward). The opposite direction is <b>negative</b>.</li><li>A velocity of −5 m/s means 5 m/s in the direction opposite to the chosen positive direction.</li><li>Magnitude is never negative: the magnitude of −5 m/s is 5 m/s.</li><li>Two vectors are equal only if they have the <b>same magnitude and the same direction</b>.</li><li>Bearings are measured clockwise from north (000° north, 090° east, 180° south, 270° west). In maths-style diagrams, angles are measured anticlockwise from the +x axis.</li></ul>
+<figure><svg class="dg" viewBox="0 0 560 170" role="img" aria-label="Positive and negative direction along a line">
+ <line x1="30" y1="85" x2="530" y2="85" stroke="#94a3b8" stroke-width="2"/>
+ <line x1="280" y1="75" x2="280" y2="95" stroke="#0f2742" stroke-width="2"/><text x="280" y="115" text-anchor="middle">O</text>
+ <line x1="280" y1="60" x2="460" y2="60" stroke="#16a34a" stroke-width="5" marker-end="url(#mG)"/>
+ <text x="370" y="48" text-anchor="middle" style="fill:#15803d">+5 m/s (east)</text>
+ <line x1="280" y1="130" x2="100" y2="130" stroke="#dc2626" stroke-width="5" marker-end="url(#mR)"/>
+ <text x="190" y="154" text-anchor="middle" style="fill:#b91c1c">−5 m/s (west)</text>
+ <text x="505" y="105" class="sm">+ east</text><text x="35" y="105" class="sm">− west</text>
+</svg><figcaption>Same magnitude, opposite directions: the signs show the direction.</figcaption></figure>
+<div class="box ex"><h4>Worked example</h4><p>A girl jogs once round a 400 m track and stops where she began. Distance = <b>400 m</b>. Displacement = <b>0 m</b>. Average speed is not zero, but average velocity is zero.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>"Speed and velocity are the same." Wrong. Velocity is speed <i>with</i> direction.</li><li>Adding two forces as plain numbers. 6 N + 8 N is 14 N only when they point the same way.</li></ul></div>
+
+<div class="lab" id="lab5"><h3>🧪 Lab 5 — Scalar vs Vector and Magnitude/Angle Quick Drill</h3>
+<p>Part 1: tap <b>Scalar</b> or <b>Vector</b>. Part 2: check a component, resultant or angle. Quick self-testing for revision.</p>
+<div class="grid">
+ <div class="drillbox"><h4>Part 1 · Classifier</h4><p style="font-size:1.25rem;font-weight:700;color:var(--accent-d);margin:.3em 0" id="l5q">…</p>
+  <div class="drillbtns"><button type="button" class="btn" id="l5s">Scalar</button><button type="button" class="btn line" id="l5v">Vector</button></div>
+  <div id="l5fb" aria-live="polite"></div><p style="font-size:.9rem">Score: <b id="l5sc">0 / 0</b> · Streak: <b id="l5st">0</b></p><button type="button" class="btn sm line" id="l5n">Next ▶</button></div>
+ <div class="drillbox"><h4>Part 2 · Component &amp; Angle Checker</h4><p id="l5cq" style="font-weight:600">…</p>
+  <div><input type="text" id="l5ca" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer"></div>
+  <div class="drillbtns"><button type="button" class="btn" id="l5ck">Check</button><button type="button" class="btn line" id="l5cs">Show working</button><button type="button" class="btn sm line" id="l5cn">New question ▶</button></div>
+  <div id="l5cf" aria-live="polite"></div><p style="font-size:.9rem">Correct: <b id="l5cc">0 / 0</b></p></div>
+</div></div>
+</section>
+<!-- 1E -->
+<section class="card topic" id="t1e" data-topic="1E">
+<h2><span class="tno">1E</span>Addition and Subtraction of Vectors</h2>
+<p>Adding vectors means finding a single vector, the <b>resultant</b>, that has the same effect as all of them acting together. Direction must be handled carefully.</p>
+<h3>Vectors along one line (1-D)</h3>
+<ul><li><b>Parallel</b> (same direction): add the magnitudes. Resultant direction is the common direction.</li><li><b>Anti-parallel</b> (opposite directions): subtract the smaller from the larger. Resultant points the way of the larger vector.</li></ul>
+<figure><svg class="dg" viewBox="0 0 560 190" role="img" aria-label="Parallel vectors add, anti-parallel vectors subtract">
+ <text x="20" y="22">Same direction: 3 N + 4 N = 7 N</text>
+ <line x1="40" y1="50" x2="130" y2="50" stroke="#0369a1" stroke-width="5" marker-end="url(#mB)"/><text x="85" y="40" text-anchor="middle">3 N</text>
+ <line x1="130" y1="50" x2="250" y2="50" stroke="#16a34a" stroke-width="5" marker-end="url(#mG)"/><text x="190" y="40" text-anchor="middle">4 N</text>
+ <line x1="300" y1="50" x2="510" y2="50" stroke="#d97706" stroke-width="5" marker-end="url(#mO)"/><text x="405" y="40" text-anchor="middle">R = 7 N →</text>
+ <text x="20" y="102">Opposite directions: 6 N → and 4 N ← give R = 2 N →</text>
+ <line x1="40" y1="130" x2="220" y2="130" stroke="#0369a1" stroke-width="5" marker-end="url(#mB)"/><text x="130" y="120" text-anchor="middle">6 N</text>
+ <line x1="220" y1="155" x2="130" y2="155" stroke="#dc2626" stroke-width="5" marker-end="url(#mR)"/><text x="175" y="176" text-anchor="middle">4 N</text>
+ <line x1="300" y1="130" x2="390" y2="130" stroke="#d97706" stroke-width="5" marker-end="url(#mO)"/><text x="345" y="120" text-anchor="middle">R = 2 N →</text>
+</svg><figcaption>Collinear vectors: add when parallel, subtract when anti-parallel.</figcaption></figure>
+<h3>Vectors at an angle (2-D)</h3>
+<div class="box def"><h4>Triangle law</h4><p>Draw the first vector. Draw the second vector with its <b>tail at the head</b> of the first. The resultant is the arrow from the <b>tail of the first to the head of the second</b>.</p></div>
+<div class="box def"><h4>Parallelogram law</h4><p>Draw both vectors from the <b>same starting point</b>. Complete the parallelogram. The resultant is the <b>diagonal</b> from that common starting point.</p></div>
+<figure><svg class="dg" viewBox="0 0 560 220" role="img" aria-label="Triangle law and parallelogram law of vector addition">
+ <text x="30" y="24">Triangle law</text>
+ <line x1="30" y1="190" x2="170" y2="190" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/><text x="100" y="208" text-anchor="middle">P</text>
+ <line x1="170" y1="190" x2="230" y2="110" stroke="#16a34a" stroke-width="4" marker-end="url(#mG)"/><text x="215" y="165">Q</text>
+ <line x1="30" y1="190" x2="230" y2="110" stroke="#d97706" stroke-width="4" marker-end="url(#mO)"/><text x="105" y="135" style="fill:#b45309">R = P + Q</text>
+ <text x="310" y="24">Parallelogram law</text>
+ <line x1="310" y1="190" x2="450" y2="190" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/><text x="380" y="208" text-anchor="middle">P</text>
+ <line x1="310" y1="190" x2="370" y2="110" stroke="#16a34a" stroke-width="4" marker-end="url(#mG)"/><text x="325" y="150">Q</text>
+ <line x1="370" y1="110" x2="510" y2="110" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+ <line x1="450" y1="190" x2="510" y2="110" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+ <line x1="310" y1="190" x2="510" y2="110" stroke="#d97706" stroke-width="4" marker-end="url(#mO)"/><text x="430" y="140" style="fill:#b45309">R</text>
+ <path d="M338 190 A28 28 0 0 0 331 175" fill="none" stroke="#0f2742"/><text x="342" y="180" class="sm">θ</text>
+</svg><figcaption>Both laws give the same resultant R.</figcaption></figure>
+<h3>Subtracting a vector</h3>
+<p>To subtract <span class="vec">B</span> from <span class="vec">A</span>, <b>reverse the direction of B</b> to get −<span class="vec">B</span> (same size, opposite direction), then <b>add</b>: <span class="vec">A</span> − <span class="vec">B</span> = <span class="vec">A</span> + (−<span class="vec">B</span>).</p>
+<figure><svg class="dg" viewBox="0 0 560 200" role="img" aria-label="Subtracting vector B from A by adding the reversed vector">
+ <line x1="60" y1="170" x2="200" y2="90" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/><text x="115" y="115">A</text>
+ <line x1="60" y1="170" x2="160" y2="170" stroke="#16a34a" stroke-width="4" marker-end="url(#mG)"/><text x="105" y="190">B</text>
+ <line x1="200" y1="90" x2="100" y2="90" stroke="#dc2626" stroke-width="4" stroke-dasharray="7 4" marker-end="url(#mR)"/><text x="150" y="80" style="fill:#b91c1c">−B (reversed)</text>
+ <line x1="60" y1="170" x2="100" y2="90" stroke="#d97706" stroke-width="4" marker-end="url(#mO)"/><text x="20" y="125" style="fill:#b45309">A − B</text>
+ <text x="300" y="100" class="sm">Step 1: reverse B to get −B</text>
+ <text x="300" y="122" class="sm">Step 2: place −B at the head of A</text>
+ <text x="300" y="144" class="sm">Step 3: join start of A to end of −B</text>
+</svg><figcaption>A − B = A + (−B).</figcaption></figure>
+<div class="box ex"><h4>Worked example</h4><p>A boy walks 5 m east then 5 m west. Take east as positive: (+5) + (−5) = <b>0 m</b>. His resultant displacement is zero, though he walked 10 m.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>Subtracting a vector by subtracting numbers only. Reverse its direction first.</li><li>Placing vectors head to head in the triangle law. Always <i>head to tail</i>.</li></ul></div>
+
+<div class="lab" id="lab1"><h3>🔬 Lab 1 — Vector Addition and Resultant (Parallelogram and Triangle Law)</h3>
+<p>Change the two magnitudes and the angle θ between them. Watch R and its direction change, with the steps shown below.</p>
+<div class="ctrls">
+ <label>P = <b id="l1Pv">8</b> N<input type="range" id="l1P" min="1" max="20" value="8"></label>
+ <label>Q = <b id="l1Qv">6</b> N<input type="range" id="l1Q" min="1" max="20" value="6"></label>
+ <label>Angle θ between P and Q = <b id="l1Tv">60</b>°<input type="range" id="l1T" min="0" max="180" value="60"></label>
+ <div class="seg" id="l1m"><button type="button" class="on" data-m="par">Parallelogram</button><button type="button" data-m="tri">Triangle</button></div>
+</div>
+<div class="cvw"><canvas id="l1c" aria-label="Vector addition canvas"></canvas></div>
+<div class="ro" id="l1o"></div></div>
+</section>
+
+<!-- 1F -->
+<section class="card topic" id="t1f" data-topic="1F">
+<h2><span class="tno">1F</span>Resultant Vectors</h2>
+<p>The <b>resultant</b> is the single vector that does the work of two or more vectors together. For two vectors <b>P</b> and <b>Q</b> with angle θ between them (tails together):</p>
+<div class="formula">R = <span class="sq">√<span class="rad">P² + Q² + 2PQ cos θ</span></span></div>
+<div class="formula">tan α = <span class="fr"><span>Q sin θ</span><span>P + Q cos θ</span></span> &nbsp;(α is the angle between R and P)</div>
+<p><b>Symbols.</b> R = magnitude of resultant (same unit as P and Q, e.g. N); P, Q = magnitudes of the two vectors; θ = angle between them; α = angle the resultant makes with P.</p>
+<div class="tw"><table><thead><tr><th>Angle θ</th><th>cos θ</th><th>Resultant R</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0°</td><td>1</td><td>P + Q</td><td>Largest possible resultant</td></tr>
+<tr><td>90°</td><td>0</td><td><span class="sq">√<span class="rad">P² + Q²</span></span></td><td>Pythagoras</td></tr>
+<tr><td>180°</td><td>−1</td><td>P − Q (take the positive value)</td><td>Smallest possible resultant</td></tr>
+</tbody></table></div>
+<h3>Perpendicular vectors</h3>
+<div class="formula">R = <span class="sq">√<span class="rad">P² + Q²</span></span> &nbsp;and&nbsp; tan φ = <span class="fr"><span>Q</span><span>P</span></span></div>
+<figure><svg class="dg" viewBox="0 0 560 220" role="img" aria-label="Right-angled triangle of perpendicular vectors P and Q with resultant R and angle phi">
+ <line x1="80" y1="180" x2="330" y2="180" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/><text x="205" y="202" text-anchor="middle">P (horizontal)</text>
+ <line x1="330" y1="180" x2="330" y2="50" stroke="#16a34a" stroke-width="4" marker-end="url(#mG)"/><text x="342" y="120">Q (vertical)</text>
+ <line x1="80" y1="180" x2="330" y2="50" stroke="#d97706" stroke-width="4" marker-end="url(#mO)"/><text x="150" y="105" style="fill:#b45309">R = √(P² + Q²)</text>
+ <path d="M310 180 L310 160 L330 160" fill="none" stroke="#0f2742"/>
+ <path d="M130 180 A50 50 0 0 0 125 160" fill="none" stroke="#0f2742"/><text x="136" y="170" class="sm">φ</text>
+ <text x="410" y="90" class="sm">tan φ = Q ÷ P</text><text x="410" y="112" class="sm">φ is measured from P</text>
+</svg><figcaption>Two perpendicular vectors form a right-angled triangle with the resultant as hypotenuse.</figcaption></figure>
+<h3>Equilibrium and the equilibrant</h3>
+<p>A body is in <b>equilibrium</b> when the resultant of all forces on it is zero. The <b>equilibrant</b> is the single force that balances the resultant: <b>equal in size and opposite in direction</b> to it. So if R = 10 N east, the equilibrant is 10 N west.</p>
+<div class="box ex"><h4>Worked example 1</h4><p>Two forces of 6 N and 8 N act at right angles. R = <span class="sq">√<span class="rad">6² + 8²</span></span> = <span class="sq">√<span class="rad">100</span></span> = <b>10 N</b>. tan φ = 8/6 = 1.333, so φ = <b>53.1°</b> from the 6 N force.</p></div>
+<div class="box ex"><h4>Worked example 2</h4><p>Two forces of 10 N each act at 60° to each other. R² = 10² + 10² + 2(10)(10)cos 60° = 100 + 100 + 100 = 300, so R = <b>17.3 N</b>. tan α = (10 sin 60°)/(10 + 10 cos 60°) = 8.66/15 = 0.577, so α = <b>30°</b> (halfway between the two equal forces).</p></div>
+<div class="box ex"><h4>Worked example 3</h4><p>Resultant of two forces is 12 N due north. A third force keeps the body in equilibrium. It is the equilibrant: <b>12 N due south</b>.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>θ must be the angle <b>between the vectors with tails together</b>. If you use the exterior angle, the sign of the cosine term flips.</li><li>Pythagoras only works for 90°.</li><li>Giving only the magnitude of R when the question asks for direction too.</li></ul></div>
+<p style="font-size:.92rem;color:var(--muted)">Practise this section with <a href="#lab1">Lab 1</a> above and Lab 2 below.</p>
+</section>
+
+<!-- 1G -->
+<section class="card topic" id="t1g" data-topic="1G">
+<h2><span class="tno">1G</span>Resolution of Vectors into Perpendicular Components</h2>
+<p>Resolution is the opposite of addition: we replace one vector by <b>two perpendicular vectors</b> (usually horizontal and vertical) that together have the same effect. These are the <b>components</b>.</p>
+<div class="formula">Horizontal component: F<sub>x</sub> = F cos θ &nbsp;&nbsp;|&nbsp;&nbsp; Vertical component: F<sub>y</sub> = F sin θ</div>
+<p><b>Symbols.</b> F = magnitude of the vector (N); θ = angle between the vector and the horizontal; F<sub>x</sub>, F<sub>y</sub> = components along the horizontal and vertical. To rebuild the vector: F = <span class="sq">√<span class="rad">F<sub>x</sub>² + F<sub>y</sub>²</span></span> and tan θ = F<sub>y</sub> ÷ F<sub>x</sub>.</p>
+<figure><svg class="dg" viewBox="0 0 560 230" role="img" aria-label="A force F resolved into horizontal component F cos theta and vertical component F sin theta">
+ <line x1="60" y1="190" x2="360" y2="190" stroke="#94a3b8" stroke-width="2"/><line x1="60" y1="190" x2="60" y2="30" stroke="#94a3b8" stroke-width="2"/>
+ <text x="365" y="194" class="sm">x</text><text x="52" y="26" class="sm">y</text>
+ <line x1="60" y1="190" x2="300" y2="70" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/><text x="130" y="108">F</text>
+ <line x1="60" y1="190" x2="300" y2="190" stroke="#16a34a" stroke-width="4" marker-end="url(#mG)"/><text x="130" y="212" style="fill:#15803d">Fx = F cos θ</text>
+ <line x1="300" y1="190" x2="300" y2="70" stroke="#dc2626" stroke-width="4" marker-end="url(#mR)"/><text x="310" y="135" style="fill:#b91c1c">Fy = F sin θ</text>
+ <path d="M110 190 A50 50 0 0 0 103 167" fill="none" stroke="#0f2742"/><text x="116" y="182" class="sm">θ</text>
+</svg><figcaption>Components form a right-angled triangle with F as the hypotenuse.</figcaption></figure>
+<h3>Several vectors: add the components</h3>
+<ol><li>Resolve each vector into x and y components (with signs: right and up are +, left and down are −).</li><li>Add all x-components: R<sub>x</sub> = F<sub>1x</sub> + F<sub>2x</sub> + …</li><li>Add all y-components: R<sub>y</sub> = F<sub>1y</sub> + F<sub>2y</sub> + …</li><li>R = <span class="sq">√<span class="rad">R<sub>x</sub>² + R<sub>y</sub>²</span></span> and tan θ = R<sub>y</sub> ÷ R<sub>x</sub> (check which quadrant R lies in).</li></ol>
+<h3>Inclined plane</h3>
+<p>For a block of weight W on a smooth slope inclined at θ to the horizontal, resolve W <b>along</b> and <b>perpendicular</b> to the slope:</p>
+<div class="formula">Down the slope: W sin θ &nbsp;&nbsp;|&nbsp;&nbsp; Into the slope: W cos θ</div>
+<figure><svg class="dg" viewBox="0 0 560 230" role="img" aria-label="Weight on an inclined plane resolved into components along and perpendicular to the slope">
+ <polygon points="40,200 340,200 340,60" fill="#e2e8f0" stroke="#475569"/>
+ <path d="M90 200 A50 50 0 0 0 85 189" fill="none" stroke="#0f2742"/><text x="96" y="196" class="sm">θ</text>
+ <g transform="translate(190,130) rotate(-24.8)"><rect x="-26" y="-36" width="52" height="36" fill="#bae6fd" stroke="#0369a1"/></g>
+ <circle cx="182" cy="112" r="3" fill="#0f2742"/>
+ <line x1="182" y1="112" x2="182" y2="182" stroke="#0f2742" stroke-width="3.5" marker-end="url(#mK)"/><text x="190" y="172">W</text>
+ <line x1="182" y1="112" x2="156" y2="124" stroke="#dc2626" stroke-width="3.5" marker-end="url(#mR)"/><text x="40" y="132" style="fill:#b91c1c">W sin θ (down slope)</text>
+ <line x1="182" y1="112" x2="208" y2="170" stroke="#16a34a" stroke-width="3" stroke-dasharray="5 3" marker-end="url(#mG)"/><text x="215" y="190" style="fill:#15803d">W cos θ (into slope)</text>
+ <text x="380" y="90" class="sm">Slope rises to the right at angle θ.</text><text x="380" y="112" class="sm">W sin θ makes the block slide.</text><text x="380" y="134" class="sm">W cos θ is balanced by the</text><text x="380" y="154" class="sm">normal reaction of the plane.</text>
+</svg><figcaption>On an incline the weight splits into W sin θ along the slope and W cos θ perpendicular to it.</figcaption></figure>
+<div class="box ex"><h4>Worked example 1</h4><p>A 100 N force acts at 30° above the horizontal. F<sub>x</sub> = 100 cos 30° = 100 × 0.866 = <b>86.6 N</b>. F<sub>y</sub> = 100 sin 30° = 100 × 0.5 = <b>50 N</b>.</p></div>
+<div class="box ex"><h4>Worked example 2 (several vectors)</h4><p>F<sub>1</sub> = 10 N at 0°, F<sub>2</sub> = 20 N at 60°, F<sub>3</sub> = 15 N at 180°.<br>R<sub>x</sub> = 10 + 20 cos 60° + 15 cos 180° = 10 + 10 − 15 = <b>5 N</b>.<br>R<sub>y</sub> = 0 + 20 sin 60° + 0 = <b>17.3 N</b>.<br>R = <span class="sq">√<span class="rad">5² + 17.3²</span></span> = <span class="sq">√<span class="rad">325</span></span> = <b>18.0 N</b>, θ = tan<sup>−1</sup>(17.3 ÷ 5) = <b>73.9°</b> above +x.</p></div>
+<div class="box ex"><h4>Worked example 3 (incline)</h4><p>A 50 N block on a smooth slope of 30°. Down-slope component = 50 sin 30° = <b>25 N</b>. Perpendicular component = 50 cos 30° = <b>43.3 N</b>.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>Mixing up cos and sin. Cosine goes with the side <i>next to</i> the angle you are given.</li><li>Forgetting signs when adding components of vectors that point left or down.</li><li>Using the angle from the vertical in F cos θ. Then the roles swap, so always sketch.</li></ul></div>
+
+<div class="lab" id="lab2"><h3>🔬 Lab 2 — Vector Resolution and Component Analyzer</h3>
+<div class="ctrls">
+ <label>Mode<select id="l2mode"><option value="one">One vector F</option><option value="two">Two vectors (add components)</option><option value="inc">Weight on an inclined plane</option></select></label>
+</div>
+<div class="ctrls" id="l2g1">
+ <label>F = <b id="l2Fv">50</b> N<input type="range" id="l2F" min="1" max="100" value="50"></label>
+ <label>θ = <b id="l2Tv">35</b>° (from +x)<input type="range" id="l2T" min="0" max="360" value="35"></label>
+</div>
+<div class="ctrls" id="l2g2" hidden>
+ <label>F₂ = <b id="l2F2v">30</b> N<input type="range" id="l2F2" min="1" max="100" value="30"></label>
+ <label>θ₂ = <b id="l2T2v">120</b>° (from +x)<input type="range" id="l2T2" min="0" max="360" value="120"></label>
+</div>
+<div class="ctrls" id="l2g3" hidden>
+ <label>Weight W = <b id="l2Wv">50</b> N<input type="range" id="l2W" min="1" max="100" value="50"></label>
+ <label>Slope angle θ = <b id="l2Av">30</b>°<input type="range" id="l2A" min="0" max="90" value="30"></label>
+</div>
+<div class="cvw"><canvas id="l2c" aria-label="Vector resolution canvas"></canvas></div>
+<div class="ro" id="l2o"></div></div>
+</section>
+
+<!-- 1H -->
+<section class="card topic" id="t1h" data-topic="1H">
+<h2><span class="tno">1H</span>Graphical Methods of Vector Addition</h2>
+<p>Instead of calculating, you can <b>draw</b> the vectors to scale and <b>measure</b> the resultant with a ruler and protractor.</p>
+<ol><li><b>Choose a scale</b> so the drawing fits the page, for example 1 cm to 10 N. Length = magnitude ÷ scale.</li><li><b>Draw the first vector</b> from a starting point at the correct angle.</li><li><b>Head-to-tail (polygon) method:</b> start the next vector at the head of the previous one. Repeat for every vector.</li><li><b>Resultant:</b> join the tail of the first vector to the head of the last vector. Measure its length and convert back: magnitude = length × scale.</li><li><b>Parallelogram method</b> (two vectors): draw both from the same point, complete the parallelogram with parallel lines, and draw the diagonal from the common point.</li><li>Measure the angle of the resultant with a protractor, and state it clearly.</li></ol>
+<h3>Bearings and polar angles</h3>
+<ul><li><b>Compass bearing:</b> measured <b>clockwise from north</b>, written with three digits: 000° N, 090° E, 180° S, 270° W.</li><li><b>Polar angle:</b> measured <b>anticlockwise from the +x (east) axis</b>.</li><li>Conversion: polar angle = 90° − bearing (add 360° if negative).</li><li>From a bearing b: x-component = magnitude × sin b, y-component = magnitude × cos b.</li></ul>
+<figure><svg class="dg" viewBox="0 0 560 240" role="img" aria-label="Scale drawing of 40 N east and 30 N north giving R of 50 N, and a compass of bearings">
+ <g stroke="#e2e8f0"><line x1="60" y1="210" x2="270" y2="210"/><line x1="60" y1="180" x2="270" y2="180"/><line x1="60" y1="150" x2="270" y2="150"/><line x1="60" y1="120" x2="270" y2="120"/><line x1="60" y1="90" x2="270" y2="90"/><line x1="60" y1="60" x2="270" y2="60"/>
+ <line x1="60" y1="60" x2="60" y2="210"/><line x1="90" y1="60" x2="90" y2="210"/><line x1="120" y1="60" x2="120" y2="210"/><line x1="150" y1="60" x2="150" y2="210"/><line x1="180" y1="60" x2="180" y2="210"/><line x1="210" y1="60" x2="210" y2="210"/><line x1="240" y1="60" x2="240" y2="210"/><line x1="270" y1="60" x2="270" y2="210"/></g>
+ <line x1="60" y1="210" x2="60" y2="70" stroke="#94a3b8" stroke-dasharray="4 4"/><text x="52" y="60" class="sm">N</text>
+ <line x1="60" y1="210" x2="180" y2="210" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/><text x="120" y="228" text-anchor="middle">40 N → 4 cm</text>
+ <line x1="180" y1="210" x2="180" y2="120" stroke="#16a34a" stroke-width="4" marker-end="url(#mG)"/><text x="190" y="170">30 N → 3 cm</text>
+ <line x1="60" y1="210" x2="180" y2="120" stroke="#d97706" stroke-width="4" marker-end="url(#mO)"/><text x="64" y="150" style="fill:#b45309">R = 5 cm → 50 N</text>
+ <path d="M60 180 A30 30 0 0 1 85 192" fill="none" stroke="#0f2742"/><text x="86" y="182" class="sm">53°</text>
+ <text x="60" y="40">Scale: 1 cm = 10 N (grid squares = 1 cm)</text>
+ <circle cx="430" cy="140" r="70" fill="#fff" stroke="#0f2742"/>
+ <line x1="430" y1="140" x2="430" y2="76" stroke="#0369a1" stroke-width="3" marker-end="url(#mB)"/>
+ <text x="430" y="66" text-anchor="middle">N 000°</text><text x="510" y="144">E 090°</text><text x="430" y="228" text-anchor="middle">S 180°</text><text x="346" y="144" text-anchor="end">W 270°</text>
+ <text x="430" y="40" text-anchor="middle">Bearings (clockwise from N)</text>
+</svg><figcaption>Scale drawing and compass bearings. Here tan(bearing) = 40/30, so the bearing of R is 053°.</figcaption></figure>
+<div class="box ex"><h4>Worked example</h4><p>Add 40 N east and 30 N north. Scale 1 cm : 10 N → draw 4 cm east, then 3 cm north (head to tail). Join start to finish: 5.0 cm, so R = 5 × 10 = <b>50 N</b>. The angle from north is tan<sup>−1</sup>(4/3) = 53.1°, so the bearing is <b>053°</b>.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>Forgetting to convert the measured length back using the scale.</li><li>Measuring bearings anticlockwise or from east. Bearings are clockwise from north.</li><li>Drawing the resultant in the wrong sense. It runs from the first tail to the last head.</li></ul></div>
+
+<div class="lab" id="lab3"><h3>🔬 Lab 3 — Graphical Vector Addition (Head-to-Tail Scale Builder)</h3>
+<p>Add up to 6 vectors. Each has a magnitude (N) and an angle given as a bearing or a polar angle.</p>
+<div class="ctrls"><label>Scale: 1 cm represents<select id="l3s"><option>1</option><option>2</option><option>5</option><option selected>10</option><option>20</option></select> N</label>
+ <div><button type="button" class="btn sm line" id="l3add">+ Add vector</button> <button type="button" class="btn sm line" id="l3rst">Reset</button></div></div>
+<div id="l3rows"></div>
+<div class="cvw"><canvas id="l3c" aria-label="Head-to-tail polygon canvas"></canvas></div>
+<div class="ro" id="l3o"></div></div>
+</section>
+
+<!-- 1I -->
+<section class="card topic" id="t1i" data-topic="1I">
+<h2><span class="tno">1I</span>Relative Velocity</h2>
+<p><b>Relative velocity</b> is the velocity of one object as seen by an observer who is himself moving. We write v<sub>AB</sub> for "velocity of A relative to B".</p>
+<div class="formula">v<sub>AB</sub> = v<sub>A</sub> − v<sub>B</sub> &nbsp;(vector subtraction)</div>
+<p><b>Symbols.</b> v<sub>A</sub>, v<sub>B</sub> = velocities of A and B measured from the ground (m/s); v<sub>AB</sub> = velocity of A as seen from B.</p>
+<h3>In one dimension</h3>
+<ul><li><b>Same direction:</b> v<sub>AB</sub> = v<sub>A</sub> − v<sub>B</sub> (e.g. 30 − 20 = 10 m/s). The faster car pulls away slowly.</li><li><b>Opposite directions (approaching or leaving):</b> v<sub>AB</sub> = v<sub>A</sub> − (−v<sub>B</sub>) = v<sub>A</sub> + v<sub>B</sub> (e.g. 40 + 30 = 70 m/s).</li></ul>
+<h3>In two dimensions</h3>
+<p>Draw v<sub>A</sub>, then draw −v<sub>B</sub> from its head (or use components). The vector from the start to the end is v<sub>AB</sub>. Then use Pythagoras or the cosine rule.</p>
+<h3>River and boat</h3>
+<p>The boat's velocity in still water (v<sub>b</sub>) and the river's flow (v<sub>r</sub>) add as vectors. If the boat heads straight across: speed relative to the bank = <span class="sq">√<span class="rad">v<sub>b</sub>² + v<sub>r</sub>²</span></span>; crossing time t = width ÷ v<sub>b</sub>; drift downstream = v<sub>r</sub> × t.</p>
+<figure><svg class="dg" viewBox="0 0 560 230" role="img" aria-label="Boat crossing a river: boat velocity across, river velocity downstream, resultant velocity relative to the bank">
+ <rect x="20" y="50" width="520" height="150" fill="#e0f2fe"/>
+ <line x1="20" y1="50" x2="540" y2="50" stroke="#475569" stroke-width="3"/><line x1="20" y1="200" x2="540" y2="200" stroke="#475569" stroke-width="3"/>
+ <text x="30" y="40" class="sm">Far bank</text><text x="30" y="218" class="sm">Near bank</text>
+ <text x="400" y="130" class="sm">River flows → (v_r)</text>
+ <line x1="140" y1="190" x2="140" y2="70" stroke="#0369a1" stroke-width="4" marker-end="url(#mB)"/><text x="30" y="125" style="fill:#0369a1">v_b = 4 m/s (across)</text>
+ <line x1="140" y1="70" x2="230" y2="70" stroke="#16a34a" stroke-width="4" marker-end="url(#mG)"/><text x="150" y="62" style="fill:#15803d">v_r = 3 m/s</text>
+ <line x1="140" y1="190" x2="230" y2="70" stroke="#d97706" stroke-width="4" marker-end="url(#mO)"/><text x="205" y="150" style="fill:#b45309">v = 5 m/s</text>
+ <text x="235" y="86" class="sm">drift</text>
+</svg><figcaption>The boat's real path is the resultant of its own velocity and the river's velocity.</figcaption></figure>
+<h3>Rain and wind</h3>
+<p>A man walking at 6 m/s in rain falling vertically at 8 m/s sees the rain come at <span class="sq">√<span class="rad">6² + 8²</span></span> = 10 m/s, slanting towards him at tan<sup>−1</sup>(6/8) = 36.9° from the vertical. This is why you tilt your umbrella forward when you run. An aircraft's ground velocity is its air velocity plus the wind velocity (vector sum).</p>
+<div class="box ex"><h4>Worked example 1 (river)</h4><p>River width 120 m, boat steered straight across at 4 m/s, current 3 m/s. Speed relative to bank = <span class="sq">√<span class="rad">4² + 3²</span></span> = <b>5 m/s</b>. Time = 120 ÷ 4 = <b>30 s</b>. Drift = 3 × 30 = <b>90 m</b> downstream. The path makes tan<sup>−1</sup>(4/3) = 53.1° with the bank.</p></div>
+<div class="box ex"><h4>Worked example 2</h4><p>Car A: 25 m/s east. Car B: 15 m/s east. v<sub>AB</sub> = 25 − 15 = <b>+10 m/s east</b>. v<sub>BA</sub> = 15 − 25 = <b>−10 m/s</b>, i.e. 10 m/s west: B seems to fall back.</p></div>
+<div class="box pit"><h4>WAEC/JAMB pitfalls</h4><ul><li>Adding speeds when the objects move the same way (you must subtract).</li><li>Mixing up v<sub>AB</sub> and v<sub>BA</sub>. They are equal in size and opposite in direction.</li><li>For river problems, the crossing time depends only on the velocity <i>across</i> the river.</li></ul></div>
+
+<div class="lab" id="lab4"><h3>🔬 Lab 4 — 2D Relative Velocity Simulator</h3>
+<div class="ctrls">
+ <label>Object A speed = <b id="l4Av">30</b> m/s<input type="range" id="l4A" min="0" max="30" value="30"></label>
+ <label>A direction = <b id="l4Tav">0</b>°<input type="range" id="l4Ta" min="0" max="360" value="0"></label>
+ <label>Object B speed = <b id="l4Bv">20</b> m/s<input type="range" id="l4B" min="0" max="30" value="20"></label>
+ <label>B direction = <b id="l4Tbv">90</b>°<input type="range" id="l4Tb" min="0" max="360" value="90"></label>
+</div>
+<div class="drillbtns"><button type="button" class="btn sm line" data-p="same">Same direction</button><button type="button" class="btn sm line" data-p="head">Head-on</button><button type="button" class="btn sm line" data-p="perp">Perpendicular</button></div>
+<div class="cvw"><canvas id="l4c" aria-label="Relative velocity canvas"></canvas></div>
+<div class="ro" id="l4o"></div></div>
+</section>
+
+</div><!-- /notesArea -->
+<!-- ASSESSMENT -->
+<section class="card" id="assessment">
+<h2><span class="tno">★</span>Assessment: Scalars and Vectors</h2>
+
+<div id="exPre">
+  <p>Test yourself on Topics 1A–1I. The assessment has <b>two sections</b>, each with its own 30-minute timer.</p>
+  <div class="exgrid">
+    <div><b>Section A</b>50 multiple-choice questions · 30 minutes</div>
+    <div><b>Section B</b>50 fill-in-the-gaps questions · 30 minutes</div>
+    <div><b>Total</b>100 marks · 60 minutes</div>
+    <div><b>Tools</b>On-screen basic calculator during the test only</div>
+  </div>
+  <div id="exStatus"><div class="spin"></div></div>
+</div>
+
+<div id="exLive" hidden>
+  <div class="exhead">
+    <span class="brand pm-name">PrepMode</span>
+    <span class="sec" id="exSecLabel">Section A</span>
+    <span class="timer" id="exTimer" role="timer" aria-live="off">30:00</span>
+    <span class="prog" id="exProg">0 / 50 answered</span>
+    <span class="exbtns">
+      <button type="button" class="btn sm" id="calcBtn" style="background:#16a34a">🧮 Calculator</button>
+      <button type="button" class="btn sm" id="exSubmitTop">Submit Section</button>
+    </span>
+  </div>
+  <div id="exNav" class="qnav"></div>
+  <div id="exQs"></div>
+  <div style="text-align:center;margin:18px 0"><button type="button" class="btn" id="exSubmit">Submit Section</button></div>
+</div>
+
+<div id="exRes" hidden></div>
+</section>
+</main>
+
+<footer>
+  <span class="brand pm-name">PrepMode</span>
+  <div>SSCE &amp; UTME Physics · Chapter 1: Scalars and Vectors</div>
+  <div style="margin-top:6px">© <span id="yr"></span> <span class="brand pm-name" style="display:inline;font-size:1.15rem">PrepMode</span>. Learn well. Practise often.</div>
+</footer>
+</div><!-- /app -->
+
+<!-- Rules modal -->
+<div class="modal" id="rulesModal" hidden role="dialog" aria-modal="true" aria-labelledby="rulesH">
+ <div class="modal-card">
+  <div class="brand big pm-name" style="text-align:center">PrepMode</div>
+  <h3 id="rulesH" style="text-align:center">Examination Rules</h3>
+  <ol>
+   <li>The test has <b>two sections</b>: Section A (50 MCQs) then Section B (50 fill-in-the-gaps).</li>
+   <li>Each section has its <b>own 30-minute timer</b>. The timers are kept by the server and keep running if you refresh or lose your connection.</li>
+   <li>Your answers are <b>saved automatically</b>. You may change an answer until its section ends.</li>
+   <li>When a section's time ends, it is <b>submitted automatically</b>. You cannot pause or restart the clock.</li>
+   <li>Stay on this page. Switching tabs, leaving full screen, copying, pasting or right-clicking may be <b>recorded for your teacher to review</b>. A record is not a verdict of misconduct.</li>
+   <li>Only the <b>on-screen basic calculator</b> is allowed. No phones, books, notes or help from other people.</li>
+   <li>Your attempts are limited. An attempt <b>counts once you start</b>.</li>
+   <li>Do not close the window before you submit. If you are disconnected, reopen this page to continue where you stopped.</li>
+  </ol>
+  <label class="chk"><input type="checkbox" id="rulesChk"> I have read and understood these 8 rules and I agree to follow them.</label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+   <button type="button" class="btn line" id="rulesCancel">Cancel</button>
+   <button type="button" class="btn ok" id="rulesStart" disabled>Start Section A</button>
+  </div>
+ </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal" id="cfModal" hidden role="dialog" aria-modal="true">
+ <div class="modal-card"><h3 id="cfT"></h3><div id="cfB"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px">
+   <button type="button" class="btn line" id="cfNo">Cancel</button><button type="button" class="btn" id="cfYes">OK</button>
+  </div></div>
+</div>
+
+<!-- Calculator (created only during active assessment) -->
+<div class="calc" id="calc" hidden role="dialog" aria-label="Calculator">
+ <div class="calc-h" id="calcH"><span>🧮 Calculator</span><button type="button" id="calcX" aria-label="Close calculator">×</button></div>
+ <div class="calc-d"><div class="ex1" id="calcE"></div><div class="rs" id="calcR">0</div></div>
+ <div class="calc-k" id="calcK"></div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== PrepMode core: Firebase, access control, admin sync ===== */
+(function(){'use strict';
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})};
+var PM=window.PM={esc:esc,$:$,examBusy:false,pendingAccess:false,security:null,profile:null,isAdmin:false,user:null,platformName:'PrepMode'};
+
+firebase.initializeApp({
+  apiKey:"AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+  authDomain:"prepmode-8606d.firebaseapp.com",
+  projectId:"prepmode-8606d",
+  storageBucket:"prepmode-8606d.firebasestorage.app",
+  messagingSenderId:"368292500686",
+  appId:"1:368292500686:web:05a482c90d2b7be1b86c9f"
+});
+var auth=PM.auth=firebase.auth(), db=PM.db=firebase.firestore();
+var unsubs=[], booted=false, notifDocs=[], dismissed={};
+try{dismissed=JSON.parse(sessionStorage.getItem('pm_dismissed')||'{}')}catch(e){}
+
+/* ---------- helpers ---------- */
+PM.toast=function(msg,ms){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(PM._tt);PM._tt=setTimeout(function(){t.hidden=true},ms||3500)};
+PM.confirm=function(title,html,okLabel,noLabel,hideNo){return new Promise(function(res){
+  var m=$('#cfModal');$('#cfT').textContent=title;$('#cfB').innerHTML=html;
+  $('#cfYes').textContent=okLabel||'OK';$('#cfNo').textContent=noLabel||'Cancel';$('#cfNo').hidden=!!hideNo;m.hidden=false;
+  function done(v){m.hidden=true;$('#cfYes').onclick=$('#cfNo').onclick=null;res(v)}
+  $('#cfYes').onclick=function(){done(true)};$('#cfNo').onclick=function(){done(false)};
+})};
+function isOn(v){if(v===true)return true;if(typeof v==='string')return['on','true','enabled','yes'].indexOf(v.toLowerCase())>-1;
+  if(v&&typeof v==='object')return v.enabled===true||v.on===true||String(v.status).toLowerCase()==='on';return false}
+function para(text){var d=document.createElement('div');String(text==null?'':text).split(/\n{1,}/).forEach(function(p){if(p.trim()){var e=document.createElement('p');e.textContent=p;d.appendChild(e)}});return d}
+function tsMs(x){if(!x)return 0;if(x.toMillis)return x.toMillis();if(x.seconds)return x.seconds*1000;var n=new Date(x).getTime();return isNaN(n)?0:n}
+PM.tsMs=tsMs;PM.isOn=isOn;
+
+/* ---------- gate ---------- */
+function showGate(title,msg,actions,wantPending){
+  $('#app').hidden=true;$('#gate').hidden=false;$('#gateSpin').hidden=!!(actions&&actions.length)||false;
+  $('#gateTitle').textContent=title;$('#gateMsg').textContent=msg;
+  var box=$('#gateActions');box.innerHTML='';
+  (actions||[]).forEach(function(a){var el=document.createElement(a.href?'a':'button');el.className='btn'+(a.line?' line':'');el.textContent=a.label;
+    if(a.href)el.href=a.href;else{el.type='button';el.onclick=a.onClick}box.appendChild(el)});
+  if(auth.currentUser){var so=document.createElement('button');so.type='button';so.className='btn line';so.textContent='Sign Out';so.onclick=doSignOut;box.appendChild(so)}
+  if(wantPending)renderNotifs('gate');else $('#gateNotifs').innerHTML='';
+}
+function hideGate(){$('#gate').hidden=true;$('#app').hidden=false}
+
+/* ---------- sign out ---------- */
+function resetUI(){
+  unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[];
+  PM.examBusy=false;document.body.classList.remove('examing');
+  if(PM.resetExam)try{PM.resetExam()}catch(e){}
+  var c=$('#calc');if(c)c.hidden=true;
+  $('#userChip').textContent='';$('#notifs').innerHTML='';$('#extraNotes').innerHTML='';
+  PM.user=null;PM.profile=null;PM.isAdmin=false;booted=false;
+  $('#app').hidden=true;
+}
+async function doSignOut(){
+  try{if(PM.beforeSignOut)await PM.beforeSignOut()}catch(e){}
+  try{await auth.signOut()}catch(e){}
+  try{[localStorage,sessionStorage].forEach(function(st){Object.keys(st).filter(function(k){return k.indexOf('firebase:')===0}).forEach(function(k){st.removeItem(k)})})}catch(e){}
+  try{if(window.indexedDB){indexedDB.deleteDatabase('firebaseLocalStorageDb')}}catch(e){}
+  resetUI();
+  location.replace('index.html');
+}
+PM.signOut=doSignOut;
+
+/* ---------- apply platform settings ---------- */
+function applyGeneral(g){
+  g=g||{};
+  var name=(typeof g.platformName==='string'&&g.platformName.trim())?g.platformName.trim().slice(0,40):'PrepMode';
+  PM.platformName=name;
+  document.querySelectorAll('.pm-name').forEach(function(el){el.textContent=name});
+  document.title=name+' · Physics: Scalars and Vectors (SSCE & UTME)';
+  if(typeof g.accentColor==='string'&&/^#[0-9a-f]{3,8}$/i.test(g.accentColor.trim())){
+    document.documentElement.style.setProperty('--accent',g.accentColor.trim());
+    document.documentElement.style.setProperty('--accent-d',g.accentColor.trim());
+  }
+  var a=g.announcement,txt='';
+  if(typeof a==='string')txt=a;
+  else if(a&&typeof a==='object'){var on=(a.enabled!==false&&a.active!==false);txt=on?(a.text||a.message||a.title||''):''}
+  var b=$('#annBanner');if(b){b.hidden=!txt.trim();$('#annText').textContent=txt}
+}
+
+/* ---------- notifications ---------- */
+function targetsOf(n){var t=n.target||n.audience||n.targetAudience||n.targets||'all';return Array.isArray(t)?t:[t]}
+function renderNotifs(where){
+  var list=notifDocs.filter(function(n){
+    if(n.active===false||['draft','archived','inactive'].indexOf(String(n.status||'').toLowerCase())>-1)return false;
+    if(dismissed[n._id])return false;
+    var t=targetsOf(n).map(function(x){return String(x).toLowerCase()});
+    if(t.indexOf('all')>-1||t.indexOf('subject:physics')>-1)return where!=='gate';
+    if(t.indexOf('pending')>-1)return PM.pendingAccess||where==='gate';
+    return false;
+  }).sort(function(a,b){return tsMs(b.createdAt)-tsMs(a.createdAt)}).slice(0,5);
+  var host=where==='gate'?$('#gateNotifs'):$('#notifs');if(!host)return;host.innerHTML='';
+  list.forEach(function(n){
+    var d=document.createElement('div');d.className='notif';
+    var left=document.createElement('div'),b=document.createElement('b');b.textContent=n.title||'Notice';left.appendChild(b);
+    var m=document.createElement('span');m.textContent=n.message||n.body||n.text||'';left.appendChild(m);d.appendChild(left);
+    var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='×';
+    x.onclick=function(){dismissed[n._id]=1;try{sessionStorage.setItem('pm_dismissed',JSON.stringify(dismissed))}catch(e){}renderNotifs(where)};
+    d.appendChild(x);host.appendChild(d);
+  });
+}
+PM.renderNotifs=function(){renderNotifs('app')};
+function loadNotifsOnce(){return db.collection('notifications').get().then(function(s){notifDocs=s.docs.map(function(d){var x=d.data();x._id=d.id;return x})}).catch(function(){})}
+
+/* ---------- subject check ---------- */
+async function subjectActive(){
+  try{
+    var snap=await db.collection('subjects').get(),found=null;
+    snap.forEach(function(d){var x=d.data(),id=d.id.toLowerCase(),nm=String(x.name||x.title||'').toLowerCase();
+      if(!found&&(id.indexOf('physics')>-1||nm.indexOf('physics')>-1))found=x});
+    if(!found)return true;
+    var st=String(found.status||'active').toLowerCase();
+    if(found.active===false||found.enabled===false||['inactive','disabled','archived','draft','hidden'].indexOf(st)>-1)return false;
+    return true;
+  }catch(e){return true}
+}
+
+/* ---------- exam security settings ---------- */
+var LV={
+ STANDARD:{tabSwitch:true,pageVisibility:true,fullScreen:false,copyBlock:true,pasteBlock:true,contextMenuBlock:true,activityLogging:true,autoSubmit:false,autoSave:true,networkLogging:true,interruptionWarnings:true},
+ STRICT:{tabSwitch:true,pageVisibility:true,fullScreen:true,copyBlock:true,pasteBlock:true,contextMenuBlock:true,activityLogging:true,autoSubmit:false,autoSave:true,networkLogging:true,interruptionWarnings:true},
+ HIGH_INTEGRITY:{tabSwitch:true,pageVisibility:true,fullScreen:true,copyBlock:true,pasteBlock:true,contextMenuBlock:true,activityLogging:true,autoSubmit:true,autoSave:true,networkLogging:true,interruptionWarnings:true}
+};
+var FLAGKEYS=Object.keys(LV.STANDARD);
+function buildSecurity(d){
+  d=d||{};var lvl=String(d.level||d.securityLevel||'STANDARD').toUpperCase().replace(/[\s-]+/g,'_');
+  if(!LV[lvl])lvl='STANDARD';
+  var flags=Object.assign({},LV[lvl]);var src=Object.assign({},d,d.flags||{});
+  FLAGKEYS.forEach(function(k){if(typeof src[k]==='boolean')flags[k]=src[k]});
+  var th=parseInt(d.escalationThreshold,10);if(isNaN(th)||th<0)th=lvl==='STANDARD'?5:lvl==='STRICT'?3:2;
+  return{level:lvl,flags:flags,threshold:th,consequence:String(d.consequence||'warning')};
+}
+PM.security=buildSecurity({});
+
+/* ---------- extra published content ---------- */
+function subjMatch(x){return String(x.subjectId||x.subject||x.subjectName||'').toLowerCase().indexOf('physics')>-1}
+var extra={ch:[],ln:[]};
+function renderExtra(){
+  var host=$('#extraNotes');host.innerHTML='';
+  var ch=extra.ch,ln=extra.ln;if(!ch.length&&!ln.length)return;
+  var card=document.createElement('section');card.className='card';card.id='teacherNotes';
+  var h=document.createElement('h2');h.innerHTML='<span class="tno">+</span>';h.appendChild(document.createTextNode('From your teachers'));card.appendChild(h);
+  ch.forEach(function(c){var b=document.createElement('div');b.className='box def';var t=document.createElement('h4');t.textContent=c.title||c.name||'Chapter';b.appendChild(t);
+    b.appendChild(para(c.description||c.summary||c.content||''));card.appendChild(b)});
+  ln.forEach(function(n){var b=document.createElement('div');b.className='box ng';var t=document.createElement('h4');t.textContent=(n.title||'Lecture note')+(n.chapterTitle?' · '+n.chapterTitle:'');b.appendChild(t);
+    b.appendChild(para(n.content||n.body||n.text||''));card.appendChild(b)});
+  host.appendChild(card);
+}
+
+/* ---------- live subscriptions ---------- */
+function subscribe(user){
+  unsubs.push(db.collection('platformSettings').doc('general').onSnapshot(function(s){
+    var g=s.exists?s.data():{};applyGeneral(g);
+    if(!PM.isAdmin&&isOn(g.maintenance)){
+      if(PM.examBusy)$('#maintBanner').hidden=false;else location.reload();
+    }else $('#maintBanner').hidden=true;
+  },function(){}));
+  unsubs.push(db.collection('platformSettings').doc('examSecurity').onSnapshot(function(s){
+    PM.security=buildSecurity(s.exists?s.data():{});if(PM.onSecurity)PM.onSecurity(PM.security);
+  },function(){}));
+  unsubs.push(db.collection('users').doc(user.uid).onSnapshot(function(s){
+    if(!s.exists)return;var p=s.data(),old=PM.profile||{};PM.profile=p;
+    if(!PM.isAdmin&&!PM.examBusy&&(p.accountStatus!=='active'||(p.approvedFeatures||[]).indexOf('subject:physics')<0)){location.reload();return}
+    if(p.bonusAttempts!==old.bonusAttempts&&PM.refreshExam)PM.refreshExam();
+  },function(){}));
+  unsubs.push(db.collection('notifications').onSnapshot(function(s){
+    notifDocs=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});renderNotifs('app');
+  },function(){}));
+  unsubs.push(db.collection('chapters').where('published','==',true).onSnapshot(function(s){
+    extra.ch=s.docs.map(function(d){return d.data()}).filter(subjMatch);renderExtra();
+  },function(){}));
+  unsubs.push(db.collection('lectureNotes').where('status','==','published').onSnapshot(function(s){
+    extra.ln=s.docs.map(function(d){return d.data()}).filter(subjMatch);renderExtra();
+  },function(){}));
+}
+
+/* ---------- boot ---------- */
+async function boot(user){
+  PM.user=user;
+  showGate('Checking your account…','Please wait a moment.',[]);
+  var gen={};
+  try{var gs=await db.collection('platformSettings').doc('general').get();gen=gs.exists?gs.data():{}}catch(e){}
+  applyGeneral(gen);
+  var prof=null;
+  try{var us=await db.collection('users').doc(user.uid).get();prof=us.exists?us.data():null}
+  catch(e){showGate('Unable to load your account','We could not read your profile. Check your connection and try again.',[{label:'Retry',onClick:function(){boot(user)}}]);return}
+  if(!prof){showGate('Account not found','We could not find your PrepMode student profile. Please contact your teacher or sign in again.',[{label:'Back to Login',href:'index.html'}]);return}
+  PM.profile=prof;PM.isAdmin=prof.role==='admin';
+  if(!PM.isAdmin){
+    await loadNotifsOnce();
+    if(isOn(gen.maintenance)){showGate('Under maintenance',(PM.platformName)+' is being updated right now. Please check back soon.',[{label:'Retry',onClick:function(){boot(user)}}]);return}
+    if(prof.accountStatus!=='active'){PM.pendingAccess=true;showGate('Account not active yet','Your account status is "'+(prof.accountStatus||'unknown')+'". An administrator must activate it before you can open lessons.',[{label:'Retry',onClick:function(){boot(user)}}],true);return}
+    if((prof.approvedFeatures||[]).indexOf('subject:physics')<0){showGate('Physics not approved','Physics has not been approved for your account yet. Ask your teacher or administrator for access.',[{label:'Retry',onClick:function(){boot(user)}}],true);return}
+    if(!(await subjectActive())){showGate('Physics unavailable','The Physics subject is not active at the moment. Please try again later.',[{label:'Retry',onClick:function(){boot(user)}}]);return}
+  }
+  hideGate();
+  $('#userChip').textContent=(prof.fullName||prof.name||prof.displayName||user.displayName||user.email||'');
+  $('#yr').textContent=new Date().getFullYear();
+  if(!booted){booted=true;subscribe(user)}
+  if(PM.initExam)PM.initExam();
+}
+
+$('#signOutBtn').addEventListener('click',doSignOut);
+auth.onAuthStateChanged(function(user){
+  if(!user){
+    resetUI();
+    showGate('Please sign in','You need to sign in to open this lesson.',[{label:'Go to Login',href:'index.html'}]);
+    return;
+  }
+  boot(user);
+});
+})();
+</script>
+<script>
+/* ===== Five interactive labs ===== */
+(function(){'use strict';
+var $=function(s){return document.querySelector(s)};
+var D2R=Math.PI/180,R2D=180/Math.PI;
+function f1(x){return (Math.round(x*10)/10).toFixed(1)}
+function f2(x){return (Math.round(x*100)/100).toFixed(2)}
+function norm360(a){a=a%360;return a<0?a+360:a}
+
+function setupCanvas(cv,draw){
+  var wrap=cv.parentElement,last=0;
+  function resize(force){
+    var w=Math.max(220,Math.floor(wrap.clientWidth));
+    if(!force&&w===last)return;last=w;
+    var h=Math.round(w*(w<520?0.95:0.56)),dpr=window.devicePixelRatio||1;
+    cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);cv._w=w;cv._h=h;draw(ctx,w,h);
+  }
+  if(window.ResizeObserver){new ResizeObserver(function(){resize(false)}).observe(wrap)}
+  else window.addEventListener('resize',function(){resize(false)});
+  resize(true);
+  return function(){resize(true)};
+}
+function view(pts,w,h,pad){
+  var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
+  var minx=Math.min.apply(0,xs),maxx=Math.max.apply(0,xs),miny=Math.min.apply(0,ys),maxy=Math.max.apply(0,ys);
+  var dx=Math.max(maxx-minx,1e-6),dy=Math.max(maxy-miny,1e-6);
+  var s=Math.min((w-2*pad)/dx,(h-2*pad)/dy);
+  var ox=(w-dx*s)/2-minx*s,oy=(h+dy*s)/2+miny*s;
+  return{s:s,ox:ox,oy:oy,X:function(x){return ox+x*s},Y:function(y){return oy-y*s}};
+}
+function arrow(ctx,x1,y1,x2,y2,color,lw,dash,label,off){
+  var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=lw||3;ctx.setLineDash(dash||[]);
+  if(L<1){ctx.beginPath();ctx.arc(x1,y1,3,0,7);ctx.fill();ctx.restore();return}
+  var ux=dx/L,uy=dy/L,hs=Math.min(11,L*0.5);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*hs*0.7,y2-uy*hs*0.7);ctx.stroke();
+  ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ux*hs-uy*hs*0.45,y2-uy*hs+ux*hs*0.45);ctx.lineTo(x2-ux*hs+uy*hs*0.45,y2-uy*hs-ux*hs*0.45);ctx.closePath();ctx.fill();
+  if(label){ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';var o=off==null?14:off;
+    ctx.fillText(label,(x1+x2)/2-uy*o,(y1+y2)/2+ux*o)}
+  ctx.restore();
+}
+function dot(ctx,x,y,c){ctx.save();ctx.fillStyle=c||'#0f2742';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();ctx.restore()}
+function txt(ctx,t,x,y,c,al){ctx.save();ctx.fillStyle=c||'#0f2742';ctx.font='600 12.5px Inter,sans-serif';ctx.textAlign=al||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore()}
+function line(ctx,x1,y1,x2,y2,c,lw,dash){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
+function bind(ids,cb){ids.forEach(function(id){var el=$('#'+id);if(el)el.addEventListener('input',cb)})}
+function SQ(x){return '<span class="sq">√<span class="rad">'+x+'</span></span>'}
+
+/* ---------- Lab 1: addition ---------- */
+(function(){
+  var mode='par',redraw;
+  function st(){return{P:+$('#l1P').value,Q:+$('#l1Q').value,T:+$('#l1T').value}}
+  function calc(){var s=st(),t=s.T*D2R,Rx=s.P+s.Q*Math.cos(t),Ry=s.Q*Math.sin(t);
+    return{P:s.P,Q:s.Q,T:s.T,Rx:Rx,Ry:Ry,R:Math.hypot(Rx,Ry),al:Math.atan2(Ry,Rx)*R2D,Qx:s.Q*Math.cos(t),Qy:Ry}}
+  function draw(ctx,w,h){
+    var c=calc();ctx.clearRect(0,0,w,h);
+    var v=view([[0,0],[c.P,0],[c.Qx,c.Qy],[c.Rx,c.Ry],[0,-c.P*0.12]],w,h,38),o=[v.X(0),v.Y(0)];
+    var P=[v.X(c.P),v.Y(0)],Q=[v.X(c.Qx),v.Y(c.Qy)],R=[v.X(c.Rx),v.Y(c.Ry)];
+    if(mode==='par'){
+      line(ctx,Q[0],Q[1],R[0],R[1],'#94a3b8',1.6,[5,4]);line(ctx,P[0],P[1],R[0],R[1],'#94a3b8',1.6,[5,4]);
+      arrow(ctx,o[0],o[1],P[0],P[1],'#0369a1',3.5,null,'P = '+c.P+' N',-14);
+      arrow(ctx,o[0],o[1],Q[0],Q[1],'#16a34a',3.5,null,'Q = '+c.Q+' N',14);
+    }else{
+      arrow(ctx,o[0],o[1],P[0],P[1],'#0369a1',3.5,null,'P = '+c.P+' N',-14);
+      arrow(ctx,P[0],P[1],R[0],R[1],'#16a34a',3.5,null,'Q = '+c.Q+' N',14);
+    }
+    arrow(ctx,o[0],o[1],R[0],R[1],'#d97706',4.5,null,'R = '+f1(c.R)+' N',-16);
+    dot(ctx,o[0],o[1]);
+    var r=Math.min(26,Math.hypot(P[0]-o[0],P[1]-o[1])*0.4);
+    if(c.T>1){ctx.save();ctx.strokeStyle='#0f2742';ctx.beginPath();ctx.arc(o[0],o[1],r,-c.T*D2R,0);ctx.stroke();ctx.restore();txt(ctx,'θ',o[0]+r+4,o[1]-r*0.5,'#0f2742')}
+  }
+  function out(){
+    var c=calc(),th=c.T,cs=Math.cos(th*D2R);
+    $('#l1Pv').textContent=c.P;$('#l1Qv').textContent=c.Q;$('#l1Tv').textContent=th;
+    var r2=c.P*c.P+c.Q*c.Q+2*c.P*c.Q*cs;
+    $('#l1o').innerHTML='<div><span class="k">Step 1.</span> R² = P² + Q² + 2PQ cos θ</div>'+
+     '<div><span class="k">Step 2.</span> R² = '+c.P+'² + '+c.Q+'² + 2('+c.P+')('+c.Q+') cos '+th+'° = '+(c.P*c.P)+' + '+(c.Q*c.Q)+' + '+f1(2*c.P*c.Q*cs)+' = '+f1(r2)+'</div>'+
+     '<div><span class="k">Step 3.</span> R = '+SQ(f1(r2))+' = <b>'+f2(c.R)+' N</b></div>'+
+     '<div><span class="k">Step 4.</span> tan α = Q sin θ ÷ (P + Q cos θ) = '+f2(c.Qy)+' ÷ '+f2(c.Rx)+' → α = <b>'+f1(c.al)+'°</b> from P</div>'+
+     '<div style="color:var(--muted);font-size:.85rem">Check: R is largest ('+(c.P+c.Q)+' N) at θ = 0° and smallest ('+Math.abs(c.P-c.Q)+' N) at θ = 180°.</div>';
+    if(redraw)redraw();
+  }
+  redraw=setupCanvas($('#l1c'),draw);
+  bind(['l1P','l1Q','l1T'],out);
+  $('#l1m').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
+    this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});out()});
+  out();
+})();
+
+/* ---------- Lab 2: resolution ---------- */
+(function(){
+  var redraw;
+  function mode(){return $('#l2mode').value}
+  function draw(ctx,w,h){
+    ctx.clearRect(0,0,w,h);var m=mode();
+    if(m==='inc'){
+      var W=+$('#l2W').value,A=+$('#l2A').value*D2R,L=10,sA=Math.sin(A),cA=Math.cos(A),cx=L*cA*0.5,cy=L*sA*0.5;
+      var wl=W/100*5.2,bx=cx-sA*0.3,by=cy+cA*0.3;
+      var pts=[[0,0],[L*cA,0],[L*cA,L*sA],[bx,by],[bx,by-wl],[bx-wl*sA*cA,by-wl*sA*sA],[bx+wl*sA*cA,by-wl*cA*cA]];
+      var v=view(pts,w,h,44);
+      ctx.fillStyle='#e2e8f0';ctx.strokeStyle='#475569';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(v.X(0),v.Y(0));ctx.lineTo(v.X(L*cA),v.Y(0));ctx.lineTo(v.X(L*cA),v.Y(L*sA));ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.save();ctx.translate(v.X(cx),v.Y(cy));ctx.rotate(-A);ctx.fillStyle='#bae6fd';ctx.strokeStyle='#0369a1';var bw=0.9*v.s,bh=0.6*v.s;ctx.fillRect(-bw/2,-bh,bw,bh);ctx.strokeRect(-bw/2,-bh,bw,bh);ctx.restore();
+      var B=[v.X(bx),v.Y(by)];
+      arrow(ctx,B[0],B[1],B[0],B[1]+wl*v.s,'#0f2742',3.5,null,'W = '+W+' N',-16);
+      arrow(ctx,B[0],B[1],B[0]-wl*sA*cA*v.s,B[1]+wl*sA*sA*v.s,'#dc2626',3,null,'W sin θ',-14);
+      arrow(ctx,B[0],B[1],B[0]+wl*sA*cA*v.s,B[1]+wl*cA*cA*v.s,'#16a34a',3,[6,4],'W cos θ',14);
+      dot(ctx,B[0],B[1]);txt(ctx,'θ = '+f1(A*R2D)+'°',v.X(L*cA)-8,v.Y(0)-12,'#0f2742','right');
+      return;
+    }
+    var F=+$('#l2F').value,T=+$('#l2T').value*D2R,fx=F*Math.cos(T),fy=F*Math.sin(T),pts2=[[0,0],[fx,0],[fx,fy]];
+    var two=m==='two',F2=+$('#l2F2').value,T2=+$('#l2T2').value*D2R,gx2=F2*Math.cos(T2),gy2=F2*Math.sin(T2);
+    if(two){pts2.push([gx2,gy2],[fx+gx2,fy+gy2],[gx2,0],[0,gy2],[fx+gx2,0])}
+    var v2=view(pts2.concat([[0,0]]),w,h,44),O=[v2.X(0),v2.Y(0)];
+    line(ctx,0,O[1],w,O[1],'#cbd5e1',1.2);line(ctx,O[0],0,O[0],h,'#cbd5e1',1.2);txt(ctx,'x',w-12,O[1]-10,'#64748b');txt(ctx,'y',O[0]+8,12,'#64748b');
+    if(!two){
+      line(ctx,v2.X(fx),O[1],v2.X(fx),v2.Y(fy),'#94a3b8',1.4,[4,4]);
+      arrow(ctx,O[0],O[1],v2.X(fx),O[1],'#16a34a',3.2,null,'Fx = '+f1(fx),-14);
+      arrow(ctx,v2.X(fx),O[1],v2.X(fx),v2.Y(fy),'#dc2626',3.2,null,'Fy = '+f1(fy),16);
+      arrow(ctx,O[0],O[1],v2.X(fx),v2.Y(fy),'#0369a1',4.2,null,'F = '+F+' N',fy>=0?-14:14);
+    }else{
+      arrow(ctx,O[0],O[1],v2.X(fx),v2.Y(fy),'#0369a1',3.6,null,'F₁',-12);
+      arrow(ctx,O[0],O[1],v2.X(gx2),v2.Y(gy2),'#16a34a',3.6,null,'F₂',12);
+      line(ctx,v2.X(fx),O[1],v2.X(fx),v2.Y(fy),'#bfdbfe',1.2,[3,3]);line(ctx,O[0],v2.Y(fy),v2.X(fx),v2.Y(fy),'#bfdbfe',1.2,[3,3]);
+      line(ctx,v2.X(gx2),O[1],v2.X(gx2),v2.Y(gy2),'#bbf7d0',1.2,[3,3]);line(ctx,O[0],v2.Y(gy2),v2.X(gx2),v2.Y(gy2),'#bbf7d0',1.2,[3,3]);
+      var Rx=fx+gx2,Ry=fy+gy2;
+      arrow(ctx,O[0],O[1],v2.X(Rx),v2.Y(Ry),'#d97706',4.4,null,'R',-14);
+      arrow(ctx,O[0],O[1],v2.X(Rx),O[1],'#d97706',2.2,[5,4],'Rx',-12);
+      arrow(ctx,v2.X(Rx),O[1],v2.X(Rx),v2.Y(Ry),'#d97706',2.2,[5,4],'Ry',14);
+    }
+    dot(ctx,O[0],O[1]);
+  }
+  function out(){
+    var m=mode();['l2g1','l2g2','l2g3'].forEach(function(id){$('#'+id).hidden=true});
+    $('#l2g1').hidden=(m==='inc');$('#l2g2').hidden=(m!=='two');$('#l2g3').hidden=(m!=='inc');
+    $('#l2Fv').textContent=$('#l2F').value;$('#l2Tv').textContent=$('#l2T').value;$('#l2F2v').textContent=$('#l2F2').value;$('#l2T2v').textContent=$('#l2T2').value;
+    $('#l2Wv').textContent=$('#l2W').value;$('#l2Av').textContent=$('#l2A').value;
+    var h='';
+    if(m==='inc'){var W=+$('#l2W').value,a=+$('#l2A').value;
+      h='<div><span class="k">Down the slope:</span> W sin θ = '+W+' × sin '+a+'° = <b>'+f1(W*Math.sin(a*D2R))+' N</b></div><div><span class="k">Into the slope:</span> W cos θ = '+W+' × cos '+a+'° = <b>'+f1(W*Math.cos(a*D2R))+' N</b></div>'+
+        '<div><span class="k">Check:</span> '+SQ('('+f1(W*Math.sin(a*D2R))+')² + ('+f1(W*Math.cos(a*D2R))+')²')+' = '+f1(Math.hypot(W*Math.sin(a*D2R),W*Math.cos(a*D2R)))+' N = W ✔</div>';
+    }else{
+      var F=+$('#l2F').value,t=+$('#l2T').value,fx=F*Math.cos(t*D2R),fy=F*Math.sin(t*D2R);
+      h='<div><span class="k">F₁x</span> = F cos θ = '+F+' × cos '+t+'° = <b>'+f2(fx)+' N</b>; <span class="k">F₁y</span> = F sin θ = '+F+' × sin '+t+'° = <b>'+f2(fy)+' N</b></div>';
+      if(m==='two'){var G=+$('#l2F2').value,u=+$('#l2T2').value,gx=G*Math.cos(u*D2R),gy=G*Math.sin(u*D2R),Rx=fx+gx,Ry=fy+gy;
+        h+='<div><span class="k">F₂x</span> = '+f2(gx)+' N; <span class="k">F₂y</span> = '+f2(gy)+' N</div><div><span class="k">Rx</span> = '+f2(fx)+' + ('+f2(gx)+') = <b>'+f2(Rx)+' N</b>; <span class="k">Ry</span> = '+f2(fy)+' + ('+f2(gy)+') = <b>'+f2(Ry)+' N</b></div>'+
+        '<div><span class="k">R</span> = '+SQ(f2(Rx)+'² + '+f2(Ry)+'²')+' = <b>'+f2(Math.hypot(Rx,Ry))+' N</b> at <b>'+f1(norm360(Math.atan2(Ry,Rx)*R2D))+'°</b> from +x</div>';
+      }else{
+        h+='<div><span class="k">Rebuild:</span> F = '+SQ(f2(fx)+'² + '+f2(fy)+'²')+' = <b>'+f2(Math.hypot(fx,fy))+' N</b>, angle = tan⁻¹(Fy ÷ Fx) = <b>'+f1(norm360(Math.atan2(fy,fx)*R2D))+'°</b> ✔ matches the original vector.</div>';
+      }
+    }
+    $('#l2o').innerHTML=h;if(redraw)redraw();
+  }
+  redraw=setupCanvas($('#l2c'),draw);
+  bind(['l2F','l2T','l2F2','l2T2','l2W','l2A'],out);$('#l2mode').addEventListener('change',out);out();
+})();
+
+/* ---------- Lab 3: graphical head-to-tail ---------- */
+(function(){
+  var DEF=[{m:40,a:90,t:'b'},{m:30,a:0,t:'b'},{m:20,a:270,t:'b'}],V=JSON.parse(JSON.stringify(DEF)),redraw,COL=['#0369a1','#16a34a','#7c3aed','#db2777','#0891b2','#65a30d'];
+  function comps(v){var b=v.t==='b'?v.a:90-v.a;return[v.m*Math.sin(b*D2R),v.m*Math.cos(b*D2R)]}
+  function rows(){
+    var host=$('#l3rows');host.innerHTML='';
+    V.forEach(function(v,i){
+      var r=document.createElement('div');r.className='vrow';
+      var s=document.createElement('span');s.textContent='V'+(i+1);r.appendChild(s);
+      var m=document.createElement('input');m.type='number';m.min=0;m.max=500;m.step=1;m.value=v.m;m.setAttribute('aria-label','Magnitude of vector '+(i+1)+' in newtons');
+      m.oninput=function(){v.m=Math.max(0,+m.value||0);out()};r.appendChild(m);
+      var a=document.createElement('input');a.type='number';a.min=0;a.max=360;a.step=1;a.value=v.a;a.setAttribute('aria-label','Angle of vector '+(i+1));
+      a.oninput=function(){v.a=norm360(+a.value||0);out()};r.appendChild(a);
+      var t=document.createElement('select');t.setAttribute('aria-label','Angle type');[['b','Bearing (clockwise from N)'],['p','Polar (anticlockwise from E)']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];t.appendChild(op)});
+      t.value=v.t;t.onchange=function(){v.t=t.value;out()};r.appendChild(t);
+      var x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove vector '+(i+1));x.onclick=function(){V.splice(i,1);rows();out()};r.appendChild(x);
+      host.appendChild(r);
+    });
+  }
+  function scale(){return +$('#l3s').value}
+  function draw(ctx,w,h){
+    ctx.clearRect(0,0,w,h);var sc=scale(),p=[[0,0]],x=0,y=0;
+    V.forEach(function(v){var c=comps(v);x+=c[0]/sc;y+=c[1]/sc;p.push([x,y])});
+    var v=view(p.concat([[0,0]]),w,h,40);
+    var x0=-v.ox/v.s,x1=(w-v.ox)/v.s,y0=(v.oy-h)/v.s,y1=v.oy/v.s,step=Math.max(1,Math.ceil((x1-x0)/30));
+    for(var gx=Math.ceil(x0/step)*step;gx<=x1;gx+=step)line(ctx,v.X(gx),0,v.X(gx),h,'#e8eef6',1);
+    for(var gy=Math.ceil(y0/step)*step;gy<=y1;gy+=step)line(ctx,0,v.Y(gy),w,v.Y(gy),'#e8eef6',1);
+    txt(ctx,'grid: '+step+' cm per square · scale 1 cm = '+sc+' N',8,12,'#64748b');
+    line(ctx,v.X(0),v.Y(0),v.X(0),v.Y(0)-Math.min(60,h*0.18),'#94a3b8',1.4,[4,4]);txt(ctx,'N',v.X(0)+4,v.Y(0)-Math.min(60,h*0.18)-6,'#64748b');
+    for(var i=0;i<V.length;i++){arrow(ctx,v.X(p[i][0]),v.Y(p[i][1]),v.X(p[i+1][0]),v.Y(p[i+1][1]),COL[i%6],3.2,null,'V'+(i+1)+' = '+f1(V[i].m/sc)+' cm',-14)}
+    if(V.length){var e=p[p.length-1];arrow(ctx,v.X(0),v.Y(0),v.X(e[0]),v.Y(e[1]),'#d97706',4.6,[9,5],'R',14)}
+    dot(ctx,v.X(0),v.Y(0));
+  }
+  function out(){
+    var sc=scale(),Rx=0,Ry=0,h='<table style="min-width:0;font-size:.85rem"><tr><th>Vector</th><th>Length (cm)</th><th>x (N)</th><th>y (N)</th></tr>';
+    V.forEach(function(v,i){var c=comps(v);Rx+=c[0];Ry+=c[1];h+='<tr><td>V'+(i+1)+'</td><td>'+f1(v.m/sc)+'</td><td>'+f1(c[0])+'</td><td>'+f1(c[1])+'</td></tr>'});
+    h+='</table>';
+    var R=Math.hypot(Rx,Ry),br=norm360(Math.atan2(Rx,Ry)*R2D),po=norm360(Math.atan2(Ry,Rx)*R2D);
+    h+=V.length?'<div style="margin-top:8px"><span class="k">Rx</span> = '+f1(Rx)+' N, <span class="k">Ry</span> = '+f1(Ry)+' N</div><div><span class="k">R</span> = '+SQ(f1(Rx)+'² + '+f1(Ry)+'²')+' = <b>'+f1(R)+' N</b> (drawn length = '+f1(R/sc)+' cm)</div><div>Direction: bearing <b>'+('000'+Math.round(br)).slice(-3)+'°</b> (polar angle <b>'+f1(po)+'°</b>)</div>':'<div>Add a vector to begin.</div>';
+    $('#l3o').innerHTML=h;if(redraw)redraw();
+  }
+  $('#l3add').onclick=function(){if(V.length>=6){return}V.push({m:20,a:45,t:'b'});rows();out()};
+  $('#l3rst').onclick=function(){V=JSON.parse(JSON.stringify(DEF));rows();out()};
+  $('#l3s').addEventListener('change',out);
+  redraw=setupCanvas($('#l3c'),draw);rows();out();
+})();
+
+/* ---------- Lab 4: relative velocity ---------- */
+(function(){
+  var redraw;
+  function g(){var A=+$('#l4A').value,Ta=+$('#l4Ta').value,B=+$('#l4B').value,Tb=+$('#l4Tb').value,
+    ax=A*Math.cos(Ta*D2R),ay=A*Math.sin(Ta*D2R),bx=B*Math.cos(Tb*D2R),by=B*Math.sin(Tb*D2R);
+    return{A:A,Ta:Ta,B:B,Tb:Tb,ax:ax,ay:ay,bx:bx,by:by,rx:ax-bx,ry:ay-by}}
+  function draw(ctx,w,h){
+    ctx.clearRect(0,0,w,h);var c=g();
+    var v=view([[0,0],[c.ax,c.ay],[c.bx,c.by],[-c.bx,-c.by],[c.rx,c.ry]],w,h,46),O=[v.X(0),v.Y(0)];
+    line(ctx,0,O[1],w,O[1],'#e2e8f0',1);line(ctx,O[0],0,O[0],h,'#e2e8f0',1);
+    arrow(ctx,O[0],O[1],v.X(c.ax),v.Y(c.ay),'#0369a1',3.4,null,'vA',-13);
+    arrow(ctx,O[0],O[1],v.X(c.bx),v.Y(c.by),'#16a34a',3.4,null,'vB',13);
+    arrow(ctx,O[0],O[1],v.X(-c.bx),v.Y(-c.by),'#dc2626',3,[7,5],'−vB',13);
+    line(ctx,v.X(c.ax),v.Y(c.ay),v.X(c.rx),v.Y(c.ry),'#dc2626',2,[4,4]);
+    arrow(ctx,O[0],O[1],v.X(c.rx),v.Y(c.ry),'#d97706',4.6,null,'vAB = vA − vB',-16);
+    dot(ctx,O[0],O[1]);
+  }
+  function out(){
+    var c=g();$('#l4Av').textContent=c.A;$('#l4Tav').textContent=c.Ta;$('#l4Bv').textContent=c.B;$('#l4Tbv').textContent=c.Tb;
+    var m=Math.hypot(c.rx,c.ry),d=norm360(Math.atan2(c.ry,c.rx)*R2D);
+    $('#l4o').innerHTML='<div><span class="k">vA</span> = ('+f1(c.ax)+', '+f1(c.ay)+') m/s &nbsp; <span class="k">vB</span> = ('+f1(c.bx)+', '+f1(c.by)+') m/s</div>'+
+     '<div><span class="k">−vB</span> = ('+f1(-c.bx)+', '+f1(-c.by)+') m/s</div>'+
+     '<div><span class="k">vAB</span> = vA + (−vB) = ('+f1(c.rx)+', '+f1(c.ry)+') m/s</div>'+
+     '<div>|vAB| = '+SQ(f1(c.rx)+'² + '+f1(c.ry)+'²')+' = <b>'+f2(m)+' m/s</b> at <b>'+(m<0.05?'—':f1(d)+'°')+'</b> from +x (east). Velocity of B relative to A has the same size but points the opposite way.</div>';
+    if(redraw)redraw();
+  }
+  var P={same:[30,0,20,0],head:[30,0,20,180],perp:[12,0,5,90]};
+  document.querySelectorAll('#lab4 [data-p]').forEach(function(b){b.onclick=function(){var p=P[b.dataset.p];$('#l4A').value=p[0];$('#l4Ta').value=p[1];$('#l4B').value=p[2];$('#l4Tb').value=p[3];out()}});
+  redraw=setupCanvas($('#l4c'),draw);bind(['l4A','l4Ta','l4B','l4Tb'],out);out();
+})();
+
+/* ---------- Lab 5: quick drill ---------- */
+(function(){
+  var SC=['Distance','Speed','Mass','Time','Temperature','Energy','Work','Power','Pressure','Electric charge','Electric current','Density','Volume','Area'],
+      VE=['Displacement','Velocity','Acceleration','Force','Weight','Momentum','Impulse','Electric field intensity','Magnetic flux density','Thrust','Lift'];
+  var pool=[],cur=null,tot=0,ok=0,streak=0,answered=false;
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  function next(){
+    if(!pool.length)pool=shuffle(SC.map(function(n){return{n:n,v:false}}).concat(VE.map(function(n){return{n:n,v:true}})));
+    cur=pool.pop();answered=false;$('#l5q').textContent=cur.n;$('#l5fb').innerHTML='';
+  }
+  function pick(isV){
+    if(answered)return;answered=true;tot++;var good=(isV===cur.v);
+    if(good){ok++;streak++}else streak=0;
+    $('#l5fb').innerHTML='<div class="fb '+(good?'good':'badf')+'">'+(good?'Correct! ':'Not quite. ')+cur.n+' is a '+(cur.v?'vector (it has direction)':'scalar (magnitude only)')+'.</div>';
+    $('#l5sc').textContent=ok+' / '+tot;$('#l5st').textContent=streak;
+  }
+  $('#l5s').onclick=function(){pick(false)};$('#l5v').onclick=function(){pick(true)};$('#l5n').onclick=next;next();
+
+  var TR=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[12,5,13]],ANG=[30,37,45,53,60],FS=[10,20,40,50,60,80,100],cq=null,ct=0,cc=0,done=false;
+  function newQ(){
+    var k=Math.floor(Math.random()*4),F=FS[Math.floor(Math.random()*FS.length)],a=ANG[Math.floor(Math.random()*ANG.length)],t=TR[Math.floor(Math.random()*TR.length)];done=false;
+    if(k===0){var v=F*Math.cos(a*D2R);cq={q:'A force of '+F+' N acts at '+a+'° above the horizontal. Find its HORIZONTAL component (N, 1 d.p.).',ans:v,tol:0.15,w:'Fx = F cos θ = '+F+' × cos '+a+'° = '+f1(v)+' N'}}
+    else if(k===1){var v2=F*Math.sin(a*D2R);cq={q:'A force of '+F+' N acts at '+a+'° above the horizontal. Find its VERTICAL component (N, 1 d.p.).',ans:v2,tol:0.15,w:'Fy = F sin θ = '+F+' × sin '+a+'° = '+f1(v2)+' N'}}
+    else if(k===2){cq={q:'Two perpendicular forces of '+t[0]+' N and '+t[1]+' N act at a point. Find the magnitude of the resultant (N).',ans:t[2],tol:0.06,w:'R = √('+t[0]+'² + '+t[1]+'²) = √'+(t[0]*t[0]+t[1]*t[1])+' = '+t[2]+' N'}}
+    else{var an=Math.atan2(t[1],t[0])*R2D;cq={q:'The components of a vector are '+t[0]+' N (horizontal) and '+t[1]+' N (vertical). Find the angle it makes with the horizontal (degrees, 1 d.p.).',ans:an,tol:0.25,w:'tan θ = '+t[1]+' ÷ '+t[0]+' = '+f2(t[1]/t[0])+', so θ = '+f1(an)+'°'}}
+    $('#l5cq').textContent=cq.q;$('#l5ca').value='';$('#l5cf').innerHTML='';
+  }
+  $('#l5ck').onclick=function(){
+    var raw=$('#l5ca').value.replace(',','.').replace(/[^0-9.\-]/g,''),u=parseFloat(raw);
+    if(isNaN(u)){$('#l5cf').innerHTML='<div class="fb badf">Type a number first.</div>';return}
+    var good=Math.abs(u-cq.ans)<=cq.tol;
+    if(!done){ct++;if(good)cc++;done=true;$('#l5cc').textContent=cc+' / '+ct}
+    $('#l5cf').innerHTML='<div class="fb '+(good?'good':'badf')+'">'+(good?'Correct! ':'Not quite. Try again or tap “Show working”.')+'</div>';
+  };
+  $('#l5cs').onclick=function(){$('#l5cf').innerHTML='<div class="fb good" style="background:#e0f2fe;color:#0f2742">'+cq.w+'</div>'};
+  $('#l5cn').onclick=newQ;newQ();
+})();
+})();
+</script>
+<script>
+/* ===== Question bank: 50 MCQ + 50 fill-in-the-gaps ===== */
+(function(){'use strict';
+window.PM_TOPICS=[['1A','Definition of scalars and vectors'],['1B','Examples of scalars'],['1C','Examples of vectors'],['1D','Scalars vs vectors'],['1E','Adding and subtracting vectors'],['1F','Resultant vectors'],['1G','Resolution of vectors'],['1H','Graphical methods'],['1I','Relative velocity']];
+/* MCQ row: [question, CORRECT, wrong1, wrong2, wrong3, explanation, why1, why2, why3] (options are shuffled per student) */
+var M=[
+["A quantity that has magnitude only is called a","scalar quantity","vector quantity","resultant quantity","component quantity","A scalar is completely described by its size and unit, e.g. a mass of 5 kg.","A vector also needs a direction.","A resultant is one vector that replaces several; it is not a type of quantity.","A component is only part of a vector along one axis."],
+["Which statement correctly defines a vector quantity?","A quantity with both magnitude and direction","A quantity with magnitude only","A quantity measured only in newtons","A quantity that never changes","A vector is specified by magnitude (with unit) and direction.","That describes a scalar.","Many vectors are not forces, and they have many units (m/s, N/C, …).","Being constant has nothing to do with being a vector."],
+["To describe a vector completely you must state its","magnitude, unit and direction","magnitude only","direction only","unit only","'20 N' is not enough; '20 N due north' is complete.","Magnitude alone describes a scalar.","Direction alone gives no size.","A unit alone gives neither size nor direction."],
+["The magnitude of a vector means its","size (a number with unit)","direction of action","angle with the north line","point where it starts","Magnitude is how big the vector is, e.g. 30 m/s.","Direction is a separate property of a vector.","An angle describes direction, not size.","The starting point is not its magnitude."],
+["In a vector diagram drawn to scale, the length of the arrow represents the","magnitude of the vector","direction of the vector","time taken","mass of the object","Arrow length is proportional to magnitude (e.g. 1 cm for 10 N); the arrowhead shows direction.","Direction is shown by the arrowhead, not the length.","Time is not shown by arrow length.","Arrow length shows the vector's size, not an object's mass."],
+["Which of these is a scalar quantity?","Energy","Force","Momentum","Acceleration","Energy has size only; it is measured in joules and has no direction.","Force has direction.","Momentum has the direction of the velocity.","Acceleration has direction."],
+["A car speedometer reads 80 km/h. This reading is the car's","speed, which is a scalar","velocity, which is a vector","displacement, which is a vector","acceleration, which is a vector","A speedometer gives only how fast the car moves, without direction.","Velocity would also need a direction such as north.","Displacement is a distance in a stated direction, measured in metres.","Acceleration is a rate of change of velocity, not a km/h reading."],
+["All of the following are scalars EXCEPT","weight","mass","time","temperature","Weight is the force of gravity on a body and acts downward, so it is a vector.","Mass has no direction.","Time has no direction.","Temperature has no direction."],
+["Which pair contains only scalar quantities?","Work and power","Power and momentum","Mass and weight","Speed and displacement","Work (J) and power (W) have magnitude only.","Momentum is a vector.","Weight is a vector (a force).","Displacement is a vector."],
+["Density = mass ÷ volume. Density is a scalar because","mass and volume have no direction","mass has direction","volume has direction","a ratio is always a vector","Dividing one scalar by another gives a scalar.","Mass is a scalar.","Volume is a scalar.","A ratio of scalars is a scalar."],
+["Which of these is a vector quantity?","Displacement","Distance","Speed","Mass","Displacement is the straight-line change in position in a stated direction.","Distance is a scalar.","Speed is a scalar.","Mass is a scalar."],
+["A student walks 3 m east and then 4 m north. The total distance covered is","7 m","5 m","1 m","12 m","Distance is the total path length: 3 + 4 = 7 m.","5 m is the magnitude of the displacement, not the distance walked.","1 m comes from subtracting; path lengths are added.","12 m comes from multiplying, which has no meaning here."],
+["Which pair consists of vector quantities only?","Momentum and impulse","Momentum and energy","Impulse and work","Force and power","Momentum (kg m/s) and impulse (N s) both act in a direction.","Energy is a scalar.","Work is a scalar.","Power is a scalar."],
+["The weight of a body is a vector because it","acts vertically downward towards the earth's centre","is measured in kilograms","has magnitude only","does not depend on gravity","Weight W = mg is a force with a downward direction.","Kilogram is the unit of mass, not weight.","Weight has direction as well as size.","Weight depends on g, the gravitational field strength."],
+["Electric field intensity is","a vector pointing in the direction of the force on a positive charge","a scalar because charge is a scalar","a scalar measured in joules","neither a scalar nor a vector","It is force per unit positive charge, so it has the direction of that force (unit N/C).","The field is force per charge, and force is a vector.","Joules measure energy, not field intensity.","Every physical quantity here is either scalar or vector."],
+["Which statement is true of scalars but NOT of vectors?","They are added by ordinary arithmetic","They have direction","They are added by the parallelogram law","They can be resolved into components","3 kg + 2 kg = 5 kg always; vectors need their directions considered.","Scalars have no direction.","The parallelogram law is for vectors.","Resolving into components applies to vectors."],
+["A velocity of −5 m/s indicates","5 m/s in the direction opposite to the chosen positive direction","a velocity smaller than zero in magnitude","that velocity is a scalar","an error in measurement","The negative sign only shows a direction opposite to the positive axis.","The magnitude is 5 m/s; magnitude is never negative.","Velocity is a vector; the sign shows its direction.","Negative signs are meaningful for vectors."],
+["A runner completes one full lap of a circular track. The runner's displacement is","zero","equal to the circumference","equal to the diameter","equal to the radius","Start and finish are the same point, so the straight-line change in position is zero.","The circumference is the distance travelled.","The diameter is only the displacement after half a lap.","The radius has no connection with a full-lap displacement."],
+["Speed differs from velocity because","velocity includes direction","speed includes direction","speed uses different SI units","velocity has no magnitude","Velocity is speed together with direction.","Speed is a scalar and has no direction.","Both use m/s.","Velocity has magnitude (speed) and direction."],
+["Two vectors are equal only if they have the same","magnitude and direction","magnitude only","direction only","starting point","Equality for vectors needs both size and direction.","The same size with a different direction gives a different vector.","The same direction with a different size gives a different vector.","A vector can be moved without changing it, so its starting point does not matter."],
+["Two forces of 6 N and 8 N act in the same direction. The resultant is","14 N","2 N","10 N","48 N","Same direction: add the magnitudes, 6 + 8 = 14 N.","2 N is for opposite directions.","10 N is for forces at 90°.","48 N multiplies the forces, which is wrong."],
+["Two forces of 6 N and 8 N act in opposite directions along one line. The resultant magnitude is","2 N","14 N","10 N","1.33 N","Opposite directions: subtract, 8 − 6 = 2 N, in the direction of the larger force.","14 N is for the same direction.","10 N is for forces at 90°.","Dividing forces has no meaning here."],
+["In the triangle law of vector addition the vectors are placed","head to tail","tail to tail","head to head","far apart","The tail of the second vector goes at the head of the first; the resultant joins start to finish.","Tail-to-tail placement is used for the parallelogram law.","Head-to-head placement would reverse one vector.","The vectors must be joined for the resultant to be drawn."],
+["In the parallelogram law the resultant is represented by","the diagonal drawn from the common starting point","the longer side","the shorter side","the sum of the lengths of the two sides","The diagonal from the point where both vectors start gives R in size and direction.","A side of the parallelogram is one of the original vectors.","The same applies to the shorter side.","Adding side lengths gives R only when the vectors point the same way."],
+["Subtracting vector B from vector A is the same as","adding A to the reverse of B","adding A and B","multiplying A by B","dividing A by B","A − B = A + (−B), where −B has the same size as B but opposite direction.","That gives A + B.","Vectors are not subtracted by multiplying.","Vectors are not subtracted by dividing."],
+["A boy walks 5 m east and then 5 m west. His resultant displacement is","0 m","10 m","5 m","25 m","Equal and opposite displacements cancel: 5 − 5 = 0.","10 m is the distance walked.","5 m ignores the return walk.","25 m multiplies the numbers."],
+["Two perpendicular forces of 3 N and 4 N act at a point. The resultant is","5 N","7 N","1 N","25 N","R = √(3² + 4²) = √25 = 5 N.","7 N adds magnitudes, which is right only for the same direction.","1 N subtracts, which is right only for opposite directions.","25 N forgets the square root."],
+["The resultant of forces of 6 N and 8 N acting at right angles is","10 N","14 N","2 N","100 N","R = √(36 + 64) = √100 = 10 N.","14 N is for the same direction.","2 N is for opposite directions.","100 N forgets the square root."],
+["Two vectors P and Q have an angle θ between them (tails together). The magnitude of the resultant is","√(P² + Q² + 2PQ cos θ)","√(P² + Q² − 2PQ cos θ)","P + Q cos θ","√(P² − Q²)","This follows from the parallelogram law and gives P + Q at 0° and P − Q at 180°.","The minus sign is wrong when θ is the angle between the vectors tail to tail.","This is not a resultant formula; it ignores part of Q.","Subtracting squares does not give a resultant."],
+["Two equal forces of 10 N act at 60° to each other. The resultant is about","17.3 N","20 N","10 N","14.1 N","R = √(100 + 100 + 2×10×10×cos 60°) = √300 = 17.3 N.","20 N occurs only when the angle is 0°.","10 N occurs when the angle is 120°.","14.1 N occurs when the angle is 90°."],
+["The resultant of two forces is greatest when the angle between them is","0°","90°","180°","45°","At 0°, cos θ = 1, so R = P + Q, the maximum.","At 90°, R = √(P² + Q²), which is less than P + Q.","At 180°, R = P − Q, the minimum.","At 45°, R is still less than P + Q."],
+["The resultant of two forces is smallest when the angle between them is","180°","0°","90°","60°","At 180° the forces oppose, so R = P − Q.","At 0° R is the maximum.","At 90°, R = √(P² + Q²), which is larger than P − Q.","At 60° R is larger than at 180°."],
+["A force of 5 N acts east and a force of 12 N acts north. The resultant is","13 N at 67.4° above the east direction","17 N at 67.4° above the east direction","13 N at 22.6° above the east direction","7 N at 67.4° above the east direction","R = √(5² + 12²) = 13 N and tan α = 12/5, so α = 67.4° from east.","17 N adds the magnitudes.","22.6° is the angle from north, not from east.","7 N subtracts the magnitudes."],
+["A single force that balances the resultant of other forces so that the body is in equilibrium is called the","equilibrant","component","impulse","momentum","The equilibrant is equal in size and opposite in direction to the resultant.","A component is a part of a vector.","Impulse is force multiplied by time.","Momentum is mass multiplied by velocity."],
+["The horizontal component of a force F acting at angle θ above the horizontal is","F cos θ","F sin θ","F tan θ","F ÷ cos θ","The side adjacent to θ gives Fx = F cos θ.","F sin θ is the vertical component.","tan θ is a ratio of components, not a component.","Dividing by cos θ would make the component larger than F."],
+["A force of 100 N acts at 30° above the horizontal. Its vertical component is","50 N","86.6 N","100 N","57.7 N","Fy = 100 sin 30° = 50 N.","86.6 N is the horizontal component, 100 cos 30°.","100 N would need an angle of 90°.","57.7 N is 100 tan 30°, which is not a component."],
+["The horizontal component of a 20 N force acting at 60° above the horizontal is","10 N","17.3 N","20 N","34.6 N","Fx = 20 cos 60° = 20 × 0.5 = 10 N.","17.3 N is the vertical component, 20 sin 60°.","20 N would need an angle of 0°.","A component can never be larger than the force."],
+["A force has horizontal component 12 N and vertical component 5 N. Its magnitude is","13 N","17 N","7 N","60 N","F = √(12² + 5²) = √169 = 13 N.","17 N adds the components directly.","7 N subtracts the components.","60 N multiplies the components."],
+["For several coplanar forces, the x-component of the resultant, Rx, is","the sum of all the x-components","the sum of the magnitudes","the product of the x-components","the largest x-component","Components along one axis add algebraically, with signs: Rx = F1x + F2x + …","Magnitudes ignore direction.","Components are added, not multiplied.","Every x-component contributes, not just the largest."],
+["A block of weight W rests on a smooth plane inclined at angle θ to the horizontal. The component of W down the slope is","W sin θ","W cos θ","W tan θ","W","The component along the slope is W sin θ; it makes the block slide down.","W cos θ is perpendicular to the plane.","tan θ is not a component.","W would be the whole weight, which is true only on a vertical face."],
+["For a block of weight W on a smooth plane inclined at θ, the component of W perpendicular to the plane is","W cos θ","W sin θ","W ÷ sin θ","zero","W cos θ is balanced by the normal reaction of the plane.","W sin θ acts along the slope.","Dividing by sin θ gives a value larger than W.","Zero would mean the plane carries none of the weight, true only at 90°."],
+["Using a scale of 1 cm to 2 N, a force of 10 N is drawn as a line of length","5 cm","20 cm","12 cm","0.2 cm","Length = 10 ÷ 2 = 5 cm.","20 cm multiplies instead of dividing.","12 cm adds the numbers.","0.2 cm divides the scale by the force."],
+["A bearing of 090° points","east","north","south","west","Bearings are measured clockwise from north: 000° N, 090° E, 180° S, 270° W.","North is 000°.","South is 180°.","West is 270°."],
+["In the head-to-tail (polygon) method, the resultant is drawn from","the tail of the first vector to the head of the last vector","the head of the first vector to the tail of the last vector","the head of the last vector to the tail of the first vector","the mid-point of the first vector to the head of the last","The resultant closes the polygon from the start to the finish.","That does not join the start to the finish.","That arrow is the equilibrant, pointing opposite to the resultant.","A resultant must start where the first vector starts."],
+["A bearing of 270° points","west","east","south","north","270° clockwise from north is west.","East is 090°.","South is 180°.","North is 000°."],
+["Cars A and B move in the same direction at 30 m/s and 20 m/s. The velocity of A relative to B is","10 m/s in the direction of motion","50 m/s in the direction of motion","10 m/s opposite to the direction of motion","25 m/s in the direction of motion","vAB = vA − vB = 30 − 20 = +10 m/s.","50 m/s adds the speeds, which is for opposite directions.","The negative direction would apply to B relative to A.","25 m/s is the average of the two speeds."],
+["Two trains approach each other on parallel tracks at 40 m/s and 30 m/s. Their relative speed is","70 m/s","10 m/s","35 m/s","1200 m/s","Opposite directions: relative speed = 40 + 30 = 70 m/s.","10 m/s is for the same direction.","35 m/s is the average.","1200 m/s multiplies the speeds."],
+["The velocity of A relative to B is given by","vA − vB (vector subtraction)","vA + vB always","vB − vA","vA × vB","vAB = vA − vB; remember to subtract as vectors.","Adding is right only if B's velocity is reversed.","That is the velocity of B relative to A.","Velocities are not multiplied to find relative velocity."],
+["A boat is steered straight across a river at 4 m/s in still water and the river flows at 3 m/s. Its speed relative to the river bank is","5 m/s","7 m/s","1 m/s","12 m/s","The two velocities are perpendicular, so v = √(4² + 3²) = 5 m/s.","7 m/s adds the speeds.","1 m/s subtracts the speeds.","12 m/s multiplies the speeds."],
+["A man walks at 6 m/s in rain that falls vertically at 8 m/s. The speed of the rain relative to the man is","10 m/s","14 m/s","2 m/s","48 m/s","The velocities are perpendicular, so v = √(6² + 8²) = 10 m/s.","14 m/s adds the speeds.","2 m/s subtracts the speeds.","48 m/s multiplies the speeds."]
+];
+/* Fill-in row: [statement with ____, [accepted answers], explanation] */
+var F=[
+["A quantity that has magnitude only is called a ____ quantity.",["scalar","scalars"],"A scalar has magnitude (size and unit) but no direction."],
+["A quantity that has both magnitude and direction is called a ____ quantity.",["vector","vectors"],"Vectors need magnitude and direction."],
+["The size of a vector quantity is called its ____.",["magnitude","size"],"Magnitude is the numerical size together with the unit."],
+["In a vector diagram the direction of the quantity is shown by the ____ of the arrow.",["head","arrowhead","arrow head","tip"],"The arrowhead points the way; the length shows the magnitude."],
+["To state a vector completely we need its magnitude, its unit and its ____.",["direction"],"Without direction only a scalar is described."],
+["The SI unit of mass is the ____.",["kilogram","kg","kilograms"],"Mass is measured in kilograms (kg)."],
+["Distance, speed, mass and time are all examples of ____ quantities.",["scalar","scalars"],"None of them has a direction."],
+["Energy, work and power are measured in joule, joule and ____ respectively.",["watt","w","watts"],"Power = work ÷ time, measured in watts (W)."],
+["Density equals mass divided by ____.",["volume"],"ρ = m ÷ V, in kg/m³."],
+["The SI unit of temperature is the ____.",["kelvin","k","kelvins"],"The kelvin (K) is the SI base unit of temperature."],
+["The shortest straight-line distance from the starting point to the end point, together with its direction, is called ____.",["displacement"],"Displacement is a vector; distance is its scalar partner."],
+["The rate of change of displacement is ____.",["velocity"],"Velocity = displacement ÷ time."],
+["Weight is a force, so its SI unit is the ____.",["newton","n","newtons"],"W = mg is measured in newtons (N)."],
+["Momentum is the product of mass and ____.",["velocity"],"p = mv. Momentum points the way the velocity points."],
+["The SI unit of acceleration is ____.",["m/s²","m/s^2","ms-2","m/s2","metre per second squared","meter per second squared","metres per second squared","meters per second squared","m s-2"],"Acceleration = change in velocity ÷ time, so m/s ÷ s = m/s²."],
+["Scalars are added using ordinary ____ whereas vectors need direction to be considered.",["arithmetic","addition","algebra"],"For example 2 kg + 3 kg = 5 kg."],
+["A body moves once round a circular track and returns to its start. Its displacement is ____ m.",["0","zero"],"The start and finish points are the same."],
+["Speed is the scalar counterpart of ____.",["velocity"],"Velocity is speed with direction."],
+["Distance is the scalar counterpart of ____.",["displacement"],"Displacement is distance in a stated direction."],
+["A velocity of −8 m/s means 8 m/s in the ____ direction to the chosen positive direction.",["opposite","reverse"],"The negative sign shows the opposite direction."],
+["Two forces of 9 N and 4 N act in the same direction. The resultant is ____ N.",["13"],"Same direction: 9 + 4 = 13 N."],
+["Two forces of 9 N and 4 N act in opposite directions. The magnitude of the resultant is ____ N.",["5"],"Opposite directions: 9 − 4 = 5 N."],
+["The triangle law of vector addition joins the vectors ____ to tail.",["head"],"The head of one vector is joined to the tail of the next."],
+["To subtract vector B from vector A, add A to the ____ of B.",["negative","reverse","opposite","reversed","negative of b","reverse of b"],"A − B = A + (−B); −B has the same size but opposite direction."],
+["A man walks 6 m east then 6 m west. His resultant displacement is ____ m.",["0","zero"],"6 − 6 = 0."],
+["In the parallelogram law the resultant is the ____ of the parallelogram drawn from the common starting point.",["diagonal"],"The diagonal from the common point gives R."],
+["Two perpendicular forces of 6 N and 8 N have a resultant of ____ N.",["10"],"R = √(36 + 64) = 10 N."],
+["Two perpendicular forces of 5 N and 12 N have a resultant of ____ N.",["13"],"R = √(25 + 144) = √169 = 13 N."],
+["Two forces of 3 N and 4 N act at right angles, so tan φ = ____ (as a decimal), where φ is the angle between the resultant and the 4 N force.",["0.75","3/4",".75"],"tan φ = 3 ÷ 4 = 0.75, so φ = 36.9°."],
+["The resultant of two forces is a maximum when the angle between them is ____ degrees.",["0"],"At 0°, R = P + Q."],
+["The resultant of two forces is a minimum when the angle between them is ____ degrees.",["180"],"At 180°, R = P − Q."],
+["Two equal forces of 10 N act at 120° to each other. The resultant is ____ N.",["10"],"R² = 100 + 100 + 2(10)(10)cos 120° = 200 − 100 = 100, so R = 10 N."],
+["A single force that balances other forces to produce equilibrium is called the ____.",["equilibrant"],"It equals the resultant in size and is opposite in direction."],
+["Two forces of 8 N and 15 N act at right angles. The resultant is ____ N.",["17"],"R = √(64 + 225) = √289 = 17 N."],
+["The horizontal component of a force F acting at angle θ above the horizontal is F ____ θ.",["cos","cosine"],"Fx = F cos θ."],
+["The vertical component of a force F acting at angle θ above the horizontal is F ____ θ.",["sin","sine"],"Fy = F sin θ."],
+["A 50 N force acts at 30° above the horizontal. Its vertical component is ____ N.",["25"],"50 × sin 30° = 50 × 0.5 = 25 N."],
+["A 40 N force acts at 60° above the horizontal. Its horizontal component is ____ N.",["20"],"40 × cos 60° = 40 × 0.5 = 20 N."],
+["A force of 10 N acting along the horizontal (0°) has a vertical component of ____ N.",["0","zero"],"10 × sin 0° = 0."],
+["Perpendicular components of 9 N and 12 N give a resultant of ____ N.",["15"],"√(81 + 144) = √225 = 15 N."],
+["A block of weight W on a smooth incline of angle θ has a component W ____ θ down the slope.",["sin","sine"],"The component along the slope is W sin θ."],
+["On a scale of 1 cm to 5 N, a 40 N force is drawn as ____ cm.",["8"],"40 ÷ 5 = 8 cm."],
+["A bearing is measured clockwise from ____.",["north","n","due north","the north line","north line"],"000° is north, and angles increase clockwise."],
+["A bearing of 180° points due ____.",["south","s"],"000° N, 090° E, 180° S, 270° W."],
+["In the polygon method, the resultant is drawn from the start of the first vector to the ____ of the last vector.",["end","head","tip","finish"],"It closes the polygon from start to finish."],
+["A bearing of 000° (or 360°) points due ____.",["north","n"],"Bearings start from north."],
+["On a scale of 2 cm to 10 N, a vector of length 7 cm represents ____ N.",["35"],"Magnitude = 7 ÷ 2 × 10 = 35 N."],
+["Car A moves at 25 m/s and car B at 15 m/s in the same direction. The velocity of A relative to B is ____ m/s.",["10","+10"],"vAB = 25 − 15 = 10 m/s."],
+["Two trains approach each other at 20 m/s and 30 m/s. Their relative speed is ____ m/s.",["50"],"Opposite directions: 20 + 30 = 50 m/s."],
+["A boat heads straight across a river at 8 m/s in still water while the river flows at 6 m/s. Its speed relative to the bank is ____ m/s.",["10"],"√(8² + 6²) = √100 = 10 m/s."]
+];
+var MC=[5,5,5,5,6,8,7,4,5],FC=[5,5,5,5,6,8,7,6,3];
+function tag(rows,counts){var out=[],k=0;counts.forEach(function(n,t){for(var i=0;i<n;i++){out.push({t:t,r:rows[k++]})}});return out}
+var A=tag(M,MC),B=tag(F,FC);
+window.PM_QA=A.map(function(x){var r=x.r;return{t:x.t,q:r[0],o:[r[1],r[2],r[3],r[4]],e:r[5],w:[r[6],r[7],r[8]]}});
+window.PM_QB=B.map(function(x){var r=x.r;return{t:x.t,q:r[0],a:r[1],e:r[2]}});
+if(window.PM_QA.length!==50||window.PM_QB.length!==50)console.error('Question bank size error',window.PM_QA.length,window.PM_QB.length);
+})();
+</script>
+<script>
+/* ===== Exam engine: rules, two timed sections, security log, calculator, grading ===== */
+(function(){'use strict';
+var PM=window.PM,$=PM.$,esc=PM.esc,QA=window.PM_QA,QB=window.PM_QB,TOP=window.PM_TOPICS;
+var KEY='physics_vectors',FEAT='assessment:physics_vectors',MIN30=30*60*1000,LET=['A','B','C','D'];
+var ST={assess:null,results:[],access:false,pending:false},EX=null,timerH=null,saveH=null,offset=0,secOn=false,calcInited=false;
+var fb=firebase.firestore;
+(function(){var s=document.createElement('style');s.textContent='.q{scroll-margin-top:150px}.noselect input{-webkit-user-select:text;user-select:text}';document.head.appendChild(s)})();
+
+function sessRef(){return PM.db.collection('examSessions').doc(PM.user.uid+'_'+KEY)}
+function serverNow(){return Date.now()+offset}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function studentName(){var p=PM.profile||{},u=PM.user||{};return p.fullName||p.name||p.displayName||u.displayName||(u.email||'').split('@')[0]||'Student'}
+function pad(n){return (n<10?'0':'')+n}
+function matchKey(x){var k=String(x.assessmentKey||x.featureKey||x.assessmentId||x.assessment||'').toLowerCase();return k.indexOf('physics_vectors')>-1||k.indexOf('physics_ch1')>-1}
+
+/* ---------- answer matching ---------- */
+function canon(s){
+  s=String(s).toLowerCase().trim().replace(/[−–—]/g,'-').replace(/×/g,'x').replace(/²/g,'^2').replace(/\s+/g,'');
+  s=s.replace(/degrees?|deg|º/g,'°').replace(/newtons?/g,'n').replace(/kilograms?/g,'kg').replace(/joules?/g,'j').replace(/watts?/g,'w').replace(/kelvins?/g,'k')
+     .replace(/metres?persecondsquared|meterspersecondsquared|meterpersecondsquared|metrespersecondsquared/g,'m/s^2').replace(/metres?|meters?/g,'m').replace(/seconds?/g,'s')
+     .replace(/m\/s\^?2|ms\^?-2|m\/s2/g,'m/s^2').replace(/ms\^?-1/g,'m/s');
+  return s.replace(/[.,;:!]+$/,'');
+}
+var UNITS=['n','m','kg','s','j','w','k','pa','m/s','m/s^2','°','cm','km','c','a'];
+function words(s){return canon(s).replace(/(quantity|quantities|the|an|a)/g,'')}
+function matchOne(user,acc){
+  var u=canon(user),a=canon(acc);if(!u)return false;if(u===a)return true;
+  if(words(user)===words(acc)&&words(acc))return true;
+  var re=/^([+-]?\d*\.?\d+)(.*)$/,mu=u.match(re),ma=a.match(re);
+  if(mu&&ma){var nu=parseFloat(mu[1]),na=parseFloat(ma[1]);
+    if(Math.abs(nu-na)<=0.01&&(mu[2]===ma[2]||(mu[2]===''&&true)||(ma[2]===''&&UNITS.indexOf(mu[2])>-1)))return true}
+  if(a==='3/4'||a==='0.75'){var fr=u.match(/^(\d+)\/(\d+)$/);if(fr&&Math.abs(fr[1]/fr[2]-0.75)<0.001)return true}
+  return false;
+}
+function matchAny(user,list){for(var i=0;i<list.length;i++)if(matchOne(user,list[i]))return true;return false}
+
+/* ---------- grading ---------- */
+function gradeAll(ansA,orderA,ansB){
+  var A=QA.map(function(q,i){var ch=ansA[i],ord=orderA[i],picked=(ch==null||ch==='')?null:+ord.charAt(+ch);return{i:i,t:q.t,d:(ch==null||ch==='')?null:+ch,picked:picked,ok:picked===0}});
+  var B=QB.map(function(q,i){var v=String(ansB[i]==null?'':ansB[i]);return{i:i,t:q.t,val:v,ok:v.trim()!==''&&matchAny(v,q.a)}});
+  var sa=A.filter(function(x){return x.ok}).length,sb=B.filter(function(x){return x.ok}).length;
+  var tp=TOP.map(function(t,k){var tot=0,c=0;A.forEach(function(x){if(x.t===k){tot++;if(x.ok)c++}});B.forEach(function(x){if(x.t===k){tot++;if(x.ok)c++}});
+    return{code:t[0],name:t[1],score:c,total:tot,pct:Math.round(c/tot*100)}});
+  var raw=sa+sb,pct=Math.round(raw/100*1000)/10;
+  return{A:A,B:B,sa:sa,sb:sb,raw:raw,pct:pct,grade:waecGrade(pct),topics:tp,
+    strong:tp.filter(function(x){return x.pct>=70}),weak:tp.filter(function(x){return x.pct<60})};
+}
+function waecGrade(p){return p>=75?'A1 (Excellent)':p>=70?'B2 (Very good)':p>=65?'B3 (Good)':p>=60?'C4 (Credit)':p>=55?'C5 (Credit)':p>=50?'C6 (Credit)':p>=45?'D7 (Pass)':p>=40?'E8 (Pass)':'F9 (Fail)'}
+
+/* ---------- state loading ---------- */
+function guardKeys(){return['assessment:physics_vectors','assessment:physics_ch1']}
+async function loadState(){
+  var uid=PM.user.uid,db=PM.db;ST.assess=null;
+  var ids=['physics_vectors','physics_ch1'];
+  for(var i=0;i<ids.length&&!ST.assess;i++){try{var s=await db.collection('assessments').doc(ids[i]).get();if(s.exists)ST.assess=s.data()}catch(e){}}
+  try{var rs=await db.collection('examResults').where('uid','==',uid).get();
+    ST.results=rs.docs.map(function(d){return d.data()}).filter(function(x){return matchKey(x)&&(!x.status||x.status==='completed')})
+      .sort(function(a,b){return PM.tsMs(a.completedAt)-PM.tsMs(b.completedAt)})}catch(e){ST.results=ST.results||[]}
+  var prof=PM.profile||{},feats=prof.approvedFeatures||[];
+  ST.access=PM.isAdmin||guardKeys().some(function(k){return feats.indexOf(k)>-1});ST.pending=false;
+  if(!PM.isAdmin){
+    try{var rq=await db.collection('accessRequests').where('uid','==',uid).get();
+      rq.forEach(function(d){var x=d.data(),k=String(x.featureKey||'');if(guardKeys().indexOf(k)>-1){if(x.status==='approved')ST.access=true;if(x.status==='pending')ST.pending=true}})}catch(e){}
+  }
+  PM.pendingAccess=ST.pending&&!ST.access;PM.renderNotifs();
+}
+function attemptsAllowed(){
+  if(PM.isAdmin)return Infinity;var a=ST.assess||{},base=parseInt(a.maxAttempts!=null?a.maxAttempts:(a.defaultAttempts!=null?a.defaultAttempts:a.attempts),10);
+  if(isNaN(base)||base<0)base=1;return base+Math.max(0,parseInt((PM.profile||{}).bonusAttempts,10)||0);
+}
+function unavailable(){var a=ST.assess;if(!a||PM.isAdmin)return false;var s=String(a.status||'').toLowerCase();return a.enabled===false||a.active===false||['disabled','draft','closed','inactive','archived'].indexOf(s)>-1}
+
+/* ---------- pre-exam panel ---------- */
+function renderPre(){
+  if(EX&&!EX.finished)return;
+  var box=$('#exStatus'),used=ST.results.length,allowed=attemptsAllowed(),left=allowed===Infinity?Infinity:Math.max(0,allowed-used),h='';
+  if(unavailable()){h='<div class="box pit"><h4>Assessment unavailable</h4><p>Your teacher has not opened this assessment yet. Please check back later.</p></div>'}
+  else if(!ST.access){
+    h='<div class="box pit"><h4>Access needed</h4><p>This assessment needs your teacher\'s approval.</p></div>'+
+      (ST.pending?'<p><b>Your request is pending.</b> You will be able to start once it is approved.</p><button type="button" class="btn" disabled>Request sent</button>':'<button type="button" class="btn" id="reqBtn">Request Assessment Access</button>');
+  }else{
+    h='<p><b>Attempts:</b> used '+used+' of '+(allowed===Infinity?'unlimited':allowed)+(left===Infinity?'':' · remaining '+left)+'</p>';
+    if(used){var last=ST.results[ST.results.length-1];h+='<p>Last score: <b>'+esc(last.rawScore!=null?last.rawScore:last.score)+' / 100</b> ('+esc(last.percentage)+'%) · '+esc(last.grade||'')+'</p>'+(last.answersA&&last.orderA?'<button type="button" class="btn line" id="revBtn">Review last attempt</button> ':'')}
+    h+=left>0?'<button type="button" class="btn ok" id="startBtn">'+(used?'Start another attempt':'Start Assessment')+'</button>':'<div class="box pit"><h4>No attempts left</h4><p>Ask your teacher for a bonus attempt if you need one.</p></div>';
+  }
+  box.innerHTML=h;
+  var r=$('#reqBtn');if(r)r.onclick=requestAccess;
+  var s=$('#startBtn');if(s)s.onclick=openRules;
+  var v=$('#revBtn');if(v)v.onclick=function(){var l=ST.results[ST.results.length-1];showResults(gradeAll(l.answersA||{},l.orderA||[],l.answersB||{}),{saved:true,review:true,when:l.completedAt});};
+  $('#exPre').hidden=false;
+}
+async function requestAccess(){
+  var b=$('#reqBtn');b.disabled=true;
+  try{await PM.db.collection('accessRequests').add({uid:PM.user.uid,email:PM.user.email||'',studentName:studentName(),featureKey:FEAT,status:'pending',createdAt:fb.FieldValue.serverTimestamp()});
+    ST.pending=true;PM.pendingAccess=true;PM.renderNotifs();PM.toast('Request sent to your teacher.');renderPre();}
+  catch(e){b.disabled=false;PM.toast('Could not send the request. Please try again.')}
+}
+
+/* ---------- rules modal ---------- */
+function openRules(){$('#rulesChk').checked=false;$('#rulesStart').disabled=true;$('#rulesModal').hidden=false}
+$('#rulesChk').addEventListener('change',function(){$('#rulesStart').disabled=!this.checked});
+$('#rulesCancel').addEventListener('click',function(){$('#rulesModal').hidden=true});
+$('#rulesStart').addEventListener('click',function(){
+  $('#rulesModal').hidden=true;
+  if(PM.security.flags.fullScreen){try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  beginExam();
+});
+
+/* ---------- clock sync ---------- */
+async function syncClock(ref){
+  try{var t0=Date.now();await ref.set({lastSeen:fb.FieldValue.serverTimestamp()},{merge:true});
+    var s=await ref.get({source:'server'}),t1=Date.now(),ls=s.data().lastSeen;
+    if(ls&&ls.toMillis){offset=ls.toMillis()-(t0+t1)/2}return s}catch(e){return null}
+}
+
+/* ---------- start / resume ---------- */
+async function beginExam(){
+  try{await loadState()}catch(e){}
+  if(!ST.access||unavailable()){renderPre();return}
+  var allowed=attemptsAllowed();if(allowed!==Infinity&&ST.results.length>=allowed){PM.toast('No attempts left.');renderPre();return}
+  var ref=sessRef(),order=QA.map(function(){return shuffle([0,1,2,3]).join('')}),att=ST.results.length+1;
+  try{
+    await ref.set({uid:PM.user.uid,email:PM.user.email||'',studentName:studentName(),assessmentKey:KEY,subject:'physics',status:'in_progress',phase:'A',attemptNumber:att,
+      orderA:order,ansA:{},ansB:{},incidents:[],incidentCount:0,flagged:false,securityLevel:PM.security.level,
+      startedAt:fb.FieldValue.serverTimestamp(),sectionAStart:fb.FieldValue.serverTimestamp(),sectionBStart:null});
+  }catch(e){PM.toast('Could not start the assessment. Check your connection and try again.',5000);return}
+  var s=await syncClock(ref),d=s?s.data():null,startA=d&&d.sectionAStart?PM.tsMs(d.sectionAStart):Date.now();
+  try{localStorage.removeItem(lsKey(att))}catch(e){}
+  EX={phase:'A',attempt:att,order:order,ansA:{},ansB:{},startA:startA,startB:0,count:0,incidents:0,flagged:false,escalated:false,finished:false,busy:false,warned:{},started:startA};
+  enterExam();
+}
+function lsKey(att){return 'pm_exam_'+(PM.user?PM.user.uid:'x')+'_'+att}
+async function checkResume(){
+  var ref=sessRef(),snap;
+  try{snap=await ref.get()}catch(e){return false}
+  if(!snap.exists)return false;var d=snap.data();if(d.status!=='in_progress'||!d.orderA)return false;
+  await syncClock(ref);
+  var ansA=d.ansA||{},ansB=d.ansB||{};
+  try{var loc=JSON.parse(localStorage.getItem(lsKey(d.attemptNumber))||'null');if(loc){Object.keys(loc.a||{}).forEach(function(k){ansA[k]=loc.a[k]});Object.keys(loc.b||{}).forEach(function(k){ansB[k]=loc.b[k]})}}catch(e){}
+  EX={phase:d.phase==='B'?'B':'A',attempt:d.attemptNumber||1,order:d.orderA,ansA:ansA,ansB:ansB,startA:PM.tsMs(d.sectionAStart)||serverNow(),startB:PM.tsMs(d.sectionBStart),
+    count:d.incidentCount||0,incidents:d.incidentCount||0,flagged:!!d.flagged,escalated:!!d.flagged,finished:false,busy:false,warned:{},started:PM.tsMs(d.startedAt)||serverNow()};
+  var now=serverNow();
+  if(EX.phase==='A'&&now>=EX.startA+MIN30){
+    EX.startB=EX.startA+MIN30;EX.phase='B';
+    try{await ref.update({phase:'B',ansA:EX.ansA,sectionAEndedBy:'timeout',sectionBStart:fb.Timestamp.fromMillis(EX.startB)})}catch(e){}
+  }
+  if(EX.phase==='B'&&(!EX.startB||EX.startB<=0)){EX.startB=serverNow()}
+  if(EX.phase==='B'&&now>=EX.startB+MIN30){PM.examBusy=true;await finishAll(true,true);return true}
+  if(PM.security.flags.fullScreen){await PM.confirm('Welcome back','<p>Your assessment is still running. Your timer did not stop. Tap the button to continue in full screen.</p>','Continue assessment',null,true);
+    try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  enterExam(true);return true;
+}
+
+/* ---------- exam screen ---------- */
+function enterExam(resumed){
+  PM.examBusy=true;document.body.classList.add('examing');
+  $('#exPre').hidden=true;$('#exRes').hidden=true;$('#exLive').hidden=false;
+  secInstall();applyNoSelect();buildSection(EX.phase);
+  clearInterval(timerH);timerH=setInterval(tick,500);tick();
+  window.scrollTo({top:0});
+  PM.toast(resumed?'Welcome back. Your timer kept running.':'Section A started. Good luck!');
+}
+function applyNoSelect(){$('#exLive').classList.toggle('noselect',!!PM.security.flags.copyBlock)}
+PM.onSecurity=function(){if(EX&&!EX.finished)applyNoSelect()};
+function buildSection(sec){
+  var host=$('#exQs'),nav=$('#exNav');host.innerHTML='';nav.innerHTML='';
+  var isA=sec==='A',N=50;
+  $('#exSecLabel').textContent=isA?'Section A · Multiple choice':'Section B · Fill in the gaps';
+  $('#exSubmit').textContent=$('#exSubmitTop').textContent=isA?'Submit Section A':'Submit Section B & Finish';
+  for(var i=0;i<N;i++){
+    var card=document.createElement('div');card.className='q';card.id='q'+sec+i;
+    var qt=document.createElement('div');qt.className='qt';var sm=document.createElement('small');sm.textContent='Q'+(i+1)+' · '+TOP[(isA?QA:QB)[i].t][0];qt.appendChild(sm);
+    if(isA){
+      qt.appendChild(document.createTextNode(QA[i].q));card.appendChild(qt);
+      for(var d=0;d<4;d++){(function(i,d){
+        var lab=document.createElement('label'),inp=document.createElement('input');lab.className='opt'+(EX.ansA[i]==d?' sel':'');
+        inp.type='radio';inp.name='qa'+i;inp.value=d;inp.checked=(EX.ansA[i]==d&&EX.ansA[i]!=null&&EX.ansA[i]!=='');
+        var l=document.createElement('span');l.className='ol';l.textContent=LET[d];
+        var t=document.createElement('span');t.textContent=QA[i].o[+EX.order[i].charAt(d)];
+        lab.appendChild(inp);lab.appendChild(l);lab.appendChild(t);
+        inp.addEventListener('change',function(){EX.ansA[i]=d;card.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});lab.classList.add('sel');changed()});
+        card.appendChild(lab);
+      })(i,d)}
+    }else{
+      var parts=QB[i].q.split('____');qt.appendChild(document.createTextNode(parts[0]));
+      var inp=document.createElement('input');inp.type='text';inp.className='fillin';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;inp.setAttribute('aria-label','Answer to question '+(i+1));
+      inp.value=EX.ansB[i]||'';(function(i,inp){inp.addEventListener('input',function(){EX.ansB[i]=inp.value;changed()})})(i,inp);
+      qt.appendChild(inp);qt.appendChild(document.createTextNode(parts.slice(1).join('____')));card.appendChild(qt);
+    }
+    host.appendChild(card);
+    var a=document.createElement('a');a.href='#q'+sec+i;a.id='n'+sec+i;a.textContent=i+1;nav.appendChild(a);
+  }
+  refreshProg();
+}
+function answeredCount(){var m=EX.phase==='A'?EX.ansA:EX.ansB,c=0;for(var i=0;i<50;i++){var v=m[i];if(v!=null&&String(v).trim()!=='')c++}return c}
+function refreshProg(){
+  var m=EX.phase==='A'?EX.ansA:EX.ansB;
+  for(var i=0;i<50;i++){var n=$('#n'+EX.phase+i);if(n){var v=m[i];n.classList.toggle('done',v!=null&&String(v).trim()!=='')}}
+  $('#exProg').textContent=answeredCount()+' / 50 answered';
+}
+function changed(){
+  refreshProg();
+  try{localStorage.setItem(lsKey(EX.attempt),JSON.stringify({a:EX.ansA,b:EX.ansB}))}catch(e){}
+  if(PM.security.flags.autoSave===false)return;
+  clearTimeout(saveH);saveH=setTimeout(saveNow,1200);
+}
+async function saveNow(){
+  if(!EX||EX.finished)return;
+  try{await sessRef().update({ansA:EX.ansA,ansB:EX.ansB,lastSavedAt:fb.FieldValue.serverTimestamp()})}catch(e){}
+}
+PM.beforeSignOut=async function(){if(EX&&!EX.finished){clearTimeout(saveH);await saveNow()}};
+
+/* ---------- timer ---------- */
+function tick(){
+  if(!EX||EX.finished||EX.busy)return;
+  var start=EX.phase==='A'?EX.startA:EX.startB,rem=start+MIN30-serverNow();
+  if(rem<=0){EX.busy=true;(EX.phase==='A'?endSectionA(true):finishAll(true));return}
+  var s=Math.ceil(rem/1000),el=$('#exTimer');el.textContent=pad(Math.floor(s/60))+':'+pad(s%60);el.classList.toggle('low',rem<=300000);
+  if(PM.security.flags.interruptionWarnings!==false){
+    [300000,60000].forEach(function(th){var k=EX.phase+th;if(rem<=th&&!EX.warned[k]){EX.warned[k]=1;PM.toast((th/60000)+' minute'+(th>60000?'s':'')+' left in this section.',4500)}});
+  }
+}
+$('#exSubmit').addEventListener('click',submitClick);$('#exSubmitTop').addEventListener('click',submitClick);
+async function submitClick(){
+  if(!EX||EX.finished||EX.busy)return;
+  var n=answeredCount(),isA=EX.phase==='A';
+  var ok=await PM.confirm(isA?'Submit Section A?':'Submit Section B and finish?','<p>You have answered <b>'+n+' of 50</b> questions in this section.'+(n<50?' Unanswered questions will be marked wrong.':'')+'</p><p>'+(isA?'Section B will start straight away with its own 30-minute timer. You cannot come back to Section A.':'Your assessment will be graded immediately. You cannot change answers after this.')+'</p>',isA?'Submit Section A':'Submit & finish','Keep working');
+  if(!ok||!EX||EX.finished||EX.busy)return;EX.busy=true;
+  if(isA)endSectionA(false);else finishAll(false);
+}
+async function endSectionA(auto){
+  clearTimeout(saveH);var ref=sessRef(),startB=auto?EX.startA+MIN30:0;
+  var upd={phase:'B',ansA:EX.ansA,ansB:EX.ansB,sectionAEndedBy:auto?'timeout':'student',sectionAEnd:fb.FieldValue.serverTimestamp(),
+    sectionBStart:auto?fb.Timestamp.fromMillis(startB):fb.FieldValue.serverTimestamp()};
+  try{await ref.update(upd);if(!auto){var s=await ref.get({source:'server'});startB=PM.tsMs(s.data().sectionBStart)}}catch(e){}
+  if(!startB)startB=serverNow();
+  EX.phase='B';EX.startB=startB;EX.busy=false;
+  calcHide();
+  if(startB+MIN30<=serverNow()){EX.busy=true;return finishAll(true)}
+  buildSection('B');window.scrollTo({top:0});PM.toast(auto?'Section A time ended and was submitted. Section B has started.':'Section A submitted. Section B has started.',5000);tick();
+}
+
+/* ---------- finish & results ---------- */
+async function finishAll(auto,resumedLate){
+  EX.finished=true;EX.busy=true;clearInterval(timerH);clearTimeout(saveH);secRemove();calcHide();
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+  $('#exLive').hidden=true;document.body.classList.remove('examing');
+  var g=gradeAll(EX.ansA,EX.order,EX.ansB),started=EX.started,att=EX.attempt;
+  var payload={uid:PM.user.uid,email:PM.user.email||'',studentName:studentName(),assessmentKey:KEY,featureKey:FEAT,subject:'physics',title:'Physics: Scalars and Vectors',status:'completed',attemptNumber:att,
+    scoreA:g.sa,totalA:50,scoreB:g.sb,totalB:50,sectionA:{score:g.sa,total:50},sectionB:{score:g.sb,total:50},rawScore:g.raw,score:g.raw,totalMarks:100,total:100,percentage:g.pct,grade:g.grade,
+    topics:g.topics.map(function(t){return{code:t.code,name:t.name,score:t.score,total:t.total,pct:t.pct}}),strengths:g.strong.map(function(t){return t.code}),improve:g.weak.map(function(t){return t.code}),
+    answersA:EX.ansA,orderA:EX.order,answersB:EX.ansB,incidentCount:EX.count,flagged:!!EX.flagged,autoSubmitted:!!auto,timeTakenSec:Math.max(0,Math.round((serverNow()-started)/1000)),
+    completedAt:fb.FieldValue.serverTimestamp()};
+  EX.payload=payload;EX.grade=g;
+  showResults(g,{saved:false,saving:true});
+  await saveResult(g);
+}
+async function saveResult(g){
+  var payload=EX.payload,ok=false;
+  try{
+    await PM.db.collection('examResults').doc(PM.user.uid+'_'+KEY+'_'+EX.attempt).set(payload);
+    try{await sessRef().update({status:'completed',phase:'done',ansA:EX.ansA,ansB:EX.ansB,completedAt:fb.FieldValue.serverTimestamp(),rawScore:g.raw})}catch(e){}
+    ok=true;
+  }catch(e){ok=false}
+  try{localStorage.removeItem(lsKey(EX.attempt))}catch(e){}
+  var st=$('#saveStat');
+  if(ok){var copy=Object.assign({},payload,{completedAt:{seconds:Math.floor(Date.now()/1000)}});ST.results.push(copy);PM.examBusy=false;if(st)st.innerHTML='<span class="badge g">Result saved</span>'}
+  else if(st){st.innerHTML='<span class="badge r">Not saved yet</span> <button type="button" class="btn sm" id="retrySave">Retry saving</button>';
+    $('#retrySave').onclick=function(){st.textContent='Saving…';saveResult(g)}}
+}
+function showResults(g,opt){
+  PM.examBusy=!!(EX&&!EX.finished);
+  var h='<div class="brand big pm-name" style="text-align:center">'+esc(PM.platformName)+'</div><h3 style="text-align:center">'+(opt.review?'Previous attempt':'Your result')+'</h3>';
+  h+='<p style="text-align:center" id="saveStat">'+(opt.saving?'Saving your result…':(opt.saved?'<span class="badge g">Saved result</span>':''))+'</p>';
+  h+='<div class="score-cards"><div class="sc"><b>'+g.sa+' / 50</b><small>Section A (MCQ)</small></div><div class="sc"><b>'+g.sb+' / 50</b><small>Section B (Fill-in)</small></div><div class="sc"><b>'+g.raw+' / 100</b><small>Raw score</small></div><div class="sc"><b>'+g.pct+'%</b><small>'+esc(g.grade)+'</small></div></div>';
+  if(EX&&EX.payload&&EX.payload.autoSubmitted&&!opt.review)h+='<div class="box pit"><p>Your assessment was submitted automatically (time ran out or a set limit was reached).</p></div>';
+  h+='<h3>Topic performance</h3><div class="tw"><table><thead><tr><th>Topic</th><th>Score</th><th style="min-width:130px">Progress</th></tr></thead><tbody>'+g.topics.map(function(t){
+    var c=t.pct>=70?'good':t.pct>=60?'mid':'low';return'<tr><td><a href="#t1'+t.code.charAt(1).toLowerCase()+'" onclick="document.body.classList.remove(\'examing\')">'+t.code+'</a> '+esc(t.name)+'</td><td>'+t.score+' / '+t.total+' ('+t.pct+'%)</td><td><div class="bar '+c+'"><i style="width:'+t.pct+'%"></i></div></td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<div class="grid"><div class="box ex"><h4>Strengths</h4>'+(g.strong.length?'<ul>'+g.strong.map(function(t){return'<li><b>'+t.code+'</b> '+esc(t.name)+' ('+t.pct+'%)</li>'}).join('')+'</ul>':'<p>Keep practising. Strengths appear here once a topic reaches 70% or more.</p>')+'</div>'+
+    '<div class="box pit"><h4>Areas needing improvement</h4>'+(g.weak.length?'<ul>'+g.weak.map(function(t){return'<li><b>'+t.code+'</b> '+esc(t.name)+' ('+t.pct+'%): <a href="#t1'+t.code.charAt(1).toLowerCase()+'">revise this topic</a></li>'}).join('')+'</ul>':'<p>No topic is below 60%. Well done!</p>')+'</div></div>';
+  h+='<h3>Full corrections</h3><div class="drillbtns" id="rf"><button type="button" class="btn sm" data-f="all">All questions</button><button type="button" class="btn sm line" data-f="wrong">Wrong or blank only</button></div><div id="rcorr"></div>';
+  h+='<div style="text-align:center;margin-top:16px"><button type="button" class="btn line" id="backPre">Back to assessment page</button></div>';
+  var box=$('#exRes');box.innerHTML=h;box.hidden=false;$('#exPre').hidden=true;
+  document.querySelectorAll('#exRes .pm-name').forEach(function(e){e.textContent=PM.platformName});
+  var order=(EX&&!opt.review)?EX.order:(ST.results.length?ST.results[ST.results.length-1].orderA:[]);
+  if(opt.review&&ST.results.length)order=ST.results[ST.results.length-1].orderA;
+  renderCorr(g,order,'all');
+  $('#rf').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('line',x!==b)});renderCorr(g,order,b.dataset.f)});
+  $('#backPre').onclick=function(){box.hidden=true;box.innerHTML='';EX=(EX&&!EX.finished)?EX:null;PM.examBusy=false;renderPre();window.scrollTo({top:document.getElementById('assessment').offsetTop-120})};
+  window.scrollTo({top:document.getElementById('assessment').offsetTop-120});
+}
+function renderCorr(g,order,filter){
+  var h='<h4 style="margin-top:14px">Section A: Multiple choice</h4>';
+  g.A.forEach(function(r,i){
+    if(filter==='wrong'&&r.ok)return;var q=QA[i],ord=order[i]||'0123';
+    h+='<div class="rq '+(r.ok?'right':'wrong')+'"><div><span class="badge '+(r.ok?'g':'r')+'">'+(r.ok?'Correct':(r.picked==null?'Not answered':'Wrong'))+'</span><span class="badge n">Q'+(i+1)+' · '+TOP[q.t][0]+'</span></div><p><b>'+esc(q.q)+'</b></p>';
+    for(var d=0;d<4;d++){var k=+ord.charAt(d),cls=k===0?' c':(r.picked===k?' x':'');
+      h+='<div class="ropt'+cls+'"><b>'+LET[d]+'.</b> '+esc(q.o[k])+(k===0?' ✔ correct answer':'')+(r.picked===k&&k!==0?' ✘ your answer':'')+(r.picked===k&&k===0?' ← your answer':'')+(k!==0&&(r.picked===k||true)?'<div class="why">Why it is wrong: '+esc(q.w[k-1])+'</div>':'')+'</div>'}
+    h+='<p style="margin-bottom:0"><b>Explanation:</b> '+esc(q.e)+'</p></div>';
+  });
+  h+='<h4 style="margin-top:18px">Section B: Fill in the gaps</h4>';
+  g.B.forEach(function(r,i){
+    if(filter==='wrong'&&r.ok)return;var q=QB[i],parts=q.q.split('____'),ans=r.val.trim();
+    var stmt=esc(parts[0])+'<u><b>'+(ans?esc(ans):'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')+'</b></u>'+esc(parts.slice(1).join('____'));
+    h+='<div class="rq '+(r.ok?'right':'wrong')+'"><div><span class="badge '+(r.ok?'g':'r')+'">'+(r.ok?'Correct':(ans?'Wrong':'Not answered'))+'</span><span class="badge n">Q'+(i+1)+' · '+TOP[q.t][0]+'</span></div><p>'+stmt+'</p>'+
+      '<p style="margin:.3em 0"><b>Your answer:</b> '+(ans?esc(ans):'(blank)')+' &nbsp; <b>Correct answer:</b> '+esc(q.a[0])+(q.a.length>1?' <span class="why">(also accepted: '+esc(q.a.slice(1,4).join(', '))+')</span>':'')+'</p><p style="margin-bottom:0"><b>Explanation:</b> '+esc(q.e)+'</p></div>';
+  });
+  if(filter==='wrong'&&h.indexOf('class="rq')<0)h+='<p>Nothing to correct. Every answer was right!</p>';
+  $('#rcorr').innerHTML=h;
+}
+
+/* ---------- security monitoring ---------- */
+function logInc(type,detail,counted){
+  if(!EX||EX.finished)return;var f=PM.security.flags;
+  if(f.activityLogging!==false){
+    var inc={t:new Date().toISOString(),type:type,detail:detail,section:EX.phase};
+    sessRef().update({incidents:fb.FieldValue.arrayUnion(inc),incidentCount:fb.FieldValue.increment(counted?1:0),lastIncidentAt:fb.FieldValue.serverTimestamp()}).catch(function(){});
+  }
+  if(!counted)return;EX.count++;
+  var th=PM.security.threshold;
+  if(th>0&&EX.count>=th&&!EX.escalated){EX.escalated=true;escalate()}
+}
+async function escalate(){
+  var c=String(PM.security.consequence).toLowerCase(),f=PM.security.flags;
+  try{await sessRef().update({flagged:true,flaggedReason:'incident threshold reached',flaggedAt:fb.FieldValue.serverTimestamp()})}catch(e){}
+  EX.flagged=true;
+  if(/submit|terminate|end/.test(c)&&f.autoSubmit&&!EX.busy){
+    await PM.confirm('Assessment submitted','<p>The number of page-activity events set for this assessment was reached, so your work has been submitted. This is <b>not</b> a finding of misconduct. Your teacher will review the record.</p>','See my result',null,true);
+    EX.busy=true;if(EX.phase==='A'){await endSectionA(false)}if(EX&&!EX.finished){EX.busy=true;finishAll(true)}return;
+  }
+  if(f.interruptionWarnings!==false)PM.toast('Several page-activity events were recorded for your teacher to review. Please stay on this page.',6000);
+}
+function warn(msg){if(PM.security.flags.interruptionWarnings!==false)PM.toast(msg,4200)}
+var H={
+  vis:function(){if(!EX||EX.finished)return;var f=PM.security.flags;if(document.hidden){EX.lastHide=Date.now();if(f.tabSwitch||f.pageVisibility){logInc('page_hidden','The page was hidden or the tab was changed',true);warn('Leaving this page was recorded. Please stay on the assessment.')}}},
+  blur:function(){setTimeout(function(){if(!EX||EX.finished)return;var f=PM.security.flags;if(f.tabSwitch&&!document.hidden&&!document.hasFocus()&&Date.now()-(EX.lastHide||0)>1500){logInc('window_blur','The window lost focus',true)}},200)},
+  fs:function(){if(!EX||EX.finished)return;if(PM.security.flags.fullScreen&&!document.fullscreenElement){logInc('fullscreen_exit','Full-screen mode was exited',true);
+    if(!EX.fsAsk&&!EX.busy){EX.fsAsk=true;PM.confirm('Return to full screen','<p>This assessment runs in full screen. Tap the button to continue.</p>','Return to full screen',null,true).then(function(){EX.fsAsk=false;try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}})}}},
+  copy:function(e){if(EX&&!EX.finished&&PM.security.flags.copyBlock){e.preventDefault();logInc('copy_attempt','Copy or cut was blocked',true);warn('Copying is disabled during the assessment.')}},
+  paste:function(e){if(EX&&!EX.finished&&PM.security.flags.pasteBlock){e.preventDefault();logInc('paste_attempt','Paste was blocked',true);warn('Pasting is disabled during the assessment.')}},
+  ctx:function(e){if(EX&&!EX.finished&&PM.security.flags.contextMenuBlock){e.preventDefault();logInc('context_menu','Right-click menu was blocked',true)}},
+  off:function(){if(EX&&!EX.finished&&PM.security.flags.networkLogging!==false){logInc('network_offline','Connection lost',false);PM.toast('You are offline. Answers are kept on this device and will sync when you reconnect.',5000)}},
+  on:function(){if(EX&&!EX.finished){if(PM.security.flags.networkLogging!==false)logInc('network_online','Connection restored',false);saveNow();PM.toast('Back online. Answers synced.')}},
+  unload:function(e){if(EX&&!EX.finished){e.preventDefault();e.returnValue='';return ''}}
+};
+function secInstall(){
+  if(secOn)return;secOn=true;
+  document.addEventListener('visibilitychange',H.vis);window.addEventListener('blur',H.blur);document.addEventListener('fullscreenchange',H.fs);
+  document.addEventListener('copy',H.copy);document.addEventListener('cut',H.copy);document.addEventListener('paste',H.paste);document.addEventListener('contextmenu',H.ctx);
+  window.addEventListener('offline',H.off);window.addEventListener('online',H.on);window.addEventListener('beforeunload',H.unload);
+}
+function secRemove(){
+  if(!secOn)return;secOn=false;
+  document.removeEventListener('visibilitychange',H.vis);window.removeEventListener('blur',H.blur);document.removeEventListener('fullscreenchange',H.fs);
+  document.removeEventListener('copy',H.copy);document.removeEventListener('cut',H.copy);document.removeEventListener('paste',H.paste);document.removeEventListener('contextmenu',H.ctx);
+  window.removeEventListener('offline',H.off);window.removeEventListener('online',H.on);window.removeEventListener('beforeunload',H.unload);
+}
+
+/* ---------- JAMB-style basic calculator ---------- */
+var CS={e:'',r:'',eq:false,px:null,py:null};
+var OPS='+−×÷';
+function calcEval(s){
+  var toks=s.match(/\d*\.?\d+(?:e[+-]?\d+)?|[+−×÷]/g)||[],nums=[],ops=[],expect=true,neg=false;
+  for(var i=0;i<toks.length;i++){var t=toks[i];
+    if(OPS.indexOf(t)>-1&&t.length===1){if(expect){if(t==='−')neg=!neg}else{ops.push(t);expect=true}}
+    else{nums.push(neg?-parseFloat(t):parseFloat(t));neg=false;expect=false}}
+  if(!nums.length)return '';
+  while(ops.length>nums.length-1)ops.pop();
+  var n2=[nums[0]],o2=[];
+  for(var j=0;j<ops.length;j++){var o=ops[j],b=nums[j+1];
+    if(o==='×')n2[n2.length-1]*=b;else if(o==='÷'){if(b===0)return 'Error';n2[n2.length-1]/=b}else{o2.push(o);n2.push(b)}}
+  var r=n2[0];for(var k=0;k<o2.length;k++)r=o2[k]==='+'?r+n2[k+1]:r-n2[k+1];
+  if(!isFinite(r))return 'Error';
+  r=parseFloat(r.toPrecision(10));return String(r);
+}
+function calcShow(){$('#calcE').textContent=CS.e;$('#calcR').textContent=CS.r!==''?CS.r:(CS.e===''?'0':'')}
+function calcPress(k){
+  if(CS.r==='Error'&&k!=='C'){CS.e='';CS.r='';}
+  if(k==='C'){CS.e='';CS.r='';CS.eq=false}
+  else if(k==='⌫'){if(CS.eq){CS.e='';CS.r='';CS.eq=false}else CS.e=CS.e.slice(0,-1);CS.r=''}
+  else if(k==='='){if(CS.e){var r=calcEval(CS.e);CS.r=r;if(r!==''&&r!=='Error'){CS.e=r;CS.eq=true}}}
+  else if(k==='%'){var m=CS.e.match(/\d*\.?\d+(?:e[+-]?\d+)?$/);if(m){CS.e=CS.e.slice(0,m.index)+String(parseFloat((parseFloat(m[0])/100).toPrecision(10)));CS.r='';CS.eq=false}}
+  else if(OPS.indexOf(k)>-1){
+    CS.eq=false;CS.r='';var last=CS.e.slice(-1);
+    if(!CS.e){if(k==='−')CS.e='−'}
+    else if(OPS.indexOf(last)>-1){if(k==='−'&&(last==='×'||last==='÷'))CS.e+=k;else if(CS.e.length>1||last!=='−')CS.e=CS.e.slice(0,-1)+k}
+    else CS.e+=k;
+  }else{
+    if(CS.eq){CS.e='';CS.eq=false}CS.r='';
+    if(k==='.'){var cur=CS.e.match(/[\d.]*$/)[0];if(cur.indexOf('.')>-1)return;if(cur==='')CS.e+='0'}
+    if(CS.e.length<40)CS.e+=k;
+  }
+  calcShow();
+}
+function calcInit(){
+  if(calcInited)return;calcInited=true;var K=$('#calcK');
+  ['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('aria-label',{'⌫':'Backspace','−':'Minus','×':'Multiply','÷':'Divide','C':'Clear','=':'Equals'}[k]||k);
+    if(OPS.indexOf(k)>-1||k==='%'||k==='⌫')b.className='op';if(k==='C')b.className='cl';if(k==='=')b.className='eq';if(k==='0')b.style.gridColumn='span 2';
+    b.addEventListener('click',function(){calcPress(k)});K.appendChild(b);
+  });
+  var H2=$('#calcH'),dx=0,dy=0,drag=false,c=$('#calc');
+  H2.addEventListener('pointerdown',function(e){if(e.target.closest('#calcX'))return;drag=true;var r=c.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;H2.setPointerCapture(e.pointerId);H2.style.cursor='grabbing'});
+  H2.addEventListener('pointermove',function(e){if(!drag)return;place(e.clientX-dx,e.clientY-dy)});
+  var up=function(){drag=false;H2.style.cursor='grab'};H2.addEventListener('pointerup',up);H2.addEventListener('pointercancel',up);
+  $('#calcX').addEventListener('click',function(){c.hidden=true});
+  window.addEventListener('resize',function(){if(!c.hidden){var r=c.getBoundingClientRect();place(r.left,r.top)}});
+}
+function place(x,y){var c=$('#calc'),w=c.offsetWidth,h=c.offsetHeight;
+  x=Math.max(4,Math.min(window.innerWidth-w-4,x));y=Math.max(4,Math.min(window.innerHeight-h-4,y));c.style.left=x+'px';c.style.top=y+'px';CS.px=x;CS.py=y}
+function calcHide(){var c=$('#calc');c.hidden=true;CS.e='';CS.r='';CS.eq=false;if(calcInited)calcShow()}
+$('#calcBtn').addEventListener('click',function(){
+  if(!EX||EX.finished)return;calcInit();var c=$('#calc');
+  if(!c.hidden){c.hidden=true;return}
+  c.hidden=false;calcShow();
+  if(CS.px==null)place(window.innerWidth-c.offsetWidth-12,110);else place(CS.px,CS.py);
+});
+
+/* ---------- init / hooks ---------- */
+PM.resetExam=function(){clearInterval(timerH);clearTimeout(saveH);secRemove();calcHide();EX=null;ST={assess:null,results:[],access:false,pending:false};
+  $('#exLive').hidden=true;$('#exRes').hidden=true;$('#exRes').innerHTML='';$('#exPre').hidden=false;$('#exStatus').innerHTML='<div class="spin"></div>'};
+PM.refreshExam=async function(){if(EX&&!EX.finished)return;try{await loadState()}catch(e){}renderPre()};
+PM.initExam=async function(){
+  if(EX&&!EX.finished)return;
+  try{await loadState()}catch(e){}
+  var resumed=false;try{resumed=await checkResume()}catch(e){}
+  if(!resumed)renderPre();
+};
+})();
+</script>
+</body>
+</html>
