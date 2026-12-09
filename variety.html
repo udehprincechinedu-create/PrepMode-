@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variety of Organisms — SSCE &amp; UTME Biology | PrepMode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-dark: #071a35;
+      --navy-mid: #0e2952;
+      --accent-blue: #2563eb;
+      --accent-emerald: #10b981;
+      --bg-page: #f4f7fb;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 8px rgba(7, 26, 53, 0.05);
+      --shadow-md: 0 10px 25px rgba(7, 26, 53, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Banners (Maintenance & Announcements) */
+    .system-banner {
+      display: none;
+      width: 100%;
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .system-banner.maintenance {
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom: 1px solid #fecaca;
+    }
+    .system-banner.announcement {
+      background: #eff6ff;
+      color: #1e40af;
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .system-banner.visible {
+      display: block;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      font-family: 'Dancing Script', 'Pacifico', cursive;
+      font-size: clamp(1.65rem, 3.2vw, 2.05rem);
+      font-weight: 700;
+      color: var(--navy-dark);
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .user-chip.active {
+      display: inline-flex;
+    }
+    .user-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      flex-shrink: 0;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--navy-dark);
+      background: var(--surface);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-signout {
+      display: none;
+      padding: 7px 12px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .btn-signout.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-signout:hover {
+      background: #fee2e2;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(145deg, var(--navy-dark) 0%, #0b2447 100%);
+      color: #ffffff;
+      padding: clamp(32px, 5vw, 52px) 20px clamp(38px, 6vw, 58px);
+      width: 100%;
+    }
+
+    .hero-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .syllabus-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 4vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 24px;
+      max-width: 700px;
+      font-size: clamp(0.95rem, 2vw, 1.0625rem);
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* Search / Filter Input */
+    .search-box {
+      position: relative;
+      max-width: 620px;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 42px 14px 46px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      border: none;
+      color: #475569;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .clear-search.visible {
+      display: flex;
+    }
+
+    /* Main Content Container */
+    .main-container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      width: 100%;
+    }
+
+    /* Notifications Strip */
+    .notifications-wrap {
+      display: none;
+      margin-bottom: 22px;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .notifications-wrap.visible {
+      display: block;
+    }
+    .notif-header {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+    .notif-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.875rem;
+      color: var(--text-main);
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.5vw, 1.35rem);
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .topic-count-badge {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Topics Grid */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .topics-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    .topic-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topic-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent-blue);
+      opacity: 0.85;
+      transition: width 0.18s ease, background 0.18s ease;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #bfdbfe;
+    }
+
+    .topic-card:hover::before {
+      background: var(--accent-emerald);
+    }
+
+    .topic-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .topic-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .topic-card:hover .topic-label {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .topic-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.35;
+    }
+
+    .topic-summary {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .topic-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy-dark);
+    }
+
+    .topic-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-blue);
+      transition: transform 0.18s ease;
+    }
+
+    .topic-card:hover .topic-arrow {
+      transform: translateX(4px);
+      color: #059669;
+    }
+
+    /* Empty Filter State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 40px 20px;
+      margin-top: 10px;
+    }
+    .empty-state.visible {
+      display: block;
+    }
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--navy-dark);
+    }
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: 24px 20px;
+      border-top: 1px solid var(--border-light);
+      color: #64748b;
+      font-size: 0.825rem;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Platform Status Banners -->
+  <div id="maintenanceBanner" class="system-banner maintenance" role="alert"></div>
+  <div id="announcementBanner" class="system-banner announcement" role="status"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" id="platformBrand" class="brand-logo">PrepMode</a>
+
+      <div class="topbar-actions">
+        <div id="userChip" class="user-chip" title="Signed in student">
+          <span class="user-dot"></span>
+          <span id="userNameText">Student</span>
+        </div>
+
+        <a href="biology.html" class="btn-outline">
+          <span>&larr; Back to Biology</span>
+        </a>
+
+        <button type="button" id="signOutBtn" class="btn-signout">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dark Navy Hero Banner -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="syllabus-badge">BIOLOGY &bull; WAEC &amp; JAMB SYLLABUS</div>
+
+      <div class="hero-title-row">
+        <div class="hero-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+            <path d="M12 12 2.1 9.1"></path>
+            <path d="m12 12 3.9 7.8"></path>
+            <path d="m12 12 7.8-3.9"></path>
+          </svg>
+        </div>
+        <h1>Variety of Organisms</h1>
+      </div>
+
+      <p class="hero-subtitle">
+        Explore the four core WAEC &amp; UTME Biology modules covering characteristics of living things, taxonomic classification, evolutionary trends across major phyla, and adaptive features.
+      </p>
+
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="topicFilterInput"
+          class="search-input"
+          placeholder="Filter topics (e.g., Living Organisms, Classification, Evolution, Adaptation)"
+          aria-label="Filter Variety of Organisms topics"
+          autocomplete="off"
+        >
+        <button type="button" id="clearFilterBtn" class="clear-search" aria-label="Clear filter">&times;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Topics Hub -->
+  <main class="main-container">
+    <!-- Optional Active Platform Notifications -->
+    <div id="notificationsPanel" class="notifications-wrap" aria-live="polite">
+      <div class="notif-header">Biology Study Updates</div>
+      <ul id="notificationsList" class="notif-list"></ul>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title">Variety of Organisms Topics</h2>
+      <span id="topicCountBadge" class="topic-count-badge">4 Core Topics</span>
+    </div>
+
+    <div id="topicsGrid" class="topics-grid">
+      <!-- Topic 01 -->
+      <a
+        href="living-organisms.html"
+        class="topic-card"
+        data-keywords="living organisms scientific methods characteristics mr niger d hypothesis observation experiment cell structure plants animals"
+      >
+        <div>
+          <div class="topic-meta">
+            <span class="topic-label">TOPIC 01</span>
+          </div>
+          <h3 class="topic-title">Living Organisms and Scientific Methods</h3>
+          <p class="topic-summary">
+            Characteristics of living things, differences between plants and animals, levels of organization, and steps of scientific inquiry and experimentation.
+          </p>
+        </div>
+        <div class="topic-footer">
+          <span>Study Notes &amp; Practice</span>
+          <span class="topic-arrow">Open Topic &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Topic 02 -->
+      <a
+        href="classification-of-organisms.html"
+        class="topic-card"
+        data-keywords="classification of living organisms taxonomy binomial nomenclature linnaeus five kingdoms monera protista fungi plantae animalia phyla"
+      >
+        <div>
+          <div class="topic-meta">
+            <span class="topic-label">TOPIC 02</span>
+          </div>
+          <h3 class="topic-title">Classification of Living Organisms</h3>
+          <p class="topic-summary">
+            Taxonomic hierarchy, binomial nomenclature, and diagnostic features of the five kingdoms: Monera, Protista, Fungi, Plantae, and Animalia.
+          </p>
+        </div>
+        <div class="topic-footer">
+          <span>Study Notes &amp; Practice</span>
+          <span class="topic-arrow">Open Topic &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Topic 03 -->
+      <a
+        href="evolution-of-organisms.html"
+        class="topic-card"
+        data-keywords="evolution among major groups of organisms thallophyta bryophyta pteridophyta spermatophyta invertebrates vertebrates lamarck darwin"
+      >
+        <div>
+          <div class="topic-meta">
+            <span class="topic-label">TOPIC 03</span>
+          </div>
+          <h3 class="topic-title">Evolution among major groups of Organisms</h3>
+          <p class="topic-summary">
+            Structural progression from simple aquatic forms to complex terrestrial plants and vertebrates, alongside theories and evidence of organic evolution.
+          </p>
+        </div>
+        <div class="topic-footer">
+          <span>Study Notes &amp; Practice</span>
+          <span class="topic-arrow">Open Topic &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Topic 04 -->
+      <a
+        href="adaptive-features.html"
+        class="topic-card"
+        data-keywords="structural functional and behavioural adaptation adaptive features camouflage mimicry xerophytes hydrophytes hibernation aestivation"
+      >
+        <div>
+          <div class="topic-meta">
+            <span class="topic-label">TOPIC 04</span>
+          </div>
+          <h3 class="topic-title">Structural, Functional and Behavioural Adaptation</h3>
+          <p class="topic-summary">
+            Morphological, physiological, and behavioural modifications enabling organisms to survive, feed, reproduce, and compete across diverse habitats.
+          </p>
+        </div>
+        <div class="topic-footer">
+          <span>Study Notes &amp; Practice</span>
+          <span class="topic-arrow">Open Topic &rarr;</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Empty Filter Message -->
+    <div id="emptyFilterState" class="empty-state">
+      <h3>No matching topics found</h3>
+      <p>Try searching for terms like "Classification", "Evolution", "Adaptation", or "Scientific Methods".</p>
+      <button type="button" id="resetSearchBtn" class="btn-outline">Show All Topics</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; <span id="currentYear">2026</span> <span id="footerBrand">PrepMode</span> &bull; SSCE (WAEC / NECO) &amp; UTME Biology Hub
+  </footer>
+
+  <!-- Firebase Compat SDK v10 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+      // --- 1. Topic Filtering Logic ---
+      const filterInput = document.getElementById('topicFilterInput');
+      const clearBtn = document.getElementById('clearFilterBtn');
+      const resetBtn = document.getElementById('resetSearchBtn');
+      const topicsGrid = document.getElementById('topicsGrid');
+      const countBadge = document.getElementById('topicCountBadge');
+      const emptyState = document.getElementById('emptyFilterState');
+
+      function updateTopicFilter() {
+        const query = filterInput.value.trim().toLowerCase();
+        clearBtn.classList.toggle('visible', query.length > 0);
+
+        const cards = Array.from(topicsGrid.querySelectorAll('.topic-card'));
+        const total = cards.length;
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const text = (card.textContent + ' ' + (card.dataset.keywords || '')).toLowerCase();
+          const matches = !query || text.includes(query);
+          card.style.display = matches ? 'flex' : 'none';
+          if (matches) visibleCount++;
+        });
+
+        if (query) {
+          countBadge.textContent = `${visibleCount} of ${total} Topic${total === 1 ? '' : 's'}`;
+        } else {
+          countBadge.textContent = `${total} Core Topic${total === 1 ? '' : 's'}`;
+        }
+
+        emptyState.classList.toggle('visible', visibleCount === 0);
+      }
+
+      filterInput.addEventListener('input', updateTopicFilter);
+      clearBtn.addEventListener('click', () => {
+        filterInput.value = '';
+        updateTopicFilter();
+        filterInput.focus();
+      });
+      resetBtn.addEventListener('click', () => {
+        filterInput.value = '';
+        updateTopicFilter();
+        filterInput.focus();
+      });
+
+      // --- 2. Firebase Initialization & Sync (prepmode-8606d) ---
+      const firebaseConfig = {
+        projectId: 'prepmode-8606d',
+        authDomain: 'prepmode-8606d.firebaseapp.com'
+      };
+
+      let app, auth, db;
+      try {
+        app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+      } catch (err) {
+        console.warn('Firebase initialization skipped:', err);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // Sign Out Handler
+      const signOutBtn = document.getElementById('signOutBtn');
+      signOutBtn.addEventListener('click', async () => {
+        try {
+          if (auth) {
+            await auth.signOut();
+          }
+        } catch (e) {
+          console.warn('Sign out notice:', e);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          window.location.href = 'index.html';
+        }
+      });
+
+      if (auth && db) {
+        // Check Signed-In Student Status
+        auth.onAuthStateChanged(async (user) => {
+          const userChip = document.getElementById('userChip');
+          const userNameText = document.getElementById('userNameText');
+
+          if (user) {
+            signOutBtn.classList.add('visible');
+            userChip.classList.add('active');
+            let displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Student');
+
+            try {
+              const userDoc = await db.collection('users').doc(user.uid).get();
+              if (userDoc.exists) {
+                const data = userDoc.data();
+                if (data.fullName || data.name || data.displayName) {
+                  displayName = data.fullName || data.name || data.displayName;
+                }
+              }
+            } catch (_) {}
+
+            userNameText.textContent = displayName;
+          } else {
+            signOutBtn.classList.remove('visible');
+            userChip.classList.remove('active');
+          }
+        });
+
+        // Sync Platform Settings (platformSettings/general)
+        db.collection('platformSettings').doc('general').get()
+          .then((doc) => {
+            if (!doc.exists) return;
+            const settings = doc.data() || {};
+
+            if (settings.platformName) {
+              document.getElementById('platformBrand').textContent = settings.platformName;
+              document.getElementById('footerBrand').textContent = settings.platformName;
+            }
+
+            if (settings.maintenance && settings.maintenance.enabled) {
+              const mBanner = document.getElementById('maintenanceBanner');
+              mBanner.textContent = settings.maintenance.message || 'Scheduled platform maintenance is currently active.';
+              mBanner.classList.add('visible');
+            }
+
+            if (settings.announcement && settings.announcement.enabled && settings.announcement.message) {
+              const aBanner = document.getElementById('announcementBanner');
+              aBanner.textContent = settings.announcement.message;
+              aBanner.classList.add('visible');
+            }
+          })
+          .catch(() => {});
+
+        // Sync Relevant Notifications
+        db.collection('notifications')
+          .limit(5)
+          .get()
+          .then((snapshot) => {
+            if (snapshot.empty) return;
+            const items = [];
+            snapshot.forEach((doc) => {
+              const data = doc.data() || {};
+              if (data.active === false) return;
+              const subject = (data.subject || '').toLowerCase();
+              if (!subject || subject === 'all' || subject === 'biology') {
+                const text = data.message || data.title;
+                if (text) items.push(text);
+              }
+            });
+
+            if (items.length > 0) {
+              const list = document.getElementById('notificationsList');
+              list.innerHTML = items.map((msg) => `<li>${escapeHtml(msg)}</li>`).join('');
+              document.getElementById('notificationsPanel').classList.add('visible');
+            }
+          })
+          .catch(() => {});
+
+        // Merge Any Admin-Published Chapters for Variety of Organisms
+        db.collection('chapters')
+          .where('subject', '==', 'Biology')
+          .get()
+          .then((snapshot) => {
+            if (snapshot.empty) return;
+            const existingHrefs = new Set(
+              Array.from(topicsGrid.querySelectorAll('.topic-card')).map((a) => a.getAttribute('href'))
+            );
+
+            let nextIndex = existingHrefs.size + 1;
+            let added = false;
+
+            snapshot.forEach((doc) => {
+              const ch = doc.data() || {};
+              const section = (ch.section || ch.category || '').toLowerCase();
+              const isVariety = section.includes('variety of organisms');
+              const isPublished = ch.published !== false && ch.status !== 'draft';
+              const targetUrl = ch.slug || ch.url || ch.file;
+
+              if (isVariety && isPublished && targetUrl && !existingHrefs.has(targetUrl)) {
+                existingHrefs.add(targetUrl);
+                const numLabel = String(nextIndex++).padStart(2, '0');
+                const card = document.createElement('a');
+                card.href = targetUrl;
+                card.className = 'topic-card';
+                card.dataset.keywords = `${ch.title || ''} ${ch.summary || ''} ${ch.tags || ''}`;
+                card.innerHTML = `
+                  <div>
+                    <div class="topic-meta">
+                      <span class="topic-label">TOPIC ${escapeHtml(numLabel)}</span>
+                    </div>
+                    <h3 class="topic-title">${escapeHtml(ch.title || 'Additional Biology Topic')}</h3>
+                    <p class="topic-summary">${escapeHtml(ch.summary || 'Syllabus module and practice questions for SSCE & UTME Biology.')}</p>
+                  </div>
+                  <div class="topic-footer">
+                    <span>Study Notes &amp; Practice</span>
+                    <span class="topic-arrow">Open Topic &rarr;</span>
+                  </div>
+                `;
+                topicsGrid.appendChild(card);
+                added = true;
+              }
+            });
+
+            if (added) {
+              updateTopicFilter();
+            }
+          })
+          .catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
