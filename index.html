@@ -1,680 +1,726 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#071a35" />
-    <title>PrepMode | Prepare. Practise. Excel.</title>
-    <link rel="stylesheet" href="styles.css" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepMode — Student Portal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
 
-    <!-- Firebase Compat SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
 
-    <style>
-      .pm-auth-card {
-        max-width: 440px;
-        margin: 2rem auto;
-        padding: 1.5rem;
-        background: #ffffff;
-        border-left: 4px solid #1d4ed8;
-        border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        font-family: system-ui, -apple-system, sans-serif;
-        color: #0f172a;
-      }
-      .pm-tabs {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 1rem;
-      }
-      .pm-tab-btn {
-        flex: 1;
-        padding: 10px;
-        border: none;
-        border-radius: 6px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      .pm-field {
-        display: block;
-        margin-bottom: 10px;
-        font-size: 0.92rem;
-      }
-      .pm-input {
-        width: 100%;
-        padding: 10px;
-        margin-top: 4px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        box-sizing: border-box;
-        background: #ffffff;
-        color: #0f172a;
-        font-size: 0.95rem;
-      }
-      .pm-submit-btn {
-        width: 100%;
-        padding: 12px;
-        border: none;
-        border-radius: 6px;
-        background: #1d4ed8;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 0.95rem;
-        cursor: pointer;
-      }
-      .pm-submit-btn:disabled {
-        background: #94a3b8;
-        cursor: not-allowed;
-      }
-      .pm-banner {
-        display: none;
-        padding: 10px 12px;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        margin-bottom: 1rem;
-        line-height: 1.4;
-      }
-      .pm-topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        padding: 10px 18px;
-        background: #071a35;
-        color: #ffffff;
-        font-family: system-ui, -apple-system, sans-serif;
-      }
-      .pm-admin-btn {
-        padding: 6px 12px;
-        border: none;
-        border-radius: 6px;
-        background: #2563eb;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 0.88rem;
-        text-decoration: none;
-        cursor: pointer;
-      }
-      .pm-logout-btn {
-        padding: 6px 12px;
-        border: none;
-        border-radius: 6px;
-        background: #dc2626;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 0.88rem;
-        cursor: pointer;
-      }
-      .pm-logout-btn:disabled {
-        opacity: 0.65;
-        cursor: not-allowed;
-      }
-      .subject-card[data-href] {
-        cursor: pointer;
-      }
-    </style>
-  </head>
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
 
-  <body>
-    <!-- AUTH GATE (Visible when signed out) -->
-    <section id="auth-section" class="pm-auth-card">
-      <div class="pm-tabs">
-        <button type="button" id="tab-login" class="pm-tab-btn">Sign In</button>
-        <button type="button" id="tab-signup" class="pm-tab-btn">Create Account</button>
-      </div>
+    .hidden { display: none !important; }
 
-      <div id="auth-message" class="pm-banner" role="alert"></div>
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px;
+    }
 
-      <!-- SIGN IN FORM -->
-      <form id="login-form" novalidate>
-        <h2 style="margin-top: 0; color: #071a35;">PrepMode Student Login</h2>
-        <label class="pm-field">
-          Email
-          <input
-            type="email"
-            id="login-email"
-            class="pm-input"
-            placeholder="student@example.com"
-            autocomplete="email"
-          />
-        </label>
-        <label class="pm-field">
-          Password
-          <input
-            type="password"
-            id="login-password"
-            class="pm-input"
-            placeholder="Enter password"
-            autocomplete="current-password"
-          />
-        </label>
-        <div style="text-align: right; margin-bottom: 14px;">
-          <a
-            href="#reset"
-            id="show-reset-link"
-            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
-          >
-            Forgot Password?
-          </a>
-        </div>
-        <button type="submit" id="login-submit-btn" class="pm-submit-btn">Sign In</button>
-      </form>
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-success { background: var(--success); color: #0f172a; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
-      <!-- CREATE ACCOUNT FORM -->
-      <form id="signup-form" style="display: none;" novalidate>
-        <h2 style="margin-top: 0; color: #071a35;">Student Registration</h2>
-        <label class="pm-field">
-          First Name *
-          <input type="text" id="signup-first-name" class="pm-input" />
-        </label>
-        <label class="pm-field">
-          Middle Name (Optional)
-          <input type="text" id="signup-middle-name" class="pm-input" />
-        </label>
-        <label class="pm-field">
-          Last Name (Surname) *
-          <input type="text" id="signup-last-name" class="pm-input" />
-        </label>
-        <label class="pm-field">
-          Date of Birth *
-          <input type="date" id="signup-dob" class="pm-input" />
-        </label>
-        <label class="pm-field">
-          State of Origin *
-          <select id="signup-state" class="pm-input">
-            <option value="">-- Select State --</option>
-            <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option>
-            <option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option>
-            <option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option>
-            <option>Ekiti</option><option>Enugu</option><option>FCT - Abuja</option><option>Gombe</option>
-            <option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option>
-            <option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option>
-            <option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option>
-            <option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option>
-            <option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option>
-            <option>Zamfara</option>
-          </select>
-        </label>
-        <label class="pm-field">
-          Email *
-          <input
-            type="email"
-            id="signup-email"
-            class="pm-input"
-            placeholder="student@example.com"
-            autocomplete="email"
-          />
-        </label>
-        <label class="pm-field">
-          Password (min. 6 characters) *
-          <input
-            type="password"
-            id="signup-password"
-            class="pm-input"
-            placeholder="At least 6 characters"
-            autocomplete="new-password"
-          />
-        </label>
-        <button type="submit" id="signup-submit-btn" class="pm-submit-btn">
-          Register Account
-        </button>
-      </form>
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
 
-      <!-- FORGOTTEN PASSWORD FORM -->
-      <form id="reset-form" style="display: none;" novalidate>
-        <h2 style="margin-top: 0; color: #071a35;">Reset Password</h2>
-        <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
-          Enter your registered email address to receive a password reset link.
+    .auth-wrap {
+      max-width: 440px;
+      margin: 48px auto;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .subject-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .check-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    header.topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-active { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+    .badge-pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .badge-suspended { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+    .banner {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .subject-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .subject-card.unlocked {
+      border-color: var(--success);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="container">
+    <!-- Global Announcement Banner -->
+    <div id="global-banner" class="banner hidden"></div>
+
+    <!-- AUTH SCREEN -->
+    <section id="auth-screen" class="auth-wrap">
+      <div class="card">
+        <h1 id="portal-brand" style="color: var(--primary); margin-bottom: 4px;">PrepMode</h1>
+        <p style="color: var(--muted); font-size: 0.86rem; margin-bottom: 16px;">
+          WAEC &amp; JAMB CBT Study Portal
         </p>
-        <label class="pm-field">
-          Email
-          <input
-            type="email"
-            id="reset-email"
-            class="pm-input"
-            placeholder="student@example.com"
-            autocomplete="email"
-          />
-        </label>
-        <button type="submit" id="reset-submit-btn" class="pm-submit-btn">
-          Send Reset Link
-        </button>
-        <div style="text-align: center; margin-top: 12px;">
-          <a
-            href="#login"
-            id="back-to-login"
-            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
-          >
-            Back to Sign In
-          </a>
+
+        <div class="tabs">
+          <button type="button" id="tab-login" class="tab-btn active">Sign In</button>
+          <button type="button" id="tab-register" class="tab-btn">Create Account</button>
         </div>
-      </form>
+
+        <!-- Login Form -->
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="student@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+          <div style="margin-top: 10px; text-align: right;">
+            <button type="button" id="forgot-pass-btn" class="btn btn-outline btn-sm">Forgot Password?</button>
+          </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden">
+          <div class="form-group">
+            <label for="reg-first-name">First Name</label>
+            <input type="text" id="reg-first-name" required placeholder="Prince" />
+          </div>
+          <div class="form-group">
+            <label for="reg-last-name">Last Name</label>
+            <input type="text" id="reg-last-name" required placeholder="Adebayo" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" required placeholder="student@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 characters)</label>
+            <input type="password" id="reg-password" minlength="6" required placeholder="••••••••" />
+          </div>
+          <div class="form-group">
+            <label>Select Subjects to Request Access</label>
+            <div id="register-subjects" class="subject-checks"></div>
+          </div>
+          <button type="submit" class="btn btn-success" style="width: 100%;">Register Student Account</button>
+        </form>
+
+        <p id="auth-error" style="color: var(--danger); font-size: 0.84rem; margin-top: 12px;"></p>
+      </div>
     </section>
 
-    <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
-    <div id="app-dashboard" style="display: none;">
-      <div class="pm-topbar">
+    <!-- DASHBOARD SCREEN -->
+    <section id="dashboard-screen" class="hidden">
+      <header class="topbar">
         <div>
-          <strong>PrepMode</strong>
-          <span
-            id="student-greeting"
-            style="margin-left: 10px; font-size: 0.88rem; color: #93c5fd;"
-          ></span>
+          <h1 id="dash-brand">PrepMode Dashboard</h1>
+          <small id="student-greeting" style="color: var(--muted);"></small>
         </div>
-        <div style="display: flex; gap: 8px; align-items: center;">
-          <a
-            id="admin-link"
-            href="admin.html"
-            class="pm-admin-btn"
-            style="display: none;"
-          >
-            Admin Control Center
-          </a>
-          <button type="button" id="logout-btn" class="pm-logout-btn">Sign Out</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <span id="account-status-badge" class="badge badge-pending">pending</span>
+          <a href="admin.html" id="admin-link-btn" class="btn btn-primary btn-sm hidden">Admin Control Center</a>
+          <button type="button" id="dash-logout-btn" class="btn btn-danger btn-sm">Sign Out</button>
         </div>
-      </div>
-
-      <header class="navbar">
-        <a href="index.html" class="logo">PrepMode</a>
-        <nav>
-          <a href="#home">Home</a>
-          <a href="#subjects">Subjects</a>
-          <a href="#about">About</a>
-        </nav>
-        <a href="#subjects" class="nav-button">Start Learning</a>
       </header>
 
-      <main>
-        <section class="hero" id="home">
-          <p class="eyebrow">YOUR WAEC & JAMB SUCCESS PARTNER</p>
-          <h1>Prepare smarter.<br /><span>Perform better.</span></h1>
-          <p class="hero-text">
-            Learn important concepts, practise examination questions and build the
-            confidence to excel.
-          </p>
-          <a href="#subjects" class="primary-button">Explore Subjects →</a>
-          <p class="hero-note">Select a subject below to begin exploring topics.</p>
-        </section>
+      <!-- Account Status Notice -->
+      <div id="pending-notice" class="card hidden" style="border-color: var(--warning);">
+        <h3 style="color: var(--warning); margin-bottom: 6px;">Account Pending Admin Approval</h3>
+        <p style="font-size: 0.88rem; color: var(--muted);">
+          Your student registration has been received. Once an administrator activates your account and approves your subjects, your study modules and CBT exams will unlock automatically.
+        </p>
+      </div>
 
-        <section class="subjects" id="subjects">
-          <p class="eyebrow">YOUR LEARNING JOURNEY</p>
-          <h2>Explore Your Subjects</h2>
-          <p class="section-description">
-            Choose a subject to open its topics, lessons, and practice questions.
-          </p>
+      <div id="suspended-notice" class="card hidden" style="border-color: var(--danger);">
+        <h3 style="color: var(--danger); margin-bottom: 6px;">Account Suspended</h3>
+        <p style="font-size: 0.88rem; color: var(--muted);">
+          Your portal access is currently suspended. Contact your administrator for assistance.
+        </p>
+      </div>
 
-          <div id="feature-notice" class="pm-banner"></div>
+      <!-- Subjects & Access Requests -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <h3>My Subjects</h3>
+          <small id="bonus-attempts-display" style="color: var(--muted);">Bonus Exam Attempts: 0</small>
+        </div>
+        <div id="subjects-grid" class="subjects-grid"></div>
+      </div>
 
-          <div class="subject-grid">
-            <article class="subject-card" data-subject="english" data-label="Use of English" data-href="english.html">
-              <span>📖</span>
-              <h3>Use of English</h3>
-              <p>Grammar, comprehension and vocabulary.</p>
-            </article>
+      <!-- Published Lecture Notes -->
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Published Lecture Notes</h3>
+        <div id="student-notes-list"></div>
+      </div>
 
-            <article class="subject-card" data-subject="biology" data-label="Biology" data-href="biology.html">
-              <span>🧬</span>
-              <h3>Biology</h3>
-              <p>Explore life, organisms and biological systems.</p>
-            </article>
+      <!-- Published Assessments -->
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Available CBT Assessments</h3>
+        <div id="student-assessments-list"></div>
+      </div>
 
-            <article class="subject-card" data-subject="chemistry" data-label="Chemistry" data-href="chemistry.html">
-              <span>⚗️</span>
-              <h3>Chemistry</h3>
-              <p>Understand matter, reactions and calculations.</p>
-            </article>
+      <!-- Notifications -->
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Announcements &amp; Notifications</h3>
+        <div id="student-notifications-list"></div>
+      </div>
+    </section>
+  </div>
 
-            <article class="subject-card" data-subject="physics" data-label="Physics" data-href="physics.html">
-              <span>⚡</span>
-              <h3>Physics</h3>
-              <p>Explore forces, energy and physical principles.</p>
-            </article>
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-            <article class="subject-card" data-subject="mathematics" data-label="Mathematics" data-href="mathematics.html">
-              <span>📐</span>
-              <h3>Mathematics</h3>
-              <p>Develop your reasoning and problem-solving skills.</p>
-            </article>
-          </div>
-        </section>
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
 
-        <section class="about" id="about">
-          <h2>Welcome to PrepMode</h2>
-          <p>
-            A learning platform designed to help students prepare effectively for
-            WAEC and JAMB examinations.
-          </p>
-        </section>
-      </main>
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
 
-      <footer>
-        <a href="#home" class="logo">PrepMode</a>
-        <p>Prepare. Practise. Excel.</p>
-        <p>© 2026 PrepMode. All rights reserved.</p>
-      </footer>
-    </div>
+      const auth = firebase.auth();
+      const db = firebase.firestore();
 
-    <script>
-      (function () {
-        if (typeof firebase === "undefined") {
-          const msg = document.getElementById("auth-message");
-          if (msg) {
-            msg.style.display = "block";
-            msg.style.background = "#fee2e2";
-            msg.style.color = "#991b1b";
-            msg.textContent = "Firebase SDK failed to load. Check your internet connection or ad blocker.";
+      const DEFAULT_SUBJECTS = [
+        { key: "subject:english", name: "Use of English", active: true },
+        { key: "subject:mathematics", name: "Mathematics", active: true },
+        { key: "subject:physics", name: "Physics", active: true },
+        { key: "subject:chemistry", name: "Chemistry", active: true },
+        { key: "subject:biology", name: "Biology", active: true }
+      ];
+
+      let currentUser = null;
+      let userProfile = null;
+      let subjects = [...DEFAULT_SUBJECTS];
+      let registrationOpen = true;
+
+      const authScreen = document.getElementById("auth-screen");
+      const dashboardScreen = document.getElementById("dashboard-screen");
+      const authErrorEl = document.getElementById("auth-error");
+      const toastEl = document.getElementById("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden");
+        clearTimeout(window._studentToast);
+        window._studentToast = setTimeout(() => toastEl.classList.add("hidden"), 2800);
+      }
+
+      function renderRegisterSubjects() {
+        document.getElementById("register-subjects").innerHTML = subjects
+          .filter((s) => s.active !== false)
+          .map((s) => `
+            <label class="check-chip">
+              <input type="checkbox" name="reg-subject" value="${s.key}" checked />
+              <span>${s.name}</span>
+            </label>
+          `).join("");
+      }
+
+      renderRegisterSubjects();
+
+      /* Tab Switching */
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+
+      tabLogin.addEventListener("click", () => {
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        authErrorEl.textContent = "";
+      });
+
+      tabRegister.addEventListener("click", () => {
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        registerForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        authErrorEl.textContent = "";
+      });
+
+      /* Load Public Platform Settings */
+      async function loadPlatformConfig() {
+        try {
+          const genDoc = await db.collection("platformSettings").doc("general").get();
+          if (genDoc.exists) {
+            const g = genDoc.data();
+            if (g.platformName) {
+              document.getElementById("portal-brand").textContent = g.platformName;
+              document.getElementById("dash-brand").textContent = `${g.platformName} Dashboard`;
+            }
+            if (g.accentColor) {
+              document.documentElement.style.setProperty("--primary", g.accentColor);
+            }
+            if (g.announcement) {
+              const banner = document.getElementById("global-banner");
+              banner.textContent = g.announcement;
+              banner.classList.remove("hidden");
+            }
+            registrationOpen = g.registration !== "closed";
           }
+          const subjSnap = await db.collection("subjects").get();
+          if (!subjSnap.empty) {
+            subjects = subjSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderRegisterSubjects();
+          }
+        } catch (_) {}
+      }
+
+      loadPlatformConfig();
+
+      /* Sign In */
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        authErrorEl.textContent = "";
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        try {
+          await auth.signInWithEmailAndPassword(email, password);
+        } catch (err) {
+          authErrorEl.textContent = err.message;
+        }
+      });
+
+      /* Forgot Password */
+      document.getElementById("forgot-pass-btn").addEventListener("click", async () => {
+        const email = document.getElementById("login-email").value.trim();
+        if (!email) {
+          authErrorEl.textContent = "Enter your email address first to receive a password reset link.";
+          return;
+        }
+        try {
+          await auth.sendPasswordResetEmail(email);
+          showToast("Password reset link sent to your email.");
+        } catch (err) {
+          authErrorEl.textContent = err.message;
+        }
+      });
+
+      /* Register */
+      registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        authErrorEl.textContent = "";
+        if (!registrationOpen) {
+          authErrorEl.textContent = "New student registrations are currently closed by the administrator.";
           return;
         }
 
-        const firebaseConfig = {
-          apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
-          authDomain: "prepmode-8606d.firebaseapp.com",
-          projectId: "prepmode-8606d",
-          storageBucket: "prepmode-8606d.firebasestorage.app",
-          messagingSenderId: "368292500686",
-          appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
-          measurementId: "G-ZZ3V5C9KX7"
-        };
+        const firstName = document.getElementById("reg-first-name").value.trim();
+        const lastName = document.getElementById("reg-last-name").value.trim();
+        const fullName = `${firstName} ${lastName}`.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const password = document.getElementById("reg-password").value;
+        const requestedFeatures = Array.from(document.querySelectorAll('input[name="reg-subject"]:checked')).map((cb) => cb.value);
 
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          const uid = cred.user.uid;
 
-        const auth = firebase.auth();
-        const db = firebase.firestore();
+          await db.collection("users").doc(uid).set({
+            uid,
+            firstName,
+            lastName,
+            fullName,
+            email,
+            role: "student",
+            accountStatus: "pending",
+            approvedFeatures: [],
+            requestedFeatures,
+            bonusAttempts: 0,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
 
-        const authSection = document.getElementById("auth-section");
-        const appDashboard = document.getElementById("app-dashboard");
-        const studentGreeting = document.getElementById("student-greeting");
-        const authMessage = document.getElementById("auth-message");
-        const featureNotice = document.getElementById("feature-notice");
-        const adminLink = document.getElementById("admin-link");
-
-        const tabLogin = document.getElementById("tab-login");
-        const tabSignup = document.getElementById("tab-signup");
-        const loginForm = document.getElementById("login-form");
-        const signupForm = document.getElementById("signup-form");
-        const resetForm = document.getElementById("reset-form");
-        const showResetLink = document.getElementById("show-reset-link");
-        const backToLoginLink = document.getElementById("back-to-login");
-        const logoutBtn = document.getElementById("logout-btn");
-
-        const loginBtn = document.getElementById("login-submit-btn");
-        const signupBtn = document.getElementById("signup-submit-btn");
-        const resetBtn = document.getElementById("reset-submit-btn");
-
-        function showAuthBanner(text, isError = false) {
-          authMessage.textContent = text;
-          authMessage.style.display = "block";
-          authMessage.style.background = isError ? "#fee2e2" : "#dcfce7";
-          authMessage.style.color = isError ? "#991b1b" : "#166534";
-        }
-
-        function hideAuthBanner() {
-          authMessage.style.display = "none";
-          authMessage.textContent = "";
-        }
-
-        function showFeatureBanner(text, isError = false) {
-          featureNotice.textContent = text;
-          featureNotice.style.display = "block";
-          featureNotice.style.background = isError ? "#fee2e2" : "#dbeafe";
-          featureNotice.style.color = isError ? "#991b1b" : "#1e3a8a";
-        }
-
-        function hideFeatureBanner() {
-          featureNotice.style.display = "none";
-          featureNotice.textContent = "";
-        }
-
-        function clearFirebaseStorage() {
-          try {
-            Object.keys(localStorage).forEach((key) => {
-              if (key.startsWith("firebase:")) {
-                localStorage.removeItem(key);
-              }
-            });
-            Object.keys(sessionStorage).forEach((key) => {
-              if (key.startsWith("firebase:")) {
-                sessionStorage.removeItem(key);
-              }
-            });
-          } catch (_) {}
-        }
-
-        function showSignedOutUI() {
-          if (adminLink) adminLink.style.display = "none";
-          if (studentGreeting) studentGreeting.textContent = "";
-          hideFeatureBanner();
-          appDashboard.style.display = "none";
-          authSection.style.display = "block";
-          setTab("login");
-        }
-
-        function setTab(mode) {
-          hideAuthBanner();
-          loginForm.style.display = mode === "login" ? "block" : "none";
-          signupForm.style.display = mode === "signup" ? "block" : "none";
-          resetForm.style.display = mode === "reset" ? "block" : "none";
-
-          tabLogin.style.background = mode === "login" ? "#071a35" : "#e2e8f0";
-          tabLogin.style.color = mode === "login" ? "#ffffff" : "#0f172a";
-
-          tabSignup.style.background = mode === "signup" ? "#071a35" : "#e2e8f0";
-          tabSignup.style.color = mode === "signup" ? "#ffffff" : "#0f172a";
-        }
-
-        tabLogin.addEventListener("click", () => setTab("login"));
-        tabSignup.addEventListener("click", () => setTab("signup"));
-        showResetLink.addEventListener("click", (e) => {
-          e.preventDefault();
-          setTab("reset");
-        });
-        backToLoginLink.addEventListener("click", (e) => {
-          e.preventDefault();
-          setTab("login");
-        });
-
-        loginForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          hideAuthBanner();
-
-          const email = document.getElementById("login-email").value.trim();
-          const password = document.getElementById("login-password").value;
-
-          if (!email || !password) {
-            showAuthBanner("Please enter both email and password.", true);
-            return;
-          }
-
-          loginBtn.disabled = true;
-          loginBtn.textContent = "Signing in...";
-
-          try {
-            await auth.signInWithEmailAndPassword(email, password);
-          } catch (err) {
-            showAuthBanner(err.message || "Sign in failed.", true);
-          } finally {
-            loginBtn.disabled = false;
-            loginBtn.textContent = "Sign In";
-          }
-        });
-
-        signupForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          hideAuthBanner();
-
-          const firstName = document.getElementById("signup-first-name").value.trim();
-          const middleName = document.getElementById("signup-middle-name").value.trim();
-          const lastName = document.getElementById("signup-last-name").value.trim();
-          const dob = document.getElementById("signup-dob").value;
-          const stateOfOrigin = document.getElementById("signup-state").value;
-          const email = document.getElementById("signup-email").value.trim();
-          const password = document.getElementById("signup-password").value;
-
-          if (!firstName || !lastName || !dob || !stateOfOrigin || !email || !password) {
-            showAuthBanner("Please fill in all required fields marked with *.", true);
-            return;
-          }
-
-          if (password.length < 6) {
-            showAuthBanner("Password must be at least 6 characters.", true);
-            return;
-          }
-
-          const fullName = [firstName, middleName, lastName].filter(Boolean).join(" ");
-
-          signupBtn.disabled = true;
-          signupBtn.textContent = "Creating account...";
-
-          try {
-            const cred = await auth.createUserWithEmailAndPassword(email, password);
-            const uid = cred.user.uid;
-
-            try {
-              await cred.user.updateProfile({ displayName: fullName });
-            } catch (_) {}
-
-            await db.collection("users").doc(uid).set({
+          for (const featureKey of requestedFeatures) {
+            await db.collection("accessRequests").add({
+              uid,
               email,
-              fullName,
-              firstName,
-              middleName,
-              lastName,
-              dob,
-              stateOfOrigin,
+              featureKey,
+              type: "subject_access",
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast("Account created! Awaiting admin approval.");
+        } catch (err) {
+          authErrorEl.textContent = err.message;
+        }
+      });
+
+      /* Auth State Listener */
+      auth.onAuthStateChanged(async (user) => {
+        currentUser = user;
+        if (!user) {
+          authScreen.classList.remove("hidden");
+          dashboardScreen.classList.add("hidden");
+          return;
+        }
+
+        authScreen.classList.add("hidden");
+        dashboardScreen.classList.remove("hidden");
+
+        try {
+          const docRef = db.collection("users").doc(user.uid);
+          const snap = await docRef.get();
+          if (!snap.exists) {
+            userProfile = {
+              uid: user.uid,
+              email: user.email,
+              fullName: user.displayName || user.email,
               role: "student",
               accountStatus: "pending",
               approvedFeatures: [],
               requestedFeatures: [],
+              bonusAttempts: 0
+            };
+            await docRef.set({
+              ...userProfile,
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-          } catch (err) {
-            showAuthBanner(err.message || "Account creation failed.", true);
-          } finally {
-            signupBtn.disabled = false;
-            signupBtn.textContent = "Register Account";
-          }
-        });
-
-        resetForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          hideAuthBanner();
-
-          const email = document.getElementById("reset-email").value.trim();
-          if (!email) {
-            showAuthBanner("Please enter your email address.", true);
-            return;
+          } else {
+            userProfile = { uid: user.uid, ...snap.data() };
           }
 
-          resetBtn.disabled = true;
-          resetBtn.textContent = "Sending link...";
+          renderDashboard();
+          await loadStudentContent();
+        } catch (err) {
+          showToast("Error loading profile: " + err.message);
+        }
+      });
 
-          try {
-            await auth.sendPasswordResetEmail(email);
-            showAuthBanner("Password reset link sent. Check your email inbox or spam folder.");
-          } catch (err) {
-            showAuthBanner(err.message || "Could not send reset link.", true);
-          } finally {
-            resetBtn.disabled = false;
-            resetBtn.textContent = "Send Reset Link";
-          }
-        });
+      function renderDashboard() {
+        const status = userProfile.accountStatus || "pending";
+        const isAdmin = userProfile.role === "admin" && status === "active";
+        const approved = Array.isArray(userProfile.approvedFeatures) ? userProfile.approvedFeatures : [];
+        const requested = Array.isArray(userProfile.requestedFeatures) ? userProfile.requestedFeatures : [];
 
-        logoutBtn.addEventListener("click", async (e) => {
-          e.preventDefault();
-          e.stopPropagation();
+        document.getElementById("student-greeting").textContent =
+          `Welcome, ${userProfile.fullName || userProfile.email} (${userProfile.email})`;
 
-          logoutBtn.disabled = true;
-          logoutBtn.textContent = "Signing out...";
+        const badge = document.getElementById("account-status-badge");
+        badge.textContent = status;
+        badge.className = `badge badge-${status}`;
 
-          try {
-            await auth.signOut();
-          } catch (err) {
-            console.warn("Firebase signOut warning:", err);
-          }
+        document.getElementById("admin-link-btn").classList.toggle("hidden", !isAdmin);
+        document.getElementById("pending-notice").classList.toggle("hidden", status !== "pending");
+        document.getElementById("suspended-notice").classList.toggle("hidden", status !== "suspended");
+        document.getElementById("bonus-attempts-display").textContent =
+          `Bonus Exam Attempts: ${Number(userProfile.bonusAttempts) || 0}`;
 
-          clearFirebaseStorage();
-          showSignedOutUI();
-          logoutBtn.disabled = false;
-          logoutBtn.textContent = "Sign Out";
-        });
+        const grid = document.getElementById("subjects-grid");
+        grid.innerHTML = subjects
+          .filter((s) => s.active !== false)
+          .map((s) => {
+            const unlocked = isAdmin || (status === "active" && approved.includes(s.key));
+            const alreadyRequested = requested.includes(s.key);
+            return `
+              <div class="subject-card ${unlocked ? "unlocked" : ""}">
+                <div>
+                  <strong>${s.name}</strong>
+                  <div style="font-size: 0.78rem; color: var(--muted); margin-top: 3px;">
+                    ${unlocked ? "Unlocked & Active" : alreadyRequested ? "Access Requested (Pending)" : "Locked"}
+                  </div>
+                </div>
+                <div>
+                  ${
+                    unlocked
+                      ? `<span class="badge badge-active">Ready</span>`
+                      : `<button type="button" class="btn btn-outline btn-sm" ${alreadyRequested ? "disabled" : ""} onclick="requestSubjectAccess('${s.key}')">
+                          ${alreadyRequested ? "Requested" : "Request Access"}
+                        </button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join("");
+      }
 
-        auth.onAuthStateChanged(async (user) => {
-          if (!user) {
-            showSignedOutUI();
-            return;
-          }
-
-          authSection.style.display = "none";
-          appDashboard.style.display = "block";
-          hideFeatureBanner();
-
-          let profile = null;
-          try {
-            const snap = await db.collection("users").doc(user.uid).get();
-            if (snap.exists) {
-              profile = snap.data() || {};
-            }
-          } catch (_) {}
-
-          const displayLabel = profile?.firstName
-            ? `${profile.firstName} (${user.email})`
-            : user.displayName || user.email;
-
-          studentGreeting.textContent = `Welcome, ${displayLabel}`;
-
-          const isAdmin = profile?.role === "admin";
-          const isActive = isAdmin || profile?.accountStatus === "active";
-          const approved = Array.isArray(profile?.approvedFeatures)
-            ? profile.approvedFeatures
-            : [];
-
-          if (adminLink) {
-            adminLink.style.display = isAdmin ? "inline-block" : "none";
-          }
-
-          if (!isAdmin && profile?.accountStatus !== "active") {
-            showFeatureBanner(
-              "Your account is pending approval. Contact an admin to activate access to subjects.",
-              true
-            );
-          }
-
-          document.querySelectorAll(".subject-card[data-href]").forEach((card) => {
-            const subject = card.getAttribute("data-subject");
-            const label = card.getAttribute("data-label") || subject;
-            const targetUrl = card.getAttribute("data-href");
-            const featureKey = `subject:${subject}`;
-            const hasAccess = isActive && (isAdmin || approved.includes(featureKey));
-
-            card.style.opacity = hasAccess ? "1" : "0.6";
-            card.onclick = () => {
-              if (!isActive) {
-                showFeatureBanner(
-                  `Your account status is "${profile?.accountStatus || "pending"}". An admin must activate your account first.`,
-                  true
-                );
-                return;
-              }
-              if (!hasAccess) {
-                showFeatureBanner(
-                  `${label} is locked for your account. Request access for "${featureKey}" or ask an admin to approve it.`,
-                  true
-                );
-                return;
-              }
-              if (targetUrl) {
-                window.location.href = targetUrl;
-              }
-            };
+      window.requestSubjectAccess = async (featureKey) => {
+        if (!currentUser || !userProfile) return;
+        try {
+          const updatedReq = Array.from(new Set([...(userProfile.requestedFeatures || []), featureKey]));
+          await db.collection("users").doc(currentUser.uid).update({
+            requestedFeatures: updatedReq
           });
-        });
-      })();
-    </script>
-  </body>
+          await db.collection("accessRequests").add({
+            uid: currentUser.uid,
+            email: currentUser.email,
+            featureKey,
+            type: "subject_access",
+            status: "pending",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          userProfile.requestedFeatures = updatedReq;
+          renderDashboard();
+          showToast("Access request submitted to admin.");
+        } catch (err) {
+          showToast("Request failed: " + err.message);
+        }
+      };
+
+      async function loadStudentContent() {
+        const status = userProfile.accountStatus || "pending";
+        const isAdmin = userProfile.role === "admin" && status === "active";
+        const approved = Array.isArray(userProfile.approvedFeatures) ? userProfile.approvedFeatures : [];
+
+        // Lecture Notes
+        try {
+          const notesSnap = await db.collection("lectureNotes").where("status", "==", "published").get();
+          const visibleNotes = notesSnap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((n) => isAdmin || (status === "active" && approved.includes(n.subject)));
+
+          document.getElementById("student-notes-list").innerHTML = visibleNotes.length
+            ? visibleNotes.map((n) => `
+                <div style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+                  <strong>${n.title}</strong> <span style="color: var(--muted); font-size: 0.78rem;">(${n.subject})</span>
+                  <p style="font-size: 0.86rem; color: var(--muted); margin-top: 4px; white-space: pre-wrap;">${n.body}</p>
+                </div>
+              `).join("")
+            : `<p style="color: var(--muted); font-size: 0.86rem;">No published lecture notes available for your approved subjects yet.</p>`;
+        } catch (_) {
+          document.getElementById("student-notes-list").innerHTML =
+            `<p style="color: var(--muted); font-size: 0.86rem;">Lecture notes will appear once your account is approved.</p>`;
+        }
+
+        // Assessments
+        try {
+          const assessSnap = await db.collection("assessments").where("published", "==", true).get();
+          const visibleAssessments = assessSnap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((a) => isAdmin || (status === "active" && approved.includes(a.subject)));
+
+          document.getElementById("student-assessments-list").innerHTML = visibleAssessments.length
+            ? visibleAssessments.map((a) => `
+                <div style="padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                  <div>
+                    <strong>${a.title}</strong>
+                    <div style="font-size: 0.78rem; color: var(--muted);">
+                      ${a.subject} • ${a.mcq || 0} MCQ + ${a.subj || 0} Subjective • ${a.duration || 60} mins
+                    </div>
+                  </div>
+                  <span class="badge badge-active">Available</span>
+                </div>
+              `).join("")
+            : `<p style="color: var(--muted); font-size: 0.86rem;">No published CBT assessments available yet.</p>`;
+        } catch (_) {
+          document.getElementById("student-assessments-list").innerHTML =
+            `<p style="color: var(--muted); font-size: 0.86rem;">Assessments will appear once your account is approved.</p>`;
+        }
+
+        // Notifications
+        try {
+          const notifSnap = await db.collection("notifications").get();
+          const items = notifSnap.docs.map((d) => d.data());
+          document.getElementById("student-notifications-list").innerHTML = items.length
+            ? items.map((n) => `
+                <div style="padding: 9px 0; border-bottom: 1px solid var(--border);">
+                  <div style="font-size: 0.76rem; color: var(--primary); font-weight: 700;">${(n.type || "notice").toUpperCase()} • ${n.sentAt || ""}</div>
+                  <div style="font-size: 0.86rem;">${n.message}</div>
+                </div>
+              `).join("")
+            : `<p style="color: var(--muted); font-size: 0.86rem;">No announcements yet.</p>`;
+        } catch (_) {}
+      }
+
+      /* Sign Out */
+      document.getElementById("dash-logout-btn").addEventListener("click", async () => {
+        try {
+          await auth.signOut();
+          showToast("Signed out");
+        } catch (err) {
+          showToast("Error signing out: " + err.message);
+        }
+      });
+    })();
+  </script>
+</body>
 </html>
