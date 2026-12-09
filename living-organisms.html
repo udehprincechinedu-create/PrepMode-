@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — SSCE &amp; UTME Biology | Living Organisms and Scientific Method</title>
+
+  <!-- Google Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040f21',
+              900: '#071a35',
+              800: '#0c274d',
+              700: '#13386b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #0284c7;
+      --pm-accent-dark: #0369a1;
+      --pm-accent-soft: #e0f2fe;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 3.2vw, 2.75rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      line-height: 1.25;
+    }
+
+    h3 {
+      font-size: clamp(1.02rem, 1.5vw, 1.25rem);
+      line-height: 1.3;
+    }
+
+    svg {
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    canvas {
+      max-width: 100%;
+      width: 100%;
+      display: block;
+    }
+
+    /* Mandatory Cursive Branding Class */
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(7, 26, 53, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid var(--pm-accent);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .exam-tip {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+    }
+    .table-wrap th {
+      background-color: #071a35;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.85rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    /* Isolated JAMB-style On-Screen Calculator (visible only during active exam) */
+    #jamb-calc-panel {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      width: min(286px, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1rem);
+      z-index: 48;
+      touch-action: none;
+    }
+    #jamb-calc-panel .jamb-key {
+      min-height: 44px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAINTENANCE MODE OVERLAY -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-50 bg-[#071a35] text-white flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-navy-800 border border-sky-700/60 rounded-2xl p-6 sm:p-8 text-center shadow-2xl space-y-4">
+      <div class="brand-cursive text-4xl text-sky-300" data-platform-brand>PrepMode</div>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold uppercase tracking-wider">Scheduled Platform Maintenance</span>
+      <h2 class="text-xl sm:text-2xl font-extrabold">System Under Maintenance</h2>
+      <p id="maintenance-message" class="text-sm text-slate-200 leading-relaxed">
+        The <span class="brand-cursive text-xl text-sky-300" data-platform-brand>PrepMode</span> learning and examination platform is currently undergoing scheduled maintenance by the administrator. Please check back shortly.
+      </p>
+      <div class="pt-2 flex flex-wrap justify-center gap-3">
+        <button id="maintenance-signout-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#071a35] text-white shadow-lg border-b border-sky-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-sky-900/50 hover:bg-sky-800 text-sky-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="brand-cursive text-2xl sm:text-3xl text-sky-300 leading-none block" data-platform-brand>PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">SSCE &amp; UTME Biology</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#lecture-notes" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes (1A&ndash;1H)</a>
+        <a href="#topic-1a" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">2D Virtual Labs</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">Biology Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="user-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Verifying...</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Topic Pills -->
+    <div class="lg:hidden bg-[#0a2244] border-t border-sky-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="#topic-1a" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1A Characteristics</a>
+      <a href="#topic-1b" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1B Living vs Non-Living</a>
+      <a href="#topic-1c" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1C Organization</a>
+      <a href="#topic-1d" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1D Observation</a>
+      <a href="#topic-1e" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1E Hypothesis</a>
+      <a href="#topic-1f" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1F Experiments</a>
+      <a href="#topic-1g" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1G Data &amp; Analysis</a>
+      <a href="#topic-1h" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white">1H Scientific Attitude</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">Exam</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden backdrop-blur-xs"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#071a35] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-sky-900 flex items-center justify-between">
+      <div>
+        <span class="brand-cursive text-2xl text-sky-300" data-platform-brand>PrepMode</span>
+        <p class="text-xs text-slate-300">Biology Syllabus Index</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="#topic-1a" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1A. Characteristics of Living Organisms</a>
+      <a href="#topic-1b" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1B. Living vs. Non-Living Things</a>
+      <a href="#topic-1c" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1C. Levels of Biological Organization</a>
+      <a href="#topic-1d" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1D. Observation &amp; Problem Identification</a>
+      <a href="#topic-1e" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1E. Hypothesis &amp; Prediction</a>
+      <a href="#topic-1f" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1F. Controlled Experiments</a>
+      <a href="#topic-1g" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1G. Data Collection &amp; Conclusions</a>
+      <a href="#topic-1h" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1H. Scientific Attitude &amp; Applications</a>
+      <div class="pt-3 mt-3 border-t border-sky-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">Living Organisms Assessment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ADMIN ANNOUNCEMENT BANNER -->
+  <div id="admin-announcement-bar" class="hidden bg-sky-900 text-sky-100 border-b border-sky-700 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded bg-sky-400 text-navy-950 font-extrabold text-[11px] uppercase shrink-0">Announcement</span>
+      <span id="admin-announcement-text" class="font-medium"></span>
+    </div>
+  </div>
+
+  <!-- TARGETED NOTIFICATIONS PANEL -->
+  <div id="notifications-bar" class="hidden bg-indigo-50 border-b border-indigo-200 px-4 py-2.5 text-xs sm:text-sm text-indigo-950">
+    <div id="notifications-list" class="max-w-7xl mx-auto space-y-1"></div>
+  </div>
+
+  <!-- ACCESS & ACCOUNT STATUS NOTICE -->
+  <div id="access-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[11px] shrink-0">Access Notice</span>
+        <span id="access-banner-text">Checking student profile...</span>
+      </div>
+      <a href="index.html" class="text-sky-700 font-bold underline shrink-0">Sign In at Portal &rarr;</a>
+    </div>
+  </div>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#071a35] via-[#0d2b57] to-[#0369a1] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-sky-900">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-semibold mb-4">
+        <span>WAEC SSCE &amp; JAMB UTME Biology Syllabus</span>
+        <span>&bull;</span>
+        <span id="hero-subject-status">Living Organisms and Scientific Method</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="brand-cursive text-3xl sm:text-5xl lg:text-6xl text-sky-300 mr-1" data-platform-brand>PrepMode</span>
+        SSCE &amp; UTME Biology &mdash; Living Organisms and Scientific Method
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete classroom lecture notes (Topics 1A&ndash;1H), labelled biological and experimental diagrams, five interactive 2D simulations, and a proctored dual-section mastery assessment (50 MCQs + 50 Fill-in-the-Gaps) with instant corrections.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="#topic-1a" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Read Lecture Notes (1A&ndash;1H)
+        </a>
+        <a href="#topic-1a" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+          2D Biology &amp; Investigation Labs
+        </a>
+        <a href="#assessment-hub" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Living Organisms Assessment
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">8 Core Topics</div>
+          <div class="text-slate-200">WAEC &amp; JAMB Syllabus</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">5 Interactive Labs</div>
+          <div class="text-slate-200">Traits, Controls &amp; Data Rates</div>
+        </div>
+        <div id="hero-q-box" class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div id="hero-q-count" class="text-sky-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div id="hero-q-sub" class="text-slate-200">50 MCQs + 50 Fill-in-the-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div id="hero-duration" class="text-sky-300 font-extrabold text-base sm:text-lg">60 Minutes</div>
+          <div class="text-slate-200">30m MCQ + 30m Fill-in-the-Gaps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="lecture-notes" class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Biology Syllabus</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Living Organisms &amp; Scientific Method</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1A. Characteristics of Living Organisms</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1B. Living vs. Non-Living Things</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1C. Biological Organization</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1D. Observation &amp; Problem</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1E. Hypothesis &amp; Prediction</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1F. Controlled Experiments</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1G. Data &amp; Conclusions</a>
+          <a href="#topic-1h" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1H. Scientific Attitude &amp; Uses</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-center text-xs font-bold shadow transition">
+            Go to Assessment Hub &rarr;
+          </a>
+        </div>
+      </aside>
+
+      <!-- LECTURE NOTES & ASSESSMENT COLUMN -->
+      <div id="notes-container" class="flex-1 min-w-0 space-y-8">
+
+        <!-- ADMIN-PUBLISHED EXTRA CHAPTERS & NOTES CONTAINER -->
+        <div id="admin-published-content" class="hidden space-y-6"></div>
+
+        <!-- TOPIC 1A: CHARACTERISTICS OF LIVING ORGANISMS -->
+        <article id="topic-1a" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1A</span>
+            <span>Life Processes &amp; Cellular Basis</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">A. Introduction to Biology &amp; Characteristics of Living Organisms</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Biology</strong> (from Greek <em>bios</em> = life and <em>logos</em> = study) is the scientific study of living organisms, their structure, function, growth, origin, evolution, and interactions with one another and their environment. Every organism is built of one or more <strong>cells</strong>—the basic structural and functional units of life—and carries out coordinated life processes.
+            </p>
+            <p>
+              Students often revise the core characteristics using mnemonics such as <strong>MR NIGER D</strong> or <strong>MR CENT</strong>, provided each term is understood accurately in biology:
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Movement (M):</strong> Change in position of a whole organism (<strong>locomotion</strong>, as in a tilapia fish swimming, a bird flying, or <em>Euglena</em> moving with its flagellum) or movement of body parts (as in a sunflower bending toward light or tendrils coiling around a support).</li>
+              <li><strong>Respiration (R):</strong> Biochemical breakdown of food (such as glucose) inside cells to release usable energy in the form of <strong>ATP</strong> (adenosine triphosphate). <strong>Aerobic respiration</strong> uses oxygen: <code>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub> &rarr; 6CO<sub>2</sub> + 6H<sub>2</sub>O + ATP (energy)</code>. <strong>Anaerobic respiration</strong> occurs without oxygen (e.g., yeast fermentation producing ethanol and <code>CO<sub>2</sub></code>, or muscle fatigue producing lactic acid). Note: <em>breathing</em> (gas exchange) is only part of respiration, not respiration itself.</li>
+              <li><strong>Nutrition (N):</strong> Intake and utilization of food substances for energy, growth, and tissue repair. <strong>Autotrophic</strong> organisms (green plants, algae, some bacteria) manufacture organic food via photosynthesis or chemosynthesis; <strong>heterotrophic</strong> organisms (animals, fungi, most bacteria) obtain ready-made organic nutrients.</li>
+              <li><strong>Irritability / Sensitivity (I):</strong> Ability to detect and respond to changes (<strong>stimuli</strong>, such as light, heat, touch, gravity, moisture, or chemicals) in the internal or external environment—for example, the sensitive plant (<em>Mimosa pudica</em>) folding its leaflets when touched, or earthworms moving away from bright light.</li>
+              <li><strong>Growth (G):</strong> Permanent, irreversible increase in dry mass, size, and complexity of an organism resulting from cell division (mitosis), cell enlargement, and cell differentiation, accompanied by <strong>development</strong> (maturation and specialization of cells/organs).</li>
+              <li><strong>Excretion (E):</strong> Removal of toxic or unwanted <strong>metabolic waste products</strong> produced by chemical reactions inside cells—such as carbon dioxide (<code>CO<sub>2</sub></code>), urea, excess water, and mineral salts. <em>Important distinction:</em> <strong>Egestion</strong> (defaecation) is the removal of undigested food residue from the gut and is <strong>not</strong> excretion because the food never entered body metabolism.</li>
+              <li><strong>Reproduction (R):</strong> Production of new individuals (offspring) of the same species to ensure continuity of life—either <strong>asexually</strong> (one parent, e.g., binary fission in <em>Amoeba</em>, budding in yeast, vegetative propagation in cassava) or <strong>sexually</strong> (fusion of male and female gametes).</li>
+              <li><strong>Adaptation &amp; Homeostasis (D / H):</strong> <strong>Adaptation</strong> is an inherited structural, physiological, or behavioral feature that suits an organism to survive in its habitat (e.g., waxy cuticle and reduced leaves in desert/savanna plants). <strong>Homeostasis</strong> is maintaining a relatively constant internal environment (such as body temperature, blood glucose, and water balance).</li>
+            </ul>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled Diagram: Core Life Processes of a Living Organism</div>
+              <svg viewBox="0 0 640 190" class="w-full h-auto max-h-48 mx-auto" role="img" aria-label="Diagram showing living organism interacting with nutrition, oxygen, stimuli, growth, excretion, and reproduction">
+                <rect x="0" y="0" width="640" height="190" rx="10" fill="#f8fafc" />
+                <!-- Central Organism Box -->
+                <rect x="235" y="55" width="170" height="80" rx="14" fill="#071a35" />
+                <text x="320" y="88" font-size="12" font-weight="700" fill="#7dd3fc" text-anchor="middle">Living Organism</text>
+                <text x="320" y="108" font-size="10" fill="#e2e8f0" text-anchor="middle">Cellular &amp; Homeostatic</text>
+                <text x="320" y="122" font-size="10" fill="#e2e8f0" text-anchor="middle">Metabolic System</text>
+
+                <!-- Inputs left -->
+                <line x1="150" y1="72" x2="230" y2="78" stroke="#0284c7" stroke-width="2.5" />
+                <polygon points="230,78 220,74 220,82" fill="#0284c7" />
+                <text x="142" y="74" font-size="10.5" font-weight="700" fill="#0369a1" text-anchor="end">Nutrition &amp; O2</text>
+
+                <line x1="150" y1="118" x2="230" y2="112" stroke="#d97706" stroke-width="2.5" />
+                <polygon points="230,112 220,108 220,116" fill="#d97706" />
+                <text x="142" y="122" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="end">Stimuli &amp; Movement</text>
+
+                <!-- Outputs right -->
+                <line x1="410" y1="74" x2="488" y2="66" stroke="#e11d48" stroke-width="2.5" />
+                <polygon points="488,66 478,63 479,71" fill="#e11d48" />
+                <text x="495" y="69" font-size="10.5" font-weight="700" fill="#be123c">Excretion (CO2, Urea)</text>
+
+                <line x1="410" y1="95" x2="488" y2="95" stroke="#059669" stroke-width="2.5" />
+                <polygon points="488,95 478,91 478,99" fill="#059669" />
+                <text x="495" y="99" font-size="10.5" font-weight="700" fill="#047857">Growth &amp; Adaptation</text>
+
+                <line x1="410" y1="116" x2="488" y2="124" stroke="#4f46e5" stroke-width="2.5" />
+                <polygon points="488,124 479,120 478,128" fill="#4f46e5" />
+                <text x="495" y="128" font-size="10.5" font-weight="700" fill="#4338ca">Reproduction</text>
+
+                <text x="320" y="168" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">Respiration inside cells powers energy (ATP) for all life activities</text>
+              </svg>
+            </div>
+
+            <div class="exam-tip">
+              <div class="font-bold text-amber-900 text-xs uppercase tracking-wider mb-1">Common WAEC &amp; JAMB Trap: Excretion vs. Egestion</div>
+              <p class="text-xs sm:text-sm text-amber-950">
+                Passing out undigested food (faeces) from the anus is <strong>egestion</strong>, not excretion. <strong>Excretion</strong> specifically removes waste substances formed by <strong>cellular metabolism</strong> (such as carbon dioxide from respiration and urea from protein breakdown).
+              </p>
+            </div>
+
+            <!-- Interactive Lab 1: Characteristics of Living Organisms & Life-Process Explorer -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 1: Life-Process &amp; Stimulus Explorer</span>
+                <span id="bio-trait-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Active Organism</span>
+              </div>
+              <canvas id="biotrait-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label for="bt-stim" class="block font-bold text-slate-700 mb-1">Stimulus Intensity (Light/Touch): <span id="bt-stim-lbl" class="text-sky-700">70%</span></label>
+                  <input id="bt-stim" type="range" min="0" max="100" step="5" value="70" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="bt-nut" class="block font-bold text-slate-700 mb-1">Nutrient &amp; O2 Supply: <span id="bt-nut-lbl" class="text-emerald-700">80%</span></label>
+                  <input id="bt-nut" type="range" min="0" max="100" step="5" value="80" class="w-full accent-emerald-600" />
+                </div>
+                <div>
+                  <label for="bt-mode" class="block font-bold text-slate-700 mb-1">Response Mode</label>
+                  <select id="bt-mode" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="phototropism">Plant Shoot Phototropism</option>
+                    <option value="locomotion">Motile Organism Response</option>
+                    <option value="respiration">Cellular Respiration (ATP)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="biotrait-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1B: DIFFERENCES BETWEEN LIVING AND NON-LIVING THINGS -->
+        <article id="topic-1b" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1B</span>
+            <span>Comparative Biology</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">B. Differences Between Living and Non-Living Things</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A stone, a bicycle, or a heap of sand can move or change in size under external forces, yet they are <strong>non-living</strong> because they lack cells, metabolism, self-directed growth from within, and reproduction. Biological growth occurs from within via cell division and enlargement (<strong>intussusception</strong>), whereas a non-living pile of sand or salt crystal only grows larger by adding material on the outside (<strong>accretion</strong>).
+            </p>
+
+            <div class="table-wrap my-3">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Feature</th>
+                    <th>Living Organisms</th>
+                    <th>Non-Living Things</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cellular Structure</strong></td>
+                    <td>Made of one or more <strong>cells</strong> containing cytoplasm, membranes, and genetic material (DNA/RNA).</td>
+                    <td><strong>Not cellular</strong>; composed of inanimate matter, minerals, or synthetic materials.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Metabolism &amp; Energy</strong></td>
+                    <td>Carry out continuous <strong>anabolism and catabolism</strong> (e.g., respiration) to drive life processes.</td>
+                    <td>Do not carry out metabolic energy conversion; may react chemically only under external conditions.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Growth Pattern</strong></td>
+                    <td><strong>Internal growth</strong> (cell division, enlargement, differentiation) with a definite life span.</td>
+                    <td>If size changes, it is due to <strong>external accumulation/accretion</strong> or erosion, without cell division.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Irritability &amp; Homeostasis</strong></td>
+                    <td>Respond to stimuli and regulate internal conditions (<strong>homeostasis</strong>).</td>
+                    <td>Do not sense stimuli or maintain internal homeostasis.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Reproduction</strong></td>
+                    <td>Capable of producing new organisms of the same species.</td>
+                    <td>Cannot reproduce on their own.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Interactive Lab 2: Living vs. Non-Living Classifier & Growth Mode Lab -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 2: Living vs. Non-Living &amp; Growth Mode Lab</span>
+                <button id="growth-step-btn" type="button" class="text-xs font-bold px-3 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition">Advance 1 Growth Cycle</button>
+              </div>
+              <canvas id="growth-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="gr-rate" class="block font-bold text-slate-700 mb-1">Cell Division / Accretion Rate: <span id="gr-rate-lbl" class="text-sky-700">1.2x</span></label>
+                  <input id="gr-rate" type="range" min="1" max="2" step="0.1" value="1.2" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="gr-reset-btn" class="block font-bold text-slate-700 mb-1">Reset Simulation</label>
+                  <button id="gr-reset-btn" type="button" class="w-full py-1.5 px-3 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold transition">Reset Cycle (0)</button>
+                </div>
+              </div>
+              <div id="growth-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1C: LEVELS OF BIOLOGICAL ORGANIZATION & LIFE PROCESSES OVERVIEW -->
+        <article id="topic-1c" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1C</span>
+            <span>Hierarchy of Life</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">C. Levels of Biological Organization &amp; Life Processes Overview</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              In multicellular organisms (such as flowering plants and vertebrates), life is organized into hierarchical levels where each level performs specialized functions that support the whole organism:
+            </p>
+            <div class="formula-box text-xs sm:text-sm font-semibold text-slate-900">
+              <code>Cell &rarr; Tissue &rarr; Organ &rarr; Organ System &rarr; Organism</code> (and in ecology: <code>Population &rarr; Community &rarr; Ecosystem &rarr; Biosphere</code>)
+            </div>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Cell:</strong> Basic living unit (e.g., palisade mesophyll cell, red blood cell, or unicellular <em>Amoeba</em>).</li>
+              <li><strong>Tissue:</strong> Group of similar cells working together for a specific function (e.g., xylem tissue, cardiac muscle tissue).</li>
+              <li><strong>Organ:</strong> Different tissues combined to perform a major function (e.g., leaf, heart, kidney, root).</li>
+              <li><strong>Organ System:</strong> Group of organs cooperating in a broad physiological process (e.g., circulatory system, digestive system, shoot system).</li>
+              <li><strong>Organism:</strong> Complete living individual capable of carrying out life processes.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- TOPIC 1D: SCIENTIFIC METHOD — OBSERVATION & PROBLEM IDENTIFICATION -->
+        <article id="topic-1d" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1D</span>
+            <span>Empirical Inquiry</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">D. Scientific Method of Investigation: Observation &amp; Problem Identification</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              The <strong>scientific method</strong> is a systematic, evidence-based way of investigating natural phenomena and solving biological problems. It begins with careful <strong>observation</strong>—using the senses (sight, smell, touch, hearing) or scientific instruments (microscope, thermometer, balance, pH meter) to notice a phenomenon or problem.
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Qualitative Observation:</strong> Descriptive details without numerical measurement (e.g., <em>"Maize seedlings kept in total darkness appear pale yellow, whereas those in sunlight are green"</em>).</li>
+              <li><strong>Quantitative Observation:</strong> Observations involving numbers and units (e.g., <em>"Seedlings in sunlight grew by 4.5 cm in 5 days; seedlings in darkness grew by 7.2 cm"</em>).</li>
+              <li><strong>Problem Identification:</strong> Turning an observation into a clear, focused, testable question—for example: <em>"How does light intensity affect the height and leaf colour of cowpea seedlings?"</em></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- TOPIC 1E: HYPOTHESIS FORMULATION & PREDICTION -->
+        <article id="topic-1e" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1E</span>
+            <span>Testable Explanations</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">E. Hypothesis Formulation &amp; Prediction</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A <strong>hypothesis</strong> is a tentative, logical, and <strong>testable explanation</strong> proposed to answer a scientific question based on prior knowledge and observation. A good scientific hypothesis must be <strong>falsifiable</strong> (capable of being supported or refuted by experimental evidence).
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Prediction:</strong> A specific expected outcome if the hypothesis is true, often stated as: <em>"If [hypothesis/change is made], then [measurable result will occur]."</em></li>
+              <li><strong>Hypothesis vs. Theory vs. Law:</strong> A <strong>hypothesis</strong> is an initial testable proposal for a specific question; a <strong>scientific theory</strong> is a well-substantiated explanation of broad natural phenomena backed by extensive repeated evidence (e.g., Cell Theory); a <strong>scientific law</strong> describes a consistent relationship or pattern in nature (often mathematically expressed), without necessarily explaining the underlying mechanism.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- TOPIC 1F: DESIGNING & CONDUCTING CONTROLLED EXPERIMENTS -->
+        <article id="topic-1f" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1F</span>
+            <span>Variables &amp; Controls</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">F. Designing &amp; Conducting Controlled Experiments</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              To show that one factor causes an effect, biologists design <strong>controlled experiments</strong> where only <strong>one factor is changed at a time</strong> while all other potential factors are kept constant:
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Independent Variable (IV):</strong> The factor deliberately changed or manipulated by the investigator (e.g., fertilizer concentration or light exposure).</li>
+              <li><strong>Dependent Variable (DV):</strong> The measurable biological response observed or measured because of changes in the IV (e.g., seedling height in cm or rate of gas bubbles per minute).</li>
+              <li><strong>Controlled (Constant) Variables:</strong> Factors kept the same across all groups so they do not confuse the results (e.g., same plant variety, soil type, water volume, temperature, and pot size).</li>
+              <li><strong>Control Setup / Group:</strong> A baseline or normal/untreated reference group (e.g., plants with <code>0 g</code> fertilizer or normal light) used to compare against experimental treatments and verify that the IV caused the difference.</li>
+              <li><strong>Replication &amp; Sample Size:</strong> Using multiple organisms/replicates per treatment reduces random error and increases reliability.</li>
+            </ul>
+
+            <div class="worked-example text-xs sm:text-sm">
+              <strong>Worked Example 1F.1:</strong> A student tests how NPK fertilizer (<code>0 g</code>, <code>5 g</code>, <code>10 g</code>) affects maize seedling height after 14 days using identical pots, soil, and watering. Identify IV, DV, and control.
+              <p class="mt-1"><strong>Solution:</strong> Independent variable = <em>mass of NPK fertilizer added</em>; Dependent variable = <em>maize seedling height after 14 days</em>; Control group = <em><code>0 g</code> fertilizer group</em>.</p>
+            </div>
+
+            <!-- Interactive Lab 3: Experimental Variables & Control Setup Lab -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 3: Experimental Variables &amp; Control Setup Lab</span>
+                <span id="expvar-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">Controlled Design</span>
+              </div>
+              <canvas id="expvar-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="ev-scenario" class="block font-bold text-slate-700 mb-1">Investigation Scenario</label>
+                  <select id="ev-scenario" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="fertilizer">NPK Fertilizer on Maize Growth</option>
+                    <option value="yeast">Temperature on Yeast Respiration</option>
+                    <option value="light">Light Intensity on Bean Seedling</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="ev-treat" class="block font-bold text-slate-700 mb-1">Treatment Level: <span id="ev-treat-lbl" class="text-sky-700">Level 2</span></label>
+                  <input id="ev-treat" type="range" min="1" max="3" step="1" value="2" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="expvar-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1G: DATA COLLECTION, TABULATION, ANALYSIS & DRAWING CONCLUSIONS -->
+        <article id="topic-1g" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1G</span>
+            <span>Evidence &amp; Inference</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">G. Data Collection, Tabulation, Analysis &amp; Drawing Conclusions</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              During an investigation, measurements are recorded systematically in neat tables with column headers showing quantities and units, then analyzed using averages (mean), percentages, and graphs before drawing a <strong>conclusion</strong>.
+            </p>
+            <div class="formula-box text-xs sm:text-sm space-y-1">
+              <div><strong>Mean (Average):</strong> <code>Mean = (Sum of observations) / (Number of observations)</code></div>
+              <div><strong>Percentage Change / Growth:</strong> <code>% Change = [(Final value &minus; Initial value) / Initial value] &times; 100%</code></div>
+              <div><strong>Mean Rate:</strong> <code>Rate = (Change in quantity) / (Time taken)</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm">
+              <strong>Worked Example 1G.1:</strong> A seedling's mass increases from <code>4.0 g</code> to <code>5.0 g</code> over <code>5 days</code>. Calculate the percentage mass gain and mean daily growth rate.
+              <p class="mt-1"><strong>Solution:</strong> Mass gain = <code>5.0 &minus; 4.0 = 1.0 g</code>. Percentage gain = <code>(1.0 / 4.0) &times; 100% = 25%</code>. Mean daily growth rate = <code>1.0 g / 5 days = 0.2 g/day</code>.</p>
+            </div>
+
+            <!-- Interactive Lab 4: Data Collection, Growth/Rate Chart & Percentage Change Lab -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive 2D Lab 4: Growth Rate &amp; Percentage Change Lab</span>
+                <span id="rate-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">% Gain</span>
+              </div>
+              <canvas id="rate-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300 block"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label for="rt-init" class="block font-bold text-slate-700 mb-1">Initial Mass/Height: <span id="rt-init-lbl" class="text-sky-700">4.0</span></label>
+                  <input id="rt-init" type="range" min="1" max="20" step="0.5" value="4" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="rt-fin" class="block font-bold text-slate-700 mb-1">Final Mass/Height: <span id="rt-fin-lbl" class="text-emerald-700">6.0</span></label>
+                  <input id="rt-fin" type="range" min="1" max="30" step="0.5" value="6" class="w-full accent-emerald-600" />
+                </div>
+                <div>
+                  <label for="rt-days" class="block font-bold text-slate-700 mb-1">Time Period (days): <span id="rt-days-lbl" class="text-amber-700">5</span></label>
+                  <input id="rt-days" type="range" min="1" max="20" step="1" value="5" class="w-full accent-amber-600" />
+                </div>
+              </div>
+              <div id="rate-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 1H: SCIENTIFIC ATTITUDE, PEER REVIEW, THEORY VS LAW & NIGERIAN APPLICATIONS -->
+        <article id="topic-1h" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1H</span>
+            <span>Integrity &amp; Real-World Impact</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">H. Scientific Attitude, Peer Review, Theory vs. Law &amp; Nigerian Applications</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Reliable science depends on <strong>scientific attitude</strong>—curiosity, intellectual honesty (reporting true data without fabrication), objectivity, open-mindedness to new evidence, perseverance, and healthy skepticism—alongside <strong>peer review</strong> and repeatability by other researchers.
+            </p>
+            <p>
+              In Nigeria and globally, biological investigation drives improved crop varieties (disease-resistant cassava, maize, and rice), vector control against malaria and dengue, clean water and sanitation testing, biodiversity conservation, and safe food processing.
+            </p>
+
+            <!-- Interactive Lab 5: Scientific Method Step-Sequencer & Hypothesis Tester -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">Interactive Lab 5: Scientific Method Step-Sequencer &amp; Tester</span>
+                <button id="sm-next-btn" type="button" class="text-xs font-bold px-3 py-1 rounded-lg bg-[#071a35] hover:bg-sky-800 text-white transition">Next Method Step &rarr;</button>
+              </div>
+              <div id="sm-step-card" class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-1.5 text-xs sm:text-sm">
+                <div id="sm-step-title" class="font-extrabold text-sky-900"></div>
+                <div id="sm-step-desc" class="text-slate-700"></div>
+                <div id="sm-step-ex" class="font-mono text-xs text-emerald-800 bg-emerald-50 p-2 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSESSMENT HUB & PROCTORED EXAMINATION ENGINE -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-sky-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#071a35] text-sky-300 text-xs font-bold uppercase tracking-wider">Living Organisms Assessment</span>
+              <h2 id="assessment-title-heading" class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                <span class="brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1" data-platform-brand>PrepMode</span>
+                SSCE &amp; UTME Biology &mdash; Living Organisms and Scientific Method Assessment
+              </h2>
+            </div>
+            <div id="exam-attempt-pill" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Checking Eligibility...
+            </div>
+          </div>
+
+          <p id="assessment-meta-desc" class="text-sm text-slate-600 leading-relaxed">
+            Covers Living Organisms and Scientific Method (Topics 1A&ndash;1H) in <strong>60 minutes total</strong>: <strong>Section A (50 MCQs &mdash; 30 minutes)</strong> and <strong>Section B (50 Fill-in-the-Gaps Questions &mdash; 30 minutes)</strong>.
+          </p>
+
+          <div id="assessment-gate-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div id="gate-message" class="text-sm text-slate-800 font-medium">
+              Verifying your assessment approval and attempt status...
+            </div>
+            <div id="gate-actions" class="flex flex-wrap items-center gap-3"></div>
+          </div>
+
+          <!-- Active Timed Examination Workspace -->
+          <div id="active-exam-workspace" class="hidden mt-6 space-y-5">
+            <div class="sticky top-2 z-30 bg-[#071a35] text-white rounded-2xl p-3.5 sm:p-4 shadow-xl border border-sky-700 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="brand-cursive text-xl sm:text-2xl text-sky-300" data-platform-brand>PrepMode</span>
+                  <span id="exam-section-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-xs font-bold text-sky-100">SECTION A: 50 MCQs</span>
+                </div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 50</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="jamb-calc-toggle-btn" type="button" aria-expanded="false" aria-controls="jamb-calc-panel" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-navy-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="2" width="16" height="20" rx="2.5" />
+                    <line x1="8" y1="6.5" x2="16" y2="6.5" />
+                    <circle cx="8.5" cy="11.5" r="0.8" fill="currentColor" />
+                    <circle cx="12" cy="11.5" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="11.5" r="0.8" fill="currentColor" />
+                    <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="12" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor" />
+                  </svg>
+                  <span>Calculator</span>
+                </button>
+                <div id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                  Incidents: 0
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/50 text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-sky-300">Time Left</div>
+                  <div id="exam-timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">30:00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Isolated Floating JAMB-Style Basic Calculator Panel -->
+            <div id="jamb-calc-panel" class="hidden rounded-2xl bg-[#071a35] text-white border-2 border-sky-500/70 shadow-2xl overflow-hidden" role="dialog" aria-label="JAMB CBT Basic Calculator">
+              <div id="jamb-calc-drag-handle" class="px-3 py-2 bg-[#0c274d] border-b border-sky-800 flex items-center justify-between gap-2 cursor-move">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span class="text-xs font-extrabold tracking-wide text-sky-200 truncate">CBT Calculator</span>
+                </div>
+                <button id="jamb-calc-close-btn" type="button" aria-label="Close Calculator" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+              </div>
+              <div class="p-2.5 space-y-2">
+                <div class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-right font-mono">
+                  <div id="jamb-calc-expr" class="text-[11px] text-sky-300/80 min-h-[16px] truncate">&nbsp;</div>
+                  <div id="jamb-calc-display" class="text-xl font-extrabold text-emerald-300 tracking-tight truncate">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-sm font-extrabold">
+                  <button type="button" data-calc-action="clear" class="jamb-key rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white">C</button>
+                  <button type="button" data-calc-action="backspace" aria-label="Backspace" class="jamb-key rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white">&#9003;</button>
+                  <button type="button" data-calc-action="percent" class="jamb-key rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200">%</button>
+                  <button type="button" data-calc-op="/" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&divide;</button>
+
+                  <button type="button" data-calc-digit="7" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">7</button>
+                  <button type="button" data-calc-digit="8" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">8</button>
+                  <button type="button" data-calc-digit="9" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">9</button>
+                  <button type="button" data-calc-op="*" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&times;</button>
+
+                  <button type="button" data-calc-digit="4" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">4</button>
+                  <button type="button" data-calc-digit="5" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">5</button>
+                  <button type="button" data-calc-digit="6" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">6</button>
+                  <button type="button" data-calc-op="-" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&minus;</button>
+
+                  <button type="button" data-calc-digit="1" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">1</button>
+                  <button type="button" data-calc-digit="2" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">2</button>
+                  <button type="button" data-calc-digit="3" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">3</button>
+                  <button type="button" data-calc-op="+" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">+</button>
+
+                  <button type="button" data-calc-digit="0" class="jamb-key col-span-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">0</button>
+                  <button type="button" data-calc-action="decimal" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">.</button>
+                  <button type="button" data-calc-action="equals" class="jamb-key rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white">=</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
+                <span>Question Navigator</span>
+                <span id="autosave-indicator" class="text-emerald-700">Auto-save Ready</span>
+              </div>
+              <div id="question-palette" class="grid grid-cols-10 gap-1"></div>
+            </div>
+
+            <div id="question-render-area" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-xs sm:text-sm transition">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm transition">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition">
+                Submit Section A &amp; Proceed to Section B &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Instant Results & Full 100-Question Corrections -->
+          <div id="exam-results-workspace" class="hidden mt-6 space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 8 EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-3 sm:p-5 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#071a35] text-white p-4 sm:p-5 flex items-center justify-between">
+        <div>
+          <span class="brand-cursive text-2xl text-sky-300" data-platform-brand>PrepMode</span>
+          <h3 class="text-base sm:text-lg font-extrabold">8 Examination Rules &amp; Integrity Notice</h3>
+        </div>
+        <button id="close-rules-modal-btn" type="button" aria-label="Close Rules" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li><strong>Authorized Attempt Limit:</strong> You may take this assessment only within your approved attempt allowance (default <code>1</code> attempt plus any admin-granted bonus attempt).</li>
+          <li><strong>Two Timed Sections (60 Minutes Total):</strong> Section A has <strong>50 MCQs (30 minutes)</strong> and Section B has <strong>50 Fill-in-the-Gaps Questions (30 minutes)</strong>. Each section auto-submits when its timer reaches <code>00:00</code>.</li>
+          <li><strong>Server-Anchored Countdown:</strong> Section start times are recorded so refreshing or reconnecting never resets your timer.</li>
+          <li><strong>Full-Screen &amp; Focus Mode:</strong> When full-screen mode is enabled by administrator settings, the exam launches in full-screen view with study navigation hidden.</li>
+          <li><strong>Tab-Switch &amp; Focus Monitoring:</strong> Switching tabs, minimizing, or losing window focus is logged with timestamps for administrator review.</li>
+          <li><strong>Escalation &amp; Review:</strong> Repeated integrity events trigger warnings and escalate to the Admin Control Centre for review without auto-declaring guilt.</li>
+          <li><strong>Clipboard &amp; Context-Menu Controls:</strong> Copy, cut, paste, and right-click may be blocked according to active administrator security rules.</li>
+          <li><strong>Honest Individual Work:</strong> Complete all questions independently without unauthorized aids.</li>
+        </ol>
+
+        <label class="mt-4 flex items-start gap-2.5 p-3 rounded-xl bg-sky-50 border border-sky-200 cursor-pointer">
+          <input id="rules-agree-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-sky-700 shrink-0" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-900">
+            I have read and agree to all 8 <span class="brand-cursive text-lg text-sky-700" data-platform-brand>PrepMode</span> Examination Rules.
+          </span>
+        </label>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+          Start Examination
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Submission</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="main-footer" class="bg-[#071a35] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="text-center sm:text-left">
+        <span class="brand-cursive text-2xl sm:text-3xl text-sky-300" data-platform-brand>PrepMode</span>
+        <p class="text-slate-400 mt-1">SSCE &amp; UTME Biology &bull; Living Organisms and Scientific Method</p>
+      </div>
+      <div class="text-center sm:text-right text-slate-400">
+        <p>&copy; 2026 <span class="brand-cursive text-lg text-sky-300" data-platform-brand>PrepMode</span>. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- COMPLETE APPLICATION LOGIC -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. FIREBASE COMPAT v10 CONFIG & CENTRAL STATE
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const ASSESSMENT_KEYS = ['assessment:biology_living_organisms', 'assessment:biology_ch1', 'assessment:biology_ch2'];
+      const SESSION_DOC_ID_PREFIX = 'biology_living_organisms';
+
+      const state = {
+        user: null,
+        isAdmin: false,
+        userData: null,
+        hasBiologyAccess: false,
+        hasAssessmentAccess: false,
+        pendingRequest: false,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        platform: {
+          platformName: 'PrepMode',
+          accentColor: '#0284c7',
+          maintenance: 'off',
+          announcement: ''
+        },
+        subjectBiologyActive: true,
+        assessmentConfig: {
+          title: 'PrepMode SSCE & UTME Biology — Living Organisms and Scientific Method Assessment',
+          mcqCount: 50,
+          gapCount: 50,
+          durationMinutes: 60,
+          negativeMarking: false,
+          defaultAttempts: 1,
+          published: true
+        },
+        security: {
+          level: 'STRICT',
+          escalationThreshold: 3,
+          consequence: 'flag_for_review',
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: true,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        },
+        exam: {
+          active: false,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: null,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null,
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        }
+      };
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const map = {
+          info: 'bg-slate-900 text-white border-sky-400',
+          success: 'bg-emerald-900 text-white border-emerald-400',
+          warning: 'bg-amber-900 text-amber-50 border-amber-400',
+          danger: 'bg-rose-900 text-white border-rose-400'
+        };
+        const div = document.createElement('div');
+        div.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${map[type] || map.info}`;
+        div.textContent = msg;
+        container.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          setTimeout(() => div.remove(), 350);
+        }, 4200);
+      }
+
+      async function performSignOut() {
+        try {
+          await auth.signOut();
+        } catch (err) {
+          console.error('Sign out error:', err);
+        } finally {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('firebase:')) localStorage.removeItem(k);
+          });
+          Object.keys(sessionStorage).forEach((k) => {
+            if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+          });
+          state.user = null;
+          state.userData = null;
+          state.isAdmin = false;
+          window.location.href = 'index.html';
+        }
+      }
+
+      document.getElementById('sign-out-btn').addEventListener('click', performSignOut);
+      document.getElementById('maintenance-signout-btn').addEventListener('click', performSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      function openDrawer() {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.drawer-link').forEach((el) => el.addEventListener('click', closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 2. LIVE ADMIN CONTROL CENTRE SYNC
+       * ------------------------------------------------------------------- */
+      function applyPlatformSettings(data) {
+        if (!data) return;
+        if (data.platformName && String(data.platformName).trim()) {
+          state.platform.platformName = String(data.platformName).trim();
+          document.querySelectorAll('[data-platform-brand]').forEach((el) => {
+            el.textContent = state.platform.platformName;
+          });
+        }
+        if (data.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(data.accentColor)) {
+          state.platform.accentColor = data.accentColor;
+          document.documentElement.style.setProperty('--pm-accent', data.accentColor);
+        }
+        state.platform.maintenance = data.maintenance === 'on' ? 'on' : 'off';
+        state.platform.announcement = data.announcement ? String(data.announcement).trim() : '';
+
+        const annBar = document.getElementById('admin-announcement-bar');
+        const annText = document.getElementById('admin-announcement-text');
+        if (state.platform.announcement) {
+          annText.textContent = state.platform.announcement;
+          annBar.classList.remove('hidden');
+        } else {
+          annBar.classList.add('hidden');
+        }
+        enforceMaintenanceScreen();
+      }
+
+      function enforceMaintenanceScreen() {
+        const maintEl = document.getElementById('maintenance-screen');
+        if (state.platform.maintenance === 'on' && !state.isAdmin) {
+          maintEl.classList.remove('hidden');
+        } else {
+          maintEl.classList.add('hidden');
+        }
+      }
+
+      async function syncAdminCollections() {
+        try {
+          const genSnap = await db.collection('platformSettings').doc('general').get();
+          if (genSnap.exists) applyPlatformSettings(genSnap.data());
+
+          const secSnap = await db.collection('platformSettings').doc('examSecurity').get();
+          if (secSnap.exists) {
+            const s = secSnap.data();
+            state.security = {
+              level: s.level || 'STRICT',
+              escalationThreshold: Number(s.escalationThreshold || 3),
+              consequence: s.consequence || 'flag_for_review',
+              tabSwitch: s.tabSwitch !== false,
+              pageVisibility: s.pageVisibility !== false,
+              fullScreen: s.fullScreen !== false,
+              copyBlock: s.copyBlock !== false,
+              pasteBlock: s.pasteBlock !== false,
+              contextMenuBlock: s.contextMenuBlock !== false,
+              activityLogging: s.activityLogging !== false,
+              autoSubmit: s.autoSubmit !== false,
+              autoSave: s.autoSave !== false,
+              networkLogging: s.networkLogging !== false,
+              interruptionWarnings: s.interruptionWarnings !== false
+            };
+          }
+
+          const subjSnap = await db.collection('subjects').get();
+          subjSnap.forEach((doc) => {
+            const d = doc.data();
+            const keyMatch = doc.id === 'subject:biology' || d.featureKey === 'subject:biology' || String(d.name || '').toLowerCase() === 'biology';
+            if (keyMatch && typeof d.active === 'boolean') {
+              state.subjectBiologyActive = d.active;
+            }
+          });
+          document.getElementById('hero-subject-status').textContent = state.subjectBiologyActive
+            ? 'Living Organisms & Scientific Method (Active)'
+            : 'Living Organisms & Scientific Method';
+
+          const assessSnap = await db.collection('assessments').get();
+          assessSnap.forEach((doc) => {
+            const a = doc.data();
+            const matchesBio = doc.id === 'biology_living_organisms' || doc.id === 'biology_ch1' || doc.id === 'biology_ch2' || ASSESSMENT_KEYS.includes(a.featureKey) || String(a.chapter || '').toLowerCase().includes('living') || String(a.chapter || '').toLowerCase().includes('scientific');
+            if (matchesBio && a.published !== false) {
+              state.assessmentConfig = {
+                title: a.title || state.assessmentConfig.title,
+                mcqCount: Number(a.mcqCount || 50),
+                gapCount: Number(a.gapCount || 50),
+                durationMinutes: Number(a.durationMinutes || 60),
+                negativeMarking: Boolean(a.negativeMarking),
+                defaultAttempts: Number(a.defaultAttempts || 1),
+                published: true
+              };
+            }
+          });
+
+          document.getElementById('assessment-title-heading').innerHTML = `
+            <span class="brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1" data-platform-brand>${state.platform.platformName}</span>
+            ${state.assessmentConfig.title}
+          `;
+          document.getElementById('hero-duration').textContent = `${state.assessmentConfig.durationMinutes} Minutes`;
+
+          const publishedContainer = document.getElementById('admin-published-content');
+          const pubItems = [];
+
+          const chapSnap = await db.collection('chapters').where('published', '==', true).get();
+          chapSnap.forEach((doc) => {
+            const c = doc.data();
+            if (String(c.subject || '').toLowerCase() === 'biology' && (String(c.title || c.chapter || '').toLowerCase().includes('living') || String(c.title || c.chapter || '').toLowerCase().includes('scientific'))) {
+              pubItems.push({ kind: 'Chapter Supplement', title: c.title || 'Published Biology Note', body: c.summary || c.content || '' });
+            }
+          });
+
+          const notesSnap = await db.collection('lectureNotes').where('status', '==', 'published').get();
+          notesSnap.forEach((doc) => {
+            const n = doc.data();
+            if (String(n.subject || '').toLowerCase() === 'biology' && (String(n.title || n.topic || '').toLowerCase().includes('living') || String(n.title || n.topic || '').toLowerCase().includes('scientific'))) {
+              pubItems.push({ kind: 'Published Lecture Note', title: n.title || 'Additional Note', body: n.content || n.body || '' });
+            }
+          });
+
+          if (pubItems.length > 0) {
+            publishedContainer.innerHTML = pubItems.map((item) => `
+              <article class="lecture-card p-5 sm:p-6 border-l-4 border-sky-600">
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">${item.kind}</div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${item.title}</h3>
+                <div class="mt-2 text-sm text-slate-700 leading-relaxed whitespace-pre-line">${item.body}</div>
+              </article>
+            `).join('');
+            publishedContainer.classList.remove('hidden');
+          } else {
+            publishedContainer.classList.add('hidden');
+          }
+        } catch (err) {
+          console.warn('Admin collection sync notice:', err.message);
+        }
+      }
+
+      async function loadTargetedNotifications() {
+        try {
+          const snap = await db.collection('notifications').get();
+          const matched = [];
+          snap.forEach((doc) => {
+            const n = doc.data();
+            const target = n.target || 'all';
+            const isMatch = target === 'all' || target === 'subject:biology' || (target === 'pending' && state.pendingRequest);
+            if (isMatch && (n.message || n.title)) {
+              matched.push(`${n.title ? n.title + ': ' : ''}${n.message || ''}`);
+            }
+          });
+          const bar = document.getElementById('notifications-bar');
+          const list = document.getElementById('notifications-list');
+          if (matched.length > 0) {
+            list.innerHTML = matched.map((m) => `<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span><span>${m}</span></div>`).join('');
+            bar.classList.remove('hidden');
+          } else {
+            bar.classList.add('hidden');
+          }
+        } catch (err) {
+          console.warn('Notifications fetch skipped:', err.message);
+        }
+      }
+
+      auth.onAuthStateChanged(async (user) => {
+        const nameEl = document.getElementById('user-display-name');
+        const dotEl = document.getElementById('user-status-dot');
+        const banner = document.getElementById('access-banner');
+        const bannerText = document.getElementById('access-banner-text');
+
+        await syncAdminCollections();
+
+        if (!user) {
+          state.user = null;
+          state.userData = null;
+          state.isAdmin = false;
+          state.hasBiologyAccess = true;
+          state.hasAssessmentAccess = false;
+          nameEl.textContent = 'Guest Preview';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          banner.classList.remove('hidden');
+          bannerText.textContent = 'Viewing Living Organisms and Scientific Method notes and 2D labs in preview mode. Sign in with an active PrepMode student account to request assessment access and record exam attempts.';
+          await loadTargetedNotifications();
+          renderAssessmentGate();
+          return;
+        }
+
+        state.user = user;
+        try {
+          const uDoc = await db.collection('users').doc(user.uid).get();
+          const uData = uDoc.exists ? uDoc.data() : {};
+          state.userData = uData;
+          state.isAdmin = uData.role === 'admin';
+          enforceMaintenanceScreen();
+
+          const displayName = uData.fullName || uData.name || user.displayName || user.email || 'Student';
+          nameEl.textContent = displayName;
+
+          const features = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          state.bonusAttempts = Number(uData.bonusAttempts || 0);
+
+          const statusActive = uData.accountStatus === 'active';
+          const hasSub = features.includes('subject:biology');
+          state.hasBiologyAccess = state.isAdmin || (statusActive && hasSub && state.subjectBiologyActive);
+
+          state.hasAssessmentAccess = state.isAdmin || (statusActive && ASSESSMENT_KEYS.some((k) => features.includes(k)));
+
+          if (!state.hasAssessmentAccess) {
+            const reqSnap = await db.collection('accessRequests').where('uid', '==', user.uid).get();
+            reqSnap.forEach((doc) => {
+              const r = doc.data();
+              if (ASSESSMENT_KEYS.includes(r.featureKey)) {
+                if (r.status === 'pending') state.pendingRequest = true;
+                if (r.status === 'approved' && statusActive) state.hasAssessmentAccess = true;
+              }
+            });
+          }
+
+          if (state.hasBiologyAccess) {
+            dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            banner.classList.add('hidden');
+          } else {
+            dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+            banner.classList.remove('hidden');
+            bannerText.textContent = `Signed in as ${displayName} (status: "${uData.accountStatus || 'pending'}"). Full study access requires an active account with subject:biology enabled.`;
+          }
+
+          const resSnap = await db.collection('examResults').where('uid', '==', user.uid).get();
+          let completed = 0;
+          let latest = null;
+          resSnap.forEach((doc) => {
+            const r = doc.data();
+            if (r.status === 'completed' && String(r.subject || '').toLowerCase() === 'biology' && (String(r.chapter || '').toLowerCase().includes('living') || String(r.chapter || '').toLowerCase().includes('scientific'))) {
+              completed += 1;
+              latest = r;
+            }
+          });
+          state.completedAttempts = completed;
+
+          await loadTargetedNotifications();
+
+          const sessDoc = await db.collection('examSessions').doc(`${user.uid}_${SESSION_DOC_ID_PREFIX}`).get();
+          if (sessDoc.exists && sessDoc.data().status === 'in_progress') {
+            resumeExamSession(sessDoc.data());
+            return;
+          }
+
+          renderAssessmentGate(latest);
+        } catch (err) {
+          console.error('Error loading user profile:', err);
+          nameEl.textContent = user.email || 'Student';
+          renderAssessmentGate();
+        }
+      });
+
+      function renderAssessmentGate(latestResult = null) {
+        const pill = document.getElementById('exam-attempt-pill');
+        const msg = document.getElementById('gate-message');
+        const actions = document.getElementById('gate-actions');
+        actions.innerHTML = '';
+
+        if (!state.user) {
+          pill.textContent = 'Sign-In Required';
+          msg.innerHTML = 'Sign in with an approved <strong>PrepMode</strong> student account to request assessment access and start the timed examination. Lecture notes and 2D labs remain open for study.';
+          const link = document.createElement('a');
+          link.href = 'index.html';
+          link.className = 'px-4 py-2.5 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow transition';
+          link.textContent = 'Go to Sign-In';
+          actions.appendChild(link);
+          return;
+        }
+
+        if (!state.hasAssessmentAccess) {
+          pill.textContent = state.pendingRequest ? 'Pending Admin Approval' : 'Access Not Approved';
+          pill.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+
+          if (state.pendingRequest) {
+            msg.innerHTML = 'Your request for <strong>assessment:biology_living_organisms</strong> is currently <strong>pending</strong> administrator approval. You can read all lecture notes and use all 2D labs while waiting.';
+          } else {
+            msg.innerHTML = 'You can read all lecture notes freely. To take this assessment, click below to request approval for <strong>assessment:biology_living_organisms</strong> from the administrator.';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow transition';
+            btn.textContent = 'Request Assessment Access';
+            btn.addEventListener('click', submitAssessmentAccessRequest);
+            actions.appendChild(btn);
+          }
+          return;
+        }
+
+        const allowedAttempts = state.assessmentConfig.defaultAttempts + state.bonusAttempts;
+        const remaining = Math.max(0, allowedAttempts - state.completedAttempts);
+
+        if (remaining <= 0) {
+          pill.textContent = `Attempts Exhausted (${state.completedAttempts}/${allowedAttempts})`;
+          pill.className = 'px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900';
+          msg.innerHTML = `You have used all authorized attempts (<strong>${state.completedAttempts} of ${allowedAttempts}</strong>) for Biology Living Organisms and Scientific Method. Administrator approval for a bonus attempt is required to retake this assessment.`;
+          if (latestResult) {
+            const box = document.createElement('div');
+            box.className = 'w-full p-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-800';
+            box.innerHTML = `<strong>Latest Score:</strong> Section A: ${latestResult.mcqScore}/50 &bull; Section B: ${latestResult.subjectiveScore}/50 &bull; Total: <strong>${latestResult.totalScore}/100 (${latestResult.percentage}%)</strong>`;
+            actions.appendChild(box);
+          }
+          return;
+        }
+
+        pill.textContent = `Approved • ${remaining} Attempt Left`;
+        pill.className = 'px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900';
+        msg.innerHTML = `Assessment unlocked: <strong>50 MCQs (30 mins)</strong> + <strong>50 Fill-in-the-Gaps Questions (30 mins)</strong>.`;
+
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-lg transition';
+        startBtn.textContent = 'View 8 Rules & Start Assessment';
+        startBtn.addEventListener('click', openRulesModal);
+        actions.appendChild(startBtn);
+      }
+
+      async function submitAssessmentAccessRequest() {
+        if (!state.user) return;
+        const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || state.user.email || 'Student';
+        try {
+          await db.collection('accessRequests').add({
+            uid: state.user.uid,
+            email: state.user.email || '',
+            studentName,
+            featureKey: 'assessment:biology_living_organisms',
+            status: 'pending',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          state.pendingRequest = true;
+          showToast('Access request submitted to the administrator.', 'success');
+          await loadTargetedNotifications();
+          renderAssessmentGate();
+        } catch (err) {
+          console.error('Failed to submit access request:', err);
+          showToast('Unable to submit access request right now.', 'danger');
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. FIVE INTERACTIVE 2D SIMULATIONS & LABS
+       * ------------------------------------------------------------------- */
+      function initSimulations() {
+        /* Lab 1: Life-Process & Stimulus Explorer */
+        const btCanvas = document.getElementById('biotrait-canvas');
+        const btStimIn = document.getElementById('bt-stim');
+        const btNutIn = document.getElementById('bt-nut');
+        const btModeSel = document.getElementById('bt-mode');
+        const btBadge = document.getElementById('bio-trait-badge');
+        const btReadout = document.getElementById('biotrait-readout');
+
+        function drawBioTrait() {
+          if (!btCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = btCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          btCanvas.width = rect.width * dpr;
+          btCanvas.height = rect.height * dpr;
+          const ctx = btCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const stim = parseFloat(btStimIn.value);
+          const nut = parseFloat(btNutIn.value);
+          const mode = btModeSel.value;
+
+          document.getElementById('bt-stim-lbl').textContent = `${stim}%`;
+          document.getElementById('bt-nut-lbl').textContent = `${nut}%`;
+
+          // Light source on right
+          const sunX = w - 42;
+          const sunY = 44;
+          const sunR = 14 + (stim / 100) * 10;
+          ctx.fillStyle = stim > 15 ? '#fbbf24' : '#cbd5e1';
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('Light / Stimulus', sunX - 68, sunY + sunR + 14);
+
+          const baseX = w * 0.32;
+          const baseY = h * 0.82;
+          const bendAngle = ((stim / 100) * 0.55) * (mode === 'phototropism' ? 1 : 0.35);
+          const stemLen = 65 + (nut / 100) * 45;
+
+          // Soil line
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(16, baseY, w - 32, 12);
+
+          if (mode === 'phototropism') {
+            const tipX = baseX + Math.sin(bendAngle) * stemLen;
+            const tipY = baseY - Math.cos(bendAngle) * stemLen;
+            ctx.strokeStyle = nut > 20 ? '#15803d' : '#a3e635';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(baseX, baseY);
+            ctx.quadraticCurveTo(baseX + (tipX - baseX) * 0.35, baseY - stemLen * 0.55, tipX, tipY);
+            ctx.stroke();
+
+            ctx.fillStyle = nut > 20 ? '#16a34a' : '#eab308';
+            ctx.beginPath();
+            ctx.ellipse(tipX + 10, tipY - 4, 14, 6, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (mode === 'locomotion') {
+            const ox = baseX + (stim / 100) * (w * 0.32);
+            const oy = h * 0.52;
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.ellipse(ox, oy, 26, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(ox + 26, oy);
+            ctx.quadraticCurveTo(ox + 38, oy - 8, ox + 46, oy + 4);
+            ctx.stroke();
+          } else {
+            const cx = w * 0.45;
+            const cy = h * 0.52;
+            const pulse = 24 + (nut / 100) * 14;
+            ctx.fillStyle = '#e0f2fe';
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#071a35';
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('ATP', cx, cy + 4);
+            ctx.textAlign = 'left';
+          }
+
+          const vig = nut >= 40 ? 'Vigorous Metabolism' : 'Low Energy / Stressed';
+          btBadge.textContent = vig;
+          btReadout.innerHTML = `Mode: <strong>${mode}</strong> &bull; Stimulus: <strong>${stim}%</strong> &bull; Nutrients/O2: <strong>${nut}%</strong> &rarr; ${vig}`;
+        }
+
+        [btStimIn, btNutIn, btModeSel].forEach((el) => el.addEventListener('input', drawBioTrait));
+
+        /* Lab 2: Living vs. Non-Living & Growth Mode Lab */
+        const grCanvas = document.getElementById('growth-canvas');
+        const grRateIn = document.getElementById('gr-rate');
+        const grReadout = document.getElementById('growth-readout');
+        let growthCycle = 0;
+
+        function drawGrowthLab() {
+          if (!grCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = grCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          grCanvas.width = rect.width * dpr;
+          grCanvas.height = rect.height * dpr;
+          const ctx = grCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const rate = parseFloat(grRateIn.value);
+          document.getElementById('gr-rate-lbl').textContent = `${rate.toFixed(1)}x`;
+
+          const bioFactor = Math.min(2.2, Math.pow(rate, growthCycle * 0.35));
+          const nonLivingScale = Math.min(2.2, 1 + growthCycle * (rate - 1) * 0.45);
+
+          // Left half: Living organism internal growth
+          ctx.fillStyle = '#f0fdf4';
+          ctx.fillRect(10, 10, w / 2 - 16, h - 20);
+          ctx.fillStyle = '#166534';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('Living (Internal Cell Growth)', 20, 28);
+
+          const cells = Math.min(8, 2 + growthCycle);
+          const rCell = Math.min(18, 9 * Math.pow(bioFactor, 0.25));
+          for (let i = 0; i < cells; i++) {
+            const cx = w * 0.14 + (i % 4) * (rCell * 2.1);
+            const cy = h * 0.48 + Math.floor(i / 4) * (rCell * 2.2);
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(cx, cy, rCell, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Right half: Non-living stone external accretion
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(w / 2 + 6, 10, w / 2 - 16, h - 20);
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('Non-Living Stone (External Accretion)', w / 2 + 16, 28);
+
+          const rockW = Math.min(95, 38 * nonLivingScale);
+          const rockH = Math.min(68, 26 * nonLivingScale);
+          const rx = w * 0.74 - rockW / 2;
+          const ry = h * 0.56 - rockH / 2;
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(rx, ry, rockW, rockH);
+
+          grReadout.innerHTML = `Cycle: <strong>${growthCycle}</strong> &bull; Living cells active: <strong>${cells}</strong> (intussusception/division) &bull; Non-living block scale: <strong>${nonLivingScale.toFixed(2)}x</strong> (no metabolism/reproduction)`;
+        }
+
+        document.getElementById('growth-step-btn').addEventListener('click', () => {
+          growthCycle = Math.min(10, growthCycle + 1);
+          drawGrowthLab();
+        });
+        document.getElementById('gr-reset-btn').addEventListener('click', () => {
+          growthCycle = 0;
+          drawGrowthLab();
+        });
+        grRateIn.addEventListener('input', drawGrowthLab);
+
+        /* Lab 3: Experimental Variables & Control Setup Lab */
+        const evCanvas = document.getElementById('expvar-canvas');
+        const evScenSel = document.getElementById('ev-scenario');
+        const evTreatIn = document.getElementById('ev-treat');
+        const evReadout = document.getElementById('expvar-readout');
+
+        const scenarios = {
+          fertilizer: {
+            iv: 'Mass of NPK fertilizer (0 g Control vs. 5 g vs. 10 g)',
+            dv: 'Maize shoot height after 14 days (cm)',
+            ctrlVars: 'Same maize variety, pot size, soil volume, sunlight, and watering',
+            vals: [12, 21, 26],
+            unit: 'cm'
+          },
+          yeast: {
+            iv: 'Water-bath temperature (15 °C Control vs. 30 °C vs. 45 °C)',
+            dv: 'CO2 gas bubbles released per minute',
+            ctrlVars: 'Same yeast suspension volume, sugar concentration, and pH',
+            vals: [4, 19, 7],
+            unit: 'bubbles/min'
+          },
+          light: {
+            iv: 'Light exposure (Dark Control vs. Partial Shade vs. Full Sun)',
+            dv: 'Cowpea height increase over 7 days (cm)',
+            ctrlVars: 'Same seed batch, moisture, temperature, and soil',
+            vals: [8.5, 6.2, 5.4],
+            unit: 'cm'
+          }
+        };
+
+        function drawExpVar() {
+          if (!evCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = evCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          evCanvas.width = rect.width * dpr;
+          evCanvas.height = rect.height * dpr;
+          const ctx = evCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const scKey = evScenSel.value;
+          const sc = scenarios[scKey];
+          const lvl = parseInt(evTreatIn.value, 10);
+          document.getElementById('ev-treat-lbl').textContent = `Level ${lvl}`;
+
+          const labels = ['Control (L1)', 'Treatment (L2)', 'Treatment (L3)'];
+          const maxVal = Math.max(...sc.vals, 1) * 1.25;
+          const barW = Math.min(64, (w - 110) / 3.6);
+          const baseY = h - 38;
+
+          sc.vals.forEach((val, idx) => {
+            const x = 65 + idx * (barW + 28);
+            const barH = (val / maxVal) * (h - 75);
+            ctx.fillStyle = (idx + 1 === lvl) ? '#0284c7' : '#94a3b8';
+            ctx.fillRect(x, baseY - barH, barW, barH);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${val}`, x + barW / 2, baseY - barH - 6);
+            ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+            ctx.fillText(labels[idx], x + barW / 2, baseY + 15);
+          });
+          ctx.textAlign = 'left';
+
+          evReadout.innerHTML = `<strong>IV:</strong> ${sc.iv} &bull; <strong>DV:</strong> ${sc.dv} &bull; <strong>Controlled:</strong> ${sc.ctrlVars} &bull; Selected L${lvl}: <strong>${sc.vals[lvl - 1]} ${sc.unit}</strong>`;
+        }
+
+        [evScenSel, evTreatIn].forEach((el) => el.addEventListener('input', drawExpVar));
+
+        /* Lab 4: Data Collection, Growth/Rate Chart & Percentage Change Lab */
+        const rtCanvas = document.getElementById('rate-canvas');
+        const rtInitIn = document.getElementById('rt-init');
+        const rtFinIn = document.getElementById('rt-fin');
+        const rtDaysIn = document.getElementById('rt-days');
+        const rtBadge = document.getElementById('rate-badge');
+        const rtReadout = document.getElementById('rate-readout');
+
+        function drawRateLab() {
+          if (!rtCanvas) return;
+          const dpr = window.devicePixelRatio || 1;
+          const rect = rtCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          rtCanvas.width = rect.width * dpr;
+          rtCanvas.height = rect.height * dpr;
+          const ctx = rtCanvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const initV = parseFloat(rtInitIn.value);
+          const finV = parseFloat(rtFinIn.value);
+          const days = parseInt(rtDaysIn.value, 10);
+
+          document.getElementById('rt-init-lbl').textContent = initV.toFixed(1);
+          document.getElementById('rt-fin-lbl').textContent = finV.toFixed(1);
+          document.getElementById('rt-days-lbl').textContent = `${days}`;
+
+          const diff = finV - initV;
+          const pct = initV > 0 ? (diff / initV) * 100 : 0;
+          const rate = days > 0 ? diff / days : 0;
+
+          const maxV = Math.max(initV, finV, 1) * 1.2;
+          const padL = 45, padR = 24, padT = 24, padB = 34;
+          const plotW = w - padL - padR;
+          const plotH = h - padT - padB;
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT);
+          ctx.lineTo(padL, padT + plotH);
+          ctx.lineTo(padL + plotW, padT + plotH);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let d = 0; d <= days; d++) {
+            const val = initV + rate * d;
+            const px = padL + (d / Math.max(1, days)) * plotW;
+            const py = padT + plotH - (val / maxV) * plotH;
+            if (d === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`Day 0 (${initV.toFixed(1)})`, padL, h - 10);
+          ctx.fillText(`Day ${days} (${finV.toFixed(1)})`, w - 85, h - 10);
+
+          rtBadge.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}% Change`;
+          rtReadout.innerHTML = `Change = <strong>${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</strong> &bull; % Change = <strong>${pct.toFixed(1)}%</strong> &bull; Mean Rate = <strong>${rate.toFixed(2)} / day</strong>`;
+        }
+
+        [rtInitIn, rtFinIn, rtDaysIn].forEach((el) => el.addEventListener('input', drawRateLab));
+
+        /* Lab 5: Scientific Method Step-Sequencer & Tester */
+        const smSteps = [
+          { title: 'Step 1: Observation & Problem', desc: 'Notice a clear biological event and frame a focused, testable question.', ex: 'Example: Why do yam shoots in a dark store grow pale and long compared with shoots in daylight?' },
+          { title: 'Step 2: Hypothesis & Prediction', desc: 'Propose a testable explanation and state what will happen if it is tested.', ex: 'Example: Light promotes chlorophyll formation; if exposed to sunlight, pale shoots will turn green.' },
+          { title: 'Step 3: Controlled Experiment', desc: 'Change only the independent variable while keeping all other conditions constant, with a control group.', ex: 'Example: Keep identical potted seedlings in sunlight (experimental) vs. dark box (control) with equal water.' },
+          { title: 'Step 4: Data Collection & Analysis', desc: 'Record accurate measurements in tables, calculate means/percentages, and plot trends.', ex: 'Example: Measure leaf colour/height across replicates and compute mean values.' },
+          { title: 'Step 5: Conclusion & Peer Review', desc: 'State whether results support or refute the hypothesis, note limitations, and share for verification.', ex: 'Example: Conclude light is required for greening in healthy seedlings under tested conditions.' }
+        ];
+        let smIdx = 0;
+        function renderSmStep() {
+          const item = smSteps[smIdx % smSteps.length];
+          document.getElementById('sm-step-title').textContent = item.title;
+          document.getElementById('sm-step-desc').textContent = item.desc;
+          document.getElementById('sm-step-ex').textContent = item.ex;
+        }
+        document.getElementById('sm-next-btn').addEventListener('click', () => {
+          smIdx += 1;
+          renderSmStep();
+        });
+        renderSmStep();
+
+        function redrawAll() {
+          drawBioTrait();
+          drawGrowthLab();
+          drawExpVar();
+          drawRateLab();
+        }
+        redrawAll();
+        window.addEventListener('resize', redrawAll);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => redrawAll());
+          [btCanvas, grCanvas, evCanvas, rtCanvas].forEach((cvs) => {
+            if (cvs && cvs.parentElement) ro.observe(cvs.parentElement);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. QUESTION BANK: 50 MCQs (SECTION A) + 50 FILL-IN-THE-GAPS (SECTION B)
+       * ------------------------------------------------------------------- */
+      const RAW_MCQ_BANK = [
+        { id: 'MCQ01', topic: '1A', q: 'Which of the following is a characteristic of ALL living organisms?', options: ['Ability to fly', 'Cellular organization and metabolism', 'Presence of a backbone', 'Photosynthesis'], ans: 1, why: 'All living organisms are made of cells and carry out metabolic processes; flight, backbones, and photosynthesis occur only in specific groups.' },
+        { id: 'MCQ02', topic: '1A', q: 'What is the primary purpose of cellular respiration in living organisms?', options: ['To absorb sunlight directly', 'To release usable energy (ATP) from food substances', 'To remove undigested food from the gut', 'To form cell walls from stones'], ans: 1, why: 'Respiration breaks down nutrients such as glucose to release energy for cellular work.' },
+        { id: 'MCQ03', topic: '1A', q: 'Removal of metabolic waste products such as carbon dioxide and urea from the body is called:', options: ['Egestion', 'Excretion', 'Ingestion', 'Transpiration'], ans: 1, why: 'Excretion removes metabolic wastes; egestion is the removal of undigested food.' },
+        { id: 'MCQ04', topic: '1A', q: 'The ability of an organism to detect and respond to changes in its environment is termed:', options: ['Irritability (sensitivity)', 'Egestion', 'Accretion', 'Crystallization'], ans: 0, why: 'Irritability or sensitivity is the response of organisms to stimuli.' },
+        { id: 'MCQ05', topic: '1A', q: 'Which process best describes growth in a living organism?', options: ['Temporary swelling after drinking water', 'Irreversible increase in dry mass, size, and complexity', 'Addition of sand grains on a heap', 'Evaporation of water from a pond'], ans: 1, why: 'Biological growth involves permanent, irreversible increase in dry mass/size and development.' },
+        { id: 'MCQ06', topic: '1A', q: 'Organisms that manufacture their own organic food from simple inorganic substances are called:', options: ['Heterotrophs', 'Autotrophs', 'Parasites', 'Saprophytes'], ans: 1, why: 'Autotrophs synthesize organic food (e.g., via photosynthesis or chemosynthesis).' },
+        { id: 'MCQ07', topic: '1A', q: 'Which of the following is an example of asexual reproduction?', options: ['Pollination in hibiscus', 'Binary fission in Amoeba', 'Fertilization in tilapia', 'Seed formation in maize'], ans: 1, why: 'Binary fission in Amoeba involves a single parent cell dividing into two without gamete fusion.' },
+        { id: 'MCQ08', topic: '1A', q: 'Movement of a whole organism from one place to another is specifically called:', options: ['Growth', 'Locomotion', 'Excretion', 'Osmosis'], ans: 1, why: 'Locomotion refers to whole-body movement from place to place.' },
+        { id: 'MCQ09', topic: '1A', q: 'Which statement correctly distinguishes excretion from egestion?', options: ['Excretion removes undigested food; egestion removes urea', 'Excretion removes metabolic waste; egestion removes undigested food residue', 'Both occur only in plants', 'Egestion produces ATP'], ans: 1, why: 'Metabolic waste is excreted; undigested food from the alimentary canal is egested.' },
+        { id: 'MCQ10', topic: '1A', q: 'Maintaining a steady internal environment such as body temperature or water balance is called:', options: ['Homeostasis', 'Accretion', 'Decomposition', 'Sublimation'], ans: 0, why: 'Homeostasis keeps internal conditions within narrow viable limits.' },
+        { id: 'MCQ11', topic: '1B', q: 'How does growth in a non-living crystal or sand heap differ from growth in a living organism?', options: ['Non-living growth occurs by cell division', 'Living growth occurs internally via cells; non-living change is external accretion/addition', 'Non-living things reproduce sexually', 'Living things do not use energy'], ans: 1, why: 'Living organisms grow from within via cellular processes, whereas non-living matter changes by external accretion or physical forces.' },
+        { id: 'MCQ12', topic: '1B', q: 'Which of the following is a NON-LIVING thing?', options: ['Yeast fungus', 'Granite rock', 'Euglena', 'Cassava stem cutting'], ans: 1, why: 'Granite rock is non-living; yeast, Euglena, and cassava are living organisms.' },
+        { id: 'MCQ13', topic: '1B', q: 'A toy car rolling down a slope is non-living because it:', options: ['Is painted', 'Does not carry out metabolism, growth, or reproduction on its own', 'Moves along a straight line', 'Has wheels'], ans: 1, why: 'Motion alone does not make an object alive; living organisms metabolize, grow, and reproduce.' },
+        { id: 'MCQ14', topic: '1B', q: 'Which feature is present in living organisms but absent in non-living objects?', options: ['Mass', 'Volume', 'Cellular structure and heredity', 'Inertia'], ans: 2, why: 'Mass, volume, and inertia apply to all matter, whereas cellular structure and biological heredity are living traits.' },
+        { id: 'MCQ15', topic: '1B', q: 'Which statement about non-living things is TRUE?', options: ['They respond to stimuli via nervous or hormonal systems', 'They lack cellular metabolism and cannot reproduce', 'They undergo mitosis', 'They maintain homeostasis'], ans: 1, why: 'Non-living things lack cells, metabolism, homeostasis, and reproduction.' },
+        { id: 'MCQ16', topic: '1C', q: 'Which sequence shows the correct order of biological organization from simplest to most complex?', options: ['Organ &rarr; Cell &rarr; Tissue &rarr; System', 'Cell &rarr; Tissue &rarr; Organ &rarr; System &rarr; Organism', 'Tissue &rarr; Cell &rarr; Organism &rarr; Organ', 'Organism &rarr; System &rarr; Organ &rarr; Tissue &rarr; Cell'], ans: 1, why: 'Cells form tissues, tissues form organs, organs form systems, and systems form an organism.' },
+        { id: 'MCQ17', topic: '1C', q: 'A group of similar cells working together to perform a specific function is a:', options: ['Tissue', 'Organelle', 'Population', 'Biosphere'], ans: 0, why: 'A tissue is a collection of similar cells performing a common function.' },
+        { id: 'MCQ18', topic: '1C', q: 'The heart, kidney, and leaf are best classified at which level of organization?', options: ['Cell', 'Tissue', 'Organ', 'Population'], ans: 2, why: 'Each is an organ composed of multiple tissues working together.' },
+        { id: 'MCQ19', topic: '1C', q: 'Which of the following is a unicellular organism?', options: ['Mango tree', 'Amoeba', ' Tilapia fish', 'Domestic goat'], ans: 1, why: 'Amoeba consists of a single cell carrying out all life functions.' },
+        { id: 'MCQ20', topic: '1C', q: 'A group of organisms of the SAME species living in a given area at the same time forms a:', options: ['Tissue', 'Population', 'Organ', 'Molecule'], ans: 1, why: 'A population is a group of individuals of the same species in a defined habitat.' },
+        { id: 'MCQ21', topic: '1D', q: 'The first step in the scientific method of investigation is usually:', options: ['Writing a textbook', 'Making careful observations and identifying a problem', 'Ignoring unexpected results', 'Printing a conclusion'], ans: 1, why: 'Scientific inquiry starts with observation and defining a problem/question.' },
+        { id: 'MCQ22', topic: '1D', q: 'Which of the following is a QUANTITATIVE observation?', options: ['The leaves are dark green', 'The seedling grew 6.5 cm in 4 days', 'The flower smells sweet', 'The soil feels damp'], ans: 1, why: 'Quantitative observations include numerical measurements and units (6.5 cm, 4 days).' },
+        { id: 'MCQ23', topic: '1D', q: 'Which of the following is a QUALITATIVE observation?', options: ['A bean shoot bent toward the window', 'Mass increased by 2.4 g', 'Temperature was 28 °C', 'Five seeds germinated'], ans: 0, why: 'Bending toward the window is a descriptive quality rather than a numerical measurement.' },
+        { id: 'MCQ24', topic: '1D', q: 'Why are accurate measurements and instruments important during observation?', options: ['They replace the need for experiments', 'They provide objective, repeatable evidence', 'They guarantee a hypothesis is always true', 'They eliminate all errors automatically'], ans: 1, why: 'Instruments provide objective, repeatable data that other scientists can verify.' },
+        { id: 'MCQ25', topic: '1E', q: 'A scientific hypothesis must be:', options: ['Impossible to test', 'Testable and falsifiable by evidence', 'Based on rumor alone', 'Unchangeable even if data contradicts it'], ans: 1, why: 'A scientific hypothesis must be testable and open to being supported or refuted by evidence.' },
+        { id: 'MCQ26', topic: '1E', q: 'Which statement is a testable scientific hypothesis?', options: ['Plants are prettier than rocks', 'Increasing nitrate concentration up to an optimal level increases maize shoot growth', 'Happiness is a number', 'Spirits move all clouds'], ans: 1, why: 'Nitrate levels and shoot growth can be measured experimentally to test the claim.' },
+        { id: 'MCQ27', topic: '1E', q: 'A prediction in an investigation is often phrased as:', options: ['"If ... then ..."', '"Once upon a time ..."', '"Never measure anything"', '"Guess without looking"'], ans: 0, why: 'Predictions state expected outcomes if a hypothesis or treatment is applied ("If..., then...").' },
+        { id: 'MCQ28', topic: '1E', q: 'How does a scientific theory differ from a casual guess?', options: ['A theory is supported by extensive repeated evidence and explains phenomena', 'A theory requires no evidence', 'A guess is always proven mathematically', 'There is no difference'], ans: 0, why: 'Scientific theories are well-tested explanations backed by substantial evidence.' },
+        { id: 'MCQ29', topic: '1F', q: 'In a controlled experiment testing how light intensity affects seedling height, the INDEPENDENT variable is:', options: ['Seedling height', 'Light intensity', 'Pot colour', 'Ruler length'], ans: 1, why: 'The independent variable is the factor deliberately varied by the experimenter (light intensity).' },
+        { id: 'MCQ30', topic: '1F', q: 'In that same light experiment, the DEPENDENT variable is:', options: ['Light intensity', 'Seedling height (or growth rate)', 'Type of lamp', 'Time of day chosen'], ans: 1, why: 'The dependent variable is the measured outcome responding to changes in the independent variable.' },
+        { id: 'MCQ31', topic: '1F', q: 'What is the purpose of a CONTROL group in a biological experiment?', options: ['To serve as a baseline comparison where the independent variable is kept at normal/zero level', 'To change every variable at once', 'To force the hypothesis to be accepted', 'To avoid recording data'], ans: 0, why: 'A control group provides a baseline comparison to isolate the effect of the independent variable.' },
+        { id: 'MCQ32', topic: '1F', q: 'Why should controlled (constant) variables be kept the same across test groups?', options: ['To prevent other factors from confounding the result', 'To make the experiment take longer', 'To avoid using replicates', 'Because variables never change'], ans: 0, why: 'Keeping extraneous variables constant ensures observed effects come from the independent variable.' },
+        { id: 'MCQ33', topic: '1F', q: 'Using 20 seedlings per group instead of 1 seedling improves an experiment because it:', options: ['Increases sample size/replication and reduces random error', 'Removes the need for a control', 'Changes the SI unit of length', 'Guarantees zero variation'], ans: 0, why: 'Larger sample sizes and replication reduce the impact of individual variation and random error.' },
+        { id: 'MCQ34', topic: '1F', q: 'A student waters Group A daily and Group B once a week, while also keeping Group A in bright sun and Group B in shade. What is the main design flaw?', options: ['Too many variables (water and light) were changed simultaneously', 'No ruler was used', 'Water is a scalar', 'Sunlight is not real'], ans: 0, why: 'Changing both watering frequency and light confounds which factor caused any difference.' },
+        { id: 'MCQ35', topic: '1G', q: 'A seedling grows from 5.0 cm to 6.5 cm in 3 days. What is its mean growth rate per day?', options: ['0.5 cm/day', '1.5 cm/day', '3.0 cm/day', '11.5 cm/day'], ans: 0, why: 'Increase = 6.5 − 5.0 = 1.5 cm; mean rate = 1.5 cm / 3 days = 0.5 cm/day.' },
+        { id: 'MCQ36', topic: '1G', q: 'A culture of cells increases from 200 to 250. What is the percentage increase?', options: ['20%', '25%', '50%', '125%'], ans: 1, why: 'Percentage increase = [(250 − 200) / 200] × 100% = (50 / 200) × 100% = 25%.' },
+        { id: 'MCQ37', topic: '1G', q: 'Why are data tables and graphs used in biological investigations?', options: ['To organize measurements clearly and reveal patterns or trends', 'To hide anomalous readings', 'To replace units of measurement', 'To avoid conclusions'], ans: 0, why: 'Tables organize values with units; graphs make trends and relationships easy to interpret.' },
+        { id: 'MCQ38', topic: '1G', q: 'If experimental evidence refutes a hypothesis, what should a scientist do?', options: ['Revise or reject the hypothesis and propose a new testable idea', 'Forge numbers to match the hypothesis', 'Quit science permanently', 'Delete the data'], ans: 0, why: 'Falsified hypotheses are revised or rejected in light of objective evidence.' },
+        { id: 'MCQ39', topic: '1G', q: 'Which of the following is a valid source of experimental error?', options: ['Parallax error when reading a meniscus or ruler', 'Using a balanced scale', 'Repeating trials carefully', 'Labeling axes with units'], ans: 0, why: 'Reading scales at an angle (parallax error) introduces measurement error.' },
+        { id: 'MCQ40', topic: '1G', q: 'When presenting recorded measurements in a table, each column header should include:', options: ['Quantity name and appropriate unit', 'Only random colours', 'A long story', 'No units'], ans: 0, why: 'Clear quantity names and units prevent ambiguity in numerical data.' },
+        { id: 'MCQ41', topic: '1H', q: 'Reporting fabricated data or hiding results that contradict an expected outcome violates:', options: ['Scientific honesty and integrity', 'The law of gravity', 'Cell division', 'Photosynthesis'], ans: 0, why: 'Scientific integrity requires honest, accurate reporting of observations and results.' },
+        { id: 'MCQ42', topic: '1H', q: 'Peer review in science helps to:', options: ['Check methods, evidence, and logic before broad acceptance', 'Prevent anyone from ever asking questions', 'Make all experiments identical', 'Eliminate units'], ans: 0, why: 'Independent experts evaluate study design, data, and conclusions during peer review.' },
+        { id: 'MCQ43', topic: '1H', q: 'Open-mindedness in a scientist means being willing to:', options: ['Update conclusions when reliable new evidence emerges', 'Accept every unverified claim', 'Ignore measurements', 'Refuse to repeat experiments'], ans: 0, why: 'Open-mindedness balances skepticism with willingness to follow strong evidence.' },
+        { id: 'MCQ44', topic: '1H', q: 'How does the scientific method benefit agriculture in Nigeria?', options: ['By testing improved crop varieties, pest control, and soil management scientifically', 'By preventing farmers from planting crops', 'By replacing soil with glass', 'By ignoring pests'], ans: 0, why: 'Controlled trials help identify high-yielding, disease-resistant crops and safe farming practices.' },
+        { id: 'MCQ45', topic: '1H', q: 'How does biological investigation support public health?', options: ['By identifying disease vectors/pathogens and testing vaccines or clean-water treatments', 'By encouraging stagnant breeding pools', 'By banning hygiene', 'By ignoring symptoms'], ans: 0, why: 'Evidence-based research guides disease prevention, vector control, and medicine.' },
+        { id: 'MCQ46', topic: '1A', q: 'Which pair of processes shows contrast rather than similarity?', options: ['Respiration and energy release', 'Excretion and egestion', 'Growth and cell enlargement', 'Sensitivity and response to stimulus'], ans: 1, why: 'Excretion removes metabolic waste; egestion expels undigested food from the gut.' },
+        { id: 'MCQ47', topic: '1B', q: 'A dry seed has stored food and living embryo cells; when given water, warmth, and oxygen, it germinates because:', options: ['It is a living dormant structure capable of resuming metabolism and growth', 'It is a mineral crystal', 'It needs no water', 'It has no cells'], ans: 0, why: 'A viable seed is alive and resumes metabolic activity when favourable conditions return.' },
+        { id: 'MCQ48', topic: '1C', q: 'Which level comes immediately AFTER tissue and BEFORE organ system?', options: ['Atom', 'Organ', 'Molecule', 'Electron'], ans: 1, why: 'The sequence is Cell -> Tissue -> Organ -> Organ System -> Organism.' },
+        { id: 'MCQ49', topic: '1F', q: 'In a test of how temperature affects enzyme or yeast activity, why is keeping pH constant important?', options: ['pH changes can also alter activity and confound temperature effects', 'pH does not exist in liquids', 'Temperature cannot be measured', 'pH equals zero always'], ans: 0, why: 'Controlling pH isolates temperature as the sole independent variable tested.' },
+        { id: 'MCQ50', topic: '1H', q: 'Curiosity in biological investigation is best shown by:', options: ['Asking why and how living things behave or adapt the way they do', 'Refusing to observe nature', 'Memorizing without understanding', 'Skipping controls'], ans: 0, why: 'Curiosity drives questions and investigations into how living systems work.' }
+      ];
+
+      const RAW_GAP_BANK = [
+        { id: 'GAP01', topic: '1A', q: 'The basic structural and functional unit of all living organisms is the _____.', answer: 'cell' },
+        { id: 'GAP02', topic: '1A', q: 'The breakdown of food inside cells to release energy is called _____.', answer: 'respiration' },
+        { id: 'GAP03', topic: '1A', q: 'Organisms that make their own food from simple inorganic substances are called _____.', answer: 'autotrophs' },
+        { id: 'GAP04', topic: '1A', q: 'Organisms that depend on other organisms for ready-made food are called _____.', answer: 'heterotrophs' },
+        { id: 'GAP05', topic: '1A', q: 'Removal of metabolic waste products from the body is known as _____.', answer: 'excretion' },
+        { id: 'GAP06', topic: '1A', q: 'Removal of undigested food residue from the alimentary canal is called _____.', answer: 'egestion' },
+        { id: 'GAP07', topic: '1A', q: 'The ability of an organism to respond to a stimulus is called _____ or sensitivity.', answer: 'irritability' },
+        { id: 'GAP08', topic: '1A', q: 'A permanent, irreversible increase in dry mass and size of an organism is _____.', answer: 'growth' },
+        { id: 'GAP09', topic: '1A', q: 'Movement of an entire organism from one place to another is called _____.', answer: 'locomotion' },
+        { id: 'GAP10', topic: '1A', q: 'The production of new individuals of the same kind is called _____.', answer: 'reproduction' },
+        { id: 'GAP11', topic: '1A', q: 'Maintenance of a steady internal environment in an organism is called _____.', answer: 'homeostasis' },
+        { id: 'GAP12', topic: '1A', q: 'An inherited trait that helps an organism survive in its environment is an _____.', answer: 'adaptation' },
+        { id: 'GAP13', topic: '1B', q: 'Non-living things lack _____ structure and do not carry out metabolism.', answer: 'cellular' },
+        { id: 'GAP14', topic: '1B', q: 'A pile of sand grows larger externally by _____ rather than cell division.', answer: 'accretion' },
+        { id: 'GAP15', topic: '1B', q: 'A stone is _____ because it has no life processes such as respiration or reproduction.', answer: 'non-living', alt: ['non living', 'nonliving'] },
+        { id: 'GAP16', topic: '1C', q: 'A group of similar cells performing a specific function forms a _____.', answer: 'tissue' },
+        { id: 'GAP17', topic: '1C', q: 'Different tissues grouped together to perform a major function form an _____.', answer: 'organ' },
+        { id: 'GAP18', topic: '1C', q: 'Several organs working together form an organ _____.', answer: 'system' },
+        { id: 'GAP19', topic: '1C', q: 'A single-celled organism such as Amoeba or Euglena is described as _____.', answer: 'unicellular' },
+        { id: 'GAP20', topic: '1C', q: 'A group of individuals of the same species living together in one area is a _____.', answer: 'population' },
+        { id: 'GAP21', topic: '1D', q: 'Scientific investigation often begins with careful _____ of a natural event.', answer: 'observation' },
+        { id: 'GAP22', topic: '1D', q: 'An observation that uses numbers and units is called a _____ observation.', answer: 'quantitative' },
+        { id: 'GAP23', topic: '1D', q: 'A descriptive observation without numerical measurement is a _____ observation.', answer: 'qualitative' },
+        { id: 'GAP24', topic: '1E', q: 'A testable proposed explanation for a scientific question is a _____.', answer: 'hypothesis' },
+        { id: 'GAP25', topic: '1E', q: 'A scientific hypothesis must be _____ so experiments can test it.', answer: 'testable', alt: ['falsifiable'] },
+        { id: 'GAP26', topic: '1E', q: 'A forecast of what will happen if a hypothesis is tested is a _____.', answer: 'prediction' },
+        { id: 'GAP27', topic: '1E', q: 'A well-substantiated explanation supported by repeated evidence is a scientific _____.', answer: 'theory' },
+        { id: 'GAP28', topic: '1F', q: 'The variable deliberately changed by the investigator is the _____ variable.', answer: 'independent' },
+        { id: 'GAP29', topic: '1F', q: 'The variable measured in response to changes is the _____ variable.', answer: 'dependent' },
+        { id: 'GAP30', topic: '1F', q: 'Variables kept unchanged across all groups are called _____ variables.', answer: 'controlled', alt: ['constant'] },
+        { id: 'GAP31', topic: '1F', q: 'The baseline group used for comparison in an experiment is the _____ group.', answer: 'control' },
+        { id: 'GAP32', topic: '1F', q: 'Repeating an experiment or using multiple subjects is called _____.', answer: 'replication' },
+        { id: 'GAP33', topic: '1G', q: 'The average found by dividing the sum of values by their count is the _____.', answer: 'mean', alt: ['average'] },
+        { id: 'GAP34', topic: '1G', q: 'Percentage change equals [(Final &minus; Initial) / Initial] &times; _____%.', answer: '100' },
+        { id: 'GAP35', topic: '1G', q: 'A final judgment or inference reached from data and evidence is a _____.', answer: 'conclusion' },
+        { id: 'GAP36', topic: '1G', q: 'Graphs and _____ help scientists organize data and spot trends easily.', answer: 'tables' },
+        { id: 'GAP37', topic: '1H', q: 'Reporting true data honestly without fabrication shows scientific _____.', answer: 'integrity', alt: ['honesty'] },
+        { id: 'GAP38', topic: '1H', q: 'Evaluation of research by fellow experts before publication is called _____ review.', answer: 'peer' },
+        { id: 'GAP39', topic: '1H', q: 'Willingness to revise ideas when strong evidence demands it shows _____.', answer: 'open-mindedness', alt: ['open mindedness'] },
+        { id: 'GAP40', topic: '1A', q: 'Aerobic respiration requires _____ gas to release energy from glucose.', answer: 'oxygen' },
+        { id: 'GAP41', topic: '1A', q: 'Anaerobic respiration in yeast produces ethanol and _____ dioxide.', answer: 'carbon' },
+        { id: 'GAP42', topic: '1A', q: 'The sensitive plant Mimosa pudica responds to touch, showing _____.', answer: 'irritability', alt: ['sensitivity'] },
+        { id: 'GAP43', topic: '1A', q: 'Asexual reproduction involves _____ parent organism(s).', answer: 'one', alt: ['1', 'single'] },
+        { id: 'GAP44', topic: '1B', q: 'Unlike living organisms, a rock cannot carry out cellular _____.', answer: 'metabolism', alt: ['respiration'] },
+        { id: 'GAP45', topic: '1C', q: 'In hierarchy of life, organs combine to form an organ _____.', answer: 'system' },
+        { id: 'GAP46', topic: '1D', q: 'A clear question framed from an observation defines the research _____.', answer: 'problem' },
+        { id: 'GAP47', topic: '1F', q: 'If two variables change at once without control, the result is _____ or inconclusive.', answer: 'confounded', alt: ['ambiguous'] },
+        { id: 'GAP48', topic: '1G', q: 'A seedling growing from 4 cm to 6 cm in 2 days has a mean rate of _____ cm/day.', answer: '1' },
+        { id: 'GAP49', topic: '1H', q: 'Scientific research in agriculture helps breed higher-yielding and disease-resistant _____.', answer: 'crops' },
+        { id: 'GAP50', topic: '1H', q: 'A strong desire to ask questions and learn how nature works is called _____.', answer: 'curiosity' }
+      ];
+
+      function shuffleOptionsForAttempt(bank) {
+        return bank.slice(0, 50).map((item) => {
+          const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          for (let i = indexed.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+          }
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: indexed.map((x) => x.text),
+            correctIndex: indexed.findIndex((x) => x.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. RULES MODAL, INTEGRITY MONITORING & SESSION PERSISTENCE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCheck = document.getElementById('rules-agree-checkbox');
+      const confirmStartBtn = document.getElementById('confirm-start-exam-btn');
+
+      function openRulesModal() {
+        rulesCheck.checked = false;
+        confirmStartBtn.disabled = true;
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      }
+      function closeRulesModal() {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+
+      document.getElementById('close-rules-modal-btn').addEventListener('click', closeRulesModal);
+      document.getElementById('cancel-rules-btn').addEventListener('click', closeRulesModal);
+      rulesCheck.addEventListener('change', () => {
+        confirmStartBtn.disabled = !rulesCheck.checked;
+      });
+      confirmStartBtn.addEventListener('click', () => {
+        closeRulesModal();
+        startFreshExam();
+      });
+
+      async function logIncident(reason) {
+        if (!state.exam.active) return;
+        const entry = {
+          reason,
+          section: state.exam.section,
+          timestamp: new Date().toISOString()
+        };
+        state.exam.incidents.push(entry);
+        updateIncidentBadge();
+
+        const count = state.exam.incidents.length;
+        if (state.security.interruptionWarnings) {
+          if (count >= state.security.escalationThreshold) {
+            showToast(`Integrity Escalation (${count} incidents): ${reason}. Flagged for administrator review.`, 'danger');
+          } else {
+            showToast(`Integrity Warning (${count}/${state.security.escalationThreshold}): ${reason}.`, 'warning');
+          }
+        }
+
+        if (state.user && state.exam.sessionDocId && state.security.activityLogging) {
+          try {
+            await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              incidentsCount: count,
+              incidents: state.exam.incidents,
+              networkStatus: state.exam.networkStatus,
+              lastIncidentAt: firebase.firestore.FieldValue.serverTimestamp(),
+              flaggedForReview: count >= state.security.escalationThreshold
+            }, { merge: true });
+          } catch (err) {
+            console.warn('Incident sync warning:', err.message);
+          }
+        }
+      }
+
+      async function persistSessionProgress() {
+        if (!state.user || !state.exam.sessionDocId || !state.security.autoSave) return;
+        const ind = document.getElementById('autosave-indicator');
+        try {
+          await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            networkStatus: state.exam.networkStatus,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          if (ind) ind.textContent = 'Auto-saved';
+        } catch (err) {
+          if (ind) ind.textContent = 'Offline buffer';
+        }
+      }
+
+      async function startFreshExam() {
+        const now = Date.now();
+        state.exam = {
+          active: true,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: shuffleOptionsForAttempt(RAW_MCQ_BANK),
+          sectionBQuestions: RAW_GAP_BANK.slice(0, 50),
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: now,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: state.user ? `${state.user.uid}_${SESSION_DOC_ID_PREFIX}` : null,
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        };
+
+        enterExamFocusMode();
+
+        if (state.user && state.exam.sessionDocId) {
+          const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || state.user.email || 'Student';
+          try {
+            await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              uid: state.user.uid,
+              studentName,
+              assessmentTitle: state.assessmentConfig.title,
+              startedAt: now,
+              sectionAStartMs: now,
+              sectionBStartMs: null,
+              section: 'A',
+              currentIndex: 0,
+              answersA: {},
+              answersB: {},
+              incidentsCount: 0,
+              incidents: [],
+              networkStatus: state.exam.networkStatus,
+              status: 'in_progress'
+            });
+          } catch (err) {
+            console.warn('Could not create examSessions doc:', err.message);
+          }
+        }
+
+        renderQuestionView();
+        runSectionCountdown();
+      }
+
+      function resumeExamSession(sess) {
+        const now = Date.now();
+        state.exam = {
+          active: true,
+          section: sess.section || 'A',
+          currentIndex: Number(sess.currentIndex || 0),
+          sectionAQuestions: shuffleOptionsForAttempt(RAW_MCQ_BANK),
+          sectionBQuestions: RAW_GAP_BANK.slice(0, 50),
+          answersA: sess.answersA || {},
+          answersB: sess.answersB || {},
+          sectionAStartMs: Number(sess.sectionAStartMs || sess.startedAt || now),
+          sectionBStartMs: sess.sectionBStartMs ? Number(sess.sectionBStartMs) : (sess.section === 'B' ? now : null),
+          timerId: null,
+          incidents: Array.isArray(sess.incidents) ? sess.incidents : [],
+          sessionDocId: `${state.user.uid}_${SESSION_DOC_ID_PREFIX}`,
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        };
+
+        enterExamFocusMode();
+        updateIncidentBadge();
+        renderQuestionView();
+        runSectionCountdown();
+        showToast('Resumed your active examination session.', 'info');
+      }
+
+      function enterExamFocusMode() {
+        document.body.classList.add('exam-locked');
+        document.getElementById('main-navbar').classList.add('hidden');
+        document.getElementById('desktop-sidebar').classList.add('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('assessment-gate-box').classList.add('hidden');
+        document.getElementById('exam-results-workspace').classList.add('hidden');
+        document.getElementById('active-exam-workspace').classList.remove('hidden');
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+
+        if (state.security.fullScreen && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      }
+
+      function updateIncidentBadge() {
+        const badge = document.getElementById('integrity-badge');
+        const c = state.exam.incidents.length;
+        badge.textContent = `Incidents: ${c}`;
+        badge.className = c === 0
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold'
+          : 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold';
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (state.exam.active && document.hidden && (state.security.pageVisibility || state.security.tabSwitch)) {
+          logIncident('Page visibility lost / tab switched');
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        if (state.exam.active && state.security.tabSwitch) {
+          logIncident('Window focus lost');
+        }
+      });
+
+      window.addEventListener('online', () => {
+        state.exam.networkStatus = 'online';
+        if (state.exam.active && state.security.networkLogging) {
+          logIncident('Network reconnected (online)');
+        }
+      });
+
+      window.addEventListener('offline', () => {
+        state.exam.networkStatus = 'offline';
+        if (state.exam.active && state.security.networkLogging) {
+          logIncident('Network disconnected (offline)');
+        }
+      });
+
+      document.addEventListener('copy', (e) => {
+        if (state.exam.active && state.security.copyBlock) {
+          e.preventDefault();
+          logIncident('Copy attempt blocked');
+        }
+      });
+      document.addEventListener('cut', (e) => {
+        if (state.exam.active && state.security.copyBlock) {
+          e.preventDefault();
+          logIncident('Cut attempt blocked');
+        }
+      });
+      document.addEventListener('paste', (e) => {
+        if (state.exam.active && state.security.pasteBlock) {
+          e.preventDefault();
+          logIncident('Paste attempt blocked');
+        }
+      });
+      document.addEventListener('contextmenu', (e) => {
+        if (state.exam.active && state.security.contextMenuBlock) {
+          e.preventDefault();
+          logIncident('Context menu blocked');
+        }
+      });
+
+      function runSectionCountdown() {
+        clearInterval(state.exam.timerId);
+        const THIRTY_MINS_MS = 30 * 60 * 1000;
+
+        function updateClock() {
+          if (!state.exam.active) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const start = state.exam.section === 'A' ? state.exam.sectionAStartMs : state.exam.sectionBStartMs;
+          const remMs = Math.max(0, THIRTY_MINS_MS - (Date.now() - start));
+          const totSec = Math.ceil(remMs / 1000);
+          const mm = String(Math.floor(totSec / 60)).padStart(2, '0');
+          const ss = String(totSec % 60).padStart(2, '0');
+          const el = document.getElementById('exam-timer-display');
+          el.textContent = `${mm}:${ss}`;
+          el.className = totSec <= 180
+            ? 'font-mono text-lg sm:text-xl font-extrabold text-rose-400 animate-pulse'
+            : 'font-mono text-lg sm:text-xl font-extrabold text-amber-300';
+
+          if (remMs <= 0 && state.security.autoSubmit) {
+            clearInterval(state.exam.timerId);
+            if (state.exam.section === 'A') {
+              showToast('Section A time up! Moving to Section B (Fill-in-the-Gaps).', 'warning');
+              moveToSectionB();
+            } else {
+              showToast('Section B time up! Auto-submitting examination.', 'warning');
+              gradeAndFinishExam();
+            }
+          }
+        }
+
+        updateClock();
+        state.exam.timerId = setInterval(updateClock, 500);
+      }
+
+      function renderQuestionView() {
+        const isA = state.exam.section === 'A';
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+
+        document.getElementById('exam-section-badge').textContent = isA
+          ? 'SECTION A: 50 MCQs (30m)'
+          : 'SECTION B: 50 FILL-IN-THE-GAPS (30m)';
+
+        const doneCount = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== '').length;
+        document.getElementById('exam-progress-text').textContent = `Section ${state.exam.section} Answered: ${doneCount} / 50`;
+
+        const palette = document.getElementById('question-palette');
+        palette.innerHTML = '';
+        qs.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const isAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== '';
+          b.className = `h-7 rounded text-[11px] font-bold transition ${
+            i === idx
+              ? 'bg-sky-600 text-white ring-2 ring-sky-300'
+              : isAns
+                ? 'bg-emerald-600 text-white'
+                : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+          }`;
+          b.textContent = i + 1;
+          b.addEventListener('click', () => {
+            state.exam.currentIndex = i;
+            renderQuestionView();
+          });
+          palette.appendChild(b);
+        });
+
+        const area = document.getElementById('question-render-area');
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Question ${idx + 1} of 50 (${q.id})</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">Topic ${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const list = document.createElement('div');
+          list.className = 'space-y-2.5';
+          q.options.forEach((opt, optIdx) => {
+            const picked = ans[q.id] === optIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${
+              picked ? 'border-sky-600 bg-sky-50 text-navy-950 font-semibold' : 'border-slate-200 bg-white hover:border-sky-300 text-slate-800'
+            }`;
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${picked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${letters[optIdx]}</span>
+              <span class="text-sm sm:text-base pt-0.5">${opt}</span>
+            `;
+            btn.addEventListener('click', () => {
+              state.exam.answersA[q.id] = optIdx;
+              persistSessionProgress();
+              renderQuestionView();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-2';
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600">Fill in the missing biology term, concept, or value (_____):</label>`;
+          const inp = document.createElement('input');
+          inp.id = 'gap-answer-input';
+          inp.type = 'text';
+          inp.placeholder = 'Type your answer to fill the blank...';
+          inp.className = 'w-full rounded-xl border-2 border-slate-300 focus:border-sky-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium text-slate-900';
+          inp.value = ans[q.id] || '';
+          inp.addEventListener('input', (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            persistSessionProgress();
+            const c = Object.keys(state.exam.answersB).filter((k) => String(state.exam.answersB[k]).trim() !== '').length;
+            document.getElementById('exam-progress-text').textContent = `Section B Answered: ${c} / 50`;
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById('prev-q-btn').disabled = idx === 0;
+        document.getElementById('next-q-btn').disabled = idx === 49;
+        document.getElementById('submit-section-btn').textContent = isA
+          ? 'Submit Section A & Proceed to Section B →'
+          : 'Submit Examination & View Results';
+      }
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex > 0) {
+          state.exam.currentIndex -= 1;
+          renderQuestionView();
+        }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex < 49) {
+          state.exam.currentIndex += 1;
+          renderQuestionView();
+        }
+      });
+
+      const confirmModal = document.getElementById('confirm-submit-modal');
+      let confirmAction = null;
+      function openConfirm(title, body, cb) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        confirmAction = cb;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        if (confirmAction) confirmAction();
+      });
+
+      document.getElementById('submit-section-btn').addEventListener('click', () => {
+        if (state.exam.section === 'A') {
+          const c = Object.keys(state.exam.answersA).length;
+          openConfirm('Submit Section A (MCQs)?', `You have answered ${c} of 50 MCQs. Proceed to Section B (50 Fill-in-the-Gaps)?`, moveToSectionB);
+        } else {
+          const c = Object.keys(state.exam.answersB).filter((k) => String(state.exam.answersB[k]).trim() !== '').length;
+          openConfirm('Submit Final Examination?', `You have answered ${c} of 50 Fill-in-the-Gaps items. Submit for instant grading?`, gradeAndFinishExam);
+        }
+      });
+
+      function moveToSectionB() {
+        state.exam.section = 'B';
+        state.exam.currentIndex = 0;
+        state.exam.sectionBStartMs = Date.now();
+        persistSessionProgress();
+        renderQuestionView();
+        runSectionCountdown();
+        showToast('Section B (50 Fill-in-the-Gaps — 30 Minutes) started.', 'info');
+      }
+
+      function normalizeBioAnswer(str) {
+        return String(str || '')
+          .toLowerCase()
+          .trim()
+          .replace(/−/g, '-')
+          .replace(/–/g, '-')
+          .replace(/\s+/g, ' ');
+      }
+
+      function markFillGap(studentVal, gapObj) {
+        const s = normalizeBioAnswer(studentVal);
+        if (!s) return false;
+        const primary = normalizeBioAnswer(gapObj.answer);
+        if (s === primary || s.includes(primary)) return true;
+        if (Array.isArray(gapObj.alt)) {
+          for (const a of gapObj.alt) {
+            const na = normalizeBioAnswer(a);
+            if (s === na || s.includes(na)) return true;
+          }
+        }
+        return false;
+      }
+
+      async function gradeAndFinishExam() {
+        clearInterval(state.exam.timerId);
+        state.exam.active = false;
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+        document.body.classList.remove('exam-locked');
+
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (e) { /* ignore */ }
+
+        document.getElementById('main-navbar').classList.remove('hidden');
+        document.getElementById('desktop-sidebar').classList.remove('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.remove('hidden'));
+        document.getElementById('active-exam-workspace').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let mcqScore = 0;
+        const topicMap = {};
+
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          const picked = state.exam.answersA[q.id];
+          const ok = picked === q.correctIndex;
+          if (ok) mcqScore += 1;
+          else if (state.assessmentConfig.negativeMarking && picked !== undefined) mcqScore -= 0.25;
+
+          if (!topicMap[q.topic]) topicMap[q.topic] = { ok: 0, tot: 0 };
+          topicMap[q.topic].tot += 1;
+          if (ok) topicMap[q.topic].ok += 1;
+
+          const wrongNotes = q.options
+            .map((optText, idx) => idx === q.correctIndex ? null : `${letters[idx]}. ${optText} is incorrect because ${q.why.toLowerCase()}`)
+            .filter(Boolean);
+
+          return {
+            num: i + 1,
+            topic: q.topic,
+            q: q.q,
+            mine: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : 'Unanswered',
+            right: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            ok,
+            why: q.why,
+            wrongNotes
+          };
+        });
+        mcqScore = Math.max(0, Number(mcqScore.toFixed(2)));
+
+        let gapScore = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          const raw = state.exam.answersB[g.id] || '';
+          const ok = markFillGap(raw, g);
+          if (ok) gapScore += 1;
+
+          if (!topicMap[g.topic]) topicMap[g.topic] = { ok: 0, tot: 0 };
+          topicMap[g.topic].tot += 1;
+          if (ok) topicMap[g.topic].ok += 1;
+
+          const altsText = Array.isArray(g.alt) && g.alt.length ? ` (also accepted: ${g.alt.join(', ')})` : '';
+          return {
+            num: i + 1,
+            topic: g.topic,
+            q: g.q,
+            mine: raw.trim() || 'Unanswered',
+            right: `${g.answer}${altsText}`,
+            ok
+          };
+        });
+
+        const totalScore = Math.max(0, Math.min(100, Number((mcqScore + gapScore).toFixed(2))));
+        const percentage = Number(totalScore.toFixed(1));
+        const attemptNumber = state.completedAttempts + 1;
+        const timeSpent = Math.max(1, Math.round((Date.now() - (state.exam.sectionAStartMs || Date.now())) / 1000));
+        const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || state.user.email || 'Student';
+
+        try {
+          await db.collection('examResults').add({
+            uid: state.user.uid,
+            studentName,
+            subject: 'Biology',
+            chapter: 'Living Organisms and Scientific Method',
+            mcqScore,
+            subjectiveScore: gapScore,
+            totalScore,
+            percentage,
+            attemptNumber,
+            timeSpent,
+            incidentsCount: state.exam.incidents.length,
+            status: 'completed',
+            completedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          if (state.exam.sessionDocId) {
+            await db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              status: 'completed',
+              completedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          }
+
+          state.completedAttempts = attemptNumber;
+          showToast('Result saved to your PrepMode record.', 'success');
+        } catch (err) {
+          console.error('Failed to save exam result:', err);
+          showToast('Graded locally; cloud sync encountered an error.', 'warning');
+        }
+
+        renderAssessmentGate({ mcqScore, subjectiveScore: gapScore, totalScore, percentage });
+        renderResultsReport({ mcqScore, gapScore, totalScore, percentage, topicMap, reviewA, reviewB });
+      }
+
+      function renderResultsReport({ mcqScore, gapScore, totalScore, percentage, topicMap, reviewA, reviewB }) {
+        const box = document.getElementById('exam-results-workspace');
+        box.classList.remove('hidden');
+
+        const strengths = [];
+        const improve = [];
+        Object.keys(topicMap).sort().forEach((t) => {
+          const pct = (topicMap[t].ok / topicMap[t].tot) * 100;
+          if (pct >= 75) strengths.push(`Topic ${t} (${topicMap[t].ok}/${topicMap[t].tot})`);
+          else if (pct < 55) improve.push(`Topic ${t} (${topicMap[t].ok}/${topicMap[t].tot})`);
+        });
+
+        box.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#071a35] to-[#0c274d] text-white space-y-4 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="brand-cursive text-2xl text-sky-300" data-platform-brand>${state.platform.platformName}</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold">Examination Results &amp; Full Corrections</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold">Completed</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section A (MCQ)</div>
+                <div class="text-xl font-extrabold text-sky-300 mt-0.5">${mcqScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section B (Fill-in-Gaps)</div>
+                <div class="text-xl font-extrabold text-sky-300 mt-0.5">${gapScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score</div>
+                <div class="text-xl font-extrabold text-emerald-300 mt-0.5">${totalScore} / 100</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Percentage</div>
+                <div class="text-xl font-extrabold text-amber-300 mt-0.5">${percentage}%</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm pt-1">
+              <div class="bg-emerald-950/60 border border-emerald-700/50 rounded-xl p-3">
+                <div class="font-bold text-emerald-300 mb-1">Strengths</div>
+                <div class="text-slate-200">${strengths.length ? strengths.join(', ') : 'Steady foundational effort across syllabus sections.'}</div>
+              </div>
+              <div class="bg-amber-950/60 border border-amber-700/50 rounded-xl p-3">
+                <div class="font-bold text-amber-300 mb-1">Areas Needing Improvement</div>
+                <div class="text-slate-200">${improve.length ? improve.join(', ') : 'All topics above 55% — revise worked examples for 90%+ mastery.'}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="text-lg font-extrabold text-slate-900">Section A Corrections (50 MCQs)</h4>
+            ${reviewA.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1.5">
+                <div class="flex items-center justify-between gap-2 font-bold">
+                  <span>Q${r.num} [Topic ${r.topic}]: ${r.q}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] shrink-0 ${r.ok ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${r.ok ? 'Correct' : 'Incorrect'}</span>
+                </div>
+                <div class="text-slate-700">Your Answer: <strong>${r.mine}</strong> &bull; Correct: <strong class="text-emerald-800">${r.right}</strong></div>
+                <div class="text-slate-600 bg-white/80 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                  <div><strong>Step-by-Step Explanation:</strong> ${r.why}</div>
+                  <div class="text-xs text-slate-500"><strong>Why Other Options Fail:</strong> ${r.wrongNotes.join(' | ')}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-4">
+            <h4 class="text-lg font-extrabold text-slate-900">Section B Corrections (50 Fill-in-the-Gaps)</h4>
+            ${reviewB.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1">
+                <div class="flex items-center justify-between gap-2 font-bold">
+                  <span>G${r.num} [Topic ${r.topic}]: ${r.q}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] shrink-0 ${r.ok ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${r.ok ? 'Correct' : 'Incorrect'}</span>
+                </div>
+                <div class="text-slate-700">Your Answer: <strong>${r.mine}</strong> &bull; Accepted Answer: <strong class="text-emerald-800">${r.right}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. ISOLATED JAMB-STYLE ON-SCREEN CALCULATOR CONTROLLER
+       * ------------------------------------------------------------------- */
+      function initJambCalculator() {
+        const panel = document.getElementById('jamb-calc-panel');
+        const toggleBtn = document.getElementById('jamb-calc-toggle-btn');
+        const closeBtn = document.getElementById('jamb-calc-close-btn');
+        const dragHandle = document.getElementById('jamb-calc-drag-handle');
+        const exprEl = document.getElementById('jamb-calc-expr');
+        const dispEl = document.getElementById('jamb-calc-display');
+        if (!panel || !toggleBtn || !dispEl) return;
+
+        const calc = {
+          current: '0',
+          previous: null,
+          operator: null,
+          justEvaluated: false
+        };
+
+        const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+        function formatNum(num) {
+          if (!Number.isFinite(num)) return 'Error';
+          const rounded = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+          return String(rounded).slice(0, 14);
+        }
+
+        function syncScreen() {
+          dispEl.textContent = calc.current;
+          if (calc.previous !== null && calc.operator) {
+            exprEl.textContent = `${calc.previous} ${opSymbols[calc.operator] || calc.operator}`;
+          } else {
+            exprEl.innerHTML = '&nbsp;';
+          }
+        }
+
+        function clearAll() {
+          calc.current = '0';
+          calc.previous = null;
+          calc.operator = null;
+          calc.justEvaluated = false;
+          syncScreen();
+        }
+
+        function compute(a, b, op) {
+          if (op === '+') return a + b;
+          if (op === '-') return a - b;
+          if (op === '*') return a * b;
+          if (op === '/') return b === 0 ? NaN : a / b;
+          return b;
+        }
+
+        function inputDigit(d) {
+          if (calc.current === 'Error' || calc.justEvaluated) {
+            calc.current = d;
+            calc.justEvaluated = false;
+          } else if (calc.current === '0') {
+            calc.current = d;
+          } else if (calc.current.length < 13) {
+            calc.current += d;
+          }
+          syncScreen();
+        }
+
+        function inputDecimal() {
+          if (calc.current === 'Error' || calc.justEvaluated) {
+            calc.current = '0.';
+            calc.justEvaluated = false;
+          } else if (!calc.current.includes('.')) {
+            calc.current += '.';
+          }
+          syncScreen();
+        }
+
+        function backspace() {
+          if (calc.current === 'Error' || calc.justEvaluated) {
+            clearAll();
+            return;
+          }
+          if (calc.current.length <= 1 || (calc.current.length === 2 && calc.current.startsWith('-'))) {
+            calc.current = '0';
+          } else {
+            calc.current = calc.current.slice(0, -1);
+          }
+          syncScreen();
+        }
+
+        function applyPercent() {
+          if (calc.current === 'Error') return;
+          const val = parseFloat(calc.current);
+          if (!Number.isFinite(val)) return;
+          const res = (calc.previous !== null && (calc.operator === '+' || calc.operator === '-'))
+            ? (calc.previous * val) / 100
+            : val / 100;
+          calc.current = formatNum(res);
+          calc.justEvaluated = true;
+          syncScreen();
+        }
+
+        function chooseOperator(op) {
+          if (calc.current === 'Error') {
+            clearAll();
+          }
+          const curVal = parseFloat(calc.current);
+          if (calc.previous !== null && calc.operator && !calc.justEvaluated) {
+            const res = compute(calc.previous, curVal, calc.operator);
+            const fmt = formatNum(res);
+            calc.current = fmt;
+            calc.previous = fmt === 'Error' ? null : parseFloat(fmt);
+          } else {
+            calc.previous = curVal;
+          }
+          calc.operator = calc.previous === null ? null : op;
+          calc.justEvaluated = true;
+          syncScreen();
+        }
+
+        function evaluate() {
+          if (calc.previous === null || !calc.operator || calc.current === 'Error') return;
+          const curVal = parseFloat(calc.current);
+          const res = compute(calc.previous, curVal, calc.operator);
+          exprEl.textContent = `${calc.previous} ${opSymbols[calc.operator] || calc.operator} ${curVal} =`;
+          calc.current = formatNum(res);
+          calc.previous = null;
+          calc.operator = null;
+          calc.justEvaluated = true;
+          dispEl.textContent = calc.current;
+        }
+
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn || !state.exam.active) return;
+          e.stopPropagation();
+
+          if (btn.dataset.calcDigit !== undefined) inputDigit(btn.dataset.calcDigit);
+          else if (btn.dataset.calcOp !== undefined) chooseOperator(btn.dataset.calcOp);
+          else if (btn.dataset.calcAction === 'decimal') inputDecimal();
+          else if (btn.dataset.calcAction === 'clear') clearAll();
+          else if (btn.dataset.calcAction === 'backspace') backspace();
+          else if (btn.dataset.calcAction === 'percent') applyPercent();
+          else if (btn.dataset.calcAction === 'equals') evaluate();
+        });
+
+        function setOpen(open) {
+          if (!state.exam.active) {
+            panel.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          if (open) {
+            panel.classList.remove('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            clampPanelToViewport();
+          } else {
+            panel.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        }
+
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(panel.classList.contains('hidden'));
+        });
+
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(false);
+        });
+
+        /* Touch & Mouse Dragging Bounded Within Viewport */
+        let dragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        function clampPanelToViewport() {
+          if (panel.classList.contains('hidden') || !panel.style.left) return;
+          const rect = panel.getBoundingClientRect();
+          const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+          const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+          const nextX = Math.min(Math.max(8, rect.left), maxX);
+          const nextY = Math.min(Math.max(8, rect.top), maxY);
+          panel.style.left = `${nextX}px`;
+          panel.style.top = `${nextY}px`;
+          panel.style.right = 'auto';
+          panel.style.bottom = 'auto';
+        }
+
+        function startDrag(clientX, clientY) {
+          const rect = panel.getBoundingClientRect();
+          dragging = true;
+          offsetX = clientX - rect.left;
+          offsetY = clientY - rect.top;
+          panel.style.left = `${rect.left}px`;
+          panel.style.top = `${rect.top}px`;
+          panel.style.right = 'auto';
+          panel.style.bottom = 'auto';
+        }
+
+        function moveDrag(clientX, clientY) {
+          if (!dragging) return;
+          const rect = panel.getBoundingClientRect();
+          const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+          const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+          const x = Math.min(Math.max(8, clientX - offsetX), maxX);
+          const y = Math.min(Math.max(8, clientY - offsetY), maxY);
+          panel.style.left = `${x}px`;
+          panel.style.top = `${y}px`;
+        }
+
+        function endDrag() {
+          dragging = false;
+        }
+
+        dragHandle.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          startDrag(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+
+        dragHandle.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button') || !e.touches[0]) return;
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (!dragging || !e.touches[0]) return;
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', endDrag);
+        window.addEventListener('resize', clampPanelToViewport);
+
+        window.PrepModeCBTCalc = {
+          resetAndHide() {
+            clearAll();
+            panel.classList.add('hidden');
+            panel.style.left = '';
+            panel.style.top = '';
+            panel.style.right = '1rem';
+            panel.style.bottom = '1rem';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        };
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initSimulations();
+        initJambCalculator();
+      });
+    })();
+  </script>
+</body>
+</html>
