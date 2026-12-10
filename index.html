@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071a35" />
+    <title>PrepMode | Prepare. Practise. Excel.</title>
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <style>
+      .pm-auth-card {
+        max-width: 440px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        background: #ffffff;
+        border-left: 4px solid #1d4ed8;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #0f172a;
+      }
+      .pm-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+      .pm-tab-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .pm-field {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+      }
+      .pm-input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 4px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-sizing: border-box;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 0.95rem;
+      }
+      .pm-submit-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        background: #1d4ed8;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .pm-submit-btn:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+      .pm-banner {
+        display: none;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+      }
+      .pm-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 18px;
+        background: #071a35;
+        color: #ffffff;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .pm-admin-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.88rem;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .pm-logout-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #dc2626;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+      .pm-logout-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+      .subject-card[data-href] {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- AUTH GATE (Visible when signed out) -->
+    <section id="auth-section" class="pm-auth-card">
+      <div class="pm-tabs">
+        <button type="button" id="tab-login" class="pm-tab-btn">Sign In</button>
+        <button type="button" id="tab-signup" class="pm-tab-btn">Create Account</button>
+      </div>
+
+      <div id="auth-message" class="pm-banner" role="alert"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="login-form" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">PrepMode Student Login</h2>
+        <label class="pm-field">
+          Email
+          <input
+            type="email"
+            id="login-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <label class="pm-field">
+          Password
+          <input
+            type="password"
+            id="login-password"
+            class="pm-input"
+            placeholder="Enter password"
+            autocomplete="current-password"
+          />
+        </label>
+        <div style="text-align: right; margin-bottom: 14px;">
+          <a
+            href="#reset"
+            id="show-reset-link"
+            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
+          >
+            Forgot Password?
+          </a>
+        </div>
+        <button type="submit" id="login-submit-btn" class="pm-submit-btn">Sign In</button>
+      </form>
+
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="signup-form" style="display: none;" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">Student Registration</h2>
+        <label class="pm-field">
+          First Name *
+          <input type="text" id="signup-first-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Middle Name (Optional)
+          <input type="text" id="signup-middle-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Last Name (Surname) *
+          <input type="text" id="signup-last-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Date of Birth *
+          <input type="date" id="signup-dob" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          State of Origin *
+          <select id="signup-state" class="pm-input">
+            <option value="">-- Select State --</option>
+            <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option>
+            <option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option>
+            <option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option>
+            <option>Ekiti</option><option>Enugu</option><option>FCT - Abuja</option><option>Gombe</option>
+            <option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option>
+            <option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+            <option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option>
+            <option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option>
+            <option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+            <option>Zamfara</option>
+          </select>
+        </label>
+        <label class="pm-field">
+          Email *
+          <input
+            type="email"
+            id="signup-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <label class="pm-field">
+          Password (min. 6 characters) *
+          <input
+            type="password"
+            id="signup-password"
+            class="pm-input"
+            placeholder="At least 6 characters"
+            autocomplete="new-password"
+          />
+        </label>
+        <button type="submit" id="signup-submit-btn" class="pm-submit-btn">
+          Register Account
+        </button>
+      </form>
+
+      <!-- FORGOTTEN PASSWORD FORM -->
+      <form id="reset-form" style="display: none;" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">Reset Password</h2>
+        <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
+          Enter your registered email address to receive a password reset link.
+        </p>
+        <label class="pm-field">
+          Email
+          <input
+            type="email"
+            id="reset-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <button type="submit" id="reset-submit-btn" class="pm-submit-btn">
+          Send Reset Link
+        </button>
+        <div style="text-align: center; margin-top: 12px;">
+          <a
+            href="#login"
+            id="back-to-login"
+            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
+          >
+            Back to Sign In
+          </a>
+        </div>
+      </form>
+    </section>
+
+    <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
+    <div id="app-dashboard" style="display: none;">
+      <div class="pm-topbar">
+        <div>
+          <strong>PrepMode</strong>
+          <span
+            id="student-greeting"
+            style="margin-left: 10px; font-size: 0.88rem; color: #93c5fd;"
+          ></span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <a
+            id="admin-link"
+            href="admin.html"
+            class="pm-admin-btn"
+            style="display: none;"
+          >
+            Admin Control Center
+          </a>
+          <button type="button" id="logout-btn" class="pm-logout-btn">Sign Out</button>
+        </div>
+      </div>
+
+      <header class="navbar">
+        <a href="index.html" class="logo">PrepMode</a>
+        <nav>
+          <a href="#home">Home</a>
+          <a href="#subjects">Subjects</a>
+          <a href="#about">About</a>
+        </nav>
+        <a href="#subjects" class="nav-button">Start Learning</a>
+      </header>
+
+      <main>
+        <section class="hero" id="home">
+          <p class="eyebrow">YOUR WAEC & JAMB SUCCESS PARTNER</p>
+          <h1>Prepare smarter.<br /><span>Perform better.</span></h1>
+          <p class="hero-text">
+            Learn important concepts, practise examination questions and build the
+            confidence to excel.
+          </p>
+          <a href="#subjects" class="primary-button">Explore Subjects →</a>
+          <p class="hero-note">Select a subject below to begin exploring topics.</p>
+        </section>
+
+        <section class="subjects" id="subjects">
+          <p class="eyebrow">YOUR LEARNING JOURNEY</p>
+          <h2>Explore Your Subjects</h2>
+          <p class="section-description">
+            Choose a subject to open its topics, lessons, and practice questions.
+          </p>
+
+          <div id="feature-notice" class="pm-banner"></div>
+
+          <div class="subject-grid">
+            <article class="subject-card" data-subject="english" data-label="Use of English" data-href="english.html">
+              <span>📖</span>
+              <h3>Use of English</h3>
+              <p>Grammar, comprehension and vocabulary.</p>
+            </article>
+
+            <article class="subject-card" data-subject="biology" data-label="Biology" data-href="biology.html">
+              <span>🧬</span>
+              <h3>Biology</h3>
+              <p>Explore life, organisms and biological systems.</p>
+            </article>
+
+            <article class="subject-card" data-subject="chemistry" data-label="Chemistry" data-href="chemistry.html">
+              <span>⚗️</span>
+              <h3>Chemistry</h3>
+              <p>Understand matter, reactions and calculations.</p>
+            </article>
+
+            <article class="subject-card" data-subject="physics" data-label="Physics" data-href="physics.html">
+              <span>⚡</span>
+              <h3>Physics</h3>
+              <p>Explore forces, energy and physical principles.</p>
+            </article>
+
+            <article class="subject-card" data-subject="mathematics" data-label="Mathematics" data-href="mathematics.html">
+              <span>📐</span>
+              <h3>Mathematics</h3>
+              <p>Develop your reasoning and problem-solving skills.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about" id="about">
+          <h2>Welcome to PrepMode</h2>
+          <p>
+            A learning platform designed to help students prepare effectively for
+            WAEC and JAMB examinations.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        <a href="#home" class="logo">PrepMode</a>
+        <p>Prepare. Practise. Excel.</p>
+        <p>© 2026 PrepMode. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        if (typeof firebase === "undefined") {
+          const msg = document.getElementById("auth-message");
+          if (msg) {
+            msg.style.display = "block";
+            msg.style.background = "#fee2e2";
+            msg.style.color = "#991b1b";
+            msg.textContent = "Firebase SDK failed to load. Check your internet connection or ad blocker.";
+          }
+          return;
+        }
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+          authDomain: "prepmode-8606d.firebaseapp.com",
+          projectId: "prepmode-8606d",
+          storageBucket: "prepmode-8606d.firebasestorage.app",
+          messagingSenderId: "368292500686",
+          appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+          measurementId: "G-ZZ3V5C9KX7"
+        };
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const authSection = document.getElementById("auth-section");
+        const appDashboard = document.getElementById("app-dashboard");
+        const studentGreeting = document.getElementById("student-greeting");
+        const authMessage = document.getElementById("auth-message");
+        const featureNotice = document.getElementById("feature-notice");
+        const adminLink = document.getElementById("admin-link");
+
+        const tabLogin = document.getElementById("tab-login");
+        const tabSignup = document.getElementById("tab-signup");
+        const loginForm = document.getElementById("login-form");
+        const signupForm = document.getElementById("signup-form");
+        const resetForm = document.getElementById("reset-form");
+        const showResetLink = document.getElementById("show-reset-link");
+        const backToLoginLink = document.getElementById("back-to-login");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        const loginBtn = document.getElementById("login-submit-btn");
+        const signupBtn = document.getElementById("signup-submit-btn");
+        const resetBtn = document.getElementById("reset-submit-btn");
+
+        function showAuthBanner(text, isError = false) {
+          authMessage.textContent = text;
+          authMessage.style.display = "block";
+          authMessage.style.background = isError ? "#fee2e2" : "#dcfce7";
+          authMessage.style.color = isError ? "#991b1b" : "#166534";
+        }
+
+        function hideAuthBanner() {
+          authMessage.style.display = "none";
+          authMessage.textContent = "";
+        }
+
+        function showFeatureBanner(text, isError = false) {
+          featureNotice.textContent = text;
+          featureNotice.style.display = "block";
+          featureNotice.style.background = isError ? "#fee2e2" : "#dbeafe";
+          featureNotice.style.color = isError ? "#991b1b" : "#1e3a8a";
+        }
+
+        function hideFeatureBanner() {
+          featureNotice.style.display = "none";
+          featureNotice.textContent = "";
+        }
+
+        function clearFirebaseStorage() {
+          try {
+            Object.keys(localStorage).forEach((key) => {
+              if (key.startsWith("firebase:")) {
+                localStorage.removeItem(key);
+              }
+            });
+            Object.keys(sessionStorage).forEach((key) => {
+              if (key.startsWith("firebase:")) {
+                sessionStorage.removeItem(key);
+              }
+            });
+          } catch (_) {}
+        }
+
+        function showSignedOutUI() {
+          if (adminLink) adminLink.style.display = "none";
+          if (studentGreeting) studentGreeting.textContent = "";
+          hideFeatureBanner();
+          appDashboard.style.display = "none";
+          authSection.style.display = "block";
+          setTab("login");
+        }
+
+        function setTab(mode) {
+          hideAuthBanner();
+          loginForm.style.display = mode === "login" ? "block" : "none";
+          signupForm.style.display = mode === "signup" ? "block" : "none";
+          resetForm.style.display = mode === "reset" ? "block" : "none";
+
+          tabLogin.style.background = mode === "login" ? "#071a35" : "#e2e8f0";
+          tabLogin.style.color = mode === "login" ? "#ffffff" : "#0f172a";
+
+          tabSignup.style.background = mode === "signup" ? "#071a35" : "#e2e8f0";
+          tabSignup.style.color = mode === "signup" ? "#ffffff" : "#0f172a";
+        }
+
+        tabLogin.addEventListener("click", () => setTab("login"));
+        tabSignup.addEventListener("click", () => setTab("signup"));
+        showResetLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          setTab("reset");
+        });
+        backToLoginLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          setTab("login");
+        });
+
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const email = document.getElementById("login-email").value.trim();
+          const password = document.getElementById("login-password").value;
+
+          if (!email || !password) {
+            showAuthBanner("Please enter both email and password.", true);
+            return;
+          }
+
+          loginBtn.disabled = true;
+          loginBtn.textContent = "Signing in...";
+
+          try {
+            await auth.signInWithEmailAndPassword(email, password);
+          } catch (err) {
+            showAuthBanner(err.message || "Sign in failed.", true);
+          } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Sign In";
+          }
+        });
+
+        signupForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const firstName = document.getElementById("signup-first-name").value.trim();
+          const middleName = document.getElementById("signup-middle-name").value.trim();
+          const lastName = document.getElementById("signup-last-name").value.trim();
+          const dob = document.getElementById("signup-dob").value;
+          const stateOfOrigin = document.getElementById("signup-state").value;
+          const email = document.getElementById("signup-email").value.trim();
+          const password = document.getElementById("signup-password").value;
+
+          if (!firstName || !lastName || !dob || !stateOfOrigin || !email || !password) {
+            showAuthBanner("Please fill in all required fields marked with *.", true);
+            return;
+          }
+
+          if (password.length < 6) {
+            showAuthBanner("Password must be at least 6 characters.", true);
+            return;
+          }
+
+          const fullName = [firstName, middleName, lastName].filter(Boolean).join(" ");
+
+          signupBtn.disabled = true;
+          signupBtn.textContent = "Creating account...";
+
+          try {
+            const cred = await auth.createUserWithEmailAndPassword(email, password);
+            const uid = cred.user.uid;
+
+            try {
+              await cred.user.updateProfile({ displayName: fullName });
+            } catch (_) {}
+
+            await db.collection("users").doc(uid).set({
+              email,
+              fullName,
+              firstName,
+              middleName,
+              lastName,
+              dob,
+              stateOfOrigin,
+              role: "student",
+              accountStatus: "pending",
+              approvedFeatures: [],
+              requestedFeatures: [],
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          } catch (err) {
+            showAuthBanner(err.message || "Account creation failed.", true);
+          } finally {
+            signupBtn.disabled = false;
+            signupBtn.textContent = "Register Account";
+          }
+        });
+
+        resetForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const email = document.getElementById("reset-email").value.trim();
+          if (!email) {
+            showAuthBanner("Please enter your email address.", true);
+            return;
+          }
+
+          resetBtn.disabled = true;
+          resetBtn.textContent = "Sending link...";
+
+          try {
+            await auth.sendPasswordResetEmail(email);
+            showAuthBanner("Password reset link sent. Check your email inbox or spam folder.");
+          } catch (err) {
+            showAuthBanner(err.message || "Could not send reset link.", true);
+          } finally {
+            resetBtn.disabled = false;
+            resetBtn.textContent = "Send Reset Link";
+          }
+        });
+
+        logoutBtn.addEventListener("click", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          logoutBtn.disabled = true;
+          logoutBtn.textContent = "Signing out...";
+
+          try {
+            await auth.signOut();
+          } catch (err) {
+            console.warn("Firebase signOut warning:", err);
+          }
+
+          clearFirebaseStorage();
+          showSignedOutUI();
+          logoutBtn.disabled = false;
+          logoutBtn.textContent = "Sign Out";
+        });
+
+        auth.onAuthStateChanged(async (user) => {
+          if (!user) {
+            showSignedOutUI();
+            return;
+          }
+
+          authSection.style.display = "none";
+          appDashboard.style.display = "block";
+          hideFeatureBanner();
+
+          let profile = null;
+          try {
+            const snap = await db.collection("users").doc(user.uid).get();
+            if (snap.exists) {
+              profile = snap.data() || {};
+            }
+          } catch (_) {}
+
+          const displayLabel = profile?.firstName
+            ? `${profile.firstName} (${user.email})`
+            : user.displayName || user.email;
+
+          studentGreeting.textContent = `Welcome, ${displayLabel}`;
+
+          const isAdmin = profile?.role === "admin";
+          const isActive = isAdmin || profile?.accountStatus === "active";
+          const approved = Array.isArray(profile?.approvedFeatures)
+            ? profile.approvedFeatures
+            : [];
+
+          if (adminLink) {
+            adminLink.style.display = isAdmin ? "inline-block" : "none";
+          }
+
+          if (!isAdmin && profile?.accountStatus !== "active") {
+            showFeatureBanner(
+              "Your account is pending approval. Contact an admin to activate access to subjects.",
+              true
+            );
+          }
+
+          document.querySelectorAll(".subject-card[data-href]").forEach((card) => {
+            const subject = card.getAttribute("data-subject");
+            const label = card.getAttribute("data-label") || subject;
+            const targetUrl = card.getAttribute("data-href");
+            const featureKey = `subject:${subject}`;
+            const hasAccess = isActive && (isAdmin || approved.includes(featureKey));
+
+            card.style.opacity = hasAccess ? "1" : "0.6";
+            card.onclick = () => {
+              if (!isActive) {
+                showFeatureBanner(
+                  `Your account status is "${profile?.accountStatus || "pending"}". An admin must activate your account first.`,
+                  true
+                );
+                return;
+              }
+              if (!hasAccess) {
+                showFeatureBanner(
+                  `${label} is locked for your account. Request access for "${featureKey}" or ask an admin to approve it.`,
+                  true
+                );
+                return;
+              }
+              if (targetUrl) {
+                window.location.href = targetUrl;
+              }
+            };
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
