@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — SSCE &amp; UTME Chemistry | Chemical Combination</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040f21',
+              900: '#071a35',
+              800: '#0c274d',
+              700: '#13386b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #0284c7;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(7, 26, 53, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid var(--pm-accent);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 440px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #071a35;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.6rem 0.8rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Active-Assessment-Only JAMB Basic Calculator */
+    #jamb-calc-panel {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      width: min(286px, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1rem);
+      z-index: 48;
+      touch-action: none;
+    }
+    #jamb-calc-panel .jamb-key {
+      min-height: 44px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- TOP NAVIGATION BAR (STUDENT VIEW — NO ADMIN LINKS) -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#071a35] text-white shadow-lg border-b border-sky-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-sky-900/50 hover:bg-sky-800 text-sky-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="brand-cursive text-2xl sm:text-3xl text-sky-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">SSCE &amp; UTME Chemistry</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#lecture-notes" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#lab-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">2D Chemistry Labs</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="user-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0a2244] border-t border-sky-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="#topic-laws" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">Laws</a>
+      <a href="#topic-symbols" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">Symbols</a>
+      <a href="#topic-formulae" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">Formulae</a>
+      <a href="#topic-equations" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">Equations</a>
+      <a href="#topic-atomic-mass" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">C-12 Mass</a>
+      <a href="#topic-mole" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">Mole &amp; Avogadro</a>
+      <a href="#topic-gas-laws" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">Gas Laws</a>
+      <a href="#topic-stoichiometry" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">Stoichiometry</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#071a35] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-sky-900 flex items-center justify-between">
+      <div>
+        <span class="brand-cursive text-2xl text-sky-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Chemical Combination</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="#topic-laws" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1. Laws of Chemical Combination</a>
+      <a href="#topic-symbols" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">2. Chemical Symbols</a>
+      <a href="#topic-formulae" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">3. Chemical Formulae</a>
+      <a href="#topic-equations" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">4. Chemical Equations &amp; Uses</a>
+      <a href="#topic-atomic-mass" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">5. Relative Atomic Mass (Carbon-12)</a>
+      <a href="#topic-mole" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">6. Mole Concept &amp; Avogadro&apos;s Constant</a>
+      <a href="#topic-gas-laws" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">7. Gay-Lussac&apos;s &amp; Avogadro&apos;s Laws</a>
+      <a href="#topic-stoichiometry" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">8. Stoichiometry of Chemical Reactions</a>
+      <div class="pt-3 mt-3 border-t border-sky-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">Go to Assessment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#071a35] via-[#0d2b57] to-[#0369a1] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-sky-900">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-semibold mb-4">
+        <span>WAEC SSCE &amp; JAMB UTME Chemistry</span>
+        <span>&bull;</span>
+        <span>Chemical Combination</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="brand-cursive text-3xl sm:text-5xl lg:text-6xl text-sky-300 mr-1">PrepMode</span>
+        Chemistry &mdash; Chemical Combination
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Structured lecture notes, labelled SVG diagrams, PhET simulations, five interactive 2D chemistry labs, and a 100-question dual-section assessment (50 MCQs + 50 Fill-in-the-Gaps) with instant step-by-step corrections.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="#topic-laws" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Start Lecture Notes
+        </a>
+        <a href="#lab-1" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+          Explore 2D Labs
+        </a>
+        <a href="#assessment-hub" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Assessment Hub
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">8 Syllabus Topics</div>
+          <div class="text-slate-200">Laws to Stoichiometry</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">5 Interactive Labs</div>
+          <div class="text-slate-200">2D Canvas Simulations</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQs + 50 Fill-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">60 Minutes</div>
+          <div class="text-slate-200">30m MCQ + 30m Fill-Gaps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main id="lecture-notes" class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Chemical Combination</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-laws" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1. Laws of Chemical Combination</a>
+          <a href="#topic-symbols" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">2. Chemical Symbols</a>
+          <a href="#topic-formulae" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">3. Chemical Formulae</a>
+          <a href="#topic-equations" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">4. Chemical Equations &amp; Uses</a>
+          <a href="#topic-atomic-mass" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">5. Relative Atomic Mass (Carbon-12)</a>
+          <a href="#topic-mole" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">6. Mole Concept &amp; Avogadro&apos;s Constant</a>
+          <a href="#topic-gas-laws" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">7. Gay-Lussac&apos;s &amp; Avogadro&apos;s Laws</a>
+          <a href="#topic-stoichiometry" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">8. Stoichiometry of Chemical Reactions</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-center text-xs font-bold shadow transition">
+            Assessment Hub &rarr;
+          </a>
+        </div>
+      </aside>
+
+      <!-- LECTURE NOTES & ASSESSMENT COLUMN -->
+      <div id="notes-container" class="flex-1 min-w-0 space-y-8">
+
+        <!-- 1. LAWS OF CHEMICAL COMBINATION -->
+        <article id="topic-laws" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 1</span>
+            <span>Laws of Chemical Combination</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1. Laws of Chemical Combination</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Chemical reactions obey four fundamental quantitative laws established through mass and composition measurements:
+            </p>
+            <ul class="list-disc pl-5 space-y-2 text-sm">
+              <li><strong>Law of Conservation of Matter:</strong> Matter is neither created nor destroyed in an ordinary chemical reaction within a closed system; total mass of reactants equals total mass of products.</li>
+              <li><strong>Law of Definite Proportions:</strong> Every pure sample of a given chemical compound contains the same elements combined in the same fixed mass ratio (e.g., pure water always has H : O = 1 : 8 by mass).</li>
+              <li><strong>Law of Multiple Proportions:</strong> When two elements combine to form two or more compounds, the masses of one element that combine with a fixed mass of the other stand in a simple whole-number ratio (e.g., Cu₂O vs. CuO; CO vs. CO₂).</li>
+              <li><strong>Law of Reciprocal Proportions:</strong> The masses of two different elements combining separately with a fixed mass of a third element are either identical to or simple multiples of the masses in which they combine directly with each other.</li>
+            </ul>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: Mass Conservation &amp; Multiple Proportions</div>
+              <svg viewBox="0 0 640 165" class="w-full h-auto max-h-40 mx-auto" role="img" aria-label="Diagram comparing closed system mass conservation and multiple proportions ratio">
+                <rect x="0" y="0" width="640" height="165" rx="10" fill="#f8fafc" />
+                <rect x="28" y="22" width="280" height="120" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+                <text x="168" y="45" font-size="12" font-weight="700" fill="#071a35" text-anchor="middle">Closed System Conservation</text>
+                <text x="168" y="72" font-size="11" fill="#1e293b" text-anchor="middle">Reactants Mass = Products Mass</text>
+                <rect x="52" y="88" width="232" height="22" rx="5" fill="#0284c7" />
+                <text x="168" y="103" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">100% Mass Retained in Sealed Flask</text>
+
+                <rect x="332" y="22" width="280" height="120" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+                <text x="472" y="45" font-size="12" font-weight="700" fill="#071a35" text-anchor="middle">Multiple Proportions (Cu : O)</text>
+                <text x="472" y="72" font-size="11" fill="#1e293b" text-anchor="middle">Cu₂O (7.93 g Cu / 1 g O) vs CuO (3.98 g Cu / 1 g O)</text>
+                <rect x="356" y="88" width="232" height="22" rx="5" fill="#d97706" />
+                <text x="472" y="103" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Simple Whole-Number Ratio = 2 : 1</text>
+              </svg>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm">
+              <strong>Worked Example:</strong> Two oxides of copper contain 88.8% Cu (Oxide A) and 79.9% Cu (Oxide B). Per 100 g: Oxide A has 88.8 g Cu and 11.2 g O (7.93 g Cu per 1 g O); Oxide B has 79.9 g Cu and 20.1 g O (3.98 g Cu per 1 g O). Ratio of Cu masses per fixed 1 g O = 7.93 : 3.98 &approx; <strong>2 : 1</strong>.
+            </div>
+
+            <!-- Interactive Lab 1 -->
+            <div id="lab-1" class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 1: Laws of Chemical Combination &amp; Mass/Ratio Lab</span>
+                <span id="lab1-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Ratio 2 : 1</span>
+              </div>
+              <canvas id="lab1-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab1-law" class="block font-bold text-slate-700 mb-1">Select Law / Pair</label>
+                  <select id="lab1-law" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="multiple" selected>Law of Multiple Proportions (Cu₂O vs CuO)</option>
+                    <option value="definite">Law of Definite Proportions (Pure H₂O)</option>
+                    <option value="conservation">Law of Conservation of Matter (Closed Flask)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab1-mass" class="block font-bold text-slate-700 mb-1">Mass Basis (g): <span id="lab1-mass-lbl" class="text-sky-700">100 g</span></label>
+                  <input id="lab1-mass" type="range" min="20" max="200" step="20" value="100" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab1-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. CHEMICAL SYMBOLS -->
+        <article id="topic-symbols" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 2</span>
+            <span>Chemical Symbols</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">2. Chemical Symbols</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A <strong>chemical symbol</strong> is a one- or two-letter notation representing one atom of an element. Single-letter symbols are capitalized (<strong>H</strong>, <strong>C</strong>, <strong>N</strong>, <strong>O</strong>, <strong>S</strong>), while two-letter symbols capitalize only the first letter (<strong>Ca</strong>, <strong>Mg</strong>, <strong>Cl</strong>, <strong>Al</strong>). Several elements use symbols derived from their Latin names.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Element</th>
+                    <th>Latin Name</th>
+                    <th>Symbol</th>
+                    <th>Element</th>
+                    <th>Latin Name</th>
+                    <th>Symbol</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Sodium</td><td><em>Natrium</em></td><td><strong>Na</strong></td>
+                    <td>Potassium</td><td><em>Kalium</em></td><td><strong>K</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Iron</td><td><em>Ferrum</em></td><td><strong>Fe</strong></td>
+                    <td>Copper</td><td><em>Cuprum</em></td><td><strong>Cu</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Silver</td><td><em>Argentum</em></td><td><strong>Ag</strong></td>
+                    <td>Gold</td><td><em>Aurum</em></td><td><strong>Au</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Lead</td><td><em>Plumbum</em></td><td><strong>Pb</strong></td>
+                    <td>Mercury</td><td><em>Hydrargyrum</em></td><td><strong>Hg</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Tin</td><td><em>Stannum</em></td><td><strong>Sn</strong></td>
+                    <td>Antimony</td><td><em>Stibium</em></td><td><strong>Sb</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. CHEMICAL FORMULAE -->
+        <article id="topic-formulae" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 3</span>
+            <span>Chemical Formulae</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">3. Chemical Formulae</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A <strong>chemical formula</strong> shows the elements present and their atom ratios using symbols and subscripts. Using valencies/charges via the cross-over method: aluminium (3) and oxygen (2) form <strong>Al₂O₃</strong>; calcium (2) and nitrate NO₃⁻ (1) form <strong>Ca(NO₃)₂</strong>. An <strong>empirical formula</strong> shows the simplest whole-number atom ratio (e.g., CH₂O), whereas the <strong>molecular formula</strong> shows the actual atoms per molecule (e.g., C₆H₁₂O₆).
+            </p>
+
+            <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-slate-800">
+                <div class="font-extrabold text-sky-950">PhET Simulation: Build a Molecule</div>
+                <div class="text-slate-600 mt-0.5">Assemble atoms to inspect molecular structures and chemical formulae.</div>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/build-a-molecule/latest/build-a-molecule_all.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 text-center transition">
+                Launch PhET Build a Molecule &rarr;
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. CHEMICAL EQUATIONS AND THEIR USES -->
+        <article id="topic-equations" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 4</span>
+            <span>Chemical Equations &amp; Uses</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">4. Chemical Equations and Their Uses</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A <strong>chemical equation</strong> represents a reaction using balanced formulae, coefficients, and state symbols: <strong>(s)</strong> solid, <strong>(l)</strong> liquid, <strong>(g)</strong> gas, and <strong>(aq)</strong> aqueous. Never change subscripts inside a formula when balancing; adjust only front coefficients. Balanced equations identify reactants/products, mole and mass ratios, gaseous volume ratios at constant T and P, and reaction conditions.
+            </p>
+
+            <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-slate-800">
+                <div class="font-extrabold text-sky-950">PhET Simulation: Reactants, Products and Leftovers</div>
+                <div class="text-slate-600 mt-0.5">Test combining proportions, products formed, and leftover reactants.</div>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/reactants-products-and-leftovers/latest/reactants-products-and-leftovers_all.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 text-center transition">
+                Launch PhET Reactants &amp; Products &rarr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 2 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 2: Formula &amp; Equation Balancer Lab</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Atoms Conserved</span>
+              </div>
+              <canvas id="lab2-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab2-eq" class="block font-bold text-slate-700 mb-1">Equation</label>
+                  <select id="lab2-eq" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="water" selected>2H₂(g) + O₂(g) &rarr; 2H₂O(g)</option>
+                    <option value="ammonia">N₂(g) + 3H₂(g) &rarr; 2NH₃(g)</option>
+                    <option value="methane">CH₄(g) + 2O₂(g) &rarr; CO₂(g) + 2H₂O(g)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab2-scale" class="block font-bold text-slate-700 mb-1">Mole Scale: <span id="lab2-scale-lbl" class="text-sky-700">1&times;</span></label>
+                  <input id="lab2-scale" type="range" min="1" max="5" step="1" value="1" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab2-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. RELATIVE ATOMIC MASS BASED ON CARBON-12 -->
+        <article id="topic-atomic-mass" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 5</span>
+            <span>Relative Atomic Mass (Carbon-12)</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">5. Relative Atomic Mass Based on Carbon-12</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Relative atomic mass (Aᵣ)</strong> is the average mass of one atom of an element compared with <strong>one-twelfth (1/12) of the mass of one atom of carbon-12 (¹²C)</strong>. Because it is a mass ratio, Aᵣ has <strong>no units</strong>. Fractional Aᵣ values (such as Cl = 35.5) result from averaging naturally occurring <strong>isotopes</strong>.
+            </p>
+            <div class="formula-box text-xs sm:text-sm font-semibold text-slate-900">
+              <code>Aᵣ = (Average mass of 1 atom) / (1/12 &times; mass of 1 atom of ¹²C) &nbsp;&nbsp;|&nbsp;&nbsp; Mᵣ = sum of Aᵣ in a molecule</code>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. MOLE CONCEPT & AVOGADRO'S CONSTANT -->
+        <article id="topic-mole" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 6</span>
+            <span>Mole Concept &amp; Avogadro&apos;s Constant</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">6. Mole Concept and Avogadro&apos;s Constant</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A <strong>mole (mol)</strong> is the amount of substance containing as many elementary entities as there are atoms in <strong>12 g of carbon-12</strong>. That constant is <strong>Avogadro&apos;s constant (L) = 6.02 &times; 10²³ mol⁻¹</strong>. Molar mass (M) is the mass of 1 mole in <strong>g mol⁻¹</strong>, and 1 mole of any gas at s.t.p. occupies <strong>22.4 dm³</strong>.
+            </p>
+            <div class="formula-box text-xs sm:text-sm space-y-1 font-semibold text-slate-900">
+              <div><code>n = m / M &nbsp;&nbsp;|&nbsp;&nbsp; N = n &times; 6.02 &times; 10²³ &nbsp;&nbsp;|&nbsp;&nbsp; V (s.t.p.) = n &times; 22.4 dm³</code></div>
+            </div>
+
+            <!-- Interactive Lab 3 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 3: Mole, Molar Mass &amp; Avogadro Particle Calculator Lab</span>
+                <span id="lab3-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">0.50 mol</span>
+              </div>
+              <canvas id="lab3-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab3-molarmass" class="block font-bold text-slate-700 mb-1">Substance (Molar Mass)</label>
+                  <select id="lab3-molarmass" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="44" selected>CO₂ (44 g/mol)</option>
+                    <option value="18">H₂O (18 g/mol)</option>
+                    <option value="100">CaCO₃ (100 g/mol)</option>
+                    <option value="58.5">NaCl (58.5 g/mol)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab3-mass" class="block font-bold text-slate-700 mb-1">Mass (g): <span id="lab3-mass-lbl" class="text-sky-700">22.0 g</span></label>
+                  <input id="lab3-mass" type="range" min="2" max="200" step="2" value="22" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab3-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. GAY-LUSSAC'S LAW & AVOGADRO'S LAW -->
+        <article id="topic-gas-laws" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 7</span>
+            <span>Gay-Lussac&apos;s Law &amp; Avogadro&apos;s Law</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">7. Gay-Lussac&apos;s Law of Combining Volumes and Avogadro&apos;s Law</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Gay-Lussac&apos;s law</strong> states that reacting gases and gaseous products combine in simple whole-number volume ratios at constant temperature and pressure. <strong>Avogadro&apos;s law</strong> states that equal volumes of gases at the same temperature and pressure contain equal numbers of molecules, giving <strong>Mᵣ = 2 &times; Vapour Density</strong>.
+            </p>
+
+            <!-- Interactive Lab 4 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 4: Gay-Lussac &amp; Avogadro Gas Volume Lab</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">2H₂ + O₂ &rarr; 2H₂O</span>
+              </div>
+              <canvas id="lab4-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab4-h2" class="block font-bold text-slate-700 mb-1">H₂ Volume (cm³): <span id="lab4-h2-lbl" class="text-sky-700">30 cm³</span></label>
+                  <input id="lab4-h2" type="range" min="10" max="80" step="10" value="30" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab4-o2" class="block font-bold text-slate-700 mb-1">O₂ Volume (cm³): <span id="lab4-o2-lbl" class="text-sky-700">20 cm³</span></label>
+                  <input id="lab4-o2" type="range" min="10" max="80" step="10" value="20" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab4-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. STOICHIOMETRY OF CHEMICAL REACTIONS -->
+        <article id="topic-stoichiometry" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Section 8</span>
+            <span>Stoichiometry of Chemical Reactions</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">8. Stoichiometry of Chemical Reactions</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Stoichiometry</strong> uses balanced equations and mole ratios to find masses, volumes, concentrations, <strong>limiting reactants</strong> (consumed completely first), and <strong>percentage yield = (Actual Yield / Theoretical Yield) &times; 100%</strong>.
+            </p>
+
+            <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-slate-800">
+                <div class="font-extrabold text-sky-950">PhET Simulation: Balancing Chemical Equations</div>
+                <div class="text-slate-600 mt-0.5">Practice balancing equations and reading stoichiometric mole ratios.</div>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/balancing-chemical-equations/latest/balancing-chemical-equations_all.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 text-center transition">
+                Launch PhET Balancing Equations &rarr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 5 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 5: Reaction Stoichiometry &amp; Limiting Reagent Lab</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">CaCO₃ + 2HCl</span>
+              </div>
+              <canvas id="lab5-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab5-mass" class="block font-bold text-slate-700 mb-1">CaCO₃ Mass (g): <span id="lab5-mass-lbl" class="text-sky-700">25.0 g</span></label>
+                  <input id="lab5-mass" type="range" min="5" max="100" step="5" value="25" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab5-actual" class="block font-bold text-slate-700 mb-1">Actual CO₂ at s.t.p. (dm³): <span id="lab5-actual-lbl" class="text-sky-700">4.48 dm³</span></label>
+                  <input id="lab5-actual" type="range" min="0" max="22.4" step="0.56" value="4.48" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab5-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSESSMENT HUB & PROCTORED ENGINE -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-sky-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#071a35] text-sky-300 text-xs font-bold uppercase tracking-wider">Chemical Combination Assessment</span>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                <span class="brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1">PrepMode</span>
+                SSCE &amp; UTME Assessment
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>60 Minutes Total</strong>: <strong>Section A (50 MCQs &mdash; 30 minutes)</strong> and <strong>Section B (50 Fill-in-the-Gaps &mdash; 30 minutes)</strong>. Requires administrator approval before starting.
+          </p>
+
+          <div id="assessment-gate-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div id="eligibility-status-text" class="text-sm text-slate-800 font-semibold">
+              Locked &mdash; Request assessment access and wait for admin approval
+            </div>
+            <div id="gate-actions" class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition">
+                Check Status
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow transition">
+                View 8 Rules &amp; Start Assessment
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Exam Workspace -->
+          <div id="active-exam-workspace" class="hidden mt-6 space-y-5">
+            <div class="sticky top-2 z-30 bg-[#071a35] text-white rounded-2xl p-3.5 sm:p-4 shadow-xl border border-sky-700 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="brand-cursive text-xl sm:text-2xl text-sky-300">PrepMode</span>
+                  <span id="exam-section-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-xs font-bold text-sky-100">SECTION A: 50 MCQs</span>
+                </div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 50</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="jamb-calc-toggle-btn" type="button" aria-expanded="false" aria-controls="jamb-calc-panel" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-navy-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+                  <span>Calculator</span>
+                </button>
+                <div id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                  Incidents: 0
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/50 text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-sky-300">Time Left</div>
+                  <div id="exam-timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">30:00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active-Assessment-Only JAMB Basic Calculator -->
+            <div id="jamb-calc-panel" class="hidden rounded-2xl bg-[#071a35] text-white border-2 border-sky-500/70 shadow-2xl overflow-hidden" role="dialog" aria-label="JAMB Basic Calculator">
+              <div id="jamb-calc-drag-handle" class="px-3 py-2 bg-[#0c274d] border-b border-sky-800 flex items-center justify-between gap-2 cursor-move">
+                <span class="text-xs font-extrabold tracking-wide text-sky-200 truncate">CBT Calculator</span>
+                <button id="jamb-calc-close-btn" type="button" aria-label="Close Calculator" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+              </div>
+              <div class="p-2.5 space-y-2">
+                <div class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-right font-mono">
+                  <div id="jamb-calc-expr" class="text-[11px] text-sky-300/80 min-h-[16px] truncate">&nbsp;</div>
+                  <div id="jamb-calc-display" class="text-xl font-extrabold text-emerald-300 tracking-tight truncate">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-sm font-extrabold">
+                  <button type="button" data-calc-action="clear" class="jamb-key rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white">C</button>
+                  <button type="button" data-calc-action="backspace" aria-label="Backspace" class="jamb-key rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white">&larr;</button>
+                  <button type="button" data-calc-action="percent" class="jamb-key rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200">%</button>
+                  <button type="button" data-calc-op="/" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&divide;</button>
+
+                  <button type="button" data-calc-digit="7" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">7</button>
+                  <button type="button" data-calc-digit="8" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">8</button>
+                  <button type="button" data-calc-digit="9" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">9</button>
+                  <button type="button" data-calc-op="*" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&times;</button>
+
+                  <button type="button" data-calc-digit="4" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">4</button>
+                  <button type="button" data-calc-digit="5" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">5</button>
+                  <button type="button" data-calc-digit="6" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">6</button>
+                  <button type="button" data-calc-op="-" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&minus;</button>
+
+                  <button type="button" data-calc-digit="1" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">1</button>
+                  <button type="button" data-calc-digit="2" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">2</button>
+                  <button type="button" data-calc-digit="3" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">3</button>
+                  <button type="button" data-calc-op="+" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">+</button>
+
+                  <button type="button" data-calc-digit="0" class="jamb-key col-span-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">0</button>
+                  <button type="button" data-calc-action="decimal" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">.</button>
+                  <button type="button" data-calc-action="equals" class="jamb-key rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white">=</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+              <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-5">
+                <div id="question-render-area" class="space-y-4"></div>
+                <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">&larr; Previous</button>
+                    <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">Next &rarr;</button>
+                  </div>
+                  <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                    Submit Section A &amp; Proceed to Section B &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Question Navigator</div>
+                <div id="question-palette" class="grid grid-cols-10 lg:grid-cols-5 gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results & Step-by-Step Corrections -->
+          <div id="exam-results-workspace" class="hidden mt-6 space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 8 EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 sm:p-6 bg-[#071a35] text-white flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="brand-cursive text-2xl text-sky-300">PrepMode</span>
+          <h3 class="text-lg sm:text-xl font-extrabold">8 Mandatory Examination Rules</h3>
+        </div>
+        <button id="close-rules-modal-btn" type="button" aria-label="Close Rules" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li><strong>Two Timed Sections (60 Minutes Total):</strong> Section A has 50 MCQs (30 minutes) and Section B has 50 Fill-in-the-Gaps questions (30 minutes).</li>
+          <li><strong>Independent Timers:</strong> Each section runs its own 30-minute countdown and auto-advances or auto-submits when time expires.</li>
+          <li><strong>Authorized Access Only:</strong> Approved access is required before starting, and attempts are limited to your allowed count.</li>
+          <li><strong>Focus &amp; Tab Integrity:</strong> Switching tabs, minimizing, or losing window focus is logged as a proctoring incident.</li>
+          <li><strong>No Copy, Cut, Paste, or Context Menu:</strong> Clipboard shortcuts and right-click menus are blocked during active testing.</li>
+          <li><strong>Allowed Calculator Only:</strong> Use only the built-in CBT calculator provided during active assessment answering.</li>
+          <li><strong>Honest Individual Attempt:</strong> Complete all calculations and responses independently without external aids.</li>
+          <li><strong>Final Submission:</strong> Once submitted, answers are graded immediately and recorded to your results.</li>
+        </ol>
+
+        <label class="flex items-start gap-2.5 pt-3 border-t border-slate-200 cursor-pointer">
+          <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-800">I have read and agree to abide by all 8 PrepMode examination rules.</span>
+        </label>
+
+        <div class="pt-3 flex flex-wrap justify-end gap-2">
+          <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm">Cancel</button>
+          <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs sm:text-sm shadow">
+            Begin Section A (30:00)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#071a35] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="brand-cursive text-2xl text-sky-300 mr-2">PrepMode</span>
+        <span>SSCE &amp; UTME Chemistry &mdash; Chemical Combination</span>
+      </div>
+      <div class="text-slate-400">Student Learning &amp; Assessment Portal</div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. FIREBASE COMPAT v10 (10.12.2) INITIALIZATION
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const FEATURE_KEY = 'assessment:chemistry_chemical_combination';
+      const ASSESSMENT_ID = 'chemistry_chemical_combination';
+
+      const state = {
+        user: null,
+        userData: null,
+        isAssessmentApproved: false,
+        eligibilityState: 'locked', // 'locked' | 'pending' | 'approved' | 'exhausted' | 'error'
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        defaultAttempts: 1,
+        exam: {
+          active: false,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: null,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null
+        }
+      };
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const map = {
+          info: 'bg-slate-900 text-white border-sky-400',
+          success: 'bg-emerald-900 text-white border-emerald-400',
+          warning: 'bg-amber-900 text-amber-50 border-amber-400',
+          danger: 'bg-rose-900 text-white border-rose-400'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${map[type] || map.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 350);
+        }, 4000);
+      }
+
+      /* Sign Out Handler */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          await auth.signOut();
+        } catch (err) {
+          console.error('[PrepMode] Sign out error:', err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isAssessmentApproved = false;
+          state.eligibilityState = 'locked';
+          window.location.href = 'index.html';
+        }
+      }
+      document.getElementById('sign-out-btn').addEventListener('click', handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      function openDrawer() {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 2. HANG-FREE ELIGIBILITY ENGINE (GUARANTEED 6s TIMEOUT + FINALLY)
+       * ------------------------------------------------------------------- */
+      function applyGateUI(messageText, nextState) {
+        state.eligibilityState = nextState;
+        const statusEl = document.getElementById('eligibility-status-text');
+        const badgeEl = document.getElementById('eligibility-badge');
+        const reqBtn = document.getElementById('request-access-btn');
+        const startBtn = document.getElementById('open-rules-btn');
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === 'approved') {
+            badgeEl.textContent = 'Approved';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900';
+          } else if (nextState === 'pending') {
+            badgeEl.textContent = 'Pending Approval';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else if (nextState === 'exhausted') {
+            badgeEl.textContent = 'Attempt Limit Reached';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900';
+          } else {
+            badgeEl.textContent = 'Locked';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800';
+          }
+        }
+
+        if (reqBtn) {
+          const canRequest = Boolean(state.user) && (nextState === 'locked' || nextState === 'error');
+          reqBtn.disabled = !canRequest;
+          reqBtn.textContent = nextState === 'pending' ? 'Request Pending Approval' : 'Request Assessment Access';
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== 'approved';
+        }
+      }
+
+      async function evaluateEligibility(user) {
+        // Always start locked & clear any hang state
+        state.isAssessmentApproved = false;
+        state.completedAttempts = 0;
+        state.bonusAttempts = 0;
+
+        if (!user) {
+          applyGateUI('Locked — Sign in with your PrepMode student account to request assessment access.', 'locked');
+          return;
+        }
+
+        applyGateUI('Checking Eligibility...', 'locked');
+        const startBtn = document.getElementById('open-rules-btn');
+        const reqBtn = document.getElementById('request-access-btn');
+        if (startBtn) startBtn.disabled = true;
+        if (reqBtn) reqBtn.disabled = true;
+
+        let finalMessage = 'Locked — Request assessment access and wait for admin approval';
+        let finalState = 'locked';
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Eligibility check timeout')), 6000);
+        });
+
+        try {
+          await Promise.race([
+            (async () => {
+              // 1. User profile check
+              const userSnap = await db.collection('users').doc(user.uid).get().catch(() => null);
+              const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+              state.userData = uData;
+              state.bonusAttempts = Number(uData.bonusAttempts || 0);
+
+              const isAdmin = uData.role === 'admin' && uData.accountStatus === 'active';
+              const isActiveStudent = uData.accountStatus === 'active';
+              const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+
+              // 2. Access requests check (by userId, falling back safely if needed)
+              let reqSnap = await db.collection('accessRequests').where('userId', '==', user.uid).get().catch(() => null);
+              if (!reqSnap || reqSnap.empty) {
+                const legacySnap = await db.collection('accessRequests').where('uid', '==', user.uid).get().catch(() => null);
+                if (legacySnap && !legacySnap.empty) reqSnap = legacySnap;
+              }
+
+              let hasPending = false;
+              let hasApprovedReq = false;
+              if (reqSnap) {
+                reqSnap.forEach((doc) => {
+                  const r = doc.data() || {};
+                  if (r.featureKey === FEATURE_KEY || r.assessmentId === ASSESSMENT_ID) {
+                    if (r.status === 'approved') hasApprovedReq = true;
+                    if (r.status === 'pending') hasPending = true;
+                  }
+                });
+              }
+
+              // 3. Completed attempts check
+              let resSnap = await db.collection('examResults').where('userId', '==', user.uid).get().catch(() => null);
+              if (!resSnap || resSnap.empty) {
+                const legacyRes = await db.collection('examResults').where('uid', '==', user.uid).get().catch(() => null);
+                if (legacyRes && !legacyRes.empty) resSnap = legacyRes;
+              }
+
+              let completed = 0;
+              if (resSnap) {
+                resSnap.forEach((doc) => {
+                  const res = doc.data() || {};
+                  if (
+                    res.status === 'completed' &&
+                    (res.assessmentId === ASSESSMENT_ID ||
+                      res.featureKey === FEATURE_KEY ||
+                      String(res.chapter || '').toLowerCase().includes('chemical combination'))
+                  ) {
+                    completed += 1;
+                  }
+                });
+              }
+              state.completedAttempts = completed;
+
+              const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+              const approved = isAdmin || (isActiveStudent && (hasApprovedReq || approvedFeatures.includes(FEATURE_KEY)));
+
+              if (!isActiveStudent && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Account inactive. Request assessment access and wait for admin approval.';
+              } else if (completed >= maxAttempts && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'exhausted';
+                finalMessage = `Attempt limit reached (${completed}/${maxAttempts} used).`;
+              } else if (approved) {
+                state.isAssessmentApproved = true;
+                finalState = 'approved';
+                finalMessage = `Approved — Attempts remaining: ${Math.max(0, maxAttempts - completed)} of ${maxAttempts}.`;
+              } else if (hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'pending';
+                finalMessage = 'Request Pending Approval';
+              } else {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Request assessment access and wait for admin approval';
+              }
+            })(),
+            timeoutPromise
+          ]);
+        } catch (err) {
+          console.warn('[PrepMode] Eligibility check fallback:', err && err.message ? err.message : err);
+          state.isAssessmentApproved = false;
+          finalState = 'error';
+          finalMessage = 'Unable to verify right now — Tap Retry';
+        } finally {
+          applyGateUI(finalMessage, finalState);
+        }
+      }
+
+      async function requestAssessmentAccess() {
+        const user = auth.currentUser || state.user;
+        if (!user) {
+          showToast('Please sign in first to request assessment access.', 'warning');
+          return;
+        }
+        if (state.eligibilityState === 'pending') {
+          showToast('Your access request is already pending approval.', 'info');
+          return;
+        }
+
+        const reqBtn = document.getElementById('request-access-btn');
+        if (reqBtn) reqBtn.disabled = true;
+
+        const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || user.displayName || user.email || 'Student';
+
+        try {
+          const existing = await db.collection('accessRequests').where('userId', '==', user.uid).get().catch(() => null);
+          let duplicate = false;
+          if (existing) {
+            existing.forEach((doc) => {
+              const d = doc.data() || {};
+              if ((d.featureKey === FEATURE_KEY || d.assessmentId === ASSESSMENT_ID) && (d.status === 'pending' || d.status === 'approved')) {
+                duplicate = true;
+              }
+            });
+          }
+
+          if (!duplicate) {
+            await db.collection('accessRequests').add({
+              userId: user.uid,
+              uid: user.uid,
+              email: user.email || '',
+              studentName,
+              subject: 'subject:chemistry',
+              chapter: 'Chemical Combination',
+              featureKey: FEATURE_KEY,
+              assessmentId: ASSESSMENT_ID,
+              status: 'pending',
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast('Access request submitted. Status: Request Pending Approval.', 'success');
+          await evaluateEligibility(user);
+        } catch (err) {
+          console.error('[PrepMode] Request access error:', err);
+          showToast('Could not submit request right now. Tap Retry.', 'warning');
+          applyGateUI('Unable to verify right now — Tap Retry', 'error');
+        }
+      }
+
+      document.getElementById('request-access-btn').addEventListener('click', requestAssessmentAccess);
+      document.getElementById('refresh-eligibility-btn').addEventListener('click', () => {
+        evaluateEligibility(auth.currentUser || state.user);
+      });
+
+      auth.onAuthStateChanged(async (user) => {
+        state.user = user || null;
+        const nameEl = document.getElementById('user-display-name');
+        const dotEl = document.getElementById('user-status-dot');
+
+        if (!user) {
+          nameEl.textContent = 'Guest';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          await evaluateEligibility(null);
+          return;
+        }
+
+        nameEl.textContent = user.displayName || user.email || 'Student';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        await evaluateEligibility(user);
+      });
+
+      /* -------------------------------------------------------------------
+       * 3. FIVE INTERACTIVE 2D CANVAS SIMULATIONS (RESIZE-SAFE)
+       * ------------------------------------------------------------------- */
+      function initLabs() {
+        const l1Canvas = document.getElementById('lab1-canvas');
+        const l1Law = document.getElementById('lab1-law');
+        const l1Mass = document.getElementById('lab1-mass');
+        const l1Badge = document.getElementById('lab1-badge');
+        const l1Readout = document.getElementById('lab1-readout');
+
+        function drawLab1() {
+          if (!l1Canvas) return;
+          const rect = l1Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l1Canvas.width = rect.width * dpr;
+          l1Canvas.height = rect.height * dpr;
+          const ctx = l1Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const m = parseFloat(l1Mass.value);
+          document.getElementById('lab1-mass-lbl').textContent = `${m} g`;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(12, 12, w - 24, h - 24);
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+
+          if (l1Law.value === 'multiple') {
+            l1Badge.textContent = 'Ratio 2 : 1';
+            const a = (7.93 * (m / 100)).toFixed(2);
+            const b = (3.98 * (m / 100)).toFixed(2);
+            ctx.fillText(`Cu₂O scaled (${m}g basis): ${a} g Cu per fixed O basis`, 24, 42, w - 48);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(24, 52, Math.max(40, (w - 60) * 0.7), 22);
+            ctx.fillStyle = '#071a35';
+            ctx.fillText(`CuO scaled (${m}g basis): ${b} g Cu per fixed O basis`, 24, 96, w - 48);
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(24, 106, Math.max(20, (w - 60) * 0.35), 22);
+            l1Readout.innerHTML = `Multiple Proportions: Cu masses per fixed oxygen stand in a <strong>2 : 1</strong> ratio (${a} : ${b}).`;
+          } else if (l1Law.value === 'definite') {
+            l1Badge.textContent = 'H : O = 1 : 8';
+            const hMass = (m / 9).toFixed(2);
+            const oMass = ((8 * m) / 9).toFixed(2);
+            ctx.fillText(`Pure H₂O (${m} g): H = ${hMass} g (1/9) | O = ${oMass} g (8/9)`, 24, 52, w - 48);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(24, 70, 52, 26);
+            ctx.fillStyle = '#0369a1';
+            ctx.fillRect(82, 70, Math.max(60, w - 120), 26);
+            l1Readout.innerHTML = `Definite Proportions: ${m} g pure water always contains <strong>${hMass} g H</strong> and <strong>${oMass} g O</strong> (1 : 8).`;
+          } else {
+            l1Badge.textContent = 'Mass Conserved';
+            ctx.fillText(`Closed System: Total Mass Before = Total Mass After = ${m.toFixed(1)} g`, 24, 54, w - 48);
+            ctx.fillStyle = '#0f766e';
+            ctx.fillRect(24, 74, Math.max(80, w - 52), 26);
+            l1Readout.innerHTML = `Conservation of Matter: Sealed mass stays <strong>${m.toFixed(1)} g</strong> throughout reaction.`;
+          }
+        }
+        [l1Law, l1Mass].forEach((el) => el.addEventListener('input', drawLab1));
+
+        const l2Canvas = document.getElementById('lab2-canvas');
+        const l2Eq = document.getElementById('lab2-eq');
+        const l2Scale = document.getElementById('lab2-scale');
+        const l2Readout = document.getElementById('lab2-readout');
+        const eqMap = {
+          water: (k) => `${2 * k}H₂(g) + ${1 * k}O₂(g) → ${2 * k}H₂O(g)`,
+          ammonia: (k) => `${1 * k}N₂(g) + ${3 * k}H₂(g) → ${2 * k}NH₃(g)`,
+          methane: (k) => `${1 * k}CH₄(g) + ${2 * k}O₂(g) → ${1 * k}CO₂(g) + ${2 * k}H₂O(g)`
+        };
+        function drawLab2() {
+          if (!l2Canvas) return;
+          const rect = l2Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l2Canvas.width = rect.width * dpr;
+          l2Canvas.height = rect.height * dpr;
+          const ctx = l2Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const k = parseInt(l2Scale.value, 10);
+          document.getElementById('lab2-scale-lbl').textContent = `${k}×`;
+          const str = eqMap[l2Eq.value](k);
+
+          ctx.fillStyle = '#071a35';
+          ctx.fillRect(16, 28, w - 32, 58);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = 'bold 14px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(str, w / 2, 62, w - 48);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '12px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('Front coefficients preserve atom counts on both sides; subscripts stay fixed.', 22, 118, w - 44);
+          l2Readout.innerHTML = `Balanced Equation (${k}×): <strong>${str}</strong>`;
+        }
+        [l2Eq, l2Scale].forEach((el) => el.addEventListener('input', drawLab2));
+
+        const l3Canvas = document.getElementById('lab3-canvas');
+        const l3Molar = document.getElementById('lab3-molarmass');
+        const l3Mass = document.getElementById('lab3-mass');
+        const l3Badge = document.getElementById('lab3-badge');
+        const l3Readout = document.getElementById('lab3-readout');
+        function drawLab3() {
+          if (!l3Canvas) return;
+          const rect = l3Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l3Canvas.width = rect.width * dpr;
+          l3Canvas.height = rect.height * dpr;
+          const ctx = l3Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const M = parseFloat(l3Molar.value);
+          const m = parseFloat(l3Mass.value);
+          document.getElementById('lab3-mass-lbl').textContent = `${m.toFixed(1)} g`;
+          const n = m / M;
+          const coeff = (n * 6.02).toFixed(2);
+          const vol = (n * 22.4).toFixed(2);
+          l3Badge.textContent = `${n.toFixed(2)} mol`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(14, 14, w - 28, h - 28);
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 12.5px "JetBrains Mono", monospace';
+          ctx.fillText(`n = m / M = ${m} / ${M} = ${n.toFixed(3)} mol`, 24, 48, w - 48);
+          ctx.fillStyle = '#0369a1';
+          ctx.fillText(`Particles (N) = ${coeff} × 10²³`, 24, 80, w - 48);
+          ctx.fillStyle = '#0f766e';
+          ctx.fillText(`s.t.p. Gas Volume = ${vol} dm³`, 24, 112, w - 48);
+          l3Readout.innerHTML = `Moles: <strong>${n.toFixed(3)} mol</strong> &bull; Entities: <strong>${coeff} &times; 10²³</strong> &bull; s.t.p. Vol: <strong>${vol} dm³</strong>`;
+        }
+        [l3Molar, l3Mass].forEach((el) => el.addEventListener('input', drawLab3));
+
+        const l4Canvas = document.getElementById('lab4-canvas');
+        const l4H2 = document.getElementById('lab4-h2');
+        const l4O2 = document.getElementById('lab4-o2');
+        const l4Readout = document.getElementById('lab4-readout');
+        function drawLab4() {
+          if (!l4Canvas) return;
+          const rect = l4Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l4Canvas.width = rect.width * dpr;
+          l4Canvas.height = rect.height * dpr;
+          const ctx = l4Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const vh = parseFloat(l4H2.value);
+          const vo = parseFloat(l4O2.value);
+          document.getElementById('lab4-h2-lbl').textContent = `${vh} cm³`;
+          document.getElementById('lab4-o2-lbl').textContent = `${vo} cm³`;
+
+          let steam, remH = 0, remO = 0;
+          if (vh <= 2 * vo) {
+            steam = vh;
+            remO = vo - vh / 2;
+          } else {
+            steam = 2 * vo;
+            remH = vh - 2 * vo;
+          }
+          const excess = remH + remO;
+          const total100 = steam + excess;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(14, 14, w - 28, h - 28);
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`2H₂(g) + O₂(g) → 2H₂O(g) | In: ${vh} cm³ H₂ + ${vo} cm³ O₂`, 24, 46, w - 48);
+          ctx.fillStyle = '#0284c7';
+          ctx.fillText(`Steam formed (100 °C): ${steam} cm³`, 24, 78, w - 48);
+          ctx.fillStyle = '#d97706';
+          ctx.fillText(`Unreacted excess gas: ${remH > 0 ? remH + ' cm³ H₂' : remO + ' cm³ O₂'}`, 24, 108, w - 48);
+          l4Readout.innerHTML = `Steam: <strong>${steam} cm³</strong> &bull; Excess: <strong>${excess} cm³</strong> &bull; Total at 100 &deg;C: <strong>${total100} cm³</strong>`;
+        }
+        [l4H2, l4O2].forEach((el) => el.addEventListener('input', drawLab4));
+
+        const l5Canvas = document.getElementById('lab5-canvas');
+        const l5Mass = document.getElementById('lab5-mass');
+        const l5Actual = document.getElementById('lab5-actual');
+        const l5Readout = document.getElementById('lab5-readout');
+        function drawLab5() {
+          if (!l5Canvas) return;
+          const rect = l5Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l5Canvas.width = rect.width * dpr;
+          l5Canvas.height = rect.height * dpr;
+          const ctx = l5Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const mCa = parseFloat(l5Mass.value);
+          const actVol = parseFloat(l5Actual.value);
+          document.getElementById('lab5-mass-lbl').textContent = `${mCa.toFixed(1)} g`;
+          document.getElementById('lab5-actual-lbl').textContent = `${actVol.toFixed(2)} dm³`;
+
+          const moles = mCa / 100;
+          const theoVol = moles * 22.4;
+          const pct = theoVol > 0 ? Math.min(100, (actVol / theoVol) * 100) : 0;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(14, 14, w - 28, h - 28);
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          ctx.fillText(`n(CaCO₃) = ${moles.toFixed(3)} mol | Theoretical CO₂ = ${theoVol.toFixed(2)} dm³`, 24, 48, w - 48);
+          ctx.fillStyle = '#0f766e';
+          ctx.fillText(`Actual = ${actVol.toFixed(2)} dm³ | Percentage Yield = ${pct.toFixed(1)}%`, 24, 78, w - 48);
+          const barW = Math.max(40, w - 60);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(24, 98, barW, 18);
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(24, 98, barW * (pct / 100), 18);
+          l5Readout.innerHTML = `n = <strong>${moles.toFixed(3)} mol</strong> &bull; Theoretical CO₂ = <strong>${theoVol.toFixed(2)} dm³</strong> &bull; Yield = <strong>${pct.toFixed(1)}%</strong>`;
+        }
+        [l5Mass, l5Actual].forEach((el) => el.addEventListener('input', drawLab5));
+
+        function redrawLabs() {
+          drawLab1();
+          drawLab2();
+          drawLab3();
+          drawLab4();
+          drawLab5();
+        }
+        redrawLabs();
+        window.addEventListener('resize', redrawLabs);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(redrawLabs);
+          [l1Canvas, l2Canvas, l3Canvas, l4Canvas, l5Canvas].forEach((c) => {
+            if (c && c.parentElement) ro.observe(c.parentElement);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. QUESTION BANK: 50 MCQs (SECTION A) + 50 FILL-IN-THE-GAPS (SECTION B)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: 'M01', topic: 'Laws', q: 'Which law states that total mass is conserved in a closed chemical reaction?', options: ['Law of conservation of matter', 'Law of definite proportions', 'Law of multiple proportions', 'Law of reciprocal proportions'], ans: 0, why: 'Mass is neither created nor destroyed in a closed system during a chemical reaction.' },
+        { id: 'M02', topic: 'Laws', q: 'Pure water always has hydrogen and oxygen in the fixed mass ratio:', options: ['1 : 8', '2 : 1', '1 : 16', '8 : 1'], ans: 0, why: 'By definite proportions, 2 g H to 16 g O simplifies to 1 : 8 by mass.' },
+        { id: 'M03', topic: 'Laws', q: 'Cu₂O and CuO illustrate the law of:', options: ['Multiple proportions', 'Reciprocal proportions', 'Conservation of matter', 'Gaseous volumes'], ans: 0, why: 'Two elements form two compounds with copper masses per fixed oxygen in a 2 : 1 ratio.' },
+        { id: 'M04', topic: 'Laws', q: 'Masses of two elements combining separately with a fixed mass of a third element relate via:', options: ['Law of reciprocal proportions', 'Law of definite proportions', 'Avogadro\'s law', 'Dalton\'s atomic law'], ans: 0, why: 'Reciprocal proportions compares masses combining separately with a fixed mass of a third element.' },
+        { id: 'M05', topic: 'Laws', q: 'Heating CaCO₃ in an open vessel appears to lose mass because:', options: ['CO₂ gas escapes', 'Matter is destroyed', 'Water condenses', 'Atoms vanish'], ans: 0, why: 'Gaseous CO₂ escapes from an open container.' },
+        { id: 'M06', topic: 'Laws', q: '12 g carbon with 4 g H (in CH₄) and 32 g O (in CO₂) gives H : O mass ratio:', options: ['1 : 8', '1 : 4', '4 : 1', '2 : 1'], ans: 0, why: '4 : 32 reduces to 1 : 8.' },
+        { id: 'M07', topic: 'Laws', q: 'A pure compound always has a constant mass proportion of elements by:', options: ['Law of definite proportions', 'Law of multiple proportions', 'Gay-Lussac\'s law', 'Boyle\'s law'], ans: 0, why: 'Fixed composition in a pure compound is the law of definite proportions.' },
+        { id: 'M08', topic: 'Symbols', q: 'The chemical symbol for sodium is:', options: ['Na', 'So', 'S', 'Sd'], ans: 0, why: 'Sodium is Na from natrium.' },
+        { id: 'M09', topic: 'Symbols', q: 'Which pair shows correct Latin-derived symbols?', options: ['Potassium — K; Iron — Fe', 'Potassium — P; Iron — I', 'Gold — Go; Lead — Le', 'Mercury — Me; Tin — Ti'], ans: 0, why: 'Kalium is K and ferrum is Fe.' },
+        { id: 'M10', topic: 'Symbols', q: 'The symbol for silver is:', options: ['Ag', 'Si', 'Sr', 'Au'], ans: 0, why: 'Silver is Ag (argentum).' },
+        { id: 'M11', topic: 'Symbols', q: 'The symbol for lead is:', options: ['Pb', 'Ld', 'P', 'Pt'], ans: 0, why: 'Lead is Pb (plumbum).' },
+        { id: 'M12', topic: 'Symbols', q: 'Mercury and tin have symbols:', options: ['Hg and Sn', 'Mg and Ti', 'Me and Tn', 'Au and Ag'], ans: 0, why: 'Mercury is Hg and tin is Sn.' },
+        { id: 'M13', topic: 'Symbols', q: 'For a two-letter symbol like Cl:', options: ['First letter is uppercase, second lowercase', 'Both letters uppercase', 'Both letters lowercase', 'Second letter uppercase'], ans: 0, why: 'IUPAC convention capitalizes only the first letter.' },
+        { id: 'M14', topic: 'Formulae', q: 'Al (valency 3) and O (valency 2) form:', options: ['Al₂O₃', 'Al₃O₂', 'AlO', 'Al₂O'], ans: 0, why: 'Crossing valencies yields Al₂O₃.' },
+        { id: 'M15', topic: 'Formulae', q: 'Empirical formula of glucose (C₆H₁₂O₆) is:', options: ['CH₂O', 'C₆H₁₂O₆', 'CHO', 'C₂H₄O₂'], ans: 0, why: 'Dividing 6:12:6 by 6 gives CH₂O.' },
+        { id: 'M16', topic: 'Formulae', q: 'Formula of calcium trioxonitrate(V) (Ca²⁺, NO₃⁻) is:', options: ['Ca(NO₃)₂', 'CaNO₃', 'Ca₂NO₃', 'Ca(NO₂)₂'], ans: 0, why: 'Two NO₃⁻ balance Ca²⁺ to give Ca(NO₃)₂.' },
+        { id: 'M17', topic: 'Formulae', q: 'Molecular formula equals:', options: ['(Empirical formula) × n', 'Empirical formula + 12', 'Empirical formula / 2', 'Molar mass × 2'], ans: 0, why: 'n is a positive integer.' },
+        { id: 'M18', topic: 'Formulae', q: 'Formula of iron(III) tetraoxosulphate(VI) (Fe³⁺, SO₄²⁻) is:', options: ['Fe₂(SO₄)₃', 'FeSO₄', 'Fe₃(SO₄)₂', 'Fe₂SO₄'], ans: 0, why: 'Crossing charges gives Fe₂(SO₄)₃.' },
+        { id: 'M19', topic: 'Equations', q: 'When balancing an equation, you adjust:', options: ['Front coefficients only', 'Formula subscripts', 'Element symbols', 'Atomic numbers'], ans: 0, why: 'Changing subscripts alters the compound itself.' },
+        { id: 'M20', topic: 'Equations', q: 'State symbol (aq) means:', options: ['Aqueous (dissolved in water)', 'Anhydrous solid', 'Active gas', 'Acidic vapour'], ans: 0, why: '(aq) denotes an aqueous solution.' },
+        { id: 'M21', topic: 'Equations', q: 'Balanced equation for ammonia formation from N₂ and H₂ is:', options: ['N₂ + 3H₂ → 2NH₃', 'N₂ + H₂ → NH₃', '2N₂ + 3H₂ → 2NH₃', 'N₂ + 2H₂ → 2NH₃'], ans: 0, why: '2 N and 6 H balance on both sides.' },
+        { id: 'M22', topic: 'Equations', q: 'A balanced chemical equation shows:', options: ['Reactants, products, states, and mole/mass/gas ratios', 'Only glass apparatus', 'Only atomic number', 'Only pH'], ans: 0, why: 'Balanced equations give quantitative combining ratios.' },
+        { id: 'M23', topic: 'C-12 Mass', q: 'Relative atomic mass (Aᵣ) is compared with:', options: ['1/12 of the mass of one carbon-12 atom', 'Mass of one proton', 'Mass of one H₂ molecule', '12 g of oxygen'], ans: 0, why: 'Carbon-12 (1/12 mass) is the standard reference.' },
+        { id: 'M24', topic: 'C-12 Mass', q: 'Chlorine has Aᵣ ≈ 35.5 mainly because of:', options: ['Isotopes (³⁵Cl and ³⁷Cl)', '35.5 protons', 'No neutrons', 'Ionic charge'], ans: 0, why: 'Weighted isotopic abundance produces 35.5.' },
+        { id: 'M25', topic: 'C-12 Mass', q: 'Relative molecular mass (Mᵣ) of H₂SO₄ is: (H=1, S=32, O=16)', options: ['98', '50', '82', '114'], ans: 0, why: '2(1) + 32 + 4(16) = 98.' },
+        { id: 'M26', topic: 'C-12 Mass', q: 'Relative atomic mass has:', options: ['No units', 'g mol⁻¹', 'dm³', 'atm'], ans: 0, why: 'Aᵣ is a ratio of two masses.' },
+        { id: 'M27', topic: 'Mole', q: 'Avogadro\'s constant is:', options: ['6.02 × 10²³ mol⁻¹', '6.02 × 10²² mol⁻¹', '22.4 mol⁻¹', '12.0 mol⁻¹'], ans: 0, why: '1 mole contains 6.02 × 10²³ entities.' },
+        { id: 'M28', topic: 'Mole', q: 'Moles in 22 g of CO₂ (M = 44 g mol⁻¹) is:', options: ['0.50 mol', '1.00 mol', '2.00 mol', '0.25 mol'], ans: 0, why: 'n = 22 / 44 = 0.50 mol.' },
+        { id: 'M29', topic: 'Mole', q: 'Volume of 0.50 mol gas at s.t.p. (22.4 dm³ mol⁻¹) is:', options: ['11.2 dm³', '22.4 dm³', '44.8 dm³', '5.6 dm³'], ans: 0, why: '0.50 × 22.4 = 11.2 dm³.' },
+        { id: 'M30', topic: 'Mole', q: 'Molar mass is measured in:', options: ['g mol⁻¹', 'mol dm⁻³', 'cm³', 'K'], ans: 0, why: 'Mass per mole has units g mol⁻¹.' },
+        { id: 'M31', topic: 'Mole', q: 'Molecules in 1.0 mol of O₂ is:', options: ['6.02 × 10²³', '12.04 × 10²³', '3.01 × 10²³', '22.4'], ans: 0, why: '1 mole equals Avogadro\'s number of molecules.' },
+        { id: 'M32', topic: 'Gas Laws', q: 'Gay-Lussac\'s law applies to:', options: ['Gases at same T and P', 'Solids only', 'Liquids only', 'Salts'], ans: 0, why: 'Gases react in simple volume ratios at constant T and P.' },
+        { id: 'M33', topic: 'Gas Laws', q: 'Avogadro\'s law states equal gas volumes at same T and P contain equal:', options: ['Numbers of molecules', 'Masses', 'Densities', 'Molar masses'], ans: 0, why: 'Equal volumes at identical T and P contain equal molecules.' },
+        { id: 'M34', topic: 'Gas Laws', q: 'Relation between Mᵣ and vapour density (V.D.) is:', options: ['Mᵣ = 2 × V.D.', 'Mᵣ = V.D. / 2', 'Mᵣ = 22.4 × V.D.', 'Mᵣ = V.D. + 2'], ans: 0, why: 'Mᵣ is twice vapour density.' },
+        { id: 'M35', topic: 'Gas Laws', q: 'In 2H₂(g) + O₂(g) → 2H₂O(g), 20 cm³ H₂ reacts with how much O₂?', options: ['10 cm³', '20 cm³', '40 cm³', '5 cm³'], ans: 0, why: '2 : 1 ratio means 20 cm³ H₂ uses 10 cm³ O₂.' },
+        { id: 'M36', topic: 'Gas Laws', q: '30 cm³ H₂ sparked with 20 cm³ O₂ at 100 °C leaves unreacted O₂:', options: ['5 cm³', '10 cm³', '15 cm³', '0 cm³'], ans: 0, why: '30 cm³ H₂ consumes 15 cm³ O₂, leaving 5 cm³ O₂.' },
+        { id: 'M37', topic: 'Stoich', q: '1 mol CaCO₃ reacting with excess HCl gives CO₂ at s.t.p.:', options: ['22.4 dm³', '11.2 dm³', '44.8 dm³', '4.48 dm³'], ans: 0, why: '1 mol gas at s.t.p. is 22.4 dm³.' },
+        { id: 'M38', topic: 'Stoich', q: 'Moles of CO₂ from 25 g CaCO₃ (M = 100 g mol⁻¹) is:', options: ['0.25 mol', '0.50 mol', '1.00 mol', '2.50 mol'], ans: 0, why: '25 / 100 = 0.25 mol.' },
+        { id: 'M39', topic: 'Stoich', q: 'The reactant used up completely first is the:', options: ['Limiting reactant', 'Excess reagent', 'Solvent', 'Catalyst'], ans: 0, why: 'Limiting reactant determines maximum product.' },
+        { id: 'M40', topic: 'Stoich', q: 'Percentage yield equals:', options: ['(Actual yield / Theoretical yield) × 100%', '(Theoretical / Actual) × 100%', '(Mass / Molar mass) × 100%', '(Vol / 22.4) × 100%'], ans: 0, why: 'Actual yield divided by theoretical yield times 100%.' },
+        { id: 'M41', topic: 'Laws', q: '4.0 g X + 6.0 g Y in a closed system gives product mass:', options: ['10.0 g', '2.0 g', '24.0 g', '1.5 g'], ans: 0, why: '4.0 + 6.0 = 10.0 g.' },
+        { id: 'M42', topic: 'Symbols', q: 'Symbol for gold is:', options: ['Au', 'Ag', 'Gd', 'G'], ans: 0, why: 'Gold is Au (aurum).' },
+        { id: 'M43', topic: 'Formulae', q: 'Which is an empirical formula?', options: ['CH₂', 'C₂H₆', 'C₆H₆', 'H₂O₂'], ans: 0, why: 'CH₂ is simplest whole-number ratio.' },
+        { id: 'M44', topic: 'Equations', q: 'Coefficient balancing CH₄ + __ O₂ → CO₂ + 2H₂O is:', options: ['2', '1', '3', '4'], ans: 0, why: '4 O atoms on right require 2 O₂.' },
+        { id: 'M45', topic: 'C-12 Mass', q: 'Mᵣ of CO₂ (C=12, O=16) is:', options: ['44', '28', '32', '60'], ans: 0, why: '12 + 2(16) = 44.' },
+        { id: 'M46', topic: 'Mole', q: 'Mass of 2 mol NaCl (M = 58.5 g mol⁻¹) is:', options: ['117 g', '58.5 g', '81 g', '23.5 g'], ans: 0, why: '2 × 58.5 = 117 g.' },
+        { id: 'M47', topic: 'Gas Laws', q: 'If vapour density is 16, Mᵣ is:', options: ['32', '16', '8', '64'], ans: 0, why: 'Mᵣ = 2 × 16 = 32.' },
+        { id: 'M48', topic: 'Stoich', q: 'Actual 15 g out of theoretical 20 g gives yield:', options: ['75%', '50%', '133.3%', '25%'], ans: 0, why: '(15 / 20) × 100% = 75%.' },
+        { id: 'M49', topic: 'Mole', q: 'Moles in 18 g H₂O (M = 18 g mol⁻¹) is:', options: ['1.0 mol', '0.5 mol', '2.0 mol', '18 mol'], ans: 0, why: '18 / 18 = 1.0 mol.' },
+        { id: 'M50', topic: 'Stoich', q: 'In N₂ + 3H₂ → 2NH₃, 3 mol H₂ yields NH₃:', options: ['2 moles', '3 moles', '1 mole', '6 moles'], ans: 0, why: '3 mol H₂ matches stoichiometric 2 mol NH₃.' }
+      ];
+
+      const GAP_BANK = [
+        { id: 'G01', topic: 'Laws', q: 'Law of _____ of matter states mass is conserved in a closed reaction.', answer: 'conservation' },
+        { id: 'G02', topic: 'Laws', q: 'Law of _____ proportions states a pure compound has a fixed mass ratio.', answer: 'definite', alt: ['constant'] },
+        { id: 'G03', topic: 'Laws', q: 'Law of _____ proportions applies when two elements form multiple compounds.', answer: 'multiple' },
+        { id: 'G04', topic: 'Laws', q: 'Law of _____ proportions compares masses combining with a fixed third mass.', answer: 'reciprocal' },
+        { id: 'G05', topic: 'Symbols', q: 'Chemical symbol for sodium is _____.', answer: 'na' },
+        { id: 'G06', topic: 'Symbols', q: 'Chemical symbol for potassium is _____.', answer: 'k' },
+        { id: 'G07', topic: 'Symbols', q: 'Chemical symbol for iron is _____.', answer: 'fe' },
+        { id: 'G08', topic: 'Symbols', q: 'Chemical symbol for copper is _____.', answer: 'cu' },
+        { id: 'G09', topic: 'Symbols', q: 'Chemical symbol for silver is _____.', answer: 'ag' },
+        { id: 'G10', topic: 'Symbols', q: 'Chemical symbol for gold is _____.', answer: 'au' },
+        { id: 'G11', topic: 'Symbols', q: 'Chemical symbol for lead is _____.', answer: 'pb' },
+        { id: 'G12', topic: 'Symbols', q: 'Chemical symbol for mercury is _____.', answer: 'hg' },
+        { id: 'G13', topic: 'Symbols', q: 'Chemical symbol for tin is _____.', answer: 'sn' },
+        { id: 'G14', topic: 'Formulae', q: 'Combining power of an atom or radical is its _____.', answer: 'valency' },
+        { id: 'G15', topic: 'Formulae', q: 'Simplest whole-number atom ratio formula is the _____ formula.', answer: 'empirical' },
+        { id: 'G16', topic: 'Formulae', q: 'Actual atoms in a molecule are shown by the _____ formula.', answer: 'molecular' },
+        { id: 'G17', topic: 'Formulae', q: 'Al (3) and O (2) give formula _____.', answer: 'al2o3', alt: ['al₂o₃'] },
+        { id: 'G18', topic: 'Equations', q: 'State symbol _____ means aqueous.', answer: 'aq' },
+        { id: 'G19', topic: 'Equations', q: 'Never alter _____ when balancing an equation.', answer: 'subscripts' },
+        { id: 'G20', topic: 'Equations', q: 'In 2H₂ + O₂ → 2H₂O, H₂ : O₂ mole ratio is _____ : 1.', answer: '2', alt: ['two'] },
+        { id: 'G21', topic: 'C-12 Mass', q: 'Aᵣ uses 1/12 mass of a _____ -12 atom.', answer: 'carbon', alt: ['c'] },
+        { id: 'G22', topic: 'C-12 Mass', q: 'Atoms of same element with different neutron counts are _____.', answer: 'isotopes' },
+        { id: 'G23', topic: 'C-12 Mass', q: 'Aᵣ has _____ units.', answer: 'no', alt: ['zero'] },
+        { id: 'G24', topic: 'C-12 Mass', q: 'Mᵣ of H₂O is _____.', answer: '18' },
+        { id: 'G25', topic: 'Mole', q: 'One mole contains _____ × 10²³ particles.', answer: '6.02' },
+        { id: 'G26', topic: 'Mole', q: '6.02 × 10²³ mol⁻¹ is _____ constant.', answer: 'avogadro\'s', alt: ['avogadros', 'avogadro'] },
+        { id: 'G27', topic: 'Mole', q: 'Mass of one mole is _____ mass.', answer: 'molar' },
+        { id: 'G28', topic: 'Mole', q: '1 mol gas at s.t.p. occupies _____ dm³.', answer: '22.4' },
+        { id: 'G29', topic: 'Mole', q: 'Moles n equals mass divided by _____ mass.', answer: 'molar' },
+        { id: 'G30', topic: 'Mole', q: '44 g of CO₂ equals _____ mole.', answer: '1', alt: ['one', '1.0'] },
+        { id: 'G31', topic: 'Gas Laws', q: 'Gay-_____ law covers reacting gas volumes.', answer: 'lussac\'s', alt: ['lussacs', 'lussac'] },
+        { id: 'G32', topic: 'Gas Laws', q: '_____ law states equal gas volumes at same T, P have equal molecules.', answer: 'avogadro\'s', alt: ['avogadros', 'avogadro'] },
+        { id: 'G33', topic: 'Gas Laws', q: 'Mᵣ equals 2 × _____ density.', answer: 'vapour', alt: ['vapor'] },
+        { id: 'G34', topic: 'Gas Laws', q: '20 cm³ H₂ reacts completely with _____ cm³ O₂.', answer: '10' },
+        { id: 'G35', topic: 'Gas Laws', q: '30 cm³ H₂ + 20 cm³ O₂ leaves _____ cm³ O₂ unreacted.', answer: '5' },
+        { id: 'G36', topic: 'Stoich', q: 'Quantitative reaction calculation is _____.', answer: 'stoichiometry' },
+        { id: 'G37', topic: 'Stoich', q: 'Reactant consumed completely first is the _____ reactant.', answer: 'limiting' },
+        { id: 'G38', topic: 'Stoich', q: 'Percentage yield = (Actual / _____ yield) × 100%.', answer: 'theoretical' },
+        { id: 'G39', topic: 'Stoich', q: '0.5 mol gas at s.t.p. occupies _____ dm³.', answer: '11.2' },
+        { id: 'G40', topic: 'Stoich', q: '100 g CaCO₃ equals _____ mole.', answer: '1', alt: ['one', '1.0'] },
+        { id: 'G41', topic: 'Laws', q: 'In a closed system, reactant mass equals _____ mass.', answer: 'product', alt: ['products'] },
+        { id: 'G42', topic: 'Symbols', q: 'Latin name for iron is _____.', answer: 'ferrum' },
+        { id: 'G43', topic: 'Formulae', q: 'Empirical formula of C₆H₁₂O₆ is _____.', answer: 'ch2o', alt: ['ch₂o'] },
+        { id: 'G44', topic: 'Equations', q: 'State symbol _____ denotes solid.', answer: 's' },
+        { id: 'G45', topic: 'C-12 Mass', q: 'Mᵣ of CO₂ is _____.', answer: '44' },
+        { id: 'G46', topic: 'Mole', q: 'SI unit for amount of substance is _____.', answer: 'mole', alt: ['mol'] },
+        { id: 'G47', topic: 'Gas Laws', q: 'Gay-Lussac\'s law applies to _____.', answer: 'gases', alt: ['gas'] },
+        { id: 'G48', topic: 'Stoich', q: '8 g actual out of 10 g theoretical gives _____% yield.', answer: '80' },
+        { id: 'G49', topic: 'Mole', q: '18 g H₂O equals _____ mole.', answer: '1', alt: ['one', '1.0'] },
+        { id: 'G50', topic: 'Stoich', q: 'N₂ + 3H₂ → 2NH₃ gives _____ mol NH₃ from 3 mol H₂.', answer: '2', alt: ['two'] }
+      ];
+
+      function shuffleOptions(bank) {
+        return bank.map((item) => {
+          const arr = item.options.map((text, idx) => ({ text, ok: idx === item.ans }));
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: arr.map((x) => x.text),
+            correctIndex: arr.findIndex((x) => x.ok),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. RULES MODAL, STRICT START GUARDS & DUAL 30-MIN EXAM ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCheck = document.getElementById('rules-agree-checkbox');
+      const beginExamBtn = document.getElementById('confirm-start-exam-btn');
+
+      function canStartExam() {
+        const user = auth.currentUser || state.user;
+        const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+        return Boolean(user) && state.isAssessmentApproved === true && state.eligibilityState === 'approved' && state.completedAttempts < maxAttempts;
+      }
+
+      function openRulesModal() {
+        if (!canStartExam()) {
+          showToast('Assessment is locked until your access request is approved by the administrator.', 'warning');
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      }
+      function closeRulesModal() {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+
+      document.getElementById('open-rules-btn').addEventListener('click', openRulesModal);
+      document.getElementById('close-rules-modal-btn').addEventListener('click', closeRulesModal);
+      document.getElementById('cancel-rules-btn').addEventListener('click', closeRulesModal);
+      rulesCheck.addEventListener('change', () => {
+        beginExamBtn.disabled = !rulesCheck.checked || !canStartExam();
+      });
+      beginExamBtn.addEventListener('click', () => {
+        if (!rulesCheck.checked || !canStartExam()) return;
+        closeRulesModal();
+        startFreshExam();
+      });
+
+      function logIncident(reason) {
+        if (!state.exam.active) return;
+        state.exam.incidents.push({ reason, section: state.exam.section, time: new Date().toISOString() });
+        const badge = document.getElementById('integrity-badge');
+        badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+        badge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold';
+        showToast(`Proctoring notice: ${reason}`, 'warning');
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (state.exam.active && document.hidden) logIncident('Tab hidden / visibility changed');
+      });
+      window.addEventListener('blur', () => {
+        if (state.exam.active) logIncident('Window focus lost');
+      });
+      ['copy', 'cut', 'paste', 'contextmenu'].forEach((ev) => {
+        document.addEventListener(ev, (e) => {
+          if (state.exam.active) {
+            e.preventDefault();
+            logIncident(`${ev} blocked`);
+          }
+        });
+      });
+
+      function enterExamWorkspace() {
+        document.body.classList.add('exam-locked');
+        document.getElementById('main-navbar').classList.add('hidden');
+        document.getElementById('desktop-sidebar').classList.add('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('assessment-gate-box').classList.add('hidden');
+        document.getElementById('exam-results-workspace').classList.add('hidden');
+        document.getElementById('active-exam-workspace').classList.remove('hidden');
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+      }
+
+      async function startFreshExam() {
+        await evaluateEligibility(auth.currentUser || state.user);
+        if (!canStartExam()) {
+          showToast('Access not approved or attempt limit reached.', 'warning');
+          return;
+        }
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: now,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+
+        enterExamWorkspace();
+
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            startedAt: now,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+
+        renderQuestion();
+        startTimer();
+      }
+
+      function resumeExamSession(sessData) {
+        if (!canStartExam() || !sessData || sessData.status !== 'in_progress') return;
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: sessData.section === 'B' ? 'B' : 'A',
+          currentIndex: Number(sessData.currentIndex || 0),
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: sessData.answersA || {},
+          answersB: sessData.answersB || {},
+          sectionAStartMs: Number(sessData.sectionAStartMs || sessData.startedAt || now),
+          sectionBStartMs: sessData.sectionBStartMs ? Number(sessData.sectionBStartMs) : now,
+          timerId: null,
+          incidents: [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+        enterExamWorkspace();
+        renderQuestion();
+        startTimer();
+      }
+
+      function startTimer() {
+        clearInterval(state.exam.timerId);
+        const THIRTY_MIN = 30 * 60 * 1000;
+        function tick() {
+          if (!state.exam.active) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const start = state.exam.section === 'A' ? state.exam.sectionAStartMs : state.exam.sectionBStartMs;
+          const rem = Math.max(0, THIRTY_MIN - (Date.now() - start));
+          const sec = Math.ceil(rem / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          document.getElementById('exam-timer-display').textContent = `${mm}:${ss}`;
+          if (rem <= 0) {
+            clearInterval(state.exam.timerId);
+            if (state.exam.section === 'A') {
+              moveToSectionB();
+            } else {
+              gradeExam();
+            }
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestion() {
+        const isA = state.exam.section === 'A';
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+
+        document.getElementById('exam-section-badge').textContent = isA
+          ? 'SECTION A: 50 MCQs (30m)'
+          : 'SECTION B: 50 FILL-IN-THE-GAPS (30m)';
+
+        const done = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== '').length;
+        document.getElementById('exam-progress-text').textContent = `Section ${state.exam.section} Answered: ${done} / 50`;
+
+        const palette = document.getElementById('question-palette');
+        palette.innerHTML = '';
+        qs.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== '';
+          b.className = `h-7 rounded text-[11px] font-bold ${
+            i === idx ? 'bg-sky-600 text-white ring-2 ring-sky-300' : hasAns ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'
+          }`;
+          b.textContent = i + 1;
+          b.addEventListener('click', () => {
+            state.exam.currentIndex = i;
+            renderQuestion();
+          });
+          palette.appendChild(b);
+        });
+
+        const area = document.getElementById('question-render-area');
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Question ${idx + 1} of 50</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const list = document.createElement('div');
+          list.className = 'space-y-2.5';
+          q.options.forEach((opt, oIdx) => {
+            const picked = ans[q.id] === oIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 ${
+              picked ? 'border-sky-600 bg-sky-50 font-semibold' : 'border-slate-200 bg-white hover:border-sky-300'
+            }`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${picked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${letters[oIdx]}</span><span class="text-sm sm:text-base pt-0.5">${opt}</span>`;
+            btn.addEventListener('click', () => {
+              state.exam.answersA[q.id] = oIdx;
+              renderQuestion();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<label for="gap-input" class="block text-xs font-bold text-slate-600 mb-1.5">Enter your answer:</label>`;
+          const inp = document.createElement('input');
+          inp.id = 'gap-input';
+          inp.type = 'text';
+          inp.value = ans[q.id] || '';
+          inp.placeholder = 'Type answer...';
+          inp.className = 'w-full rounded-xl border-2 border-slate-300 focus:border-sky-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium';
+          inp.addEventListener('input', (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById('prev-q-btn').disabled = idx === 0;
+        document.getElementById('next-q-btn').disabled = idx === 49;
+        document.getElementById('submit-section-btn').textContent = isA
+          ? 'Submit Section A & Proceed to Section B →'
+          : 'Submit Examination & View Results';
+      }
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestion(); }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex < 49) { state.exam.currentIndex += 1; renderQuestion(); }
+      });
+
+      const confirmModal = document.getElementById('confirm-submit-modal');
+      let confirmFn = null;
+      function askConfirm(title, body, fn) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        confirmFn = fn;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        if (confirmFn) confirmFn();
+      });
+
+      document.getElementById('submit-section-btn').addEventListener('click', () => {
+        if (state.exam.section === 'A') {
+          askConfirm('Submit Section A?', 'Move to Section B (50 Fill-in-the-Gaps, 30 minutes)?', moveToSectionB);
+        } else {
+          askConfirm('Submit Examination?', 'Submit both sections for instant grading?', gradeExam);
+        }
+      });
+
+      function moveToSectionB() {
+        state.exam.section = 'B';
+        state.exam.currentIndex = 0;
+        state.exam.sectionBStartMs = Date.now();
+        renderQuestion();
+        startTimer();
+        showToast('Section B started (30:00).', 'info');
+      }
+
+      function normalizeAnswer(s) {
+        return String(s || '').toLowerCase().trim().replace(/−/g, '-').replace(/\s+/g, ' ');
+      }
+
+      function checkGap(val, gap) {
+        const s = normalizeAnswer(val);
+        if (!s) return false;
+        const main = normalizeAnswer(gap.answer);
+        if (s === main || s.includes(main)) return true;
+        if (Array.isArray(gap.alt)) {
+          return gap.alt.some((a) => {
+            const na = normalizeAnswer(a);
+            return s === na || s.includes(na);
+          });
+        }
+        return false;
+      }
+
+      async function gradeExam() {
+        clearInterval(state.exam.timerId);
+        state.exam.active = false;
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+        document.body.classList.remove('exam-locked');
+        document.getElementById('main-navbar').classList.remove('hidden');
+        document.getElementById('desktop-sidebar').classList.remove('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.remove('hidden'));
+        document.getElementById('active-exam-workspace').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let mcqScore = 0;
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          const picked = state.exam.answersA[q.id];
+          const ok = picked === q.correctIndex;
+          if (ok) mcqScore += 1;
+          const wrongNotes = q.options
+            .map((opt, idx) => idx === q.correctIndex ? null : `${letters[idx]}. ${opt} is wrong because ${q.why.toLowerCase()}`)
+            .filter(Boolean);
+          return {
+            num: i + 1,
+            topic: q.topic,
+            q: q.q,
+            mine: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : 'Unanswered',
+            right: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            ok,
+            why: q.why,
+            wrongNotes
+          };
+        });
+
+        let gapScore = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          const raw = state.exam.answersB[g.id] || '';
+          const ok = checkGap(raw, g);
+          if (ok) gapScore += 1;
+          return {
+            num: i + 1,
+            topic: g.topic,
+            q: g.q,
+            mine: raw.trim() || 'Unanswered',
+            right: g.answer,
+            ok
+          };
+        });
+
+        const totalScore = mcqScore + gapScore;
+        const percentage = Number(totalScore.toFixed(1));
+        const user = auth.currentUser || state.user;
+
+        if (user) {
+          const studentName = (state.userData && (state.userData.fullName || state.userData.name)) || user.displayName || user.email || 'Student';
+          try {
+            await db.collection('examResults').add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              subject: 'Chemistry',
+              chapter: 'Chemical Combination',
+              assessmentId: ASSESSMENT_ID,
+              featureKey: FEATURE_KEY,
+              mcqScore,
+              subjectiveScore: gapScore,
+              totalScore,
+              percentage,
+              attemptNumber: state.completedAttempts + 1,
+              incidentsCount: state.exam.incidents.length,
+              status: 'completed',
+              completedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            if (state.exam.sessionDocId) {
+              await db.collection('examSessions').doc(state.exam.sessionDocId).set({ status: 'completed' }, { merge: true });
+            }
+            showToast('Examination result saved.', 'success');
+          } catch (err) {
+            console.error('[PrepMode] Save result error:', err);
+            showToast('Results graded locally; save error occurred.', 'warning');
+          }
+        }
+
+        const resBox = document.getElementById('exam-results-workspace');
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#071a35] text-white space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Examination Results &amp; Step-by-Step Corrections</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">${percentage}%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section A</div>
+                <div class="text-lg font-extrabold text-sky-300">${mcqScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section B</div>
+                <div class="text-lg font-extrabold text-sky-300">${gapScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score</div>
+                <div class="text-lg font-extrabold text-emerald-300">${totalScore} / 100</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-extrabold text-slate-900">Section A Corrections (50 MCQs)</h4>
+            ${reviewA.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold">Q${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct: <strong class="text-emerald-800">${r.right}</strong></div>
+                <div class="bg-white/80 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                  <div><strong>Step-by-Step Correction:</strong> ${r.why}</div>
+                  <div class="text-xs text-slate-600"><strong>Why Other Options Are Wrong:</strong> ${r.wrongNotes.join(' | ')}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <h4 class="font-extrabold text-slate-900">Section B Corrections (50 Fill-in-the-Gaps)</h4>
+            ${reviewB.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1">
+                <div class="font-bold">G${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct Answer: <strong class="text-emerald-800">${r.right}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        await evaluateEligibility(auth.currentUser || state.user);
+        resBox.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. ISOLATED JAMB BASIC CALCULATOR (ACTIVE EXAM ONLY)
+       * ------------------------------------------------------------------- */
+      function initCalculator() {
+        const panel = document.getElementById('jamb-calc-panel');
+        const toggleBtn = document.getElementById('jamb-calc-toggle-btn');
+        const closeBtn = document.getElementById('jamb-calc-close-btn');
+        const handle = document.getElementById('jamb-calc-drag-handle');
+        const exprEl = document.getElementById('jamb-calc-expr');
+        const dispEl = document.getElementById('jamb-calc-display');
+        if (!panel || !toggleBtn || !dispEl) return;
+
+        const calc = { current: '0', prev: null, op: null, evaluated: false };
+        const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+        function fmt(num) {
+          if (!Number.isFinite(num)) return 'Error';
+          const r = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+          return String(r).slice(0, 14);
+        }
+        function renderCalc() {
+          dispEl.textContent = calc.current;
+          exprEl.innerHTML = (calc.prev !== null && calc.op) ? `${calc.prev} ${sym[calc.op] || calc.op}` : '&nbsp;';
+        }
+        function clearCalc() {
+          calc.current = '0'; calc.prev = null; calc.op = null; calc.evaluated = false;
+          renderCalc();
+        }
+        function evalOp(a, b, op) {
+          if (op === '+') return a + b;
+          if (op === '-') return a - b;
+          if (op === '*') return a * b;
+          if (op === '/') return b === 0 ? NaN : a / b;
+          return b;
+        }
+        function pressDigit(d) {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = d; calc.evaluated = false; }
+          else if (calc.current === '0') { calc.current = d; }
+          else if (calc.current.length < 13) { calc.current += d; }
+          renderCalc();
+        }
+        function pressDec() {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = '0.'; calc.evaluated = false; }
+          else if (!calc.current.includes('.')) { calc.current += '.'; }
+          renderCalc();
+        }
+        function pressBack() {
+          if (calc.current === 'Error' || calc.evaluated) { clearCalc(); return; }
+          calc.current = calc.current.length <= 1 ? '0' : calc.current.slice(0, -1);
+          renderCalc();
+        }
+        function pressPct() {
+          const v = parseFloat(calc.current);
+          if (!Number.isFinite(v)) return;
+          calc.current = fmt((calc.prev !== null && (calc.op === '+' || calc.op === '-')) ? (calc.prev * v) / 100 : v / 100);
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressOp(op) {
+          const v = parseFloat(calc.current);
+          if (calc.prev !== null && calc.op && !calc.evaluated) {
+            const res = fmt(evalOp(calc.prev, v, calc.op));
+            calc.current = res;
+            calc.prev = res === 'Error' ? null : parseFloat(res);
+          } else {
+            calc.prev = v;
+          }
+          calc.op = calc.prev === null ? null : op;
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressEq() {
+          if (calc.prev === null || !calc.op) return;
+          const v = parseFloat(calc.current);
+          const res = fmt(evalOp(calc.prev, v, calc.op));
+          exprEl.textContent = `${calc.prev} ${sym[calc.op]} ${v} =`;
+          calc.current = res;
+          calc.prev = null; calc.op = null; calc.evaluated = true;
+          dispEl.textContent = calc.current;
+        }
+
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn || !state.exam.active) return;
+          if (btn.dataset.calcDigit !== undefined) pressDigit(btn.dataset.calcDigit);
+          else if (btn.dataset.calcOp !== undefined) pressOp(btn.dataset.calcOp);
+          else if (btn.dataset.calcAction === 'decimal') pressDec();
+          else if (btn.dataset.calcAction === 'clear') clearCalc();
+          else if (btn.dataset.calcAction === 'backspace') pressBack();
+          else if (btn.dataset.calcAction === 'percent') pressPct();
+          else if (btn.dataset.calcAction === 'equals') pressEq();
+        });
+
+        function setOpen(open) {
+          if (!state.exam.active) {
+            panel.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          panel.classList.toggle('hidden', !open);
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        toggleBtn.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+        closeBtn.addEventListener('click', () => setOpen(false));
+
+        let drag = false, dx = 0, dy = 0;
+        function startDrag(cx, cy) {
+          const r = panel.getBoundingClientRect();
+          drag = true; dx = cx - r.left; dy = cy - r.top;
+          panel.style.left = `${r.left}px`; panel.style.top = `${r.top}px`;
+          panel.style.right = 'auto'; panel.style.bottom = 'auto';
+        }
+        function moveDrag(cx, cy) {
+          if (!drag) return;
+          const r = panel.getBoundingClientRect();
+          const x = Math.min(Math.max(8, cx - dx), Math.max(8, window.innerWidth - r.width - 8));
+          const y = Math.min(Math.max(8, cy - dy), Math.max(8, window.innerHeight - r.height - 8));
+          panel.style.left = `${x}px`; panel.style.top = `${y}px`;
+        }
+        handle.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) startDrag(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { drag = false; });
+        handle.addEventListener('touchstart', (e) => { if (!e.target.closest('button') && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (drag && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchend', () => { drag = false; });
+
+        window.PrepModeCBTCalc = {
+          resetAndHide() {
+            clearCalc();
+            panel.classList.add('hidden');
+            panel.style.left = ''; panel.style.top = '';
+            panel.style.right = '1rem'; panel.style.bottom = '1rem';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        };
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initLabs();
+        initCalculator();
+        applyGateUI('Locked — Request assessment access and wait for admin approval', 'locked');
+      });
+    })();
+  </script>
+</body>
+</html>
