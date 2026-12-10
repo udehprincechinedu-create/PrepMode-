@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — SSCE &amp; UTME Chemistry | Kinetic Theory of Matter and Gas Laws</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040f21',
+              900: '#071a35',
+              800: '#0c274d',
+              700: '#13386b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #0284c7;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(7, 26, 53, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid var(--pm-accent);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .phet-callout {
+      background: linear-gradient(135deg, #071a35 0%, #0c274d 100%);
+      color: #f8fafc;
+      border-radius: 0.85rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid #0284c7;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 520px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #071a35;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Active-Assessment-Only JAMB Basic Calculator */
+    #jamb-calc-panel {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      width: min(286px, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1rem);
+      z-index: 48;
+      touch-action: none;
+    }
+    #jamb-calc-panel .jamb-key {
+      min-height: 44px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ANNOUNCEMENT & MAINTENANCE BANNER CONTAINER -->
+  <div id="platform-banners" class="bg-sky-900 text-sky-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR (STUDENT VIEW — NO ADMIN LINKS) -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#071a35] text-white shadow-lg border-b border-sky-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-sky-900/50 hover:bg-sky-800 text-sky-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-sky-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">SSCE &amp; UTME Chemistry</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#lecture-notes" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#lab-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">2D Chemistry Labs</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="user-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0a2244] border-t border-sky-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="#topic-1a" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1A States &amp; Phase</a>
+      <a href="#topic-1b" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1B Boyle &amp; Charles</a>
+      <a href="#topic-1c" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1C Gay-Lussac &amp; Combined</a>
+      <a href="#topic-1d" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1D Avogadro &amp; Atomicity</a>
+      <a href="#topic-1e" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1E Vapour Density</a>
+      <a href="#topic-1f" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1F Graham's Law</a>
+      <a href="#topic-1g" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1G Dalton's Law</a>
+      <a href="#topic-1h" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1H Graph Summary</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#071a35] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-sky-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Kinetic Theory &amp; Gas Laws</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="#topic-1a" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1A. Kinetic Theory &amp; States of Matter</a>
+      <a href="#topic-1b" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1B. Boyle&apos;s Law &amp; Charles&apos; Law</a>
+      <a href="#topic-1c" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1C. Gay-Lussac&apos;s &amp; Combined Gas Law</a>
+      <a href="#topic-1d" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1D. Avogadro&apos;s Law, Molar Volume &amp; Atomicity</a>
+      <a href="#topic-1e" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1E. Vapour Density &amp; Relative Molecular Mass</a>
+      <a href="#topic-1f" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1F. Diffusion, Effusion &amp; Graham&apos;s Law</a>
+      <a href="#topic-1g" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1G. Dalton&apos;s Law of Partial Pressures</a>
+      <a href="#topic-1h" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1H. Gas-Law Graph Mastery &amp; Summary</a>
+      <div class="pt-3 mt-3 border-t border-sky-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">Go to Assessment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#071a35] via-[#0d2b57] to-[#0369a1] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-sky-900">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-semibold mb-4">
+        <span>WAEC SSCE &amp; JAMB UTME Chemistry</span>
+        <span>&bull;</span>
+        <span>Particulate Nature of Matter &amp; Gas Laws</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-sky-300 mr-1">PrepMode</span>
+        Chemistry &mdash; Kinetic Theory of Matter and Gas Laws
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete SSCE and UTME classroom notes covering the three states of matter, molecular motion during phase changes, Boyle&apos;s, Charles&apos;, Gay-Lussac&apos;s, and combined gas laws, Avogadro&apos;s law, molar volume, atomicity, vapour density, Graham&apos;s law, and Dalton&apos;s law &mdash; with 5 interactive 2D labs, PhET simulations, and a 100-question dual-section assessment.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="#topic-1a" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Start Lecture Notes
+        </a>
+        <a href="#lab-1" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+          Explore 2D Chemistry Labs
+        </a>
+        <a href="#assessment-hub" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Assessment Hub
+        </a>
+      </div>
+
+      <!-- Learning Objectives Box -->
+      <div class="mt-8 bg-white/10 backdrop-blur-xs border border-white/20 rounded-2xl p-4 sm:p-5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300 mb-2">Syllabus Learning Objectives</div>
+        <p class="text-xs sm:text-sm text-slate-200 mb-2.5">After completing the lectures and assessment, the student should be able to:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs sm:text-sm text-slate-100">
+          <div class="flex items-start gap-2"><span class="text-emerald-300 font-bold">1.</span><span>Explain the properties of the three states of matter.</span></div>
+          <div class="flex items-start gap-2"><span class="text-emerald-300 font-bold">2.</span><span>Explain changes of state using molecular motion.</span></div>
+          <div class="flex items-start gap-2"><span class="text-emerald-300 font-bold">3.</span><span>Interpret gas-law graphs.</span></div>
+          <div class="flex items-start gap-2"><span class="text-emerald-300 font-bold">4.</span><span>Perform calculations involving gas laws.</span></div>
+          <div class="flex items-start gap-2"><span class="text-emerald-300 font-bold">5.</span><span>Calculate relative molecular mass from vapour density.</span></div>
+          <div class="flex items-start gap-2"><span class="text-emerald-300 font-bold">6.</span><span>Explain diffusion and effusion.</span></div>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">8 Core Subtopics</div>
+          <div class="text-slate-200">Topics 1A to 1H</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">5 Interactive Labs</div>
+          <div class="text-slate-200">+ 3 PhET Simulations</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQs + 50 Fill-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">60 Minutes</div>
+          <div class="text-slate-200">30m MCQ + 30m Fill-Gaps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="lecture-notes" class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Kinetic Theory &amp; Gas Laws</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1A. Kinetic Theory &amp; States of Matter</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1B. Boyle&apos;s Law &amp; Charles&apos; Law</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1C. Gay-Lussac&apos;s &amp; Combined Gas Law</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1D. Avogadro&apos;s Law, Molar Volume &amp; Atomicity</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1E. Vapour Density &amp; Relative Molecular Mass</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1F. Diffusion, Effusion &amp; Graham&apos;s Law</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1G. Dalton&apos;s Law of Partial Pressures</a>
+          <a href="#topic-1h" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1H. Gas-Law Graph Mastery &amp; Summary</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-center text-xs font-bold shadow transition">
+            Assessment Hub &rarr;
+          </a>
+        </div>
+      </aside>
+
+      <!-- LECTURE NOTES & ASSESSMENT COLUMN -->
+      <div id="notes-container" class="flex-1 min-w-0 space-y-8">
+
+        <!-- 1A. KINETIC THEORY OF MATTER, STATES OF MATTER & PHASE CHANGES -->
+        <article id="topic-1a" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1A</span>
+            <span>Particulate Nature of Matter</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1A. Kinetic Theory of Matter, States of Matter &amp; Phase Changes</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              The <strong>Kinetic Theory of Matter</strong> states that all matter consists of tiny, discrete particles (atoms, molecules, or ions) that are in ceaseless random motion and possess kinetic energy proportional to the absolute (Kelvin) temperature of the body. The physical state of any substance &mdash; <strong>solid</strong>, <strong>liquid</strong>, or <strong>gas</strong> &mdash; is determined by the balance between the average kinetic energy of its particles and the strength of the <strong>intermolecular cohesive forces</strong> acting between them.
+            </p>
+            <p>
+              <strong>Postulates of the Kinetic Theory of Gases:</strong> (1) Gas molecules are in constant, rapid, random straight-line motion, colliding elastically with one another and with the walls of their container; (2) the actual volume occupied by the gas molecules themselves is negligible compared with the total volume of the container; (3) intermolecular forces of attraction and repulsion between ideal gas molecules are negligible except during collisions; and (4) the average kinetic energy of the molecules is directly proportional to the absolute Kelvin temperature (<code>KE_avg &prop; T</code>).
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>Solid</th>
+                    <th>Liquid</th>
+                    <th>Gas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Shape &amp; Volume</strong></td>
+                    <td>Fixed shape and fixed volume</td>
+                    <td>No fixed shape (assumes container shape); fixed volume</td>
+                    <td>Neither fixed shape nor fixed volume; fills entire vessel</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Particle Arrangement</strong></td>
+                    <td>Closely packed in an orderly, rigid crystal lattice</td>
+                    <td>Closely packed in disorder with small intermolecular gaps</td>
+                    <td>Widely separated with large empty spaces; completely random</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Particle Motion</strong></td>
+                    <td>Vibrate only about fixed equilibrium positions</td>
+                    <td>Vibrate, rotate, and slide past neighbouring particles</td>
+                    <td>Move rapidly and randomly in straight lines at high speeds</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Intermolecular Forces</strong></td>
+                    <td>Very strong cohesive forces</td>
+                    <td>Moderate cohesive forces (weaker than in solids)</td>
+                    <td>Negligible intermolecular forces</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Compressibility &amp; Density</strong></td>
+                    <td>Incompressible; high density</td>
+                    <td>Almost incompressible; moderate-to-high density</td>
+                    <td>Highly compressible; very low density</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p>
+              <strong>Explaining Changes of State via Molecular Motion:</strong>
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Melting (Fusion):</strong> Heating a solid increases particle vibrational amplitude until, at the <strong>melting point</strong>, particles overcome rigid lattice attractions and slide freely as a liquid. Temperature stays constant during melting because absorbed heat (<strong>latent heat of fusion</strong>) breaks intermolecular bonds rather than raising kinetic energy.</li>
+              <li><strong>Freezing (Solidification):</strong> Cooling a liquid reduces molecular kinetic energy until cohesive forces lock particles back into fixed lattice positions at the freezing point.</li>
+              <li><strong>Vaporization (Evaporation &amp; Boiling):</strong> <strong>Evaporation</strong> occurs at any temperature below the boiling point as high-energy surface molecules escape into the air, lowering the average kinetic energy of the remaining liquid and causing cooling (e.g., sweat or methylated spirit cooling the skin). <strong>Boiling</strong> occurs throughout the entire liquid at a fixed temperature (the <strong>boiling point</strong>) when saturated vapour pressure equals external atmospheric pressure.</li>
+              <li><strong>Condensation:</strong> Cooling or compressing a gas slows molecules down so intermolecular forces pull them together into a liquid.</li>
+              <li><strong>Sublimation &amp; Deposition:</strong> <strong>Sublimation</strong> is the direct transition from solid to gas without passing through the liquid state (common Nigerian exam examples: <strong>iodine crystals, camphor/naphthalene balls, dry ice [solid CO₂], and ammonium chloride [NH₄Cl]</strong>). The reverse gas-to-solid change is <strong>deposition</strong>.</li>
+            </ul>
+
+            <!-- Labelled SVG: Heating & Cooling Curve -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: Heating Curve &amp; Phase Transitions of a Pure Substance</div>
+              <svg viewBox="0 0 640 205" class="w-full h-auto max-h-52 mx-auto" role="img" aria-label="Heating curve showing solid warming, melting plateau at constant temperature, liquid warming, boiling plateau at constant temperature, and gas warming">
+                <rect x="0" y="0" width="640" height="205" rx="10" fill="#f8fafc" />
+                <line x1="65" y1="172" x2="600" y2="172" stroke="#0f172a" stroke-width="2" />
+                <line x1="65" y1="20" x2="65" y2="172" stroke="#0f172a" stroke-width="2" />
+                <text x="16" y="34" font-size="11" font-weight="700" fill="#0f172a">Temp</text>
+                <text x="515" y="190" font-size="11" font-weight="700" fill="#0f172a">Heat Supplied / Time</text>
+
+                <polyline points="80,156 160,122 260,122 365,62 485,62 575,28" fill="none" stroke="#0284c7" stroke-width="3" />
+                <text x="108" y="152" font-size="10" font-weight="700" fill="#071a35">Solid</text>
+                <text x="210" y="113" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">Melting (Latent Heat)</text>
+                <text x="295" y="98" font-size="10" font-weight="700" fill="#071a35">Liquid</text>
+                <text x="425" y="53" font-size="10" font-weight="700" fill="#0f766e" text-anchor="middle">Boiling (Latent Heat)</text>
+                <text x="520" y="38" font-size="10" font-weight="700" fill="#071a35">Gas</text>
+              </svg>
+            </div>
+
+            <!-- Embedded PhET Simulation Link 1 -->
+            <div class="phet-callout flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">PhET Interactive Simulation</div>
+                <div class="text-sm sm:text-base font-bold text-white">States of Matter &amp; Phase Changes (Solid, Liquid, Gas)</div>
+                <p class="text-xs text-slate-300 mt-0.5">Add or remove heat to observe particle packing, molecular motion, and phase changes directly.</p>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/states-of-matter/latest/states-of-matter_all.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-xs sm:text-sm shrink-0 text-center shadow transition">
+                Launch PhET States of Matter &amp; Phase Changes Simulation &nearr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 1 -->
+            <div id="lab-1" class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 1: States of Matter &amp; Phase Change Particle Lab</span>
+                <span id="lab1-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">Liquid (298 K)</span>
+              </div>
+              <canvas id="lab1-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab1-temp" class="block font-bold text-slate-700 mb-1">Temperature T (K): <span id="lab1-temp-lbl" class="text-sky-700">298 K (25 &deg;C)</span></label>
+                  <input id="lab1-temp" type="range" min="50" max="600" step="5" value="298" class="w-full accent-sky-600" />
+                </div>
+                <div class="flex flex-wrap items-end gap-2">
+                  <button type="button" data-temp-preset="150" class="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold">Solid (150 K)</button>
+                  <button type="button" data-temp-preset="320" class="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold">Liquid (320 K)</button>
+                  <button type="button" data-temp-preset="450" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold">Gas (450 K)</button>
+                </div>
+              </div>
+              <div id="lab1-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1B. BOYLE'S LAW & CHARLES' LAW -->
+        <article id="topic-1b" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1B</span>
+            <span>Fundamental Gas Laws &amp; Kelvin Scale</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1B. Boyle&apos;s Law &amp; Charles&apos; Law</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>1. Boyle&apos;s Law:</strong> <em>The volume of a fixed mass of gas is inversely proportional to its pressure, provided the temperature remains constant</em> (<code>V &prop; 1/P</code> or <code>P₁V₁ = P₂V₂</code>). Kinetically, compressing a gas into a smaller volume at constant temperature crowds molecules closer together, increasing the frequency of wall collisions and raising pressure proportionally.
+            </p>
+            <p>
+              <strong>2. Charles&apos; Law:</strong> <em>The volume of a fixed mass of gas is directly proportional to its absolute (Kelvin) temperature, provided the pressure remains constant</em> (<code>V &prop; T</code> or <code>V₁/T₁ = V₂/T₂</code>). Always convert Celsius to Kelvin using <strong>K = &deg;C + 273</strong>. Extrapolating a linear plot of volume <strong>V</strong> against Celsius temperature <strong>t (&deg;C)</strong> backward cuts the temperature axis at <strong>&minus;273 &deg;C (0 K)</strong>, called <strong>absolute zero</strong>, the theoretical temperature at which gas volume becomes zero and molecular translational motion ceases.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>K = &deg;C + 273</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>Boyle&apos;s Law: P₁V₁ = P₂V₂</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>Charles&apos; Law: V₁/T₁ = V₂/T₂</code></div>
+            </div>
+
+            <!-- Labelled SVG: Boyle's & Charles' Law Graphs -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: Gas-Law Graphs (Boyle&apos;s Law &amp; Charles&apos; Law)</div>
+              <svg viewBox="0 0 640 190" class="w-full h-auto max-h-48 mx-auto" role="img" aria-label="Three graphs: P versus V hyperbola, P versus 1/V straight line through origin, and V versus Celsius temperature extrapolating to minus 273 degrees Celsius">
+                <rect x="0" y="0" width="640" height="190" rx="10" fill="#f8fafc" />
+                <!-- Graph 1: P vs V -->
+                <line x1="35" y1="150" x2="195" y2="150" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="35" y1="25" x2="35" y2="150" stroke="#0f172a" stroke-width="1.8" />
+                <path d="M 52 34 Q 72 118 182 138" fill="none" stroke="#0284c7" stroke-width="2.5" />
+                <text x="18" y="36" font-size="10" font-weight="700">P</text>
+                <text x="180" y="166" font-size="10" font-weight="700">V</text>
+                <text x="115" y="180" font-size="10" font-weight="700" fill="#0369a1" text-anchor="middle">Boyle: P vs V</text>
+
+                <!-- Graph 2: P vs 1/V -->
+                <line x1="235" y1="150" x2="395" y2="150" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="235" y1="25" x2="235" y2="150" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="235" y1="150" x2="380" y2="34" stroke="#0f766e" stroke-width="2.5" />
+                <text x="218" y="36" font-size="10" font-weight="700">P</text>
+                <text x="372" y="166" font-size="10" font-weight="700">1/V</text>
+                <text x="315" y="180" font-size="10" font-weight="700" fill="#0f766e" text-anchor="middle">Boyle: P vs 1/V</text>
+
+                <!-- Graph 3: V vs t(°C) -->
+                <line x1="425" y1="150" x2="615" y2="150" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="515" y1="25" x2="515" y2="150" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="438" y1="150" x2="515" y2="95" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" />
+                <line x1="515" y1="95" x2="600" y2="34" stroke="#0284c7" stroke-width="2.5" />
+                <text x="500" y="34" font-size="10" font-weight="700">V</text>
+                <text x="586" y="166" font-size="10" font-weight="700">t(&deg;C)</text>
+                <text x="438" y="166" font-size="9" font-weight="700" fill="#b45309" text-anchor="middle">&minus;273&deg;C</text>
+                <text x="520" y="180" font-size="10" font-weight="700" fill="#0369a1" text-anchor="middle">Charles: V vs t(&deg;C)</text>
+              </svg>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1.5">
+              <div class="font-extrabold text-teal-900">Worked Numerical Examples (1B)</div>
+              <p><strong>Example 1 (Boyle&apos;s Law):</strong> A gas occupies <strong>450 cm³</strong> at <strong>760 mmHg</strong>. What is its volume at <strong>950 mmHg</strong> at constant temperature?</p>
+              <p class="font-mono text-slate-900">V₂ = (P₁ &times; V₁) / P₂ = (760 &times; 450) / 950 = 360 cm³.</p>
+              <p><strong>Example 2 (Charles&apos; Law):</strong> A gas occupies <strong>240 cm³</strong> at <strong>27 &deg;C</strong>. Find its volume at <strong>127 &deg;C</strong> at constant pressure.</p>
+              <p class="font-mono text-slate-900">T₁ = 27 + 273 = 300 K; T₂ = 127 + 273 = 400 K &rArr; V₂ = (240 &times; 400) / 300 = 320 cm³.</p>
+            </div>
+
+            <div class="pitfall-box text-xs sm:text-sm text-amber-950">
+              <strong>Common WAEC/JAMB Pitfall:</strong> In Charles&apos; law, using <code>&deg;C</code> instead of <code>K</code> (<code>&deg;C + 273</code>) is the #1 calculation mistake. Also note that <code>PV vs P</code> at constant temperature is a horizontal straight line because <code>PV</code> is constant.
+            </div>
+          </div>
+        </article>
+
+        <!-- 1C. GAY-LUSSAC'S LAW & COMBINED GAS LAW -->
+        <article id="topic-1c" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1C</span>
+            <span>Pressure&ndash;Temperature, Combined Gas Law &amp; Combining Volumes</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1C. Gay-Lussac&apos;s Law &amp; Combined Gas Law</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>1. Gay-Lussac&apos;s Pressure Law:</strong> <em>The pressure of a fixed mass of gas is directly proportional to its absolute (Kelvin) temperature at constant volume</em> (<code>P &prop; T</code> or <code>P₁/T₁ = P₂/T₂</code>). Heating gas inside a rigid sealed container makes molecules move faster and hit the walls harder and more frequently, increasing pressure.
+            </p>
+            <p>
+              <strong>2. Gay-Lussac&apos;s Law of Combining Volumes:</strong> <em>When gases react, they do so in volumes which bear a simple whole-number ratio to one another and to the volumes of the products, if gaseous, provided all volumes are measured at the same temperature and pressure</em>.
+            </p>
+            <p>
+              <strong>3. Combined Gas Law &amp; s.t.p.:</strong> Combining Boyle&apos;s and Charles&apos; laws gives <strong>P₁V₁/T₁ = P₂V₂/T₂</strong> for a fixed mass of gas. Standard temperature and pressure (<strong>s.t.p.</strong>) is <strong>273 K (0 &deg;C)</strong> and <strong>1 atm = 760 mmHg = 1.013 &times; 10⁵ Nm⁻² (101.3 kPa)</strong>.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Pressure Law: P₁/T₁ = P₂/T₂</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>Combined Gas Law: P₁V₁/T₁ = P₂V₂/T₂</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>s.t.p.: 273 K, 760 mmHg (1 atm)</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1.5">
+              <div class="font-extrabold text-teal-900">Worked Numerical Examples (1C)</div>
+              <p><strong>Example 1 (Combined Gas Law):</strong> A gas occupies <strong>380 cm³</strong> at <strong>27 &deg;C</strong> and <strong>750 mmHg</strong>. Calculate its volume at <strong>s.t.p.</strong></p>
+              <p class="font-mono text-slate-900">V₂ = (P₁ &times; V₁ &times; T₂) / (T₁ &times; P₂) = (750 &times; 380 &times; 273) / (300 &times; 760) = 341.25 cm³.</p>
+              <p><strong>Example 2 (Combining Volumes):</strong> <strong>40 cm³</strong> of hydrogen is sparked with <strong>30 cm³</strong> of oxygen and cooled to room temperature (<code>2H₂(g) + O₂(g) &rarr; 2H₂O(l)</code>). Find the residual gas volume.</p>
+              <p class="font-mono text-slate-900">40 cm³ H₂ reacts with 20 cm³ O₂ to form liquid water (negligible volume). Residual gas = 30 &minus; 20 = 10 cm³ of unreacted O₂.</p>
+            </div>
+
+            <!-- Embedded PhET Simulation Link 2 -->
+            <div class="phet-callout flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">PhET Interactive Simulation</div>
+                <div class="text-sm sm:text-base font-bold text-white">Gases Intro &mdash; Pressure, Temperature, Volume &amp; Number of Particles</div>
+                <p class="text-xs text-slate-300 mt-0.5">Pump gas molecules into a chamber, hold P, V, or T constant, and explore Boyle&apos;s, Charles&apos;, and Gay-Lussac&apos;s laws.</p>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/gases-intro/latest/gases-intro_all.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-xs sm:text-sm shrink-0 text-center shadow transition">
+                Launch PhET Gases Intro Simulation &mdash; Pressure, Temperature, Volume &amp; Particle Count &nearr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 2 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 2: Interactive Gas Law &amp; Graph Plotter (Boyle&apos;s, Charles&apos; &amp; Gay-Lussac&apos;s Laws)</span>
+                <span id="lab2-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">V₂ = 300 cm³</span>
+              </div>
+              <canvas id="lab2-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label for="lab2-law" class="block font-bold text-slate-700 mb-1">Select Law / Graph</label>
+                  <select id="lab2-law" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="charles" selected>Charles&apos; Law (V vs T at const P)</option>
+                    <option value="boyle">Boyle&apos;s Law (P vs V at const T)</option>
+                    <option value="gaylussac">Gay-Lussac&apos;s Law (P vs T at const V)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab2-t2" class="block font-bold text-slate-700 mb-1">Temperature t₂ (&deg;C): <span id="lab2-t2-lbl" class="text-sky-700">27 &deg;C (300 K)</span></label>
+                  <input id="lab2-t2" type="range" min="-173" max="327" step="10" value="27" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab2-p2" class="block font-bold text-slate-700 mb-1">Pressure P₂ (atm): <span id="lab2-p2-lbl" class="text-sky-700">1.0 atm</span></label>
+                  <input id="lab2-p2" type="range" min="0.5" max="3.0" step="0.1" value="1.0" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab2-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1D. AVOGADRO'S LAW, MOLAR VOLUME OF GASES & ATOMICITY -->
+        <article id="topic-1d" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1D</span>
+            <span>Molecular Counts, Standard Molar Volume &amp; Atomicity</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1D. Avogadro&apos;s Law, Molar Volume of Gases &amp; Atomicity</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>1. Avogadro&apos;s Law (Hypothesis):</strong> <em>Equal volumes of all gases at the same temperature and pressure contain the same number of molecules</em> (<code>V &prop; n</code> at constant T and P). Thus, 100 cm³ of O₂ and 100 cm³ of CO₂ at s.t.p. contain the exact same number of molecules.
+            </p>
+            <p>
+              <strong>2. Molar Volume of Gases:</strong> One mole of any ideal gas contains <strong>Avogadro&apos;s constant (Nₐ = 6.02 &times; 10²³ molecules mol⁻¹)</strong> and occupies the <strong>Molar Volume = 22.4 dm³ mol⁻¹ (22,400 cm³ mol⁻¹)</strong> at <strong>s.t.p.</strong> (273 K and 1 atm).
+            </p>
+            <p>
+              <strong>3. Atomicity of Gases:</strong> <strong>Atomicity</strong> is the number of atoms in one molecule of an element:
+            </p>
+            <ul class="list-disc pl-5 space-y-1 text-sm">
+              <li><strong>Monoatomic (atomicity = 1):</strong> Noble gases &mdash; He, Ne, Ar, Kr, Xe, Rn.</li>
+              <li><strong>Diatomic (atomicity = 2):</strong> H₂, N₂, O₂, F₂, Cl₂, Br₂(g), I₂(g).</li>
+              <li><strong>Triatomic (atomicity = 3):</strong> Ozone (O₃).</li>
+              <li><strong>Polyatomic:</strong> Phosphorus vapour (P₄, atomicity = 4), sulphur vapour (S₈, atomicity = 8).</li>
+            </ul>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Moles (n) = Volume at s.t.p. (dm³) / 22.4 dm³ mol⁻¹ = Volume at s.t.p. (cm³) / 22,400 cm³ mol⁻¹</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1D)</div>
+              <p>Calculate (a) the volume occupied by <strong>8.8 g</strong> of CO₂ at s.t.p. (C = 12, O = 16), and (b) the number of molecules in <strong>5.6 dm³</strong> of O₂ at s.t.p. (Nₐ = 6.02 &times; 10²³ mol⁻¹).</p>
+              <p class="font-mono text-slate-900">(a) Mᵣ(CO₂) = 44; n = 8.8 / 44 = 0.2 mol &rArr; V = 0.2 &times; 22.4 dm³ = 4.48 dm³.</p>
+              <p class="font-mono text-slate-900">(b) n = 5.6 / 22.4 = 0.25 mol &rArr; Molecules = 0.25 &times; 6.02 &times; 10²³ = 1.505 &times; 10²³ molecules.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1E. VAPOUR DENSITY & RELATIVE MOLECULAR MASS -->
+        <article id="topic-1e" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1E</span>
+            <span>Determining Molecular Mass from Gas Density</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1E. Vapour Density &amp; Relative Molecular Mass</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              The <strong>Vapour Density (V.D.)</strong> of a gas or vapour is the number of times a given volume of the gas is as heavy as an equal volume of hydrogen gas (H₂) measured under the same conditions of temperature and pressure. Vapour density has <strong>no units</strong> because it is a ratio of two masses.
+            </p>
+            <p>
+              <strong>Derivation of Mᵣ = 2 &times; V.D.:</strong><br/>
+              <code>V.D. = (Mass of 1 volume of gas) / (Mass of 1 volume of H₂)</code><br/>
+              By Avogadro&apos;s law, equal volumes contain equal numbers of molecules (say <code>n</code> molecules):<br/>
+              <code>V.D. = (Mass of n molecules of gas) / (Mass of n molecules of H₂) = (Mass of 1 molecule of gas) / (Mass of 1 molecule of H₂)</code><br/>
+              Because a hydrogen molecule is diatomic (<strong>H₂</strong>, containing 2 atoms of hydrogen, Mᵣ = 2):<br/>
+              <code>V.D. = Mᵣ / 2</code> &nbsp;&rArr;&nbsp; <strong>Relative Molecular Mass (Mᵣ) = 2 &times; Vapour Density (V.D.)</strong>.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Relative Molecular Mass (Mᵣ) = 2 &times; Vapour Density (V.D.)</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>Density at s.t.p. (g dm⁻³) = Mᵣ / 22.4</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1E)</div>
+              <p>An organic vapour has a vapour density of <strong>29</strong>. Calculate (a) its relative molecular mass and (b) its density in g dm⁻³ at s.t.p.</p>
+              <p class="font-mono text-slate-900">(a) Mᵣ = 2 &times; V.D. = 2 &times; 29 = 58 (e.g., butane, C₄H₁₀).</p>
+              <p class="font-mono text-slate-900">(b) Density at s.t.p. = 58 g / 22.4 dm³ = 2.59 g dm⁻³.</p>
+            </div>
+
+            <!-- Interactive Lab 5 (placed right where V.D., Molar Volume & Formula Drill is practiced) -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 3: Vapour Density, Molar Volume &amp; Atomicity Explorer</span>
+                <span id="lab3-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">CO₂: Mᵣ = 44, V.D. = 22</span>
+              </div>
+              <canvas id="lab3-canvas" class="w-full h-48 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab3-gas" class="block font-bold text-slate-700 mb-1">Select Gas / Vapour</label>
+                  <select id="lab3-gas" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="H2">Hydrogen (H₂) &mdash; Mᵣ = 2</option>
+                    <option value="He">Helium (He) &mdash; Mᵣ = 4</option>
+                    <option value="CH4">Methane (CH₄) &mdash; Mᵣ = 16</option>
+                    <option value="NH3">Ammonia (NH₃) &mdash; Mᵣ = 17</option>
+                    <option value="N2">Nitrogen (N₂) &mdash; Mᵣ = 28</option>
+                    <option value="O2">Oxygen (O₂) &mdash; Mᵣ = 32</option>
+                    <option value="CO2" selected>Carbon(IV) oxide (CO₂) &mdash; Mᵣ = 44</option>
+                    <option value="O3">Ozone (O₃) &mdash; Mᵣ = 48</option>
+                    <option value="SO2">Sulphur(IV) oxide (SO₂) &mdash; Mᵣ = 64</option>
+                    <option value="Cl2">Chlorine (Cl₂) &mdash; Mᵣ = 71</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab3-mass" class="block font-bold text-slate-700 mb-1">Sample Mass (g): <span id="lab3-mass-lbl" class="text-sky-700">22 g</span></label>
+                  <input id="lab3-mass" type="range" min="1" max="100" step="1" value="22" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab3-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1F. DIFFUSION, EFFUSION & GRAHAM'S LAW OF DIFFUSION -->
+        <article id="topic-1f" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1F</span>
+            <span>Molecular Speed &amp; Graham&apos;s Law</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1F. Diffusion, Effusion &amp; Graham&apos;s Law of Diffusion</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Diffusion</strong> is the spontaneous spreading and intermingling of gas particles from a region of higher concentration to a region of lower concentration due to random molecular motion (for example, perfume scent or cooking aroma spreading across a room). <strong>Effusion</strong> is the escape of gas molecules through a microscopic pinhole into a vacuum or lower-pressure chamber without collisions between molecules.
+            </p>
+            <p>
+              <strong>Graham&apos;s Law of Diffusion (and Effusion):</strong> <em>At constant temperature and pressure, the rate of diffusion (r) of a gas is inversely proportional to the square root of its vapour density (d) or relative molecular mass (M)</em>: <strong>r &prop; 1/&radic;d &prop; 1/&radic;M</strong>. Since rate <code>r = Volume / time</code>, for equal volumes diffused, <strong>r₁/r₂ = t₂/t₁ = &radic;(M₂/M₁) = &radic;(d₂/d₁)</strong>.
+            </p>
+            <p>
+              <strong>Classic NH₃ + HCl Tube Experiment:</strong> Cotton wool soaked in concentrated aqueous ammonia (<strong>NH₃, Mᵣ = 17</strong>) and cotton wool soaked in concentrated hydrochloric acid (<strong>HCl, Mᵣ = 36.5</strong>) are placed at opposite ends of a horizontal glass tube. Because <strong>NH₃ is lighter</strong> than HCl, NH₃ molecules diffuse faster and travel farther in the same time, forming a white ring of solid <strong>ammonium chloride (NH₄Cl)</strong> <strong>closer to the HCl end</strong>.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>r₁/r₂ = &radic;(M₂/M₁) = &radic;(d₂/d₁)</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>For equal volumes: t₁/t₂ = &radic;(M₁/M₂)</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1F)</div>
+              <p><strong>100 cm³</strong> of hydrogen (H₂, Mᵣ = 2) diffuses through a porous plug in <strong>15 s</strong>. How long will <strong>100 cm³</strong> of oxygen (O₂, Mᵣ = 32) take under the same conditions?</p>
+              <p class="font-mono text-slate-900">t(O₂) / t(H₂) = &radic;(32 / 2) = &radic;16 = 4 &rArr; t(O₂) = 4 &times; 15 s = 60 s.</p>
+            </div>
+
+            <!-- Embedded PhET Simulation Link 3 -->
+            <div class="phet-callout flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">PhET Interactive Simulation</div>
+                <div class="text-sm sm:text-base font-bold text-white">Gas Diffusion &mdash; Comparing Light and Heavy Molecules</div>
+                <p class="text-xs text-slate-300 mt-0.5">Remove the barrier between two gases of different molecular masses and track their diffusion rates.</p>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/diffusion/latest/diffusion_all.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-xs sm:text-sm shrink-0 text-center shadow transition">
+                Launch PhET Gas Diffusion Simulation &nearr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 4 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 4: Graham&apos;s Law Diffusion Race &amp; NH₃/HCl Tube Simulator</span>
+                <span id="lab4-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">r₁ / r₂ = 1.47</span>
+              </div>
+              <canvas id="lab4-canvas" class="w-full h-48 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab4-pair" class="block font-bold text-slate-700 mb-1">Gas Pair (Left End vs. Right End)</label>
+                  <select id="lab4-pair" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="nh3_hcl" selected>NH₃ (Mᵣ = 17) vs. HCl (Mᵣ = 36.5)</option>
+                    <option value="h2_o2">H₂ (Mᵣ = 2) vs. O₂ (Mᵣ = 32)</option>
+                    <option value="ch4_so2">CH₄ (Mᵣ = 16) vs. SO₂ (Mᵣ = 64)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab4-progress" class="block font-bold text-slate-700 mb-1">Diffusion Progress (%): <span id="lab4-prog-lbl" class="text-sky-700">100%</span></label>
+                  <input id="lab4-progress" type="range" min="10" max="100" step="5" value="100" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab4-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1G. DALTON'S LAW OF PARTIAL PRESSURES -->
+        <article id="topic-1g" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1G</span>
+            <span>Non-Reacting Gas Mixtures &amp; Wet Gases</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1G. Dalton&apos;s Law of Partial Pressures</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Dalton&apos;s Law of Partial Pressures</strong> states that <em>if two or more gases which do not react chemically together are enclosed in a vessel, the total pressure exerted by the mixture is equal to the sum of the partial pressures of the individual gases</em>: <strong>P_total = P₁ + P₂ + P₃ + ...</strong>. The partial pressure of component A is proportional to its mole fraction <strong>X_A = n_A / n_total</strong>, so <strong>P_A = X_A &times; P_total</strong>.
+            </p>
+            <p>
+              <strong>Laboratory Application &mdash; Collecting Gases Over Water:</strong> When a gas such as O₂ or H₂ is collected over water, it becomes saturated with water vapour. To find the pressure of the <strong>dry gas</strong>, subtract the saturated vapour pressure (s.v.p.) of water at that temperature from the total atmospheric pressure: <strong>P_dry gas = P_total &minus; P_water vapour</strong>.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>P_total = P₁ + P₂ + P₃</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>P_A = X_A &times; P_total</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>P_dry gas = P_total &minus; P_water vapour</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1G)</div>
+              <p>A mixture contains <strong>2 mol of N₂</strong> and <strong>3 mol of O₂</strong> at a total pressure of <strong>10 atm</strong>. Find the partial pressure of each gas.</p>
+              <p class="font-mono text-slate-900">n_total = 2 + 3 = 5 mol &rArr; P(N₂) = (2/5) &times; 10 = 4 atm; P(O₂) = (3/5) &times; 10 = 6 atm.</p>
+            </div>
+
+            <!-- Interactive Lab 5 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 5: Dalton&apos;s Partial Pressures &amp; Wet-Gas Collector</span>
+                <span id="lab5-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">P_dry = 736 mmHg</span>
+              </div>
+              <canvas id="lab5-canvas" class="w-full h-48 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab5-ptot" class="block font-bold text-slate-700 mb-1">Total Atmospheric Pressure P_total (mmHg): <span id="lab5-ptot-lbl" class="text-sky-700">760 mmHg</span></label>
+                  <input id="lab5-ptot" type="range" min="700" max="800" step="2" value="760" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab5-svp" class="block font-bold text-slate-700 mb-1">Water Vapour Pressure s.v.p. (mmHg): <span id="lab5-svp-lbl" class="text-sky-700">24 mmHg</span></label>
+                  <input id="lab5-svp" type="range" min="0" max="100" step="2" value="24" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab5-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1H. GAS-LAW GRAPH MASTERY & WAEC/JAMB SUMMARY -->
+        <article id="topic-1h" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1H</span>
+            <span>Complete Revision Reference &amp; Exam Traps</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1H. Gas-Law Graph Mastery &amp; WAEC/JAMB Summary</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Gas Law / Concept</th>
+                    <th>Equation</th>
+                    <th>Held Constant</th>
+                    <th>Key Linear Graph</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Boyle&apos;s Law</strong></td>
+                    <td><code>P₁V₁ = P₂V₂</code></td>
+                    <td>Temperature (T), moles (n)</td>
+                    <td><code>P vs 1/V</code> (straight line through origin); <code>PV vs P</code> (horizontal line)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Charles&apos; Law</strong></td>
+                    <td><code>V₁/T₁ = V₂/T₂</code></td>
+                    <td>Pressure (P), moles (n)</td>
+                    <td><code>V vs T(K)</code> (through origin); <code>V vs t(&deg;C)</code> (intercept at &minus;273 &deg;C)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gay-Lussac&apos;s Pressure Law</strong></td>
+                    <td><code>P₁/T₁ = P₂/T₂</code></td>
+                    <td>Volume (V), moles (n)</td>
+                    <td><code>P vs T(K)</code> (through origin); <code>P vs t(&deg;C)</code> (intercept at &minus;273 &deg;C)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Combined Gas Law</strong></td>
+                    <td><code>P₁V₁/T₁ = P₂V₂/T₂</code></td>
+                    <td>Mass / moles (n)</td>
+                    <td><code>PV vs T(K)</code> (straight line through origin)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Avogadro&apos;s Law</strong></td>
+                    <td><code>V₁/n₁ = V₂/n₂</code></td>
+                    <td>Pressure (P), Temperature (T)</td>
+                    <td><code>V vs n</code> (straight line through origin; slope = 22.4 dm³ mol⁻¹ at s.t.p.)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dalton&apos;s Law</strong></td>
+                    <td><code>P_total = P₁ + P₂ + ...</code></td>
+                    <td>Volume (V), Temperature (T)</td>
+                    <td><code>P_A vs X_A</code> (straight line through origin with slope P_total)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Graham&apos;s Law</strong></td>
+                    <td><code>r₁/r₂ = &radic;(M₂/M₁)</code></td>
+                    <td>Pressure (P), Temperature (T)</td>
+                    <td><code>r vs 1/&radic;M</code> (straight line through origin)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pitfall-box text-xs sm:text-sm text-amber-950 space-y-1">
+              <div><strong>Top 4 WAEC &amp; JAMB Exam Traps to Avoid:</strong></div>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Temperature Trap:</strong> Always convert <code>&deg;C</code> to <code>K</code> (<code>T = &deg;C + 273</code>) before multiplying or dividing in any gas law.</li>
+                <li><strong>Vapour Density Trap:</strong> Remember <code>Mᵣ = 2 &times; V.D.</code>, NOT <code>V.D. / 2</code>.</li>
+                <li><strong>Wet Gas Trap:</strong> Always subtract the saturated vapour pressure of water (<code>P_dry = P_total &minus; s.v.p.</code>) before applying the combined gas law.</li>
+                <li><strong>Graham&apos;s Law Inversion Trap:</strong> Diffusion rate is inversely proportional to <code>&radic;M</code>, so the gas with the <em>smaller</em> molar mass has the <em>higher</em> rate and takes the <em>shorter</em> time.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSESSMENT HUB & PROCTORED ENGINE -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-sky-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#071a35] text-sky-300 text-xs font-bold uppercase tracking-wider">Kinetic Theory &amp; Gas Laws Assessment</span>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                <span class="pm-brand-name brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1">PrepMode</span>
+                SSCE &amp; UTME Assessment
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>60 Minutes Total</strong>: <strong>Section A (50 MCQs &mdash; 30 minutes)</strong> and <strong>Section B (50 Fill-in-the-Gaps &mdash; 30 minutes)</strong>. Requires administrator approval before starting.
+          </p>
+
+          <div id="assessment-gate-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div id="eligibility-status-text" class="text-sm text-slate-800 font-semibold">
+              Locked &mdash; Request assessment access and wait for admin approval
+            </div>
+            <div id="gate-actions" class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition">
+                Check Status
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow transition">
+                View 8 Rules &amp; Start Assessment
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Exam Workspace -->
+          <div id="active-exam-workspace" class="hidden mt-6 space-y-5">
+            <div class="sticky top-2 z-30 bg-[#071a35] text-white rounded-2xl p-3.5 sm:p-4 shadow-xl border border-sky-700 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="pm-brand-name brand-cursive text-xl sm:text-2xl text-sky-300">PrepMode</span>
+                  <span id="exam-section-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-xs font-bold text-sky-100">SECTION A: 50 MCQs</span>
+                </div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 50</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="jamb-calc-toggle-btn" type="button" aria-expanded="false" aria-controls="jamb-calc-panel" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-navy-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+                  <span>Calculator</span>
+                </button>
+                <div id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                  Incidents: 0
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/50 text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-sky-300">Time Left</div>
+                  <div id="exam-timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">30:00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active-Assessment-Only JAMB Basic Calculator -->
+            <div id="jamb-calc-panel" class="hidden rounded-2xl bg-[#071a35] text-white border-2 border-sky-500/70 shadow-2xl overflow-hidden" role="dialog" aria-label="JAMB Basic Calculator">
+              <div id="jamb-calc-drag-handle" class="px-3 py-2 bg-[#0c274d] border-b border-sky-800 flex items-center justify-between gap-2 cursor-move">
+                <span class="text-xs font-extrabold tracking-wide text-sky-200 truncate">CBT Calculator</span>
+                <button id="jamb-calc-close-btn" type="button" aria-label="Close Calculator" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+              </div>
+              <div class="p-2.5 space-y-2">
+                <div class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-right font-mono">
+                  <div id="jamb-calc-expr" class="text-[11px] text-sky-300/80 min-h-[16px] truncate">&nbsp;</div>
+                  <div id="jamb-calc-display" class="text-xl font-extrabold text-emerald-300 tracking-tight truncate">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-sm font-extrabold">
+                  <button type="button" data-calc-action="clear" class="jamb-key rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white">C</button>
+                  <button type="button" data-calc-action="backspace" aria-label="Backspace" class="jamb-key rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white">&larr;</button>
+                  <button type="button" data-calc-action="percent" class="jamb-key rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200">%</button>
+                  <button type="button" data-calc-op="/" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&divide;</button>
+
+                  <button type="button" data-calc-digit="7" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">7</button>
+                  <button type="button" data-calc-digit="8" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">8</button>
+                  <button type="button" data-calc-digit="9" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">9</button>
+                  <button type="button" data-calc-op="*" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&times;</button>
+
+                  <button type="button" data-calc-digit="4" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">4</button>
+                  <button type="button" data-calc-digit="5" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">5</button>
+                  <button type="button" data-calc-digit="6" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">6</button>
+                  <button type="button" data-calc-op="-" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&minus;</button>
+
+                  <button type="button" data-calc-digit="1" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">1</button>
+                  <button type="button" data-calc-digit="2" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">2</button>
+                  <button type="button" data-calc-digit="3" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">3</button>
+                  <button type="button" data-calc-op="+" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">+</button>
+
+                  <button type="button" data-calc-digit="0" class="jamb-key col-span-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">0</button>
+                  <button type="button" data-calc-action="decimal" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">.</button>
+                  <button type="button" data-calc-action="equals" class="jamb-key rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white">=</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+              <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-5">
+                <div id="question-render-area" class="space-y-4"></div>
+                <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">&larr; Previous</button>
+                    <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">Next &rarr;</button>
+                  </div>
+                  <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                    Submit Section A &amp; Proceed to Section B &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Question Navigator</div>
+                <div id="question-palette" class="grid grid-cols-10 lg:grid-cols-5 gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results & Step-by-Step Corrections -->
+          <div id="exam-results-workspace" class="hidden mt-6 space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 8 EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 sm:p-6 bg-[#071a35] text-white flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+          <h3 class="text-lg sm:text-xl font-extrabold">8 Mandatory Examination Rules</h3>
+        </div>
+        <button id="close-rules-modal-btn" type="button" aria-label="Close Rules" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li><strong>Two Timed Sections (60 Minutes Total):</strong> Section A has 50 MCQs (30 minutes) and Section B has 50 Fill-in-the-Gaps questions (30 minutes).</li>
+          <li><strong>Independent Timers:</strong> Each section runs its own 30-minute countdown and advances or submits when time expires.</li>
+          <li><strong>Authorized Access Only:</strong> Approved access is required before starting, and attempts are limited to your allowed count.</li>
+          <li><strong>Focus &amp; Tab Integrity:</strong> Switching tabs, minimizing, or losing window focus is logged to your session telemetry.</li>
+          <li><strong>No Copy, Cut, Paste, or Context Menu:</strong> Clipboard actions and right-click menus are restricted during active testing.</li>
+          <li><strong>Allowed Calculator Only:</strong> Use only the built-in CBT calculator provided during active assessment answering.</li>
+          <li><strong>Honest Individual Attempt:</strong> Work out all calculations and responses independently.</li>
+          <li><strong>Final Submission:</strong> Once submitted, answers are graded automatically with full step-by-step corrections.</li>
+        </ol>
+
+        <label class="flex items-start gap-2.5 pt-3 border-t border-slate-200 cursor-pointer">
+          <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-800">I have read and agree to abide by all 8 PrepMode examination rules.</span>
+        </label>
+
+        <div class="pt-3 flex flex-wrap justify-end gap-2">
+          <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm">Cancel</button>
+          <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs sm:text-sm shadow">
+            Begin Section A (30:00)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#071a35] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300 mr-2">PrepMode</span>
+        <span>SSCE &amp; UTME Chemistry &mdash; Kinetic Theory of Matter and Gas Laws</span>
+      </div>
+      <div class="text-slate-400">Student Learning &amp; Assessment Portal</div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. FIREBASE COMPAT v10 (10.12.2) INITIALIZATION
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const FEATURE_KEY = 'assessment:chemistry_kinetic_theory_gas_laws';
+      const ASSESSMENT_ID = 'chemistry_kinetic_theory_gas_laws';
+
+      const state = {
+        user: null,
+        userData: null,
+        isAssessmentApproved: false,
+        eligibilityState: 'locked', // 'locked' | 'pending' | 'approved' | 'exhausted' | 'inactive' | 'error'
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        defaultAttempts: 1,
+        security: {
+          level: 'STANDARD',
+          escalationThreshold: 3,
+          consequence: 'flag_for_review',
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: false,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: false,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        },
+        exam: {
+          active: false,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: null,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null
+        }
+      };
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const map = {
+          info: 'bg-slate-900 text-white border-sky-400',
+          success: 'bg-emerald-900 text-white border-emerald-400',
+          warning: 'bg-amber-900 text-amber-50 border-amber-400',
+          danger: 'bg-rose-900 text-white border-rose-400'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${map[type] || map.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 350);
+        }, 4000);
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById('platform-banners');
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.innerHTML = valid.map((b) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-sky-800/60 font-medium">${b}</div>`).join('');
+      }
+
+      async function syncAdminControls() {
+        const banners = [];
+        try {
+          const genSnap = await db.collection('platformSettings').doc('general').get().catch(() => null);
+          if (genSnap && genSnap.exists) {
+            const g = genSnap.data() || {};
+            if (g.platformName && typeof g.platformName === 'string') {
+              document.querySelectorAll('.pm-brand-name').forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty('--pm-accent', g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === 'on' || g.maintenance === true) {
+              const isAdmin = state.userData && state.userData.role === 'admin';
+              banners.push('Maintenance Mode is active: non-admin assessment access is temporarily paused.');
+              if (!isAdmin) {
+                state.isAssessmentApproved = false;
+                applyGateUI('Locked — Platform is under maintenance.', 'inactive');
+              }
+            }
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/general error:', err);
+        }
+
+        try {
+          const secSnap = await db.collection('platformSettings').doc('examSecurity').get().catch(() => null);
+          if (secSnap && secSnap.exists) {
+            const s = secSnap.data() || {};
+            state.security = {
+              level: s.level || 'STANDARD',
+              escalationThreshold: Number(s.escalationThreshold) || 3,
+              consequence: s.consequence || 'flag_for_review',
+              tabSwitch: s.tabSwitch !== undefined ? Boolean(s.tabSwitch) : true,
+              pageVisibility: s.pageVisibility !== undefined ? Boolean(s.pageVisibility) : true,
+              fullScreen: Boolean(s.fullScreen),
+              copyBlock: s.copyBlock !== undefined ? Boolean(s.copyBlock) : true,
+              pasteBlock: s.pasteBlock !== undefined ? Boolean(s.pasteBlock) : true,
+              contextMenuBlock: s.contextMenuBlock !== undefined ? Boolean(s.contextMenuBlock) : true,
+              activityLogging: s.activityLogging !== undefined ? Boolean(s.activityLogging) : true,
+              autoSubmit: Boolean(s.autoSubmit),
+              autoSave: s.autoSave !== undefined ? Boolean(s.autoSave) : true,
+              networkLogging: s.networkLogging !== undefined ? Boolean(s.networkLogging) : true,
+              interruptionWarnings: s.interruptionWarnings !== undefined ? Boolean(s.interruptionWarnings) : true
+            };
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/examSecurity error:', err);
+        }
+
+        try {
+          const nSnap = await db.collection('notifications').get().catch(() => null);
+          if (nSnap && !nSnap.empty) {
+            nSnap.forEach((doc) => {
+              const n = doc.data() || {};
+              const aud = n.audience || n.target || 'all';
+              const matchesAll = aud === 'all';
+              const matchesSubject = aud === 'subject:chemistry';
+              const matchesPending = aud === 'pending' && state.eligibilityState === 'pending';
+              if ((matchesAll || matchesSubject || matchesPending) && (n.message || n.title)) {
+                banners.push(`${n.title ? n.title + ': ' : ''}${n.message}`);
+              }
+            });
+          }
+        } catch (_) {}
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out Handler */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          await auth.signOut();
+        } catch (err) {
+          console.error('[PrepMode] Sign out error:', err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isAssessmentApproved = false;
+          state.eligibilityState = 'locked';
+          window.location.href = 'index.html';
+        }
+      }
+      document.getElementById('sign-out-btn').addEventListener('click', handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      function openDrawer() {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 2. TIMEOUT-GUARDED, ERROR-RESILIENT ELIGIBILITY ENGINE
+       * ------------------------------------------------------------------- */
+      function applyGateUI(messageText, nextState) {
+        state.eligibilityState = nextState;
+        const statusEl = document.getElementById('eligibility-status-text');
+        const badgeEl = document.getElementById('eligibility-badge');
+        const reqBtn = document.getElementById('request-access-btn');
+        const startBtn = document.getElementById('open-rules-btn');
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === 'approved') {
+            badgeEl.textContent = 'Approved';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900';
+          } else if (nextState === 'pending') {
+            badgeEl.textContent = 'Pending Approval';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else if (nextState === 'exhausted') {
+            badgeEl.textContent = 'Attempt Limit Reached';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900';
+          } else if (nextState === 'inactive') {
+            badgeEl.textContent = 'Inactive';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else {
+            badgeEl.textContent = 'Locked';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800';
+          }
+        }
+
+        if (reqBtn) {
+          const canRequest = Boolean(state.user) && (nextState === 'locked' || nextState === 'error');
+          reqBtn.disabled = !canRequest;
+          reqBtn.textContent =
+            nextState === 'pending'
+              ? 'Request Pending Approval'
+              : nextState === 'error'
+              ? 'Retry Request / Check'
+              : 'Request Assessment Access';
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== 'approved';
+        }
+      }
+
+      async function evaluateEligibility(user) {
+        state.isAssessmentApproved = false;
+        state.completedAttempts = 0;
+        state.bonusAttempts = 0;
+
+        if (!user) {
+          applyGateUI('Locked — Sign in with your PrepMode student account to request assessment access.', 'locked');
+          return;
+        }
+
+        applyGateUI('Checking Eligibility...', 'locked');
+        const startBtn = document.getElementById('open-rules-btn');
+        const reqBtn = document.getElementById('request-access-btn');
+        if (startBtn) startBtn.disabled = true;
+        if (reqBtn) reqBtn.disabled = true;
+
+        let finalMessage = 'Locked — Request assessment access and wait for admin approval';
+        let finalState = 'locked';
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Eligibility check timed out after 8s')), 8000);
+        });
+
+        try {
+          await Promise.race([
+            (async () => {
+              const userSnap = await db.collection('users').doc(user.uid).get();
+              const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+              state.userData = uData;
+              state.bonusAttempts = Number(uData.bonusAttempts || 0);
+
+              const isAdmin = uData.role === 'admin' && uData.accountStatus === 'active';
+              const isActive = uData.accountStatus === 'active';
+              const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+              const hasChemistrySubject = approvedFeatures.includes('subject:chemistry');
+              const hasAssessmentFeature = approvedFeatures.includes(FEATURE_KEY);
+
+              let hasPending = false;
+              let hasApprovedReq = false;
+              try {
+                let reqSnap = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+                if (!reqSnap || reqSnap.empty) {
+                  reqSnap = await db.collection('accessRequests').where('uid', '==', user.uid).get();
+                }
+                if (reqSnap) {
+                  reqSnap.forEach((doc) => {
+                    const r = doc.data() || {};
+                    const matchFeat =
+                      r.featureKey === FEATURE_KEY ||
+                      r.assessmentId === ASSESSMENT_ID;
+                    if (matchFeat) {
+                      if (r.status === 'approved') hasApprovedReq = true;
+                      if (r.status === 'pending') hasPending = true;
+                    }
+                  });
+                }
+              } catch (reqErr) {
+                console.error('[PrepMode] accessRequests read error:', reqErr);
+              }
+
+              let completed = 0;
+              try {
+                let resSnap = await db.collection('examResults').where('userId', '==', user.uid).get();
+                if (!resSnap || resSnap.empty) {
+                  resSnap = await db.collection('examResults').where('uid', '==', user.uid).get();
+                }
+                if (resSnap) {
+                  resSnap.forEach((doc) => {
+                    const res = doc.data() || {};
+                    const matchAssess =
+                      res.assessmentId === ASSESSMENT_ID ||
+                      res.featureKey === FEATURE_KEY;
+                    if (res.status === 'completed' && res.isResultWithheld !== true && matchAssess) {
+                      completed += 1;
+                    }
+                  });
+                }
+              } catch (resErr) {
+                console.error('[PrepMode] examResults read error:', resErr);
+              }
+              state.completedAttempts = completed;
+
+              const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+              const approved =
+                isAdmin ||
+                (isActive && (hasApprovedReq || hasAssessmentFeature || (hasChemistrySubject && hasApprovedReq)));
+
+              if (!isActive && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'inactive';
+                finalMessage = 'Inactive — Your account is not active. Contact your administrator.';
+              } else if (!isAdmin && !hasChemistrySubject && !hasAssessmentFeature && !hasApprovedReq && !hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Chemistry subject or assessment approval required. Request access below.';
+              } else if (completed >= maxAttempts && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'exhausted';
+                finalMessage = `Attempt limit reached (${completed}/${maxAttempts} used).`;
+              } else if (approved) {
+                state.isAssessmentApproved = true;
+                finalState = 'approved';
+                finalMessage = `Approved — Attempts remaining: ${Math.max(0, maxAttempts - completed)} of ${maxAttempts}.`;
+              } else if (hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'pending';
+                finalMessage = 'Request Pending Approval';
+              } else {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Request assessment access and wait for admin approval';
+              }
+            })(),
+            timeoutPromise
+          ]);
+        } catch (err) {
+          console.error('[PrepMode] Eligibility evaluation error:', err);
+          state.isAssessmentApproved = false;
+          finalState = 'error';
+          finalMessage = 'Unable to verify eligibility right now — Tap Retry';
+        } finally {
+          applyGateUI(finalMessage, finalState);
+        }
+      }
+
+      async function requestAssessmentAccess() {
+        const user = auth.currentUser || state.user;
+        if (!user) {
+          showToast('Please sign in first to request assessment access.', 'warning');
+          return;
+        }
+        if (state.eligibilityState === 'pending') {
+          showToast('Your access request is already pending approval.', 'info');
+          return;
+        }
+
+        const reqBtn = document.getElementById('request-access-btn');
+        if (reqBtn) reqBtn.disabled = true;
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          'Student';
+
+        try {
+          let duplicate = false;
+          try {
+            const existing = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+            if (existing) {
+              existing.forEach((doc) => {
+                const d = doc.data() || {};
+                const match =
+                  d.featureKey === FEATURE_KEY ||
+                  d.assessmentId === ASSESSMENT_ID;
+                if (match && (d.status === 'pending' || d.status === 'approved')) {
+                  duplicate = true;
+                }
+              });
+            }
+          } catch (_) {}
+
+          if (!duplicate) {
+            await db.collection('accessRequests').add({
+              userId: user.uid,
+              uid: user.uid,
+              email: user.email || '',
+              studentName,
+              featureKey: FEATURE_KEY,
+              subject: 'subject:chemistry',
+              topic: 'Kinetic Theory & Gas Laws',
+              assessmentId: ASSESSMENT_ID,
+              status: 'pending',
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast('Access request submitted. Status: Request Pending Approval.', 'success');
+          await evaluateEligibility(user);
+        } catch (err) {
+          console.error('[PrepMode] Request access error:', err);
+          showToast('Could not submit request right now. Tap Retry.', 'warning');
+          applyGateUI('Unable to verify eligibility right now — Tap Retry', 'error');
+        }
+      }
+
+      document.getElementById('request-access-btn').addEventListener('click', requestAssessmentAccess);
+      document.getElementById('refresh-eligibility-btn').addEventListener('click', () => {
+        evaluateEligibility(auth.currentUser || state.user);
+      });
+
+      auth.onAuthStateChanged(async (user) => {
+        state.user = user || null;
+        const nameEl = document.getElementById('user-display-name');
+        const dotEl = document.getElementById('user-status-dot');
+
+        if (!user) {
+          nameEl.textContent = 'Guest';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          await syncAdminControls();
+          await evaluateEligibility(null);
+          return;
+        }
+
+        nameEl.textContent = user.displayName || user.email || 'Student';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        await evaluateEligibility(user);
+        await syncAdminControls();
+      });
+
+      /* -------------------------------------------------------------------
+       * 3. FIVE INTERACTIVE 2D CHEMISTRY CANVAS LABS (RESIZE-SAFE)
+       * ------------------------------------------------------------------- */
+      function initLabs() {
+        // Lab 1: States of Matter & Phase Change Particle Lab
+        const l1Canvas = document.getElementById('lab1-canvas');
+        const l1Temp = document.getElementById('lab1-temp');
+        const l1Badge = document.getElementById('lab1-badge');
+        const l1Readout = document.getElementById('lab1-readout');
+
+        function drawLab1() {
+          if (!l1Canvas) return;
+          const rect = l1Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l1Canvas.width = rect.width * dpr;
+          l1Canvas.height = rect.height * dpr;
+          const ctx = l1Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const T = parseInt(l1Temp.value, 10);
+          const C = T - 273;
+          document.getElementById('lab1-temp-lbl').textContent = `${T} K (${C} °C)`;
+
+          let stateLabel = 'Liquid';
+          let color = '#0284c7';
+          let desc = 'Particles closely packed in disorder, sliding past each other freely.';
+          if (T < 273) {
+            stateLabel = 'Solid (Ice)';
+            color = '#4338ca';
+            desc = 'Particles arranged in a regular crystal lattice, vibrating about fixed positions.';
+          } else if (T >= 373) {
+            stateLabel = 'Gas (Steam)';
+            color = '#e11d48';
+            desc = 'Particles widely separated, moving rapidly and randomly in straight lines.';
+          }
+          l1Badge.textContent = `${stateLabel} (${T} K)`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const boxW = Math.min(w * 0.44, 210), boxH = h - 36;
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(20, 18, boxW, boxH);
+
+          ctx.fillStyle = color;
+          if (T < 273) {
+            for (let r = 0; r < 4; r++) {
+              for (let c = 0; c < 5; c++) {
+                const px = 42 + c * ((boxW - 44) / 4);
+                const py = 42 + r * ((boxH - 44) / 3);
+                ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          } else if (T < 373) {
+            const pts = [
+              [0.18,0.85],[0.32,0.82],[0.48,0.86],[0.64,0.83],[0.80,0.85],
+              [0.24,0.68],[0.40,0.70],[0.56,0.66],[0.74,0.69],[0.30,0.52],
+              [0.48,0.54],[0.66,0.51],[0.20,0.38],[0.55,0.39],[0.76,0.37]
+            ];
+            pts.forEach(([fx, fy]) => {
+              ctx.beginPath(); ctx.arc(20 + fx * boxW, 18 + fy * boxH, 7, 0, Math.PI * 2); ctx.fill();
+            });
+          } else {
+            const gpts = [
+              [0.22,0.24,14,-10],[0.72,0.28,-12,12],[0.45,0.48,15,9],
+              [0.26,0.74,10,-14],[0.78,0.72,-14,-9],[0.55,0.22,8,15],[0.62,0.82,-11,10]
+            ];
+            gpts.forEach(([fx, fy, vx, vy]) => {
+              const px = 20 + fx * boxW, py = 18 + fy * boxH;
+              ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#fb7185';
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + vx, py + vy); ctx.stroke();
+            });
+          }
+
+          const hx = 36 + boxW, hw = Math.max(80, w - hx - 24);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(hx, 24); ctx.lineTo(hx, h - 26); ctx.lineTo(hx + hw, h - 26);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(hx + 6, h - 34);
+          ctx.lineTo(hx + hw * 0.25, h - 68);
+          ctx.lineTo(hx + hw * 0.45, h - 68);
+          ctx.lineTo(hx + hw * 0.68, 54);
+          ctx.lineTo(hx + hw * 0.86, 54);
+          ctx.lineTo(hx + hw * 0.96, 30);
+          ctx.stroke();
+
+          const norm = (T - 50) / 550;
+          const mx = hx + 6 + norm * (hw - 12);
+          const my = h - 34 - norm * (h - 64);
+          ctx.fillStyle = '#0f766e';
+          ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, Math.PI * 2); ctx.fill();
+
+          l1Readout.innerHTML = `State at <strong>${T} K (${C} &deg;C)</strong>: <strong>${stateLabel}</strong> &mdash; ${desc}`;
+        }
+        l1Temp.addEventListener('input', drawLab1);
+        document.querySelectorAll('[data-temp-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            l1Temp.value = btn.getAttribute('data-temp-preset');
+            drawLab1();
+          });
+        });
+
+        // Lab 2: Interactive Gas Law & Graph Plotter (Boyle's, Charles' & Gay-Lussac's Laws)
+        const l2Canvas = document.getElementById('lab2-canvas');
+        const l2Law = document.getElementById('lab2-law');
+        const l2T2 = document.getElementById('lab2-t2');
+        const l2P2 = document.getElementById('lab2-p2');
+        const l2Badge = document.getElementById('lab2-badge');
+        const l2Readout = document.getElementById('lab2-readout');
+
+        function drawLab2() {
+          if (!l2Canvas) return;
+          const rect = l2Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l2Canvas.width = rect.width * dpr;
+          l2Canvas.height = rect.height * dpr;
+          const ctx = l2Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const law = l2Law.value;
+          const c2 = parseInt(l2T2.value, 10);
+          const T2 = c2 + 273;
+          let P2 = parseFloat(l2P2.value);
+          const V1 = 300, P1 = 1.0, T1 = 300;
+          let V2 = V1;
+
+          if (law === 'charles') {
+            P2 = 1.0;
+            V2 = (V1 * T2) / T1;
+          } else if (law === 'boyle') {
+            V2 = (P1 * V1) / P2;
+          } else {
+            V2 = V1;
+            P2 = (P1 * T2) / T1;
+          }
+
+          document.getElementById('lab2-t2-lbl').textContent = `${c2} °C (${T2} K)`;
+          document.getElementById('lab2-p2-lbl').textContent = `${P2.toFixed(2)} atm`;
+          l2Badge.textContent = `V = ${V2.toFixed(0)} cm³, P = ${P2.toFixed(2)} atm`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          // Cylinder & Piston
+          const cylX = 28, cylY = 24, cylW = 86, cylH = h - 48;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cylX, cylY, cylW, cylH);
+
+          const fillFrac = Math.min(0.95, Math.max(0.1, V2 / 650));
+          const gasH = fillFrac * cylH;
+          const pistonY = cylY + cylH - gasH;
+
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
+          ctx.fillRect(cylX + 1, pistonY, cylW - 2, gasH - 1);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(cylX, pistonY - 6, cylW, 6);
+
+          // Graph
+          const gx = 148, gw = Math.max(100, w - gx - 24);
+          ctx.strokeStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(gx, 24); ctx.lineTo(gx, h - 30); ctx.lineTo(gx + gw, h - 30);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+
+          let ptX = gx + gw * 0.5, ptY = h * 0.5;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+
+          if (law === 'charles') {
+            ctx.moveTo(gx, h - 30);
+            ctx.lineTo(gx + gw, 28);
+            ctx.stroke();
+            ptX = gx + (T2 / 600) * gw;
+            ptY = h - 30 - (T2 / 600) * (h - 58);
+            ctx.fillText('V (cm³)', gx + 6, 36);
+            ctx.fillText('T (K) [Charles: V ∝ T]', gx + gw - 135, h - 14);
+          } else if (law === 'boyle') {
+            for (let i = 0; i <= 30; i++) {
+              const pVal = 0.5 + (i / 30) * 2.5;
+              const vVal = (P1 * V1) / pVal;
+              const px = gx + (vVal / 650) * gw;
+              const py = h - 30 - (pVal / 3.2) * (h - 58);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ptX = gx + (V2 / 650) * gw;
+            ptY = h - 30 - (P2 / 3.2) * (h - 58);
+            ctx.fillText('P (atm)', gx + 6, 36);
+            ctx.fillText('V (cm³) [Boyle: PV = k]', gx + gw - 140, h - 14);
+          } else {
+            ctx.moveTo(gx, h - 30);
+            ctx.lineTo(gx + gw, 28);
+            ctx.stroke();
+            ptX = gx + (T2 / 600) * gw;
+            ptY = h - 30 - (T2 / 600) * (h - 58);
+            ctx.fillText('P (atm)', gx + 6, 36);
+            ctx.fillText('T (K) [Gay-Lussac: P ∝ T]', gx + gw - 150, h - 14);
+          }
+
+          ctx.fillStyle = '#0f766e';
+          ctx.beginPath(); ctx.arc(ptX, ptY, 5.5, 0, Math.PI * 2); ctx.fill();
+
+          l2Readout.innerHTML = `State: <strong>P = ${P2.toFixed(2)} atm</strong>, <strong>V = ${V2.toFixed(1)} cm³</strong>, <strong>T = ${T2} K</strong> (PV/T = ${((P2 * V2) / T2).toFixed(2)} atm&middot;cm³&middot;K⁻¹)`;
+        }
+        [l2Law, l2T2, l2P2].forEach((el) => el.addEventListener('input', drawLab2));
+
+        // Lab 3: Vapour Density, Molar Volume & Atomicity Explorer
+        const GAS_INFO = {
+          H2: { name: 'Hydrogen (H₂)', mr: 2, atomicity: 2, type: 'Diatomic' },
+          He: { name: 'Helium (He)', mr: 4, atomicity: 1, type: 'Monoatomic' },
+          CH4: { name: 'Methane (CH₄)', mr: 16, atomicity: 5, type: 'Polyatomic (compound)' },
+          NH3: { name: 'Ammonia (NH₃)', mr: 17, atomicity: 4, type: 'Polyatomic (compound)' },
+          N2: { name: 'Nitrogen (N₂)', mr: 28, atomicity: 2, type: 'Diatomic' },
+          O2: { name: 'Oxygen (O₂)', mr: 32, atomicity: 2, type: 'Diatomic' },
+          CO2: { name: 'Carbon(IV) oxide (CO₂)', mr: 44, atomicity: 3, type: 'Triatomic (compound)' },
+          O3: { name: 'Ozone (O₃)', mr: 48, atomicity: 3, type: 'Triatomic' },
+          SO2: { name: 'Sulphur(IV) oxide (SO₂)', mr: 64, atomicity: 3, type: 'Triatomic (compound)' },
+          Cl2: { name: 'Chlorine (Cl₂)', mr: 71, atomicity: 2, type: 'Diatomic' }
+        };
+        const l3Canvas = document.getElementById('lab3-canvas');
+        const l3Gas = document.getElementById('lab3-gas');
+        const l3Mass = document.getElementById('lab3-mass');
+        const l3Badge = document.getElementById('lab3-badge');
+        const l3Readout = document.getElementById('lab3-readout');
+
+        function drawLab3() {
+          if (!l3Canvas) return;
+          const rect = l3Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l3Canvas.width = rect.width * dpr;
+          l3Canvas.height = rect.height * dpr;
+          const ctx = l3Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const g = GAS_INFO[l3Gas.value] || GAS_INFO.CO2;
+          const mass = parseFloat(l3Mass.value);
+          document.getElementById('lab3-mass-lbl').textContent = `${mass} g`;
+
+          const vd = g.mr / 2;
+          const moles = mass / g.mr;
+          const volStp = moles * 22.4;
+          l3Badge.textContent = `Mᵣ = ${g.mr}, V.D. = ${vd}`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const maxBar = Math.max(80, w - 180);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`Vapour Density (${vd})`, 22, 44);
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(150, 31, (vd / 72) * maxBar, 18);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(`Mᵣ = 2 × V.D. (${g.mr})`, 22, 78);
+          ctx.fillStyle = '#0f766e';
+          ctx.fillRect(150, 65, (g.mr / 72) * maxBar, 18);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          ctx.fillText(`Atomicity: ${g.atomicity} (${g.type}) | Moles: ${moles.toFixed(3)} mol | Vol at s.t.p.: ${volStp.toFixed(2)} dm³`, 22, 120, w - 44);
+
+          l3Readout.innerHTML = `<strong>${g.name}</strong>: Atomicity = <strong>${g.atomicity}</strong>, V.D. = <strong>${vd}</strong>, Mᵣ = 2 &times; V.D. = <strong>${g.mr}</strong>, Volume at s.t.p. = <strong>${volStp.toFixed(2)} dm³</strong>.`;
+        }
+        [l3Gas, l3Mass].forEach((el) => el.addEventListener('input', drawLab3));
+
+        // Lab 4: Graham's Law Diffusion Race & NH3/HCl Tube Simulator
+        const PAIRS = {
+          nh3_hcl: { g1: 'NH₃', m1: 17, g2: 'HCl', m2: 36.5, note: 'White NH₄Cl ring forms closer to the HCl end.' },
+          h2_o2: { g1: 'H₂', m1: 2, g2: 'O₂', m2: 32, note: 'H₂ diffuses 4 times faster than O₂ (√(32/2) = 4).' },
+          ch4_so2: { g1: 'CH₄', m1: 16, g2: 'SO₂', m2: 64, note: 'CH₄ diffuses 2 times faster than SO₂ (√(64/16) = 2).' }
+        };
+        const l4Canvas = document.getElementById('lab4-canvas');
+        const l4Pair = document.getElementById('lab4-pair');
+        const l4Prog = document.getElementById('lab4-progress');
+        const l4Badge = document.getElementById('lab4-badge');
+        const l4Readout = document.getElementById('lab4-readout');
+
+        function drawLab4() {
+          if (!l4Canvas) return;
+          const rect = l4Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l4Canvas.width = rect.width * dpr;
+          l4Canvas.height = rect.height * dpr;
+          const ctx = l4Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const p = PAIRS[l4Pair.value] || PAIRS.nh3_hcl;
+          const prog = parseInt(l4Prog.value, 10) / 100;
+          document.getElementById('lab4-prog-lbl').textContent = `${Math.round(prog * 100)}%`;
+
+          const ratio = Math.sqrt(p.m2 / p.m1);
+          const meetFrac = ratio / (ratio + 1);
+          l4Badge.textContent = `r(${p.g1})/r(${p.g2}) = ${ratio.toFixed(2)}`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const tx = 44, tw = Math.max(120, w - 88), ty = 64, th = 34;
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(tx, ty, tw, th);
+
+          const xLeft = tx + prog * meetFrac * tw;
+          const xRight = tx + tw - prog * (1 - meetFrac) * tw;
+
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.35)';
+          ctx.fillRect(tx + 1, ty + 1, Math.max(0, xLeft - tx - 1), th - 2);
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.35)';
+          ctx.fillRect(xRight, ty + 1, Math.max(0, tx + tw - xRight - 1), th - 2);
+
+          if (prog >= 0.99) {
+            const mx = tx + meetFrac * tw;
+            ctx.strokeStyle = '#0f766e';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(mx, ty - 8); ctx.lineTo(mx, ty + th + 8); ctx.stroke();
+            ctx.fillStyle = '#0f766e';
+            ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+            ctx.fillText(`Meet: ${(meetFrac * 100).toFixed(1)}% from left`, Math.max(tx, mx - 52), ty - 14);
+          }
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`${p.g1} (Mᵣ=${p.m1})`, tx, ty + th + 20);
+          ctx.fillText(`${p.g2} (Mᵣ=${p.m2})`, tx + tw - 76, ty + th + 20);
+
+          l4Readout.innerHTML = `Rate ratio <strong>r(${p.g1})/r(${p.g2}) = &radic;(${p.m2}/${p.m1}) = ${ratio.toFixed(2)}</strong> &bull; Meeting point at <strong>${(meetFrac * 100).toFixed(1)}%</strong> of tube length from ${p.g1} end. ${p.note}`;
+        }
+        [l4Pair, l4Prog].forEach((el) => el.addEventListener('input', drawLab4));
+
+        // Lab 5: Dalton's Partial Pressures & Wet-Gas Collector
+        const l5Canvas = document.getElementById('lab5-canvas');
+        const l5Ptot = document.getElementById('lab5-ptot');
+        const l5Svp = document.getElementById('lab5-svp');
+        const l5Badge = document.getElementById('lab5-badge');
+        const l5Readout = document.getElementById('lab5-readout');
+
+        function drawLab5() {
+          if (!l5Canvas) return;
+          const rect = l5Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l5Canvas.width = rect.width * dpr;
+          l5Canvas.height = rect.height * dpr;
+          const ctx = l5Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const pTot = parseFloat(l5Ptot.value);
+          const svp = parseFloat(l5Svp.value);
+          const pDry = Math.max(0, pTot - svp);
+          const xDry = pTot > 0 ? pDry / pTot : 0;
+
+          document.getElementById('lab5-ptot-lbl').textContent = `${pTot} mmHg`;
+          document.getElementById('lab5-svp-lbl').textContent = `${svp} mmHg`;
+          l5Badge.textContent = `P_dry = ${pDry} mmHg`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const barW = Math.max(120, w - 60);
+          const wDry = pTot > 0 ? (pDry / pTot) * barW : 0;
+          const wSvp = barW - wDry;
+
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(30, 42, wDry, 34);
+          ctx.fillStyle = '#d97706';
+          ctx.fillRect(30 + wDry, 42, wSvp, 34);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`Dry Gas: ${pDry} mmHg (X_dry = ${xDry.toFixed(3)})`, 30, 32);
+          ctx.fillText(`Water Vapour (s.v.p.): ${svp} mmHg`, 30, 96);
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          ctx.fillText(`P_dry gas = P_total − P_H₂O = ${pTot} − ${svp} = ${pDry} mmHg`, 30, 128, w - 60);
+
+          l5Readout.innerHTML = `<strong>P_dry gas = ${pDry} mmHg</strong> (Total = ${pTot} mmHg, Water vapour = ${svp} mmHg, Dry mole fraction = <strong>${xDry.toFixed(3)}</strong>).`;
+        }
+        [l5Ptot, l5Svp].forEach((el) => el.addEventListener('input', drawLab5));
+
+        function redrawLabs() {
+          drawLab1();
+          drawLab2();
+          drawLab3();
+          drawLab4();
+          drawLab5();
+        }
+        redrawLabs();
+        window.addEventListener('resize', redrawLabs);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(redrawLabs);
+          [l1Canvas, l2Canvas, l3Canvas, l4Canvas, l5Canvas].forEach((c) => {
+            if (c && c.parentElement) ro.observe(c.parentElement);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. QUESTION BANK: 50 MCQs (SECTION A) + 50 FILL-IN-THE-GAPS (SECTION B)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: 'C01', topic: '1A States & Phase', q: 'Which state of matter has a fixed volume but no fixed shape?', options: ['Liquid', 'Solid', 'Gas', 'Plasma'], ans: 0, why: 'Liquids maintain a fixed volume while taking the shape of their container.' },
+        { id: 'C02', topic: '1A States & Phase', q: 'During the melting of pure ice at 0 °C, the temperature remains constant because absorbed heat is used to:', options: ['Overcome intermolecular forces in the crystal lattice', 'Increase the mass of water molecules', 'Break covalent O–H bonds', 'Reduce atmospheric pressure'], ans: 0, why: 'Latent heat of fusion breaks intermolecular attractions without raising kinetic energy.' },
+        { id: 'C03', topic: '1A States & Phase', q: 'The direct change of a solid to a gas without passing through the liquid state is called:', options: ['Sublimation', 'Condensation', 'Evaporation', 'Fusion'], ans: 0, why: 'Sublimation converts a solid directly into vapour (e.g., iodine, dry ice, camphor).' },
+        { id: 'C04', topic: '1A States & Phase', q: 'Which of the following substances undergoes sublimation when gently heated?', options: ['Iodine crystals', 'Sodium chloride', 'Copper(II) sulphate', 'Calcium carbonate'], ans: 0, why: 'Solid iodine sublimes directly into purple iodine vapour on heating.' },
+        { id: 'C05', topic: '1A States & Phase', q: 'Evaporation differs from boiling because evaporation:', options: ['Occurs at any temperature from the liquid surface', 'Occurs at a single fixed temperature throughout the liquid', 'Requires external pressure to exceed vapour pressure', 'Always produces bubbles inside the liquid'], ans: 0, why: 'Evaporation is a surface phenomenon taking place at temperatures below the boiling point.' },
+        { id: 'C06', topic: '1A States & Phase', q: 'According to the kinetic theory of matter, increasing the Kelvin temperature of a gas increases the:', options: ['Average kinetic energy of its molecules', 'Mass of each gas molecule', 'Number of protons in each atom', 'Molar mass of the gas'], ans: 0, why: 'Average translational kinetic energy is directly proportional to Kelvin temperature.' },
+        { id: 'C07', topic: '1B Boyle & Charles', q: 'What is 27 °C on the Kelvin (absolute) temperature scale?', options: ['300 K', '246 K', '273 K', '327 K'], ans: 0, why: 'T(K) = 27 + 273 = 300 K.' },
+        { id: 'C08', topic: '1B Boyle & Charles', q: 'A gas occupies 400 cm³ at 750 mmHg. At constant temperature, its volume at 1000 mmHg is:', options: ['300 cm³', '533.3 cm³', '250 cm³', '450 cm³'], ans: 0, why: 'By Boyle\'s law, V₂ = (750 × 400) / 1000 = 300 cm³.' },
+        { id: 'C09', topic: '1B Boyle & Charles', q: 'Charles\' law states that for a fixed mass of gas at constant pressure, volume is directly proportional to:', options: ['Absolute (Kelvin) temperature', 'Celsius temperature', 'Square of pressure', 'Vapour density'], ans: 0, why: 'V ∝ T(K) at constant pressure and moles.' },
+        { id: 'C10', topic: '1B Boyle & Charles', q: 'A plot of volume V against Celsius temperature t (°C) at constant pressure extrapolates to zero volume at:', options: ['−273 °C', '0 °C', '+273 °C', '−100 °C'], ans: 0, why: 'Extrapolation of V vs t(°C) hits the temperature axis at −273 °C (0 K, absolute zero).' },
+        { id: 'C11', topic: '1B Boyle & Charles', q: 'A gas occupies 250 cm³ at 27 °C. What volume will it occupy at 87 °C at constant pressure?', options: ['300 cm³', '805.6 cm³', '208.3 cm³', '350 cm³'], ans: 0, why: 'T₁ = 300 K, T₂ = 360 K; V₂ = 250 × (360/300) = 300 cm³.' },
+        { id: 'C12', topic: '1B Boyle & Charles', q: 'If the Kelvin temperature of an ideal gas is doubled at constant pressure, its volume:', options: ['Doubles', 'Halves', 'Remains unchanged', 'Quadruples'], ans: 0, why: 'Since V ∝ T(K), doubling T doubles V.' },
+        { id: 'C13', topic: '1B Boyle & Charles', q: 'Which graph represents Charles\' law when volume V is plotted against Kelvin temperature T?', options: ['A straight line passing through the origin (0, 0)', 'A hyperbola', 'A horizontal line parallel to the T-axis', 'A downward-sloping curve'], ans: 0, why: 'V = kT is linear and passes through the origin (0 K, 0 volume).' },
+        { id: 'C14', topic: '1B Boyle & Charles', q: 'A plot of pressure P against reciprocal of volume (1/V) at constant temperature is:', options: ['A straight line passing through the origin', 'A horizontal line', 'A parabola', 'A downward curve'], ans: 0, why: 'Since P = k(1/V), P vs 1/V is linear through the origin.' },
+        { id: 'C15', topic: '1C Gay-Lussac & Combined', q: 'Gay-Lussac\'s pressure law states that at constant volume, the pressure of a fixed mass of gas is directly proportional to:', options: ['Kelvin temperature', 'Volume', 'Molar mass', 'Surface area'], ans: 0, why: 'P₁/T₁ = P₂/T₂ at constant volume.' },
+        { id: 'C16', topic: '1C Gay-Lussac & Combined', q: 'A sealed rigid cylinder contains gas at 2 atm and 27 °C. What is its pressure at 177 °C?', options: ['3 atm', '13.1 atm', '1.33 atm', '4 atm'], ans: 0, why: 'T₁ = 300 K, T₂ = 450 K; P₂ = 2 × (450/300) = 3 atm.' },
+        { id: 'C17', topic: '1C Gay-Lussac & Combined', q: 'Standard temperature and pressure (s.t.p.) corresponds to:', options: ['273 K and 760 mmHg', '298 K and 760 mmHg', '0 K and 1 atm', '373 K and 100 mmHg'], ans: 0, why: 's.t.p. is 0 °C (273 K) and 1 atm (760 mmHg / 101.3 kPa).' },
+        { id: 'C18', topic: '1C Gay-Lussac & Combined', q: 'The combined gas law equation for a fixed mass of gas is:', options: ['P₁V₁ / T₁ = P₂V₂ / T₂', 'P₁T₁ / V₁ = P₂T₂ / V₂', 'P₁V₂ / T₁ = P₂V₁ / T₂', 'P₁ + V₁ + T₁ = P₂ + V₂ + T₂'], ans: 0, why: 'Combining Boyle\'s and Charles\' laws gives PV/T = constant.' },
+        { id: 'C19', topic: '1C Gay-Lussac & Combined', q: 'A gas occupies 190 cm³ at 27 °C and 750 mmHg. Its volume at s.t.p. (273 K, 760 mmHg) is:', options: ['170.6 cm³', '211.5 cm³', '190.0 cm³', '150.0 cm³'], ans: 0, why: 'V₂ = (750 × 190 × 273) / (300 × 760) = 170.625 cm³.' },
+        { id: 'C20', topic: '1C Gay-Lussac & Combined', q: 'According to Gay-Lussac\'s law of combining volumes, 20 cm³ of CO reacts completely with what volume of O₂ to form CO₂ (2CO + O₂ → 2CO₂)?', options: ['10 cm³', '20 cm³', '40 cm³', '5 cm³'], ans: 0, why: 'Volume ratio CO : O₂ is 2 : 1, so 20 cm³ CO requires 10 cm³ O₂.' },
+        { id: 'C21', topic: '1C Gay-Lussac & Combined', q: '30 cm³ of H₂ is exploded with 20 cm³ of O₂ and cooled to room temperature. The volume of residual gas is:', options: ['5 cm³ of O₂', '10 cm³ of H₂', '30 cm³ of H₂O', '50 cm³ of mixture'], ans: 0, why: '2H₂ + O₂ → 2H₂O(l). 30 cm³ H₂ uses 15 cm³ O₂, leaving 5 cm³ unreacted O₂.' },
+        { id: 'C22', topic: '1C Gay-Lussac & Combined', q: 'If both the pressure and Kelvin temperature of a fixed mass of gas are doubled, its volume:', options: ['Remains unchanged', 'Doubles', 'Halves', 'Quadruples'], ans: 0, why: 'V₂ = V₁ × (P₁/2P₁) × (2T₁/T₁) = V₁.' },
+        { id: 'C23', topic: '1D Avogadro & Atomicity', q: 'Avogadro\'s law states that equal volumes of all gases at the same temperature and pressure contain the same number of:', options: ['Molecules', 'Atoms', 'Electrons', 'Neutrons'], ans: 0, why: 'Equal volumes of gases under identical T and P contain equal numbers of molecules.' },
+        { id: 'C24', topic: '1D Avogadro & Atomicity', q: 'The molar volume of any ideal gas at s.t.p. is:', options: ['22.4 dm³ mol⁻¹', '24.0 cm³ mol⁻¹', '2.24 dm³ mol⁻¹', '224 dm³ mol⁻¹'], ans: 0, why: '1 mole of gas at 273 K and 1 atm occupies 22.4 dm³ (22,400 cm³).' },
+        { id: 'C25', topic: '1D Avogadro & Atomicity', q: 'What volume does 0.5 mole of oxygen gas occupy at s.t.p.?', options: ['11.2 dm³', '22.4 dm³', '44.8 dm³', '5.6 dm³'], ans: 0, why: '0.5 mol × 22.4 dm³ mol⁻¹ = 11.2 dm³.' },
+        { id: 'C26', topic: '1D Avogadro & Atomicity', q: 'Which of the following gases is monoatomic?', options: ['Argon (Ar)', 'Chlorine (Cl₂)', 'Oxygen (O₂)', 'Ozone (O₃)'], ans: 0, why: 'Noble gases like argon exist as single atoms (atomicity = 1).' },
+        { id: 'C27', topic: '1D Avogadro & Atomicity', q: 'What is the atomicity of ozone (O₃)?', options: ['3', '1', '2', '4'], ans: 0, why: 'Each ozone molecule consists of 3 oxygen atoms.' },
+        { id: 'C28', topic: '1D Avogadro & Atomicity', q: 'What is the mass of 5.6 dm³ of nitrogen gas (N₂) at s.t.p. (N = 14)?', options: ['7.0 g', '14.0 g', '28.0 g', '3.5 g'], ans: 0, why: 'n = 5.6 / 22.4 = 0.25 mol; mass = 0.25 × 28 = 7.0 g.' },
+        { id: 'C29', topic: '1D Avogadro & Atomicity', q: 'How many molecules are present in 11.2 dm³ of CO₂ at s.t.p. (Nₐ = 6.02 × 10²³ mol⁻¹)?', options: ['3.01 × 10²³', '6.02 × 10²³', '1.204 × 10²⁴', '1.505 × 10²³'], ans: 0, why: '11.2 / 22.4 = 0.5 mol; 0.5 × 6.02 × 10²³ = 3.01 × 10²³ molecules.' },
+        { id: 'C30', topic: '1E Vapour Density', q: 'The relationship between relative molecular mass (Mᵣ) and vapour density (V.D.) is:', options: ['Mᵣ = 2 × V.D.', 'Mᵣ = V.D. / 2', 'Mᵣ = (V.D.)²', 'Mᵣ = V.D. + 2'], ans: 0, why: 'Because hydrogen gas is diatomic (H₂, Mᵣ = 2), Mᵣ = 2 × V.D.' },
+        { id: 'C31', topic: '1E Vapour Density', q: 'If the vapour density of a hydrocarbon gas is 15, its relative molecular mass is:', options: ['30', '15', '7.5', '45'], ans: 0, why: 'Mᵣ = 2 × 15 = 30 (e.g., ethane, C₂H₆).' },
+        { id: 'C32', topic: '1E Vapour Density', q: 'What is the vapour density of sulphur(IV) oxide, SO₂ (S = 32, O = 16)?', options: ['32', '64', '16', '48'], ans: 0, why: 'Mᵣ(SO₂) = 32 + 32 = 64; V.D. = 64 / 2 = 32.' },
+        { id: 'C33', topic: '1E Vapour Density', q: 'Vapour density has no units because it is:', options: ['A ratio of the mass of a gas to the mass of an equal volume of H₂', 'Measured only at 0 K', 'Equal to Avogadro\'s number', 'Always equal to 1'], ans: 0, why: 'Being a ratio of two masses, the mass units cancel out.' },
+        { id: 'C34', topic: '1E Vapour Density', q: 'A gas has a vapour density of 22. What volume does 22 g of this gas occupy at s.t.p.?', options: ['11.2 dm³', '22.4 dm³', '44.8 dm³', '5.6 dm³'], ans: 0, why: 'Mᵣ = 2 × 22 = 44; n = 22 / 44 = 0.5 mol; V = 0.5 × 22.4 = 11.2 dm³.' },
+        { id: 'C35', topic: '1F Graham\'s Law', q: 'Graham\'s law states that at constant temperature and pressure, the rate of diffusion of a gas is inversely proportional to the square root of its:', options: ['Vapour density or molar mass', 'Volume', 'Absolute temperature', 'Boiling point'], ans: 0, why: 'r ∝ 1/√d ∝ 1/√M.' },
+        { id: 'C36', topic: '1F Graham\'s Law', q: 'Which of the following gases diffuses fastest under the same conditions (H=1, He=4, C=12, N=14, O=16)?', options: ['Hydrogen (H₂)', 'Helium (He)', 'Methane (CH₄)', 'Nitrogen (N₂)'], ans: 0, why: 'H₂ has the lowest molar mass (Mᵣ = 2), so it has the highest rate of diffusion.' },
+        { id: 'C37', topic: '1F Graham\'s Law', q: 'How many times faster does hydrogen (Mᵣ = 2) diffuse than oxygen (Mᵣ = 32)?', options: ['4 times', '16 times', '2 times', '8 times'], ans: 0, why: 'r(H₂)/r(O₂) = √(32/2) = √16 = 4.' },
+        { id: 'C38', topic: '1F Graham\'s Law', q: 'When NH₃ (Mᵣ = 17) and HCl (Mᵣ = 36.5) diffuse from opposite ends of a glass tube, the white NH₄Cl ring forms closer to the HCl end because:', options: ['NH₃ has a lower molar mass and diffuses faster than HCl', 'HCl is lighter than NH₃', 'NH₃ is denser than air while HCl is lighter', 'HCl reacts before diffusing'], ans: 0, why: 'Lower molar mass (17 vs 36.5) gives NH₃ a faster diffusion rate.' },
+        { id: 'C39', topic: '1F Graham\'s Law', q: '50 cm³ of gas X diffuses in 20 s, while 50 cm³ of O₂ (Mᵣ = 32) diffuses in 10 s under identical conditions. What is the molar mass of X?', options: ['128 g mol⁻¹', '8 g mol⁻¹', '64 g mol⁻¹', '16 g mol⁻¹'], ans: 0, why: 't(X)/t(O₂) = √(M_X/32) ⇒ 20/10 = 2 = √(M_X/32) ⇒ M_X = 4 × 32 = 128.' },
+        { id: 'C40', topic: '1F Graham\'s Law', q: 'The escape of gas molecules through a tiny pinhole into an evacuated space is termed:', options: ['Effusion', 'Sublimation', 'Condensation', 'Osmosis'], ans: 0, why: 'Effusion is the passage of a gas through a pinhole into a vacuum or low-pressure region.' },
+        { id: 'C41', topic: '1F Graham\'s Law', q: 'Which gas has the same rate of diffusion as carbon(II) oxide, CO (C = 12, N = 14, O = 16)?', options: ['Nitrogen (N₂)', 'Oxygen (O₂)', 'Carbon(IV) oxide (CO₂)', 'Hydrogen (H₂)'], ans: 0, why: 'Both CO (12+16=28) and N₂ (14×2=28) have Mᵣ = 28.' },
+        { id: 'C42', topic: '1G Dalton\'s Law', q: 'Dalton\'s law of partial pressures applies to a mixture of gases that:', options: ['Do not react chemically with one another', 'React explosively on mixing', 'Are all monoatomic', 'Have identical molar masses'], ans: 0, why: 'Dalton\'s law holds for non-reacting gas mixtures.' },
+        { id: 'C43', topic: '1G Dalton\'s Law', q: 'A mixture of N₂ and O₂ exerts a total pressure of 750 mmHg. If the partial pressure of N₂ is 590 mmHg, the partial pressure of O₂ is:', options: ['160 mmHg', '1340 mmHg', '590 mmHg', '375 mmHg'], ans: 0, why: 'P(O₂) = 750 − 590 = 160 mmHg.' },
+        { id: 'C44', topic: '1G Dalton\'s Law', q: 'Hydrogen gas collected over water at 25 °C has a total pressure of 755 mmHg. If the s.v.p. of water at 25 °C is 24 mmHg, the pressure of dry hydrogen is:', options: ['731 mmHg', '779 mmHg', '755 mmHg', '24 mmHg'], ans: 0, why: 'P_dry = 755 − 24 = 731 mmHg.' },
+        { id: 'C45', topic: '1G Dalton\'s Law', q: 'A mixture contains 3 mol of He and 1 mol of Ne at a total pressure of 8 atm. The partial pressure of Ne is:', options: ['2 atm', '6 atm', '4 atm', '8 atm'], ans: 0, why: 'Mole fraction of Ne = 1/(3+1) = 0.25; P(Ne) = 0.25 × 8 = 2 atm.' },
+        { id: 'C46', topic: '1H Graph Summary', q: 'A horizontal straight line when PV is plotted against P at constant temperature illustrates:', options: ['Boyle\'s law', 'Charles\' law', 'Graham\'s law', 'Dalton\'s law'], ans: 0, why: 'PV = constant at fixed temperature and moles.' },
+        { id: 'C47', topic: '1H Graph Summary', q: 'A straight line passing through the origin when P is plotted against T(K) at constant volume illustrates:', options: ['Gay-Lussac\'s pressure law', 'Boyle\'s law', 'Graham\'s law', 'Sublimation'], ans: 0, why: 'P = kT(K) at constant volume.' },
+        { id: 'C48', topic: '1A States & Phase', q: 'Which change of state releases heat energy (exothermic)?', options: ['Condensation of steam to water', 'Melting of ice', 'Boiling of ethanol', 'Sublimation of iodine'], ans: 0, why: 'Condensation releases latent heat of vaporization to the surroundings.' },
+        { id: 'C49', topic: '1D Avogadro & Atomicity', q: 'The atomicity of phosphorus vapour (P₄) is:', options: ['4', '1', '2', '8'], ans: 0, why: 'A molecule of phosphorus vapour contains 4 phosphorus atoms.' },
+        { id: 'C50', topic: '1E Vapour Density', q: 'At s.t.p., 2.24 dm³ of an ideal gas weighs 4.4 g. Its vapour density is:', options: ['22', '44', '88', '11'], ans: 0, why: 'n = 2.24 / 22.4 = 0.1 mol; Mᵣ = 4.4 / 0.1 = 44; V.D. = 44 / 2 = 22.' }
+      ];
+
+      const GAP_BANK = [
+        { id: 'CG01', topic: '1A States & Phase', q: 'The three common physical states of matter are solid, liquid, and _____.', answer: 'gas' },
+        { id: 'CG02', topic: '1A States & Phase', q: 'Direct change of a solid to a gas without becoming liquid is called _____.', answer: 'sublimation' },
+        { id: 'CG03', topic: '1A States & Phase', q: 'During melting, temperature remains constant because absorbed heat is used as _____ heat of fusion.', answer: 'latent' },
+        { id: 'CG04', topic: '1A States & Phase', q: 'In a solid, particles only _____ about fixed mean positions.', answer: 'vibrate' },
+        { id: 'CG05', topic: '1A States & Phase', q: 'Cooling of the skin when sweat dries is caused by _____.', answer: 'evaporation' },
+        { id: 'CG06', topic: '1A States & Phase', q: 'Change of a gas directly into a solid without becoming liquid is called _____.', answer: 'deposition' },
+        { id: 'CG07', topic: '1B Boyle & Charles', q: 'To convert Celsius temperature to Kelvin, add _____ to the Celsius value.', answer: '273' },
+        { id: 'CG08', topic: '1B Boyle & Charles', q: '100 °C is equal to _____ K.', answer: '373' },
+        { id: 'CG09', topic: '1B Boyle & Charles', q: 'Boyle\'s law relates pressure and _____ at constant temperature.', answer: 'volume' },
+        { id: 'CG10', topic: '1B Boyle & Charles', q: 'At constant T, doubling gas pressure reduces its volume to _____ of its initial value.', answer: 'half', alt: ['1/2', '0.5'] },
+        { id: 'CG11', topic: '1B Boyle & Charles', q: 'Charles\' law holds at constant _____ and constant number of moles.', answer: 'pressure' },
+        { id: 'CG12', topic: '1B Boyle & Charles', q: 'Absolute zero on the Celsius scale is _____ °C.', answer: '-273', alt: ['−273'] },
+        { id: 'CG13', topic: '1B Boyle & Charles', q: 'A gas occupies 200 cm³ at 300 K; at 600 K and constant pressure its volume is _____ cm³.', answer: '400' },
+        { id: 'CG14', topic: '1B Boyle & Charles', q: 'In Charles\' law, V₁ / T₁ = V₂ / _____.', answer: 't2', alt: ['T₂'] },
+        { id: 'CG15', topic: '1B Boyle & Charles', q: 'The graph of V against T(K) at constant pressure is a straight line passing through the _____.', answer: 'origin' },
+        { id: 'CG16', topic: '1C Gay-Lussac & Combined', q: 'Gay-Lussac\'s pressure law applies when the _____ of the gas is kept constant.', answer: 'volume' },
+        { id: 'CG17', topic: '1C Gay-Lussac & Combined', q: 'If gas pressure at 300 K is 1.5 atm at constant volume, its pressure at 600 K is _____ atm.', answer: '3', alt: ['3.0'] },
+        { id: 'CG18', topic: '1C Gay-Lussac & Combined', q: 'Standard temperature at s.t.p. is _____ K.', answer: '273' },
+        { id: 'CG19', topic: '1C Gay-Lussac & Combined', q: 'Standard pressure at s.t.p. is _____ mmHg.', answer: '760' },
+        { id: 'CG20', topic: '1C Gay-Lussac & Combined', q: 'The combined gas law equation is P₁V₁ / T₁ = _____ / T₂.', answer: 'p2v2', alt: ['P₂V₂'] },
+        { id: 'CG21', topic: '1C Gay-Lussac & Combined', q: 'If P is halved and Kelvin T is halved for a fixed mass of gas, volume V remains _____.', answer: 'unchanged', alt: ['constant', 'the same'] },
+        { id: 'CG22', topic: '1C Gay-Lussac & Combined', q: 'According to Gay-Lussac\'s law of combining volumes, 2 volumes of H₂ react with _____ volume(s) of O₂.', answer: '1', alt: ['one'] },
+        { id: 'CG23', topic: '1C Gay-Lussac & Combined', q: 'In 2CO(g) + O₂(g) → 2CO₂(g), 40 cm³ of CO produces _____ cm³ of CO₂.', answer: '40' },
+        { id: 'CG24', topic: '1D Avogadro & Atomicity', q: 'Equal volumes of all gases at the same T and P contain equal numbers of _____.', answer: 'molecules' },
+        { id: 'CG25', topic: '1D Avogadro & Atomicity', q: 'The molar volume of any gas at s.t.p. is _____ dm³ mol⁻¹.', answer: '22.4' },
+        { id: 'CG26', topic: '1D Avogadro & Atomicity', q: '2 moles of hydrogen gas at s.t.p. occupy _____ dm³.', answer: '44.8' },
+        { id: 'CG27', topic: '1D Avogadro & Atomicity', q: '0.25 mole of CO₂ at s.t.p. occupies _____ dm³.', answer: '5.6' },
+        { id: 'CG28', topic: '1D Avogadro & Atomicity', q: 'The number of atoms in one molecule of an element is called its _____.', answer: 'atomicity' },
+        { id: 'CG29', topic: '1D Avogadro & Atomicity', q: 'Helium and neon have an atomicity of _____.', answer: '1', alt: ['one'] },
+        { id: 'CG30', topic: '1D Avogadro & Atomicity', q: 'Oxygen (O₂) and chlorine (Cl₂) are _____ gases (atomicity = 2).', answer: 'diatomic' },
+        { id: 'CG31', topic: '1D Avogadro & Atomicity', q: 'Avogadro\'s constant has the numerical value 6.02 × 10^_____ mol⁻¹.', answer: '23' },
+        { id: 'CG32', topic: '1E Vapour Density', q: 'Relative molecular mass Mᵣ equals _____ times vapour density (V.D.).', answer: '2', alt: ['two'] },
+        { id: 'CG33', topic: '1E Vapour Density', q: 'If the vapour density of a gas is 22, its relative molecular mass is _____.', answer: '44' },
+        { id: 'CG34', topic: '1E Vapour Density', q: 'The vapour density of methane, CH₄ (Mᵣ = 16), is _____.', answer: '8' },
+        { id: 'CG35', topic: '1E Vapour Density', q: 'The vapour density of oxygen gas (O₂, Mᵣ = 32) is _____.', answer: '16' },
+        { id: 'CG36', topic: '1E Vapour Density', q: 'Vapour density compares the mass of a gas to an equal volume of _____ gas.', answer: 'hydrogen', alt: ['h2', 'H₂'] },
+        { id: 'CG37', topic: '1F Graham\'s Law', q: 'Spontaneous mixing of gas particles from high to low concentration is called _____.', answer: 'diffusion' },
+        { id: 'CG38', topic: '1F Graham\'s Law', q: 'Escape of gas molecules through a tiny pinhole into a vacuum is called _____.', answer: 'effusion' },
+        { id: 'CG39', topic: '1F Graham\'s Law', q: 'By Graham\'s law, rate of diffusion is inversely proportional to the square root of molar _____ or vapour density.', answer: 'mass' },
+        { id: 'CG40', topic: '1F Graham\'s Law', q: 'Methane (Mᵣ = 16) diffuses _____ times faster than sulphur(IV) oxide (Mᵣ = 64).', answer: '2', alt: ['two'] },
+        { id: 'CG41', topic: '1F Graham\'s Law', q: 'Helium (Mᵣ = 4) diffuses _____ times faster than methane (Mᵣ = 16).', answer: '2', alt: ['two'] },
+        { id: 'CG42', topic: '1F Graham\'s Law', q: 'In the NH₃/HCl tube experiment, the white ring of _____ chloride forms nearer the HCl end.', answer: 'ammonium' },
+        { id: 'CG43', topic: '1F Graham\'s Law', q: 'For equal volumes diffused, r₁ / r₂ = t₂ / _____.', answer: 't1', alt: ['t₁'] },
+        { id: 'CG44', topic: '1F Graham\'s Law', q: 'Between CO₂ (Mᵣ = 44) and NH₃ (Mᵣ = 17), _____ diffuses faster.', answer: 'nh3', alt: ['NH₃', 'ammonia'] },
+        { id: 'CG45', topic: '1G Dalton\'s Law', q: 'Dalton\'s law states that total pressure equals the sum of the _____ pressures of non-reacting gases.', answer: 'partial' },
+        { id: 'CG46', topic: '1G Dalton\'s Law', q: 'For a gas collected over water, P_dry gas = P_total − _____ vapour pressure of water.', answer: 'saturated' },
+        { id: 'CG47', topic: '1G Dalton\'s Law', q: 'If P_total = 760 mmHg and water vapour pressure is 20 mmHg, dry gas pressure is _____ mmHg.', answer: '740' },
+        { id: 'CG48', topic: '1G Dalton\'s Law', q: 'Partial pressure of gas A equals its mole _____ multiplied by total pressure.', answer: 'fraction' },
+        { id: 'CG49', topic: '1G Dalton\'s Law', q: 'In a mixture of 2 mol N₂ and 3 mol O₂ at 10 atm, partial pressure of N₂ is _____ atm.', answer: '4' },
+        { id: 'CG50', topic: '1H Graph Summary', q: 'A plot of P against 1/V at constant temperature is a straight line passing through the _____.', answer: 'origin' }
+      ];
+
+      function shuffleOptions(bank) {
+        return bank.map((item) => {
+          const arr = item.options.map((text, idx) => ({ text, ok: idx === item.ans }));
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: arr.map((x) => x.text),
+            correctIndex: arr.findIndex((x) => x.ok),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. RULES MODAL, STRICT START GUARDS & DUAL 30-MIN EXAM ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCheck = document.getElementById('rules-agree-checkbox');
+      const beginExamBtn = document.getElementById('confirm-start-exam-btn');
+
+      function canStartExam() {
+        const user = auth.currentUser || state.user;
+        const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+        return Boolean(user) && state.isAssessmentApproved === true && state.eligibilityState === 'approved' && state.completedAttempts < maxAttempts;
+      }
+
+      function openRulesModal() {
+        if (!canStartExam()) {
+          showToast('Assessment is locked until your access request is approved by the administrator.', 'warning');
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      }
+      function closeRulesModal() {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+
+      document.getElementById('open-rules-btn').addEventListener('click', openRulesModal);
+      document.getElementById('close-rules-modal-btn').addEventListener('click', closeRulesModal);
+      document.getElementById('cancel-rules-btn').addEventListener('click', closeRulesModal);
+      rulesCheck.addEventListener('change', () => {
+        beginExamBtn.disabled = !rulesCheck.checked || !canStartExam();
+      });
+      beginExamBtn.addEventListener('click', () => {
+        if (!rulesCheck.checked || !canStartExam()) return;
+        closeRulesModal();
+        startFreshExam();
+      });
+
+      function logIncident(reason) {
+        if (!state.exam.active || !state.security.activityLogging) return;
+        const entry = { reason, section: state.exam.section, time: new Date().toISOString() };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById('integrity-badge');
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold';
+        }
+        if (state.security.interruptionWarnings) {
+          showToast(`Session log: ${reason}`, 'warning');
+        }
+
+        const user = auth.currentUser || state.user;
+        if (user) {
+          db.collection('incidents').add({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            featureKey: FEATURE_KEY,
+            reason,
+            section: state.exam.section,
+            incidentsCount: state.exam.incidents.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+
+          if (state.exam.sessionDocId) {
+            db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              userId: user.uid,
+              uid: user.uid,
+              assessmentId: ASSESSMENT_ID,
+              securityLevel: state.security.level,
+              incidentsCount: state.exam.incidents.length,
+              incidents: state.exam.incidents,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          logIncident('Page visibility changed / hidden');
+        }
+      });
+      window.addEventListener('blur', () => {
+        if (state.exam.active && state.security.tabSwitch) {
+          logIncident('Window focus lost');
+        }
+      });
+      ['copy', 'cut', 'paste', 'contextmenu'].forEach((ev) => {
+        document.addEventListener(ev, (e) => {
+          if (!state.exam.active) return;
+          const shouldBlock =
+            (ev === 'copy' && state.security.copyBlock) ||
+            (ev === 'cut' && state.security.copyBlock) ||
+            (ev === 'paste' && state.security.pasteBlock) ||
+            (ev === 'contextmenu' && state.security.contextMenuBlock);
+          if (shouldBlock) {
+            e.preventDefault();
+            logIncident(`${ev} blocked`);
+          }
+        });
+      });
+
+      function enterExamWorkspace() {
+        document.body.classList.add('exam-locked');
+        document.getElementById('main-navbar').classList.add('hidden');
+        document.getElementById('desktop-sidebar').classList.add('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('assessment-gate-box').classList.add('hidden');
+        document.getElementById('exam-results-workspace').classList.add('hidden');
+        document.getElementById('active-exam-workspace').classList.remove('hidden');
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+      }
+
+      async function startFreshExam() {
+        await evaluateEligibility(auth.currentUser || state.user);
+        if (!canStartExam()) {
+          showToast('Access not approved or attempt limit reached.', 'warning');
+          return;
+        }
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: now,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+
+        enterExamWorkspace();
+
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: 'A',
+            startedAt: now,
+            sectionAStartMs: now,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+
+        renderQuestion();
+        startTimer();
+      }
+
+      function resumeExamSession(sessData) {
+        if (!canStartExam() || !sessData || sessData.status !== 'in_progress') return;
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: sessData.section === 'B' ? 'B' : 'A',
+          currentIndex: Number(sessData.currentIndex || 0),
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: sessData.answersA || {},
+          answersB: sessData.answersB || {},
+          sectionAStartMs: Number(sessData.sectionAStartMs || sessData.startedAt || now),
+          sectionBStartMs: sessData.sectionBStartMs ? Number(sessData.sectionBStartMs) : now,
+          timerId: null,
+          incidents: Array.isArray(sessData.incidents) ? sessData.incidents : [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+        enterExamWorkspace();
+        renderQuestion();
+        startTimer();
+      }
+
+      function persistProgress() {
+        if (!state.security.autoSave || !state.exam.active) return;
+        const user = auth.currentUser || state.user;
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            sectionAStartMs: state.exam.sectionAStartMs,
+            sectionBStartMs: state.exam.sectionBStartMs,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      function startTimer() {
+        clearInterval(state.exam.timerId);
+        const THIRTY_MIN = 30 * 60 * 1000;
+        function tick() {
+          if (!state.exam.active) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const start = state.exam.section === 'A' ? state.exam.sectionAStartMs : state.exam.sectionBStartMs;
+          const rem = Math.max(0, THIRTY_MIN - (Date.now() - start));
+          const sec = Math.ceil(rem / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          document.getElementById('exam-timer-display').textContent = `${mm}:${ss}`;
+          if (rem <= 0) {
+            clearInterval(state.exam.timerId);
+            if (state.exam.section === 'A') {
+              moveToSectionB();
+            } else {
+              gradeExam();
+            }
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestion() {
+        const isA = state.exam.section === 'A';
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+
+        document.getElementById('exam-section-badge').textContent = isA
+          ? 'SECTION A: 50 MCQs (30m)'
+          : 'SECTION B: 50 FILL-IN-THE-GAPS (30m)';
+
+        const done = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== '').length;
+        document.getElementById('exam-progress-text').textContent = `Section ${state.exam.section} Answered: ${done} / 50`;
+
+        const palette = document.getElementById('question-palette');
+        palette.innerHTML = '';
+        qs.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== '';
+          b.className = `h-7 rounded text-[11px] font-bold ${
+            i === idx ? 'bg-sky-600 text-white ring-2 ring-sky-300' : hasAns ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'
+          }`;
+          b.textContent = i + 1;
+          b.addEventListener('click', () => {
+            state.exam.currentIndex = i;
+            renderQuestion();
+          });
+          palette.appendChild(b);
+        });
+
+        const area = document.getElementById('question-render-area');
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Question ${idx + 1} of 50</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const list = document.createElement('div');
+          list.className = 'space-y-2.5';
+          q.options.forEach((opt, oIdx) => {
+            const picked = ans[q.id] === oIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 ${
+              picked ? 'border-sky-600 bg-sky-50 font-semibold' : 'border-slate-200 bg-white hover:border-sky-300'
+            }`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${picked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${letters[oIdx]}</span><span class="text-sm sm:text-base pt-0.5">${opt}</span>`;
+            btn.addEventListener('click', () => {
+              state.exam.answersA[q.id] = oIdx;
+              persistProgress();
+              renderQuestion();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<label for="gap-input" class="block text-xs font-bold text-slate-600 mb-1.5">Enter your answer:</label>`;
+          const inp = document.createElement('input');
+          inp.id = 'gap-input';
+          inp.type = 'text';
+          inp.value = ans[q.id] || '';
+          inp.placeholder = 'Type answer...';
+          inp.className = 'w-full rounded-xl border-2 border-slate-300 focus:border-sky-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium';
+          inp.addEventListener('input', (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            persistProgress();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById('prev-q-btn').disabled = idx === 0;
+        document.getElementById('next-q-btn').disabled = idx === 49;
+        document.getElementById('submit-section-btn').textContent = isA
+          ? 'Submit Section A & Proceed to Section B →'
+          : 'Submit Examination & View Results';
+      }
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestion(); }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex < 49) { state.exam.currentIndex += 1; renderQuestion(); }
+      });
+
+      const confirmModal = document.getElementById('confirm-submit-modal');
+      let confirmFn = null;
+      function askConfirm(title, body, fn) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        confirmFn = fn;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        if (confirmFn) confirmFn();
+      });
+
+      document.getElementById('submit-section-btn').addEventListener('click', () => {
+        if (state.exam.section === 'A') {
+          askConfirm('Submit Section A?', 'Move to Section B (50 Fill-in-the-Gaps, 30 minutes)?', moveToSectionB);
+        } else {
+          askConfirm('Submit Examination?', 'Submit both sections for instant grading?', gradeExam);
+        }
+      });
+
+      function moveToSectionB() {
+        state.exam.section = 'B';
+        state.exam.currentIndex = 0;
+        state.exam.sectionBStartMs = Date.now();
+        persistProgress();
+        renderQuestion();
+        startTimer();
+        showToast('Section B started (30:00).', 'info');
+      }
+
+      function normalizeAnswer(s) {
+        return String(s || '')
+          .toLowerCase()
+          .trim()
+          .replace(/−/g, '-')
+          .replace(/°/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
+      function checkGap(val, gap) {
+        const s = normalizeAnswer(val);
+        if (!s) return false;
+        const suffixes = ['', ' k', ' c', ' mmhg', ' atm', ' cm3', ' dm3', ' dm3 mol-1', ' g', ' g mol-1', ' times'];
+        const candidates = [gap.answer, ...(Array.isArray(gap.alt) ? gap.alt : [])];
+        return candidates.some((cand) => {
+          const nc = normalizeAnswer(cand);
+          return suffixes.some((suf) => s === nc + suf);
+        });
+      }
+
+      async function gradeExam() {
+        clearInterval(state.exam.timerId);
+        state.exam.active = false;
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+        document.body.classList.remove('exam-locked');
+        document.getElementById('main-navbar').classList.remove('hidden');
+        document.getElementById('desktop-sidebar').classList.remove('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.remove('hidden'));
+        document.getElementById('active-exam-workspace').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let mcqScore = 0;
+        const topicStats = {};
+
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          if (!topicStats[q.topic]) topicStats[q.topic] = { right: 0, total: 0 };
+          topicStats[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const ok = picked === q.correctIndex;
+          if (ok) {
+            mcqScore += 1;
+            topicStats[q.topic].right += 1;
+          }
+          const wrongNotes = q.options
+            .map((opt, idx) => idx === q.correctIndex ? null : `${letters[idx]}. ${opt} is incorrect because ${q.why.toLowerCase()}`)
+            .filter(Boolean);
+          return {
+            num: i + 1,
+            topic: q.topic,
+            q: q.q,
+            mine: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : 'Unanswered',
+            right: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            ok,
+            why: q.why,
+            wrongNotes
+          };
+        });
+
+        let gapScore = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          if (!topicStats[g.topic]) topicStats[g.topic] = { right: 0, total: 0 };
+          topicStats[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || '';
+          const ok = checkGap(raw, g);
+          if (ok) {
+            gapScore += 1;
+            topicStats[g.topic].right += 1;
+          }
+          return {
+            num: i + 1,
+            topic: g.topic,
+            q: g.q,
+            mine: raw.trim() || 'Unanswered',
+            right: g.answer,
+            ok
+          };
+        });
+
+        const totalScore = mcqScore + gapScore;
+        const percentage = Number(totalScore.toFixed(1));
+        const user = auth.currentUser || state.user;
+
+        if (user) {
+          const studentName =
+            (state.userData && (state.userData.fullName || state.userData.name)) ||
+            user.displayName ||
+            user.email ||
+            'Student';
+          try {
+            await db.collection('examResults').add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              subject: 'Chemistry',
+              chapter: 'Kinetic Theory of Matter and Gas Laws',
+              assessmentId: ASSESSMENT_ID,
+              featureKey: FEATURE_KEY,
+              mcqScore,
+              subjectiveScore: gapScore,
+              totalScore,
+              percentage,
+              attemptNumber: state.completedAttempts + 1,
+              incidentsCount: state.exam.incidents.length,
+              status: 'completed',
+              completedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            if (state.exam.sessionDocId) {
+              await db.collection('examSessions').doc(state.exam.sessionDocId).set({ status: 'completed' }, { merge: true });
+            }
+            showToast('Examination result saved.', 'success');
+          } catch (err) {
+            console.error('[PrepMode] Save result error:', err);
+            showToast('Results graded locally; save error occurred.', 'warning');
+          }
+        }
+
+        const topicRows = Object.entries(topicStats)
+          .map(([tName, st]) => {
+            const pct = st.total > 0 ? Math.round((st.right / st.total) * 100) : 0;
+            return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold ${pct >= 60 ? 'text-emerald-700' : 'text-rose-700'}">${st.right}/${st.total} (${pct}%)</span></div>`;
+          })
+          .join('');
+
+        const resBox = document.getElementById('exam-results-workspace');
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#071a35] text-white space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Examination Results &amp; Step-by-Step Corrections</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">${percentage}%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section A (MCQ)</div>
+                <div class="text-lg font-extrabold text-sky-300">${mcqScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section B (Fill-Gaps)</div>
+                <div class="text-lg font-extrabold text-sky-300">${gapScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score</div>
+                <div class="text-lg font-extrabold text-emerald-300">${totalScore} / 100</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Breakdown (Strengths &amp; Focus Areas)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${topicRows}</div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-extrabold text-slate-900">Section A Corrections (50 MCQs)</h4>
+            ${reviewA.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold">Q${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct: <strong class="text-emerald-800">${r.right}</strong></div>
+                <div class="bg-white/80 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                  <div><strong>Step-by-Step Explanation:</strong> ${r.why}</div>
+                  <div class="text-xs text-slate-600"><strong>Why Other Options Are Incorrect:</strong> ${r.wrongNotes.join(' | ')}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <h4 class="font-extrabold text-slate-900">Section B Corrections (50 Fill-in-the-Gaps)</h4>
+            ${reviewB.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1">
+                <div class="font-bold">G${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct Answer: <strong class="text-emerald-800">${r.right}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        await evaluateEligibility(auth.currentUser || state.user);
+        resBox.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. ISOLATED JAMB BASIC CALCULATOR (ACTIVE EXAM ONLY)
+       * ------------------------------------------------------------------- */
+      function initCalculator() {
+        const panel = document.getElementById('jamb-calc-panel');
+        const toggleBtn = document.getElementById('jamb-calc-toggle-btn');
+        const closeBtn = document.getElementById('jamb-calc-close-btn');
+        const handle = document.getElementById('jamb-calc-drag-handle');
+        const exprEl = document.getElementById('jamb-calc-expr');
+        const dispEl = document.getElementById('jamb-calc-display');
+        if (!panel || !toggleBtn || !dispEl) return;
+
+        const calc = { current: '0', prev: null, op: null, evaluated: false };
+        const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+        function fmt(num) {
+          if (!Number.isFinite(num)) return 'Error';
+          const r = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+          return String(r).slice(0, 14);
+        }
+        function renderCalc() {
+          dispEl.textContent = calc.current;
+          exprEl.innerHTML = (calc.prev !== null && calc.op) ? `${calc.prev} ${sym[calc.op] || calc.op}` : '&nbsp;';
+        }
+        function clearCalc() {
+          calc.current = '0'; calc.prev = null; calc.op = null; calc.evaluated = false;
+          renderCalc();
+        }
+        function evalOp(a, b, op) {
+          if (op === '+') return a + b;
+          if (op === '-') return a - b;
+          if (op === '*') return a * b;
+          if (op === '/') return b === 0 ? NaN : a / b;
+          return b;
+        }
+        function pressDigit(d) {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = d; calc.evaluated = false; }
+          else if (calc.current === '0') { calc.current = d; }
+          else if (calc.current.length < 13) { calc.current += d; }
+          renderCalc();
+        }
+        function pressDec() {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = '0.'; calc.evaluated = false; }
+          else if (!calc.current.includes('.')) { calc.current += '.'; }
+          renderCalc();
+        }
+        function pressBack() {
+          if (calc.current === 'Error' || calc.evaluated) { clearCalc(); return; }
+          calc.current = calc.current.length <= 1 ? '0' : calc.current.slice(0, -1);
+          renderCalc();
+        }
+        function pressPct() {
+          const v = parseFloat(calc.current);
+          if (!Number.isFinite(v)) return;
+          calc.current = fmt((calc.prev !== null && (calc.op === '+' || calc.op === '-')) ? (calc.prev * v) / 100 : v / 100);
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressOp(op) {
+          const v = parseFloat(calc.current);
+          if (calc.prev !== null && calc.op && !calc.evaluated) {
+            const res = fmt(evalOp(calc.prev, v, calc.op));
+            calc.current = res;
+            calc.prev = res === 'Error' ? null : parseFloat(res);
+          } else {
+            calc.prev = v;
+          }
+          calc.op = calc.prev === null ? null : op;
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressEq() {
+          if (calc.prev === null || !calc.op) return;
+          const v = parseFloat(calc.current);
+          const res = fmt(evalOp(calc.prev, v, calc.op));
+          exprEl.textContent = `${calc.prev} ${sym[calc.op]} ${v} =`;
+          calc.current = res;
+          calc.prev = null; calc.op = null; calc.evaluated = true;
+          dispEl.textContent = calc.current;
+        }
+
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn || !state.exam.active) return;
+          if (btn.dataset.calcDigit !== undefined) pressDigit(btn.dataset.calcDigit);
+          else if (btn.dataset.calcOp !== undefined) pressOp(btn.dataset.calcOp);
+          else if (btn.dataset.calcAction === 'decimal') pressDec();
+          else if (btn.dataset.calcAction === 'clear') clearCalc();
+          else if (btn.dataset.calcAction === 'backspace') pressBack();
+          else if (btn.dataset.calcAction === 'percent') pressPct();
+          else if (btn.dataset.calcAction === 'equals') pressEq();
+        });
+
+        function setOpen(open) {
+          if (!state.exam.active) {
+            panel.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          panel.classList.toggle('hidden', !open);
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        toggleBtn.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+        closeBtn.addEventListener('click', () => setOpen(false));
+
+        let drag = false, dx = 0, dy = 0;
+        function startDrag(cx, cy) {
+          const r = panel.getBoundingClientRect();
+          drag = true; dx = cx - r.left; dy = cy - r.top;
+          panel.style.left = `${r.left}px`; panel.style.top = `${r.top}px`;
+          panel.style.right = 'auto'; panel.style.bottom = 'auto';
+        }
+        function moveDrag(cx, cy) {
+          if (!drag) return;
+          const r = panel.getBoundingClientRect();
+          const x = Math.min(Math.max(8, cx - dx), Math.max(8, window.innerWidth - r.width - 8));
+          const y = Math.min(Math.max(8, cy - dy), Math.max(8, window.innerHeight - r.height - 8));
+          panel.style.left = `${x}px`; panel.style.top = `${y}px`;
+        }
+        handle.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) startDrag(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { drag = false; });
+        handle.addEventListener('touchstart', (e) => { if (!e.target.closest('button') && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (drag && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchend', () => { drag = false; });
+
+        window.PrepModeCBTCalc = {
+          resetAndHide() {
+            clearCalc();
+            panel.classList.add('hidden');
+            panel.style.left = ''; panel.style.top = '';
+            panel.style.right = '1rem'; panel.style.bottom = '1rem';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        };
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initLabs();
+        initCalculator();
+        applyGateUI('Locked — Request assessment access and wait for admin approval', 'locked');
+      });
+    })();
+  </script>
+</body>
+</html>
