@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — SSCE &amp; UTME Chemistry | Atomic Structure</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040f21',
+              900: '#071a35',
+              800: '#0c274d',
+              700: '#13386b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #0284c7;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(7, 26, 53, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid var(--pm-accent);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #071a35;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Active-Assessment-Only JAMB Basic Calculator */
+    #jamb-calc-panel {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      width: min(286px, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1rem);
+      z-index: 48;
+      touch-action: none;
+    }
+    #jamb-calc-panel .jamb-key {
+      min-height: 44px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ANNOUNCEMENT & MAINTENANCE BANNER CONTAINER -->
+  <div id="platform-banners" class="bg-sky-900 text-sky-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR (STUDENT VIEW — NO ADMIN LINKS) -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#071a35] text-white shadow-lg border-b border-sky-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-sky-900/50 hover:bg-sky-800 text-sky-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-sky-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">SSCE &amp; UTME Chemistry</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="chemistry.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sky-200 transition">&larr; Back to Chemistry</a>
+        <a href="#lecture-notes" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#lab-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">2D Chemistry Labs</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="user-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0a2244] border-t border-sky-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="chemistry.html" class="px-2.5 py-1 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-100 font-semibold">&larr; Back to Chemistry</a>
+      <a href="#topic-1a" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1A Models</a>
+      <a href="#topic-1b" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1B Atoms &amp; Ions</a>
+      <a href="#topic-1c" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1C Subatomic</a>
+      <a href="#topic-1d" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1D Z &amp; A</a>
+      <a href="#topic-1e" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1E Isotopes</a>
+      <a href="#topic-1f" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1F Configuration</a>
+      <a href="#topic-1g" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1G Scientists</a>
+      <a href="#topic-1h" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1H Mastery</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#071a35] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-sky-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Chemistry: Atomic Structure</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="chemistry.html" class="drawer-link block px-3 py-2 rounded-lg bg-sky-900/60 text-sky-200 font-semibold mb-2">&larr; Back to Chemistry</a>
+      <a href="#topic-1a" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1A. Atomic Structure &amp; Historical Models</a>
+      <a href="#topic-1b" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1B. Atoms, Molecules and Ions</a>
+      <a href="#topic-1c" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1C. Protons, Neutrons and Electrons</a>
+      <a href="#topic-1d" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1D. Atomic Number (Z) and Mass Number (A)</a>
+      <a href="#topic-1e" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1E. Isotopes and Isotopy</a>
+      <a href="#topic-1f" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1F. Electronic Configuration</a>
+      <a href="#topic-1g" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1G. Scientists&apos; Contributions Summary</a>
+      <a href="#topic-1h" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1H. WAEC &amp; JAMB Exam Mastery</a>
+      <div class="pt-3 mt-3 border-t border-sky-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">Go to Assessment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#071a35] via-[#0d2b57] to-[#0369a1] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-sky-900">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="chemistry.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-sky-200 text-xs font-bold transition">
+          &larr; Back to Chemistry
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-semibold">
+          <span>WAEC SSCE &amp; JAMB UTME Chemistry</span>
+          <span>&bull;</span>
+          <span>Particulate Nature of Matter &amp; Atomic Structure</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-sky-300 mr-1">PrepMode</span>
+        Chemistry &mdash; Atomic Structure
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Comprehensive classroom notes, historical atomic models (Dalton, Thomson, Rutherford, Bohr, Millikan, Moseley), atoms, molecules &amp; ions, subatomic particles, atomic &amp; mass numbers, isotopes &amp; isotopy, electronic configuration, 5 interactive 2D labs with PhET simulations, and a 100-question dual-section exam.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="#topic-1a" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Start Lecture Notes
+        </a>
+        <a href="#lab-1" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+          Explore 2D Chemistry Labs
+        </a>
+        <a href="#assessment-hub" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Assessment Hub
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">8 Core Subtopics</div>
+          <div class="text-slate-200">Topics 1A to 1H</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">5 Interactive Labs</div>
+          <div class="text-slate-200">2D Canvas + 4 PhET Sims</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQs + 50 Fill-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">60 Minutes</div>
+          <div class="text-slate-200">30m MCQ + 30m Fill-Gaps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="lecture-notes" class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Atomic Structure</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1A. Atomic Structure &amp; Historical Models</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1B. Atoms, Molecules and Ions</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1C. Protons, Neutrons and Electrons</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1D. Atomic Number (Z) and Mass Number (A)</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1E. Isotopes and Isotopy</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1F. Electronic Configuration</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1G. Scientists&apos; Contributions Summary</a>
+          <a href="#topic-1h" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1H. WAEC &amp; JAMB Exam Mastery</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-center text-xs font-bold shadow transition">
+            Assessment Hub &rarr;
+          </a>
+          <a href="chemistry.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Chemistry
+          </a>
+        </div>
+      </aside>
+
+      <!-- LECTURE NOTES & ASSESSMENT COLUMN -->
+      <div id="notes-container" class="flex-1 min-w-0 space-y-8">
+
+        <!-- 1A. ATOMIC STRUCTURE & HISTORICAL MODELS -->
+        <article id="topic-1a" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1A</span>
+            <span>Dalton, Thomson, Rutherford, Bohr, Millikan &amp; Moseley</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1A. Atomic Structure &amp; Historical Models</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              An <strong>atom</strong> is the smallest indivisible unit of a chemical element that can take part in a chemical reaction while retaining the chemical properties of that element. Modern understanding of atomic structure developed through a series of landmark experiments and theoretical models:
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>John Dalton (1803&ndash;1808):</strong> Proposed the first modern scientific atomic theory: matter consists of tiny indivisible atoms; atoms of the same element are identical in mass and properties; atoms of different elements differ in mass and properties; compounds form by simple whole-number ratios of atoms; atoms are neither created nor destroyed in chemical reactions. <em>Later modifications:</em> atoms are divisible into subatomic particles, isotopes exist (same element, different mass), and nuclear reactions alter nuclei.</li>
+              <li><strong>J. J. Thomson (1897):</strong> Using cathode-ray discharge tubes, he discovered the <strong>electron</strong> (negatively charged particles deflected toward the positive anode and magnetic field) and measured its charge-to-mass ratio (e/m). He proposed the <strong>plum-pudding model</strong>: electrons embedded like negatively charged raisins in a uniform sphere of positive charge.</li>
+              <li><strong>Ernest Rutherford (1911):</strong> Directed positively charged <strong>alpha (&alpha;) particles</strong> (⁴He²⁺ nuclei) at a thin gold foil. Most &alpha;-particles passed straight through (atom is mostly empty space), a few deflected at large angles, and a tiny fraction bounced back. He proposed the <strong>nuclear model</strong>: a tiny, dense, positively charged <strong>nucleus</strong> at the centre containing most of the atom&apos;s mass, surrounded by orbiting electrons.</li>
+              <li><strong>Niels Bohr (1913):</strong> Refined Rutherford&apos;s nuclear model by proposing that electrons move in fixed, <strong>quantized circular energy shells (orbits)</strong> around the nucleus without radiating energy while in a stationary orbit; energy is absorbed or emitted only when an electron jumps between shells (explaining hydrogen line spectra).</li>
+              <li><strong>Robert A. Millikan (1909&ndash;1913):</strong> Conducted the famous <strong>oil-drop experiment</strong>, balancing gravitational and electric forces on tiny charged oil droplets to determine the elementary charge of an electron (approximately 1.60 &times; 10⁻¹⁹ C) and, combined with Thomson&apos;s e/m, the very small mass of an electron (~9.11 &times; 10⁻³¹ kg).</li>
+              <li><strong>Henry Moseley (1913):</strong> Studied characteristic X-ray frequencies emitted when elements were bombarded with high-speed electrons, proving that chemical properties and periodic order depend on the <strong>atomic number (Z)</strong> &mdash; the number of protons in the nucleus &mdash; rather than atomic mass alone.</li>
+            </ul>
+
+            <!-- Labelled SVG Diagram: Rutherford Nuclear Atom vs. Bohr Energy Shells -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: Nuclear Core &amp; Quantized Bohr Energy Shells</div>
+              <svg viewBox="0 0 640 185" class="w-full h-auto max-h-48 mx-auto" role="img" aria-label="Diagram showing central nucleus with protons and neutrons and concentric electron shells">
+                <rect x="0" y="0" width="640" height="185" rx="10" fill="#f8fafc" />
+                <!-- Concentric shells -->
+                <circle cx="170" cy="92" r="36" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="4 3" />
+                <circle cx="170" cy="92" r="64" fill="none" stroke="#0f766e" stroke-width="1.8" />
+                <!-- Nucleus -->
+                <circle cx="170" cy="92" r="16" fill="#071a35" />
+                <circle cx="166" cy="89" r="4" fill="#ef4444" />
+                <circle cx="174" cy="89" r="4" fill="#38bdf8" />
+                <circle cx="170" cy="96" r="4" fill="#38bdf8" />
+                <!-- Electrons on shells -->
+                <circle cx="206" cy="92" r="5" fill="#eab308" />
+                <circle cx="134" cy="92" r="5" fill="#eab308" />
+                <circle cx="170" cy="28" r="5" fill="#eab308" />
+                <circle cx="170" cy="156" r="5" fill="#eab308" />
+
+                <!-- Labels on Right -->
+                <text x="275" y="45" font-size="12" font-weight="700" fill="#071a35">1. Nucleus (Protons + Neutrons): Tiny, dense, positive</text>
+                <text x="275" y="75" font-size="12" font-weight="700" fill="#0284c7">2. Quantized Shells (K, L, M, N...): Bohr orbits</text>
+                <text x="275" y="105" font-size="12" font-weight="700" fill="#b45309">3. Electrons (e⁻): Negatively charged; Millikan e &amp; Thomson e/m</text>
+                <text x="275" y="135" font-size="12" font-weight="700" fill="#0f766e">4. Atomic Number (Z): Proton count established by Moseley</text>
+                <text x="275" y="165" font-size="11" fill="#475569">PhET Simulation: Models of the Hydrogen Atom</text>
+              </svg>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong class="text-sky-950">Interactive PhET Simulation (Models of the Hydrogen Atom):</strong>
+                <span class="text-slate-700">Explore Bohr, de Broglie, and quantum models of the hydrogen atom.</span>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/models-of-the-hydrogen-atom/latest/models-of-the-hydrogen-atom_all.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0">
+                Open PhET: Models of the Hydrogen Atom &rarr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 2: Historical Atomic Models Explorer -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 2: Historical Atomic Models Explorer (Dalton to Moseley)</span>
+                <span id="lab2-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">Rutherford (1911)</span>
+              </div>
+              <canvas id="lab2-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab2-model" class="block font-bold text-slate-700 mb-1">Select Scientist / Model</label>
+                  <select id="lab2-model" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="dalton">Dalton (1803) &mdash; Solid Indivisible Sphere</option>
+                    <option value="thomson">Thomson (1897) &mdash; Plum-Pudding &amp; Electron</option>
+                    <option value="rutherford" selected>Rutherford (1911) &mdash; Gold-Foil Nuclear Model</option>
+                    <option value="bohr">Bohr (1913) &mdash; Quantized Energy Shells</option>
+                    <option value="millikan">Millikan (1909&ndash;13) &mdash; Oil-Drop Elementary Charge</option>
+                    <option value="moseley">Moseley (1913) &mdash; X-Rays &amp; Atomic Number (Z)</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <div id="lab2-pill" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-bold text-sky-900">
+                    Dense positive nucleus + mostly empty space
+                  </div>
+                </div>
+              </div>
+              <div id="lab2-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1B. ATOMS, MOLECULES AND IONS -->
+        <article id="topic-1b" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1B</span>
+            <span>Chemical Building Blocks &amp; Charge Balance</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1B. Atoms, Molecules and Ions</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Chemists distinguish carefully among <strong>atoms</strong>, <strong>molecules</strong>, and <strong>ions</strong>:
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Atom:</strong> Electrically neutral smallest particle of an element that has equal numbers of protons and electrons (e.g., ¹²C, ²³Na, ¹⁶O).</li>
+              <li><strong>Molecule:</strong> Two or more atoms chemically bonded together (usually covalently), acting as an independent neutral unit. Molecules can be <strong>monoatomic</strong> (noble gases like He, Ne, Ar), <strong>diatomic</strong> (H₂, O₂, N₂, Cl₂, HCl, CO), or <strong>polyatomic</strong> (O₃, P₄, S₈, H₂O, NH₃, CH₄). They can also be <strong>homonuclear</strong> (same element, e.g., O₂, S₈) or <strong>heteronuclear</strong> (different elements, e.g., H₂O, CO₂).</li>
+              <li><strong>Ion:</strong> An atom or group of covalently bonded atoms (<strong>polyatomic ion / radical</strong>) that carries a net electrical charge because the number of electrons does not equal the number of protons:
+                <br/>&bull; <strong>Cation:</strong> Positively charged ion formed when a neutral atom loses one or more electrons (more protons than electrons, e.g., Na⁺ has 11 protons and 10 electrons; Mg²⁺ has 12 protons and 10 electrons; Al³⁺ has 13 protons and 10 electrons).
+                <br/>&bull; <strong>Anion:</strong> Negatively charged ion formed when a neutral atom gains one or more electrons (more electrons than protons, e.g., Cl⁻ has 17 protons and 18 electrons; O²⁻ has 8 protons and 10 electrons; N³⁻ has 7 protons and 10 electrons).
+                <br/>&bull; <strong>Polyatomic Ions (Radicals):</strong> Charged groups of atoms such as NH₄⁺, SO₄²⁻, NO₃⁻, CO₃²⁻, and OH⁻.
+              </li>
+            </ul>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Net Charge = (Number of Protons) − (Number of Electrons)</code></div>
+              <div><code>Number of Electrons = Z − (Net Charge)</code> &nbsp; [where +q is cation charge and −q is anion charge]</div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-bold text-teal-900">Worked Example: Electrons in Ions</div>
+              <div>Magnesium has atomic number Z = 12, so a neutral Mg atom has 12 protons and 12 electrons. In <strong>Mg²⁺</strong>, two electrons are lost: electrons = 12 − 2 = <strong>10 electrons</strong>.</div>
+              <div>Sulphur has atomic number Z = 16. In <strong>S²⁻</strong>, two electrons are gained: electrons = 16 − (−2) = <strong>18 electrons</strong>.</div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong class="text-sky-950">Interactive PhET Simulation (Build an Atom):</strong>
+                <span class="text-slate-700">Build neutral atoms and ions while watching mass number, net charge, and symbol update live.</span>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/build-an-atom/latest/build-an-atom_all.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0">
+                Open PhET: Build an Atom &rarr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 1: Atomic Structure & Subatomic Builder Lab -->
+            <div id="lab-1" class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 1: Atomic Structure &amp; Subatomic Builder Lab</span>
+                <span id="lab1-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Carbon (¹²C) • Neutral Atom</span>
+              </div>
+              <canvas id="lab1-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label for="lab1-p" class="block font-bold text-slate-700 mb-1">Protons (Z): <span id="lab1-p-val" class="text-rose-700">6</span></label>
+                  <input id="lab1-p" type="range" min="1" max="18" step="1" value="6" class="w-full accent-rose-600" />
+                </div>
+                <div>
+                  <label for="lab1-n" class="block font-bold text-slate-700 mb-1">Neutrons (N): <span id="lab1-n-val" class="text-sky-700">6</span></label>
+                  <input id="lab1-n" type="range" min="0" max="22" step="1" value="6" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab1-e" class="block font-bold text-slate-700 mb-1">Electrons (e⁻): <span id="lab1-e-val" class="text-amber-700">6</span></label>
+                  <input id="lab1-e" type="range" min="0" max="18" step="1" value="6" class="w-full accent-amber-600" />
+                </div>
+              </div>
+              <div id="lab1-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1C. PROTONS, NEUTRONS AND ELECTRONS -->
+        <article id="topic-1c" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1C</span>
+            <span>Subatomic Particles &amp; Electrostatic Forces</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1C. Protons, Neutrons and Electrons</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Atoms are composed of three fundamental subatomic particles: <strong>protons</strong>, <strong>neutrons</strong> (discovered by James Chadwick in 1932), and <strong>electrons</strong>. Protons and neutrons reside tightly packed inside the central <strong>nucleus</strong> (and are collectively called <strong>nucleons</strong>), while electrons occupy energy shells outside the nucleus.
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subatomic Particle</th>
+                    <th>Symbol</th>
+                    <th>Location in Atom</th>
+                    <th>Relative Charge</th>
+                    <th>Relative Mass (amu)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Proton</strong></td>
+                    <td>p⁺</td>
+                    <td>Inside nucleus</td>
+                    <td><strong>+1</strong></td>
+                    <td><strong>1</strong> (~1.007 u)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Neutron</strong></td>
+                    <td>n⁰</td>
+                    <td>Inside nucleus</td>
+                    <td><strong>0</strong> (neutral)</td>
+                    <td><strong>1</strong> (~1.009 u)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Electron</strong></td>
+                    <td>e⁻</td>
+                    <td>Energy shells around nucleus</td>
+                    <td><strong>&minus;1</strong></td>
+                    <td><strong>~1/1840</strong> (negligible)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p>
+              Opposite charges attract: negatively charged electrons are held in shells around the positively charged nucleus by <strong>electrostatic attraction</strong>. Within the nucleus, protons repel one another electrostatically, while the strong nuclear force binds nucleons together (provided there is a suitable balance of neutrons to protons).
+            </p>
+
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong class="text-sky-950">Interactive PhET Simulation (Build a Nucleus):</strong>
+                <span class="text-slate-700">Add protons and neutrons to inspect nuclear stability, isotopes, and radioactive decay modes.</span>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/build-a-nucleus/latest/build-a-nucleus_all.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0">
+                Open PhET: Build a Nucleus &rarr;
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1D. ATOMIC NUMBER (Z) AND MASS NUMBER (A) -->
+        <article id="topic-1d" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1D</span>
+            <span>Nucleon Number, Nuclide Notation &amp; Subatomic Calculations</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1D. Atomic Number (Z) and Mass Number (A)</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Atomic number (Z)</strong> is the number of <strong>protons</strong> in the nucleus of an atom of an element. It uniquely identifies the element: every atom of oxygen has Z = 8, and every atom with Z = 17 is chlorine. In a neutral atom, number of protons = number of electrons = Z.
+            </p>
+            <p>
+              <strong>Mass number (A)</strong> (also called <strong>nucleon number</strong>) is the total number of <strong>protons plus neutrons</strong> in the nucleus of a specific atom (nuclide). Because an electron&apos;s mass is roughly 1/1840 of a proton, virtually all of an atom&apos;s mass resides in its nucleus.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Mass Number (A) = Number of Protons (Z) + Number of Neutrons (N)</code></div>
+              <div><code>Number of Neutrons (N) = A − Z</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-bold text-teal-900">Worked Example: Nuclide ²⁷Al (Aluminium-27, Z = 13)</div>
+              <div>Given A = 27 and Z = 13: Protons = <strong>13</strong>; Neutrons = 27 − 13 = <strong>14</strong>; Electrons (neutral atom) = <strong>13</strong>.</div>
+              <div>For ion ²⁷Al³⁺: Protons = <strong>13</strong>, Neutrons = <strong>14</strong>, Electrons = 13 − 3 = <strong>10</strong>.</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1E. ISOTOPES AND ISOTOPY -->
+        <article id="topic-1e" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1E</span>
+            <span>Isotopy, Weighted Average Relative Atomic Mass &amp; Properties</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1E. Isotopes and Isotopy</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Isotopes</strong> are atoms of the same element (same atomic number Z / same number of protons) that have different <strong>mass numbers (A)</strong> because they contain different numbers of <strong>neutrons</strong>. The phenomenon is called <strong>isotopy</strong>. Common examples include:
+            </p>
+            <ul class="list-disc pl-5 space-y-1 text-sm">
+              <li><strong>Chlorine:</strong> ³⁵Cl (~75% abundance, 17p, 18n) and ³⁷Cl (~25% abundance, 17p, 20n), giving a relative atomic mass (Aᵣ) of about <strong>35.5</strong>.</li>
+              <li><strong>Carbon:</strong> ¹²C (6p, 6n), ¹³C (6p, 7n), and radioactive ¹⁴C (6p, 8n, used in radiocarbon dating).</li>
+              <li><strong>Hydrogen:</strong> ¹H (protium: 1p, 0n), ²H or D (deuterium: 1p, 1n), and ³H or T (tritium: 1p, 2n, radioactive).</li>
+            </ul>
+            <p>
+              <strong>Chemical vs. Physical Properties of Isotopes:</strong> Because isotopes of an element have the same number of protons and the same number of electrons (same electronic configuration), they undergo the <strong>same chemical reactions</strong> (identical chemical properties). However, because they have different masses, they show slight differences in <strong>physical properties</strong> such as density, boiling/melting points, and rates of diffusion or effusion (heavier isotopes diffuse slightly more slowly).
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Relative Atomic Mass (Aᵣ) = Σ (Isotopic Mass × Fractional Abundance)</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-bold text-teal-900">Worked Example: Relative Atomic Mass of Chlorine</div>
+              <div>Suppose chlorine has 75% of ³⁵Cl and 25% of ³⁷Cl:</div>
+              <div><code>Aᵣ = (35 × 0.75) + (37 × 0.25) = 26.25 + 9.25 = 35.5</code></div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong class="text-sky-950">Interactive PhET Simulation (Isotopes and Atomic Mass):</strong>
+                <span class="text-slate-700">Mix isotopes and compare exact isotope mass against weighted average atomic mass.</span>
+              </div>
+              <a href="https://phet.colorado.edu/sims/html/isotopes-and-atomic-mass/latest/isotopes-and-atomic-mass_all.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0">
+                Open PhET: Isotopes and Atomic Mass &rarr;
+              </a>
+            </div>
+
+            <!-- Interactive Lab 3: Isotope & Relative Atomic Mass Calculator Lab -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 3: Isotope &amp; Relative Atomic Mass Calculator Lab</span>
+                <span id="lab3-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">Aᵣ = 35.50</span>
+              </div>
+              <canvas id="lab3-canvas" class="w-full h-48 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label for="lab3-m1" class="block font-bold text-slate-700 mb-1">Light Isotope Mass (A₁): <span id="lab3-m1-val" class="text-sky-700">35</span></label>
+                  <input id="lab3-m1" type="range" min="1" max="80" step="1" value="35" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab3-m2" class="block font-bold text-slate-700 mb-1">Heavy Isotope Mass (A₂): <span id="lab3-m2-val" class="text-indigo-700">37</span></label>
+                  <input id="lab3-m2" type="range" min="2" max="85" step="1" value="37" class="w-full accent-indigo-600" />
+                </div>
+                <div>
+                  <label for="lab3-p1" class="block font-bold text-slate-700 mb-1">Abundance of A₁ (%): <span id="lab3-p1-val" class="text-emerald-700">75%</span></label>
+                  <input id="lab3-p1" type="range" min="0" max="100" step="1" value="75" class="w-full accent-emerald-600" />
+                </div>
+              </div>
+              <div id="lab3-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1F. ELECTRONIC CONFIGURATION -->
+        <article id="topic-1f" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1F</span>
+            <span>Shells (K, L, M, N), 2n² Rule, Orbitals &amp; Filling Rules</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1F. Electronic Configuration</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Electronic configuration</strong> describes how electrons are arranged in shells (principal energy levels n = 1, 2, 3, 4... or <strong>K, L, M, N</strong>) and subshells (<strong>s, p, d, f</strong>) around an atomic nucleus. The maximum number of electrons in a principal shell n is given by <strong>2n²</strong> (K shell n=1 &rarr; 2; L shell n=2 &rarr; 8; M shell n=3 &rarr; 18; N shell n=4 &rarr; 32), while the outermost valence shell of main-group elements holds up to 8 electrons (octet).
+            </p>
+            <ul class="list-disc pl-5 space-y-1 text-sm">
+              <li><strong>Subshell Capacities &amp; Orbitals:</strong> <strong>s</strong> subshell (1 orbital, max <strong>2</strong> e⁻), <strong>p</strong> subshell (3 orbitals, max <strong>6</strong> e⁻), <strong>d</strong> subshell (5 orbitals, max <strong>10</strong> e⁻), <strong>f</strong> subshell (7 orbitals, max <strong>14</strong> e⁻).</li>
+              <li><strong>Aufbau Principle:</strong> Electrons fill orbitals starting from the lowest energy level first: <code>1s &rarr; 2s &rarr; 2p &rarr; 3s &rarr; 3p &rarr; 4s &rarr; 3d &rarr; 4p</code>.</li>
+              <li><strong>Pauli Exclusion Principle:</strong> No two electrons in the same atom can have all four quantum numbers identical; an orbital holds at most two electrons with opposite spins (&uarr;&darr;).</li>
+              <li><strong>Hund&apos;s Rule of Maximum Multiplicity:</strong> Degenerate (equal-energy) orbitals such as the three 2p orbitals are occupied singly with parallel spins before pairing begins.</li>
+              <li><strong>Key Transition-Metal Exceptions (Z = 24 and Z = 29):</strong> Chromium (Z = 24) is <code>[Ar] 3d⁵ 4s¹</code> and Copper (Z = 29) is <code>[Ar] 3d¹⁰ 4s¹</code> because half-filled (d⁵) and completely filled (d¹⁰) subshells confer extra stability.</li>
+            </ul>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-bold text-teal-900">Worked Examples: Electronic Configuration</div>
+              <div>Sodium (Z = 11): Shell = <strong>2, 8, 1</strong>; Subshell = <strong>1s² 2s² 2p⁶ 3s¹</strong> (1 valence electron).</div>
+              <div>Chloride ion Cl⁻ (Z = 17, 18 electrons): Shell = <strong>2, 8, 8</strong>; Subshell = <strong>1s² 2s² 2p⁶ 3s² 3p⁶</strong>.</div>
+            </div>
+
+            <!-- Interactive Lab 4: Electronic Configuration & Shell/Orbital Builder -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 4: Electronic Configuration &amp; Shell/Orbital Builder</span>
+                <span id="lab4-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-900">Z = 17 (Cl): 2, 8, 7</span>
+              </div>
+              <canvas id="lab4-canvas" class="w-full h-48 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab4-z" class="block font-bold text-slate-700 mb-1">Atomic Number (Z = 1 to 30): <span id="lab4-z-val" class="text-sky-700">17</span></label>
+                  <input id="lab4-z" type="range" min="1" max="30" step="1" value="17" class="w-full accent-sky-600" />
+                </div>
+                <div class="flex items-end">
+                  <div id="lab4-subshell" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono font-bold text-slate-900 truncate">
+                    1s² 2s² 2p⁶ 3s² 3p⁵
+                  </div>
+                </div>
+              </div>
+              <div id="lab4-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1G. SCIENTISTS' CONTRIBUTIONS SUMMARY & COMPARISON -->
+        <article id="topic-1g" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1G</span>
+            <span>Dalton, Thomson, Rutherford, Bohr, Millikan &amp; Moseley</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1G. Scientists&apos; Contributions Summary &amp; Comparison</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Scientist</th>
+                    <th>Experiment / Method</th>
+                    <th>Key Contribution / Finding</th>
+                    <th>Limitation / Refinement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>John Dalton</strong></td>
+                    <td>Law of conservation of mass &amp; definite/multiple proportions</td>
+                    <td>First atomic theory: indivisible atoms, whole-number compound ratios</td>
+                    <td>Atoms are divisible; isotopes exist; mass changes in nuclear reactions</td>
+                  </tr>
+                  <tr>
+                    <td><strong>J. J. Thomson</strong></td>
+                    <td>Cathode-ray tube &amp; magnetic/electric deflection</td>
+                    <td>Discovered the <strong>electron</strong>; measured charge-to-mass ratio (e/m); plum-pudding model</td>
+                    <td>Did not identify the concentrated central nucleus</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ernest Rutherford</strong></td>
+                    <td>Gold-foil alpha (&alpha;)-scattering experiment</td>
+                    <td>Discovered small, dense, positively charged <strong>nucleus</strong>; atom mostly empty space</td>
+                    <td>Classical orbits would spiral into nucleus; did not explain discrete spectra</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Niels Bohr</strong></td>
+                    <td>Line spectrum of hydrogen atom</td>
+                    <td>Quantized circular electron shells (K, L, M, N); energy emitted/absorbed on transitions</td>
+                    <td>Best suited to single-electron species; refined by orbital/wave mechanics</td>
+                  </tr>
+                  <tr>
+                    <td><strong>R. A. Millikan</strong></td>
+                    <td>Oil-drop experiment</td>
+                    <td>Determined elementary charge of electron (~1.60 &times; 10⁻¹⁹ C) and tiny electron mass</td>
+                    <td>Focused on electric charge measurement rather than nuclear structure</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Henry Moseley</strong></td>
+                    <td>Characteristic X-ray spectra of elements</td>
+                    <td>Established <strong>atomic number (Z)</strong> as nuclear proton count ordering the periodic table</td>
+                    <td>Neutron discovered shortly after by Chadwick (1932)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1H. WAEC & JAMB EXAM MASTERY, WORKED EXAMPLES & SUMMARY -->
+        <article id="topic-1h" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1H</span>
+            <span>Common Exam Pitfalls &amp; Rapid Drill</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1H. WAEC &amp; JAMB Exam Mastery, Worked Examples &amp; Summary</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <div class="pitfall-box text-xs sm:text-sm text-amber-950 space-y-1">
+              <div><strong>Top 4 WAEC &amp; JAMB Chemistry Traps on Atomic Structure:</strong></div>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Mass Number vs. Relative Atomic Mass:</strong> Mass number (A) of a single nuclide is an integer (protons + neutrons), whereas relative atomic mass (Aᵣ) is a weighted average of isotopes (e.g., Cl has Aᵣ &approx; 35.5).</li>
+                <li><strong>Electron Count in Ions:</strong> Cations have fewer electrons than protons (Na⁺: 11p, 10e⁻); anions have more electrons than protons (O²⁻: 8p, 10e⁻).</li>
+                <li><strong>4s vs. 3d Filling Order:</strong> For Z = 19 (K) and Z = 20 (Ca), electrons enter 4s before 3d; also remember Cr (3d⁵ 4s¹) and Cu (3d¹⁰ 4s¹).</li>
+                <li><strong>Scientist Matching:</strong> Thomson = cathode rays / electron e/m; Millikan = oil-drop charge; Rutherford = gold foil / nucleus; Bohr = quantized shells; Moseley = atomic number (Z) via X-rays.</li>
+              </ul>
+            </div>
+
+            <!-- Interactive Lab 5: Rapid Atomic Structure Drill Lab -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 5: Rapid Atomic Structure Drill Lab</span>
+                <span id="lab5-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Drill Score: 0 / 0</span>
+              </div>
+              <div id="lab5-question" class="text-sm sm:text-base font-bold text-slate-900"></div>
+              <div id="lab5-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div id="lab5-feedback" class="text-xs sm:text-sm font-semibold text-slate-700">Select an option to check your understanding.</div>
+                <button id="lab5-next-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#071a35] hover:bg-sky-800 text-white text-xs font-bold transition">Next Prompt &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSESSMENT HUB & PROCTORED ENGINE -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-sky-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#071a35] text-sky-300 text-xs font-bold uppercase tracking-wider">Atomic Structure Assessment</span>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                <span class="pm-brand-name brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1">PrepMode</span>
+                SSCE &amp; UTME Assessment
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>60 Minutes Total</strong>: <strong>Section A (50 MCQs &mdash; 30 minutes)</strong> and <strong>Section B (50 Fill-in-the-Gaps &mdash; 30 minutes)</strong>. Requires administrator approval before starting.
+          </p>
+
+          <div id="assessment-gate-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div id="eligibility-status-text" class="text-sm text-slate-800 font-semibold">
+              Locked &mdash; Request assessment access and wait for admin approval
+            </div>
+            <div id="gate-actions" class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition">
+                Check Status
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow transition">
+                View 8 Rules &amp; Start Assessment
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Exam Workspace -->
+          <div id="active-exam-workspace" class="hidden mt-6 space-y-5">
+            <div class="sticky top-2 z-30 bg-[#071a35] text-white rounded-2xl p-3.5 sm:p-4 shadow-xl border border-sky-700 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="pm-brand-name brand-cursive text-xl sm:text-2xl text-sky-300">PrepMode</span>
+                  <span id="exam-section-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-xs font-bold text-sky-100">SECTION A: 50 MCQs</span>
+                </div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 50</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="jamb-calc-toggle-btn" type="button" aria-expanded="false" aria-controls="jamb-calc-panel" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-navy-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+                  <span>Calculator</span>
+                </button>
+                <div id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                  Incidents: 0
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/50 text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-sky-300">Time Left</div>
+                  <div id="exam-timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">30:00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active-Assessment-Only JAMB Basic Calculator -->
+            <div id="jamb-calc-panel" class="hidden rounded-2xl bg-[#071a35] text-white border-2 border-sky-500/70 shadow-2xl overflow-hidden" role="dialog" aria-label="JAMB Basic Calculator">
+              <div id="jamb-calc-drag-handle" class="px-3 py-2 bg-[#0c274d] border-b border-sky-800 flex items-center justify-between gap-2 cursor-move">
+                <span class="text-xs font-extrabold tracking-wide text-sky-200 truncate">CBT Calculator</span>
+                <button id="jamb-calc-close-btn" type="button" aria-label="Close Calculator" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+              </div>
+              <div class="p-2.5 space-y-2">
+                <div class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-right font-mono">
+                  <div id="jamb-calc-expr" class="text-[11px] text-sky-300/80 min-h-[16px] truncate">&nbsp;</div>
+                  <div id="jamb-calc-display" class="text-xl font-extrabold text-emerald-300 tracking-tight truncate">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-sm font-extrabold">
+                  <button type="button" data-calc-action="clear" class="jamb-key rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white">C</button>
+                  <button type="button" data-calc-action="backspace" aria-label="Backspace" class="jamb-key rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white">&larr;</button>
+                  <button type="button" data-calc-action="percent" class="jamb-key rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200">%</button>
+                  <button type="button" data-calc-op="/" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&divide;</button>
+
+                  <button type="button" data-calc-digit="7" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">7</button>
+                  <button type="button" data-calc-digit="8" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">8</button>
+                  <button type="button" data-calc-digit="9" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">9</button>
+                  <button type="button" data-calc-op="*" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&times;</button>
+
+                  <button type="button" data-calc-digit="4" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">4</button>
+                  <button type="button" data-calc-digit="5" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">5</button>
+                  <button type="button" data-calc-digit="6" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">6</button>
+                  <button type="button" data-calc-op="-" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&minus;</button>
+
+                  <button type="button" data-calc-digit="1" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">1</button>
+                  <button type="button" data-calc-digit="2" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">2</button>
+                  <button type="button" data-calc-digit="3" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">3</button>
+                  <button type="button" data-calc-op="+" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">+</button>
+
+                  <button type="button" data-calc-digit="0" class="jamb-key col-span-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">0</button>
+                  <button type="button" data-calc-action="decimal" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">.</button>
+                  <button type="button" data-calc-action="equals" class="jamb-key rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white">=</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+              <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-5">
+                <div id="question-render-area" class="space-y-4"></div>
+                <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">&larr; Previous</button>
+                    <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">Next &rarr;</button>
+                  </div>
+                  <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                    Submit Section A &amp; Proceed to Section B &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Question Navigator</div>
+                <div id="question-palette" class="grid grid-cols-10 lg:grid-cols-5 gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results & Step-by-Step Corrections -->
+          <div id="exam-results-workspace" class="hidden mt-6 space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 8 EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 sm:p-6 bg-[#071a35] text-white flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+          <h3 class="text-lg sm:text-xl font-extrabold">8 Mandatory Examination Rules</h3>
+        </div>
+        <button id="close-rules-modal-btn" type="button" aria-label="Close Rules" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li><strong>Two Timed Sections (60 Minutes Total):</strong> Section A has 50 MCQs (30 minutes) and Section B has 50 Fill-in-the-Gaps questions (30 minutes).</li>
+          <li><strong>Independent Timers:</strong> Each section runs its own 30-minute countdown and advances or submits when time expires.</li>
+          <li><strong>Authorized Access Only:</strong> Approved access is required before starting, and attempts are limited to your allowed count.</li>
+          <li><strong>Focus &amp; Tab Integrity:</strong> Switching tabs, minimizing, or losing window focus is logged to your session telemetry.</li>
+          <li><strong>No Copy, Cut, Paste, or Context Menu:</strong> Clipboard actions and right-click menus are restricted during active testing.</li>
+          <li><strong>Allowed Calculator Only:</strong> Use only the built-in CBT calculator provided during active assessment answering.</li>
+          <li><strong>Honest Individual Attempt:</strong> Work out all questions and calculations independently.</li>
+          <li><strong>Final Submission:</strong> Once submitted, answers are graded automatically with full step-by-step corrections.</li>
+        </ol>
+
+        <label class="flex items-start gap-2.5 pt-3 border-t border-slate-200 cursor-pointer">
+          <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-800">I have read and agree to abide by all 8 PrepMode examination rules.</span>
+        </label>
+
+        <div class="pt-3 flex flex-wrap justify-end gap-2">
+          <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm">Cancel</button>
+          <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs sm:text-sm shadow">
+            Begin Section A (30:00)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#071a35] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300 mr-2">PrepMode</span>
+        <span>SSCE &amp; UTME Chemistry &mdash; Atomic Structure</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="chemistry.html" class="text-sky-300 hover:underline">&larr; Back to Chemistry</a>
+        <span class="text-slate-400">Student Learning &amp; Assessment Portal</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. FIREBASE COMPAT v10 (10.12.2) INITIALIZATION
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const FEATURE_KEY = 'assessment:chemistry_atomic_structure';
+      const ASSESSMENT_ID = 'chemistry_atomic_structure';
+
+      const state = {
+        user: null,
+        userData: null,
+        isAssessmentApproved: false,
+        eligibilityState: 'locked',
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        defaultAttempts: 1,
+        security: {
+          level: 'STANDARD',
+          escalationThreshold: 3,
+          consequence: 'flag_for_review',
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: false,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: false,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        },
+        exam: {
+          active: false,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: null,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null
+        }
+      };
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const map = {
+          info: 'bg-slate-900 text-white border-sky-400',
+          success: 'bg-emerald-900 text-white border-emerald-400',
+          warning: 'bg-amber-900 text-amber-50 border-amber-400',
+          danger: 'bg-rose-900 text-white border-rose-400'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${map[type] || map.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 350);
+        }, 4000);
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById('platform-banners');
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.innerHTML = valid.map((b) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-sky-800/60 font-medium">${b}</div>`).join('');
+      }
+
+      async function syncAdminControls() {
+        const banners = [];
+        try {
+          const genSnap = await db.collection('platformSettings').doc('general').get().catch(() => null);
+          if (genSnap && genSnap.exists) {
+            const g = genSnap.data() || {};
+            if (g.platformName && typeof g.platformName === 'string') {
+              document.querySelectorAll('.pm-brand-name').forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty('--pm-accent', g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === 'on' || g.maintenance === true) {
+              const isAdmin = state.userData && state.userData.role === 'admin';
+              banners.push('Maintenance Mode is active: non-admin assessment access is temporarily paused.');
+              if (!isAdmin) {
+                state.isAssessmentApproved = false;
+                applyGateUI('Locked — Platform is under maintenance.', 'inactive');
+              }
+            }
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/general error:', err);
+        }
+
+        try {
+          const secSnap = await db.collection('platformSettings').doc('examSecurity').get().catch(() => null);
+          if (secSnap && secSnap.exists) {
+            const s = secSnap.data() || {};
+            state.security = {
+              level: s.level || 'STANDARD',
+              escalationThreshold: Number(s.escalationThreshold) || 3,
+              consequence: s.consequence || 'flag_for_review',
+              tabSwitch: s.tabSwitch !== undefined ? Boolean(s.tabSwitch) : true,
+              pageVisibility: s.pageVisibility !== undefined ? Boolean(s.pageVisibility) : true,
+              fullScreen: Boolean(s.fullScreen),
+              copyBlock: s.copyBlock !== undefined ? Boolean(s.copyBlock) : true,
+              pasteBlock: s.pasteBlock !== undefined ? Boolean(s.pasteBlock) : true,
+              contextMenuBlock: s.contextMenuBlock !== undefined ? Boolean(s.contextMenuBlock) : true,
+              activityLogging: s.activityLogging !== undefined ? Boolean(s.activityLogging) : true,
+              autoSubmit: Boolean(s.autoSubmit),
+              autoSave: s.autoSave !== undefined ? Boolean(s.autoSave) : true,
+              networkLogging: s.networkLogging !== undefined ? Boolean(s.networkLogging) : true,
+              interruptionWarnings: s.interruptionWarnings !== undefined ? Boolean(s.interruptionWarnings) : true
+            };
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/examSecurity error:', err);
+        }
+
+        await db.collection('chapters').limit(5).get().catch(() => null);
+        await db.collection('lectureNotes').limit(5).get().catch(() => null);
+
+        try {
+          const nSnap = await db.collection('notifications').get().catch(() => null);
+          if (nSnap && !nSnap.empty) {
+            nSnap.forEach((doc) => {
+              const n = doc.data() || {};
+              const aud = n.audience || n.target || 'all';
+              const matchesAll = aud === 'all';
+              const matchesSubject = aud === 'subject:chemistry';
+              const matchesPending = aud === 'pending' && state.eligibilityState === 'pending';
+              if ((matchesAll || matchesSubject || matchesPending) && (n.message || n.title)) {
+                banners.push(`${n.title ? n.title + ': ' : ''}${n.message}`);
+              }
+            });
+          }
+        } catch (_) {}
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out Handler */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          await auth.signOut();
+        } catch (err) {
+          console.error('[PrepMode] Sign out error:', err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isAssessmentApproved = false;
+          state.eligibilityState = 'locked';
+          window.location.href = 'index.html';
+        }
+      }
+      document.getElementById('sign-out-btn').addEventListener('click', handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      function openDrawer() {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 2. TIMEOUT-GUARDED, ERROR-RESILIENT ELIGIBILITY ENGINE
+       * ------------------------------------------------------------------- */
+      function applyGateUI(messageText, nextState) {
+        state.eligibilityState = nextState;
+        const statusEl = document.getElementById('eligibility-status-text');
+        const badgeEl = document.getElementById('eligibility-badge');
+        const reqBtn = document.getElementById('request-access-btn');
+        const startBtn = document.getElementById('open-rules-btn');
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === 'approved') {
+            badgeEl.textContent = 'Approved';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900';
+          } else if (nextState === 'pending') {
+            badgeEl.textContent = 'Pending Approval';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else if (nextState === 'exhausted') {
+            badgeEl.textContent = 'Attempt Limit Reached';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900';
+          } else if (nextState === 'inactive') {
+            badgeEl.textContent = 'Inactive';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else {
+            badgeEl.textContent = 'Locked';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800';
+          }
+        }
+
+        if (reqBtn) {
+          const canRequest = Boolean(state.user) && (nextState === 'locked' || nextState === 'error');
+          reqBtn.disabled = !canRequest;
+          reqBtn.textContent =
+            nextState === 'pending'
+              ? 'Request Pending Approval'
+              : nextState === 'error'
+              ? 'Retry Request / Check'
+              : 'Request Assessment Access';
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== 'approved';
+        }
+      }
+
+      async function evaluateEligibility(user) {
+        state.isAssessmentApproved = false;
+        state.completedAttempts = 0;
+        state.bonusAttempts = 0;
+
+        if (!user) {
+          applyGateUI('Locked — Sign in with your PrepMode student account to request assessment access.', 'locked');
+          return;
+        }
+
+        applyGateUI('Checking Eligibility...', 'locked');
+        const startBtn = document.getElementById('open-rules-btn');
+        const reqBtn = document.getElementById('request-access-btn');
+        if (startBtn) startBtn.disabled = true;
+        if (reqBtn) reqBtn.disabled = true;
+
+        let finalMessage = 'Locked — Request assessment access and wait for admin approval';
+        let finalState = 'locked';
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Eligibility check timed out after 8s')), 8000);
+        });
+
+        try {
+          await Promise.race([
+            (async () => {
+              const userSnap = await db.collection('users').doc(user.uid).get();
+              const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+              state.userData = uData;
+              state.bonusAttempts = Number(uData.bonusAttempts || 0);
+
+              const isAdmin = uData.role === 'admin' && uData.accountStatus === 'active';
+              const isActive = uData.accountStatus === 'active';
+              const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+              const hasChemistrySubject = approvedFeatures.includes('subject:chemistry');
+              const hasAssessmentFeature = approvedFeatures.includes(FEATURE_KEY);
+
+              let hasPending = false;
+              let hasApprovedReq = false;
+              try {
+                let reqSnap = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+                if (!reqSnap || reqSnap.empty) {
+                  reqSnap = await db.collection('accessRequests').where('uid', '==', user.uid).get();
+                }
+                if (reqSnap) {
+                  reqSnap.forEach((doc) => {
+                    const r = doc.data() || {};
+                    const matchFeat =
+                      r.featureKey === FEATURE_KEY ||
+                      r.assessmentId === ASSESSMENT_ID;
+                    if (matchFeat) {
+                      if (r.status === 'approved') hasApprovedReq = true;
+                      if (r.status === 'pending') hasPending = true;
+                    }
+                  });
+                }
+              } catch (reqErr) {
+                console.error('[PrepMode] accessRequests read error:', reqErr);
+              }
+
+              let completed = 0;
+              try {
+                let resSnap = await db.collection('examResults').where('userId', '==', user.uid).get();
+                if (!resSnap || resSnap.empty) {
+                  resSnap = await db.collection('examResults').where('uid', '==', user.uid).get();
+                }
+                if (resSnap) {
+                  resSnap.forEach((doc) => {
+                    const res = doc.data() || {};
+                    const matchAssess =
+                      res.assessmentId === ASSESSMENT_ID ||
+                      res.featureKey === FEATURE_KEY;
+                    if (res.status === 'completed' && res.isResultWithheld !== true && matchAssess) {
+                      completed += 1;
+                    }
+                  });
+                }
+              } catch (resErr) {
+                console.error('[PrepMode] examResults read error:', resErr);
+              }
+              state.completedAttempts = completed;
+
+              const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+              const approved =
+                isAdmin ||
+                (isActive && (hasApprovedReq || hasAssessmentFeature || (hasChemistrySubject && hasApprovedReq)));
+
+              if (!isActive && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'inactive';
+                finalMessage = 'Inactive — Your account is not active. Contact your administrator.';
+              } else if (!isAdmin && !hasChemistrySubject && !hasAssessmentFeature && !hasApprovedReq && !hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Chemistry subject or assessment approval required. Request access below.';
+              } else if (completed >= maxAttempts && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'exhausted';
+                finalMessage = `Attempt limit reached (${completed}/${maxAttempts} used).`;
+              } else if (approved) {
+                state.isAssessmentApproved = true;
+                finalState = 'approved';
+                finalMessage = `Approved — Attempts remaining: ${Math.max(0, maxAttempts - completed)} of ${maxAttempts}.`;
+              } else if (hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'pending';
+                finalMessage = 'Request Pending Approval';
+              } else {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Request assessment access and wait for admin approval';
+              }
+            })(),
+            timeoutPromise
+          ]);
+        } catch (err) {
+          console.error('[PrepMode] Eligibility evaluation error:', err);
+          state.isAssessmentApproved = false;
+          finalState = 'error';
+          finalMessage = 'Unable to verify eligibility right now — Tap Retry';
+        } finally {
+          applyGateUI(finalMessage, finalState);
+        }
+      }
+
+      async function requestAssessmentAccess() {
+        const user = auth.currentUser || state.user;
+        if (!user) {
+          showToast('Please sign in first to request assessment access.', 'warning');
+          return;
+        }
+        if (state.eligibilityState === 'pending') {
+          showToast('Your access request is already pending approval.', 'info');
+          return;
+        }
+
+        const reqBtn = document.getElementById('request-access-btn');
+        if (reqBtn) reqBtn.disabled = true;
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          'Student';
+
+        try {
+          let duplicate = false;
+          try {
+            const existing = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+            if (existing) {
+              existing.forEach((doc) => {
+                const d = doc.data() || {};
+                const match =
+                  d.featureKey === FEATURE_KEY ||
+                  d.assessmentId === ASSESSMENT_ID;
+                if (match && (d.status === 'pending' || d.status === 'approved')) {
+                  duplicate = true;
+                }
+              });
+            }
+          } catch (_) {}
+
+          if (!duplicate) {
+            await db.collection('accessRequests').add({
+              userId: user.uid,
+              uid: user.uid,
+              email: user.email || '',
+              studentName,
+              featureKey: FEATURE_KEY,
+              assessmentId: ASSESSMENT_ID,
+              subject: 'subject:chemistry',
+              topic: 'Atomic Structure',
+              status: 'pending',
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast('Access request submitted. Status: Request Pending Approval.', 'success');
+          await evaluateEligibility(user);
+        } catch (err) {
+          console.error('[PrepMode] Request access error:', err);
+          showToast('Could not submit request right now. Tap Retry.', 'warning');
+          applyGateUI('Unable to verify eligibility right now — Tap Retry', 'error');
+        }
+      }
+
+      document.getElementById('request-access-btn').addEventListener('click', requestAssessmentAccess);
+      document.getElementById('refresh-eligibility-btn').addEventListener('click', () => {
+        evaluateEligibility(auth.currentUser || state.user);
+      });
+
+      auth.onAuthStateChanged(async (user) => {
+        state.user = user || null;
+        const nameEl = document.getElementById('user-display-name');
+        const dotEl = document.getElementById('user-status-dot');
+
+        if (!user) {
+          nameEl.textContent = 'Guest';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          await syncAdminControls();
+          await evaluateEligibility(null);
+          return;
+        }
+
+        nameEl.textContent = user.displayName || user.email || 'Student';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        await evaluateEligibility(user);
+        await syncAdminControls();
+      });
+
+      /* -------------------------------------------------------------------
+       * 3. FIVE INTERACTIVE 2D CHEMISTRY LABS (RESIZE-SAFE)
+       * ------------------------------------------------------------------- */
+      function initLabs() {
+        const ELEMENTS = {
+          1: ['H', 'Hydrogen'], 2: ['He', 'Helium'], 3: ['Li', 'Lithium'], 4: ['Be', 'Beryllium'],
+          5: ['B', 'Boron'], 6: ['C', 'Carbon'], 7: ['N', 'Nitrogen'], 8: ['O', 'Oxygen'],
+          9: ['F', 'Fluorine'], 10: ['Ne', 'Neon'], 11: ['Na', 'Sodium'], 12: ['Mg', 'Magnesium'],
+          13: ['Al', 'Aluminium'], 14: ['Si', 'Silicon'], 15: ['P', 'Phosphorus'], 16: ['S', 'Sulphur'],
+          17: ['Cl', 'Chlorine'], 18: ['Ar', 'Argon'], 19: ['K', 'Potassium'], 20: ['Ca', 'Calcium'],
+          21: ['Sc', 'Scandium'], 22: ['Ti', 'Titanium'], 23: ['V', 'Vanadium'], 24: ['Cr', 'Chromium'],
+          25: ['Mn', 'Manganese'], 26: ['Fe', 'Iron'], 27: ['Co', 'Cobalt'], 28: ['Ni', 'Nickel'],
+          29: ['Cu', 'Copper'], 30: ['Zn', 'Zinc']
+        };
+
+        // Lab 1: Atomic Structure & Subatomic Builder Lab
+        const l1Canvas = document.getElementById('lab1-canvas');
+        const pInp = document.getElementById('lab1-p');
+        const nInp = document.getElementById('lab1-n');
+        const eInp = document.getElementById('lab1-e');
+        const l1Badge = document.getElementById('lab1-badge');
+        const l1Readout = document.getElementById('lab1-readout');
+
+        function shellDist(electrons) {
+          const caps = [2, 8, 8, 18];
+          const out = [];
+          let rem = Math.max(0, electrons);
+          for (const cap of caps) {
+            if (rem <= 0) break;
+            const take = Math.min(rem, cap);
+            out.push(take);
+            rem -= take;
+          }
+          return out;
+        }
+
+        function drawLab1() {
+          if (!l1Canvas) return;
+          const rect = l1Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l1Canvas.width = rect.width * dpr;
+          l1Canvas.height = rect.height * dpr;
+          const ctx = l1Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const z = parseInt(pInp.value, 10);
+          const n = parseInt(nInp.value, 10);
+          const e = parseInt(eInp.value, 10);
+          document.getElementById('lab1-p-val').textContent = z;
+          document.getElementById('lab1-n-val').textContent = n;
+          document.getElementById('lab1-e-val').textContent = e;
+
+          const massA = z + n;
+          const charge = z - e;
+          const [sym, elName] = ELEMENTS[z] || ['X', 'Element'];
+          const kind = charge === 0 ? 'Neutral Atom' : charge > 0 ? `Cation (${sym}${charge > 1 ? charge : ''}+)` : `Anion (${sym}${Math.abs(charge) > 1 ? Math.abs(charge) : ''}−)`;
+          l1Badge.textContent = `${elName} (A=${massA}) • ${kind}`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const cx = Math.min(130, w * 0.25), cy = h / 2;
+          const shells = shellDist(e);
+          const maxR = Math.min(cx - 18, h / 2 - 18);
+          shells.forEach((cnt, idx) => {
+            const r = 24 + ((idx + 1) / Math.max(1, shells.length)) * Math.max(12, maxR - 24);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+            for (let k = 0; k < cnt; k++) {
+              const ang = (k / cnt) * Math.PI * 2;
+              ctx.fillStyle = '#d97706';
+              ctx.beginPath();
+              ctx.arc(cx + r * Math.cos(ang), cy + r * Math.sin(ang), 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+
+          ctx.fillStyle = '#071a35';
+          ctx.beginPath(); ctx.arc(cx, cy, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText(sym, cx - 9, cy + 4);
+
+          const tx = cx * 2 + 24;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`Element: ${elName} (${sym}) — Z = ${z}`, tx, 46, w - tx - 16);
+          ctx.fillText(`Mass Number (A = Z + N): ${z} + ${n} = ${massA}`, tx, 74, w - tx - 16);
+          ctx.fillText(`Electrons: ${e} | Shell Pattern: ${shells.length ? shells.join(', ') : '0'}`, tx, 102, w - tx - 16);
+          ctx.fillStyle = charge === 0 ? '#0f766e' : '#b45309';
+          ctx.fillText(`Net Charge (Z − e⁻): ${charge > 0 ? '+' + charge : charge} (${kind})`, tx, 130, w - tx - 16);
+
+          l1Readout.innerHTML = `<strong>${elName} (${sym})</strong>: Protons (Z) = <strong>${z}</strong>, Neutrons (N) = <strong>${n}</strong>, Mass Number (A) = <strong>${massA}</strong>, Electrons = <strong>${e}</strong>, Net Charge = <strong>${charge > 0 ? '+' + charge : charge}</strong> (${kind}).`;
+        }
+        [pInp, nInp, eInp].forEach((inp) => inp.addEventListener('input', drawLab1));
+
+        // Lab 2: Historical Atomic Models Explorer
+        const MODELS = {
+          dalton: { badge: 'Dalton (1803)', pill: 'Solid indivisible atom; whole-number ratios', text: 'Dalton viewed atoms as solid, indivisible spheres specific to each element. Later refined because atoms contain subatomic particles and isotopes exist.' },
+          thomson: { badge: 'Thomson (1897)', pill: 'Electron & e/m ratio; plum-pudding model', text: 'Thomson discovered electrons via cathode rays and measured charge-to-mass ratio (e/m), proposing electrons embedded in positive matter.' },
+          rutherford: { badge: 'Rutherford (1911)', pill: 'Dense positive nucleus + mostly empty space', text: 'Alpha-scattering on gold foil showed most alpha particles pass straight through while a few deflect sharply off a tiny, dense, positive nucleus.' },
+          bohr: { badge: 'Bohr (1913)', pill: 'Quantized circular energy shells (K, L, M, N)', text: 'Bohr proposed fixed energy shells where electrons do not radiate energy unless transitioning between allowed energy levels.' },
+          millikan: { badge: 'Millikan (1909–13)', pill: 'Oil-drop elementary charge (~1.60 × 10⁻¹⁹ C)', text: 'Millikan measured the elementary charge on charged oil droplets, allowing calculation of the tiny mass of a single electron.' },
+          moseley: { badge: 'Moseley (1913)', pill: 'X-rays established Atomic Number (Z)', text: 'Moseley showed characteristic X-ray frequencies correlate with nuclear charge (atomic number Z), placing elements in true periodic order.' }
+        };
+        const l2Canvas = document.getElementById('lab2-canvas');
+        const l2Sel = document.getElementById('lab2-model');
+        const l2Badge = document.getElementById('lab2-badge');
+        const l2Pill = document.getElementById('lab2-pill');
+        const l2Readout = document.getElementById('lab2-readout');
+
+        function drawLab2() {
+          if (!l2Canvas) return;
+          const rect = l2Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l2Canvas.width = rect.width * dpr;
+          l2Canvas.height = rect.height * dpr;
+          const ctx = l2Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const m = MODELS[l2Sel.value] || MODELS.rutherford;
+          l2Badge.textContent = m.badge;
+          l2Pill.textContent = m.pill;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const cx = 110, cy = h / 2;
+          if (l2Sel.value === 'dalton') {
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.fill();
+          } else if (l2Sel.value === 'thomson') {
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.fill();
+            [[-18, -14], [16, -12], [-12, 18], [18, 15], [0, 0]].forEach(([dx, dy]) => {
+              ctx.fillStyle = '#e11d48';
+              ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 5, 0, Math.PI * 2); ctx.fill();
+            });
+          } else if (l2Sel.value === 'bohr') {
+            [24, 42, 60].forEach((r) => {
+              ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+            });
+            ctx.fillStyle = '#071a35';
+            ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.arc(cx, cy, 52, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#071a35';
+            ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+          }
+
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 13px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(m.badge, 185, 52, w - 205);
+          ctx.fillStyle = '#0f766e';
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(m.pill, 185, 82, w - 205);
+          ctx.fillStyle = '#334155';
+          ctx.font = '12px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('See full notes below for experimental proof & limitations.', 185, 114, w - 205);
+
+          l2Readout.innerHTML = `<strong>${m.badge}</strong>: ${m.text}`;
+        }
+        l2Sel.addEventListener('change', drawLab2);
+
+        // Lab 3: Isotope & Relative Atomic Mass Calculator Lab
+        const l3Canvas = document.getElementById('lab3-canvas');
+        const m1Inp = document.getElementById('lab3-m1');
+        const m2Inp = document.getElementById('lab3-m2');
+        const p1Inp = document.getElementById('lab3-p1');
+        const l3Badge = document.getElementById('lab3-badge');
+        const l3Readout = document.getElementById('lab3-readout');
+
+        function drawLab3() {
+          if (!l3Canvas) return;
+          const rect = l3Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l3Canvas.width = rect.width * dpr;
+          l3Canvas.height = rect.height * dpr;
+          const ctx = l3Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const a1 = parseFloat(m1Inp.value);
+          const a2 = parseFloat(m2Inp.value);
+          const pct1 = parseFloat(p1Inp.value);
+          const pct2 = 100 - pct1;
+          const ar = ((a1 * pct1) + (a2 * pct2)) / 100;
+
+          document.getElementById('lab3-m1-val').textContent = a1;
+          document.getElementById('lab3-m2-val').textContent = a2;
+          document.getElementById('lab3-p1-val').textContent = `${pct1}%`;
+          l3Badge.textContent = `Aᵣ = ${ar.toFixed(2)}`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const maxM = Math.max(a1, a2, 1);
+          const barMaxW = Math.max(60, w - 180);
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(130, 38, (a1 / maxM) * barMaxW, 24);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(`Isotope 1 (${pct1}%)`, 22, 54);
+          ctx.fillText(`${a1}`, 136 + (a1 / maxM) * barMaxW, 54);
+
+          ctx.fillStyle = '#4f46e5';
+          ctx.fillRect(130, 76, (a2 / maxM) * barMaxW, 24);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(`Isotope 2 (${pct2}%)`, 22, 92);
+          ctx.fillText(`${a2}`, 136 + (a2 / maxM) * barMaxW, 92);
+
+          ctx.fillStyle = '#0f766e';
+          ctx.font = 'bold 13px "JetBrains Mono", monospace';
+          ctx.fillText(`Weighted Average Aᵣ = (${a1} × ${(pct1 / 100).toFixed(2)}) + (${a2} × ${(pct2 / 100).toFixed(2)}) = ${ar.toFixed(2)}`, 22, 132, w - 44);
+
+          l3Readout.innerHTML = `Isotope 1 (mass <strong>${a1}</strong>, abundance <strong>${pct1}%</strong>) + Isotope 2 (mass <strong>${a2}</strong>, abundance <strong>${pct2}%</strong>) &rarr; Relative Atomic Mass (Aᵣ) = <strong>${ar.toFixed(2)}</strong>. Same element isotopes share chemical properties but differ slightly in physical properties.`;
+        }
+        [m1Inp, m2Inp, p1Inp].forEach((inp) => inp.addEventListener('input', drawLab3));
+
+        // Lab 4: Electronic Configuration & Shell/Orbital Builder
+        const SUBSHELL_ORDER = [
+          ['1s', 2], ['2s', 2], ['2p', 6], ['3s', 2], ['3p', 6], ['4s', 2], ['3d', 10]
+        ];
+        function subshellString(z) {
+          let rem = z;
+          const parts = [];
+          for (const [sub, cap] of SUBSHELL_ORDER) {
+            if (rem <= 0) break;
+            const n = Math.min(rem, cap);
+            const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+            const sup = String(n).split('').map((ch) => supMap[ch] || ch).join('');
+            parts.push(`${sub}${sup}`);
+            rem -= n;
+          }
+          return parts.join(' ');
+        }
+
+        const l4Canvas = document.getElementById('lab4-canvas');
+        const zInp = document.getElementById('lab4-z');
+        const l4Badge = document.getElementById('lab4-badge');
+        const l4Sub = document.getElementById('lab4-subshell');
+        const l4Readout = document.getElementById('lab4-readout');
+
+        function drawLab4() {
+          if (!l4Canvas) return;
+          const rect = l4Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l4Canvas.width = rect.width * dpr;
+          l4Canvas.height = rect.height * dpr;
+          const ctx = l4Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const z = parseInt(zInp.value, 10);
+          const [sym, elName] = ELEMENTS[z] || ['X', 'Element'];
+          const shells = shellDist(z);
+          const subStr = subshellString(z);
+
+          document.getElementById('lab4-z-val').textContent = z;
+          l4Badge.textContent = `Z = ${z} (${sym}): ${shells.join(', ')}`;
+          l4Sub.textContent = subStr;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const names = ['K', 'L', 'M', 'N'];
+          const maxCap = [2, 8, 8, 18];
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+          shells.forEach((cnt, i) => {
+            const y = 36 + i * 32;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(`${names[i]} shell (max ${maxCap[i]}): ${cnt} e⁻`, 22, y);
+            const bw = Math.max(12, Math.min(w - 230, (cnt / maxCap[i]) * Math.max(80, w - 240)));
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(200, y - 12, bw, 16);
+          });
+
+          l4Readout.innerHTML = `<strong>${elName} (${sym}, Z = ${z})</strong> &bull; Shell configuration: <strong>${shells.join(', ')}</strong> &bull; Subshell configuration: <code class="font-mono font-bold">${subStr}</code>.`;
+        }
+        zInp.addEventListener('input', drawLab4);
+
+        // Lab 5: Rapid Atomic Structure Drill Lab
+        const DRILL_ITEMS = [
+          { q: 'Which scientist discovered the electron using cathode-ray tubes and proposed the plum-pudding model?', opts: ['J. J. Thomson', 'John Dalton', 'Henry Moseley', 'Robert Millikan'], ans: 0, exp: 'Thomson discovered the electron (1897) and determined its e/m ratio.' },
+          { q: 'Which experiment demonstrated that an atom has a tiny, dense, positively charged nucleus?', opts: ['Rutherford\'s gold-foil alpha-scattering experiment', 'Millikan\'s oil-drop experiment', 'Moseley\'s X-ray wavelength study', 'Dalton\'s law of multiple proportions'], ans: 0, exp: 'Rutherford\'s alpha-scattering experiment revealed the nuclear core.' },
+          { q: 'How many neutrons are present in a neutral atom of ³⁷Cl (Z = 17)?', opts: ['20 neutrons', '17 neutrons', '37 neutrons', '54 neutrons'], ans: 0, exp: 'Neutrons (N) = Mass Number (37) − Atomic Number (17) = 20.' },
+          { q: 'How many electrons are present in an oxide ion O²⁻ (Z = 8)?', opts: ['10 electrons', '6 electrons', '8 electrons', '16 electrons'], ans: 0, exp: 'Neutral oxygen has 8 electrons; gaining 2 electrons in O²⁻ gives 10 electrons.' },
+          { q: 'Why do isotopes of the same element have identical chemical properties?', opts: ['They have the same number of protons and electrons (same electronic configuration)', 'They have identical mass numbers', 'They have identical neutron counts', 'They have identical densities'], ans: 0, exp: 'Chemical behaviour is governed by electronic structure (determined by proton/electron count).' },
+          { q: 'Which rule states that degenerate orbitals are filled singly with parallel spins before pairing?', opts: ['Hund\'s rule', 'Dalton\'s rule', 'Moseley\'s law', 'Boyle\'s law'], ans: 0, exp: 'Hund\'s rule maximizes parallel electron spins across degenerate orbitals.' }
+        ];
+        let drillIdx = 0, drillCorrect = 0, drillTotal = 0, drillAnswered = false;
+        const qEl = document.getElementById('lab5-question');
+        const optsEl = document.getElementById('lab5-options');
+        const fbEl = document.getElementById('lab5-feedback');
+        const scEl = document.getElementById('lab5-score-badge');
+
+        function renderDrill() {
+          const item = DRILL_ITEMS[drillIdx % DRILL_ITEMS.length];
+          drillAnswered = false;
+          qEl.textContent = `Drill ${drillIdx + 1}: ${item.q}`;
+          fbEl.textContent = 'Select an option to check your understanding.';
+          fbEl.className = 'text-xs sm:text-sm font-semibold text-slate-700';
+          optsEl.innerHTML = '';
+          item.opts.forEach((opt, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'text-left px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-sky-500 font-semibold text-slate-800 transition';
+            b.textContent = opt;
+            b.addEventListener('click', () => {
+              if (drillAnswered) return;
+              drillAnswered = true;
+              drillTotal += 1;
+              if (i === item.ans) {
+                drillCorrect += 1;
+                b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-900';
+                fbEl.textContent = `Correct! ${item.exp}`;
+                fbEl.className = 'text-xs sm:text-sm font-bold text-emerald-800';
+              } else {
+                b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-rose-600 bg-rose-50 font-bold text-rose-900';
+                fbEl.textContent = `Incorrect — Correct: ${item.opts[item.ans]}. ${item.exp}`;
+                fbEl.className = 'text-xs sm:text-sm font-bold text-rose-800';
+              }
+              scEl.textContent = `Drill Score: ${drillCorrect} / ${drillTotal}`;
+            });
+            optsEl.appendChild(b);
+          });
+        }
+        document.getElementById('lab5-next-btn').addEventListener('click', () => {
+          drillIdx += 1;
+          renderDrill();
+        });
+        renderDrill();
+
+        function redrawLabs() {
+          drawLab1();
+          drawLab2();
+          drawLab3();
+          drawLab4();
+        }
+        redrawLabs();
+        window.addEventListener('resize', redrawLabs);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(redrawLabs);
+          [l1Canvas, l2Canvas, l3Canvas, l4Canvas].forEach((c) => {
+            if (c && c.parentElement) ro.observe(c.parentElement);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. QUESTION BANK: 50 MCQs (SECTION A) + 50 FILL-IN-THE-GAPS (SECTION B)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: 'C01', topic: '1A Models', q: 'Which aspect of Dalton\'s atomic theory had to be modified after the discovery of isotopes?', options: ['Atoms of the same element always have identical mass', 'Matter is composed of small particles', 'Compounds form from atoms of elements', 'Atoms combine in simple whole-number ratios'], ans: 0, why: 'Isotopes of the same element have different mass numbers due to different neutron counts.' },
+        { id: 'C02', topic: '1A Models', q: 'J. J. Thomson\'s cathode-ray tube experiments led to the discovery of the:', options: ['Electron', 'Proton', 'Neutron', 'Positron'], ans: 0, why: 'Thomson identified negatively charged cathode-ray particles (electrons) and measured their e/m ratio.' },
+        { id: 'C03', topic: '1A Models', q: 'In Rutherford\'s gold-foil alpha-scattering experiment, why did most alpha particles pass straight through?', options: ['Most of the volume of an atom is empty space', 'Gold atoms have no electrons', 'Alpha particles are negatively charged', 'The nucleus fills the entire atom'], ans: 0, why: 'The nucleus is very small compared to atomic radius, leaving most of the atom as empty space.' },
+        { id: 'C04', topic: '1A Models', q: 'Rutherford concluded that the atomic nucleus is positively charged because a small fraction of alpha particles:', options: ['Were deflected at large angles or bounced back', 'Turned into neutrons', 'Became negatively charged', 'Dissolved the gold foil'], ans: 0, why: 'Positively charged alpha particles were repelled by a concentrated positive core.' },
+        { id: 'C05', topic: '1A Models', q: 'Niels Bohr improved Rutherford\'s nuclear model by introducing:', options: ['Quantized circular energy shells (orbits) for electrons', 'The plum-pudding sphere', 'The discovery of neutrons', 'Law of conservation of mass'], ans: 0, why: 'Bohr proposed discrete energy shells explaining why electrons do not spiral into the nucleus.' },
+        { id: 'C06', topic: '1A Models', q: 'Robert Millikan\'s oil-drop experiment directly determined the:', options: ['Elementary charge of an electron', 'Mass of a neutron', 'Atomic weight of oxygen', 'Half-life of radium'], ans: 0, why: 'Millikan measured the elementary charge (~1.60 × 10⁻¹⁹ C) on charged oil droplets.' },
+        { id: 'C07', topic: '1A Models', q: 'Henry Moseley\'s X-ray experiments showed that elements are more fundamentally ordered by:', options: ['Atomic number (number of protons)', 'Density in solid state', 'Colour of flame', 'Melting point'], ans: 0, why: 'Moseley linked characteristic X-ray frequencies to atomic number (Z).' },
+        { id: 'C08', topic: '1B Atoms & Ions', q: 'A neutral atom of an element has 15 protons. How many electrons does it have?', options: ['15', '30', '5', '0'], ans: 0, why: 'In a neutral atom, number of electrons equals number of protons (Z = 15).' },
+        { id: 'C09', topic: '1B Atoms & Ions', q: 'A cation is formed when a neutral atom:', options: ['Loses one or more electrons', 'Gains one or more protons', 'Loses neutrons only', 'Becomes a molecule'], ans: 0, why: 'Losing negatively charged electrons leaves a net positive charge (cation).' },
+        { id: 'C10', topic: '1B Atoms & Ions', q: 'An anion is formed when a neutral atom:', options: ['Gains one or more electrons', 'Loses protons', 'Loses all neutrons', 'Splits into two elements'], ans: 0, why: 'Gaining electrons produces a net negative charge (anion).' },
+        { id: 'C11', topic: '1B Atoms & Ions', q: 'How many protons and electrons are in Na⁺ (Z = 11)?', options: ['11 protons and 10 electrons', '10 protons and 11 electrons', '11 protons and 11 electrons', '12 protons and 10 electrons'], ans: 0, why: 'Atomic number Z = 11 gives 11 protons; losing 1 electron gives 10 electrons.' },
+        { id: 'C12', topic: '1B Atoms & Ions', q: 'How many electrons are in Cl⁻ (Z = 17)?', options: ['18', '17', '16', '35'], ans: 0, why: 'Chlorine atom has 17 electrons; gaining 1 electron to form Cl⁻ gives 18 electrons.' },
+        { id: 'C13', topic: '1B Atoms & Ions', q: 'Which of the following is a diatomic homonuclear molecule?', options: ['O₂', 'H₂O', 'CO₂', 'NH₃'], ans: 0, why: 'O₂ consists of two atoms of the same element (oxygen).' },
+        { id: 'C14', topic: '1B Atoms & Ions', q: 'Which species is a polyatomic ion (radical)?', options: ['SO₄²⁻', 'Na⁺', 'Cl⁻', 'He'], ans: 0, why: 'SO₄²⁻ (tetraoxosulphate(VI) ion) is a charged group of covalently bonded atoms.' },
+        { id: 'C15', topic: '1C Subatomic', q: 'Which subatomic particle has virtually zero relative mass (~1/1840 amu) and a −1 charge?', options: ['Electron', 'Proton', 'Neutron', 'Nucleon'], ans: 0, why: 'Electrons are much lighter than protons and neutrons (each ~1 amu).' },
+        { id: 'C16', topic: '1C Subatomic', q: 'Which subatomic particle carries no electrical charge and resides in the nucleus?', options: ['Neutron', 'Electron', 'Proton', 'Alpha particle'], ans: 0, why: 'Neutrons are electrically neutral nucleons inside the nucleus.' },
+        { id: 'C17', topic: '1C Subatomic', q: 'The term "nucleons" refers collectively to:', options: ['Protons and neutrons in the nucleus', 'Electrons in all shells', 'Protons and electrons', 'Neutrons and valence electrons'], ans: 0, why: 'Nucleons are the particles making up the atomic nucleus: protons and neutrons.' },
+        { id: 'C18', topic: '1C Subatomic', q: 'What holds negatively charged electrons in shells around the positively charged nucleus?', options: ['Electrostatic attraction', 'Magnetic repulsion between electrons', 'Gravitational pull of the Sun', 'Covalent bonding'], ans: 0, why: 'Opposite charges attract via electrostatic force.' },
+        { id: 'C19', topic: '1D Z and A', q: 'Atomic number (Z) equals the number of:', options: ['Protons in the nucleus', 'Neutrons in the nucleus', 'Nucleons in the atom', 'Isotopes of the element'], ans: 0, why: 'Atomic number is defined as the nuclear proton count.' },
+        { id: 'C20', topic: '1D Z and A', q: 'Mass number (A) of an atom is equal to:', options: ['Number of protons + number of neutrons', 'Number of protons + number of electrons', 'Number of neutrons − number of protons', 'Number of electrons only'], ans: 0, why: 'Mass (nucleon) number equals protons plus neutrons.' },
+        { id: 'C21', topic: '1D Z and A', q: 'An atom has mass number 27 and atomic number 13. How many neutrons does it contain?', options: ['14', '27', '13', '40'], ans: 0, why: 'N = A − Z = 27 − 13 = 14 neutrons.' },
+        { id: 'C22', topic: '1D Z and A', q: 'An atom X has 19 protons and 20 neutrons. What is its mass number?', options: ['39', '19', '20', '1'], ans: 0, why: 'A = Z + N = 19 + 20 = 39 (potassium-39).' },
+        { id: 'C23', topic: '1D Z and A', q: 'Which statement is true for an atom with Z = 8 and A = 16?', options: ['It has 8 protons, 8 neutrons, and 8 electrons (when neutral)', 'It has 16 protons and 8 neutrons', 'It has 8 protons and 16 neutrons', 'It is a noble gas'], ans: 0, why: 'Protons = 8, electrons = 8, neutrons = 16 − 8 = 8.' },
+        { id: 'C24', topic: '1E Isotopes', q: 'Isotopes of an element have the same atomic number but different:', options: ['Mass numbers (and neutron numbers)', 'Proton numbers', 'Element symbols', 'Nuclear charges'], ans: 0, why: 'Isotopes differ in neutron count and therefore in mass number.' },
+        { id: 'C25', topic: '1E Isotopes', q: 'Why do isotopes of the same element have identical chemical properties?', options: ['They have the same number of electrons and electronic configuration', 'They have the same number of neutrons', 'They have identical atomic masses', 'They cannot form compounds'], ans: 0, why: 'Chemical reactivity depends on electron arrangement, which matches for atoms of the same element.' },
+        { id: 'C26', topic: '1E Isotopes', q: 'Chlorine consists of 75% ³⁵Cl and 25% ³⁷Cl. Its relative atomic mass is:', options: ['35.5', '36.0', '35.0', '37.0'], ans: 0, why: 'Aᵣ = (35 × 0.75) + (37 × 0.25) = 26.25 + 9.25 = 35.5.' },
+        { id: 'C27', topic: '1E Isotopes', q: 'Which pair represents isotopes of the same element?', options: ['¹²C and ¹⁴C', '¹⁴N and ¹⁴C', '⁴⁰Ar and ⁴⁰Ca', '²³Na and ²⁴Mg'], ans: 0, why: 'Both ¹²C and ¹⁴C have atomic number 6 (carbon) with 6 and 8 neutrons respectively.' },
+        { id: 'C28', topic: '1E Isotopes', q: 'Which physical property differs slightly between ³⁵Cl₂ and ³⁷Cl₂ molecules?', options: ['Density and rate of diffusion', 'Chemical valency', 'Number of protons in chlorine', 'Number of valence electrons'], ans: 0, why: 'Heavier isotopes have higher density and diffuse slightly more slowly.' },
+        { id: 'C29', topic: '1E Isotopes', q: 'The three isotopes of hydrogen are protium, deuterium, and:', options: ['Tritium', 'Helium', 'Beryllium', 'Ozone'], ans: 0, why: 'Hydrogen isotopes are ¹H (protium), ²H (deuterium), and ³H (tritium).' },
+        { id: 'C30', topic: '1F Configuration', q: 'The maximum number of electrons that can occupy a principal energy shell n is given by:', options: ['2n²', 'n²', '2n', 'n + 2'], ans: 0, why: 'The shell capacity formula is 2n² (2 for n=1, 8 for n=2, 18 for n=3, 32 for n=4).' },
+        { id: 'C31', topic: '1F Configuration', q: 'What is the maximum number of electrons in the M shell (n = 3)?', options: ['18', '8', '2', '32'], ans: 0, why: '2(3)² = 2 × 9 = 18 electrons.' },
+        { id: 'C32', topic: '1F Configuration', q: 'What is the shell electronic configuration of a neutral sodium atom (Z = 11)?', options: ['2, 8, 1', '2, 8, 2', '2, 7, 2', '2, 9'], ans: 0, why: 'K shell takes 2, L shell takes 8, and M shell takes the remaining 1 electron (2, 8, 1).' },
+        { id: 'C33', topic: '1F Configuration', q: 'Which subshell electronic configuration represents neon (Z = 10)?', options: ['1s² 2s² 2p⁶', '1s² 2s² 2p⁴', '1s² 2s² 2p⁶ 3s¹', '1s² 2s² 2p⁵'], ans: 0, why: 'Neon has 10 electrons: 2 in 1s, 2 in 2s, and 6 in 2p.' },
+        { id: 'C34', topic: '1F Configuration', q: 'How many orbitals are present in a p subshell?', options: ['3', '1', '5', '7'], ans: 0, why: 'A p subshell has 3 orbitals (px, py, pz), holding up to 6 electrons.' },
+        { id: 'C35', topic: '1F Configuration', q: 'How many electrons can a d subshell hold at most?', options: ['10', '6', '2', '14'], ans: 0, why: 'A d subshell has 5 orbitals × 2 electrons each = 10 electrons.' },
+        { id: 'C36', topic: '1F Configuration', q: 'The Aufbau principle states that electrons occupy:', options: ['Orbitals of lowest available energy first', 'Only the outermost shell first', 'Orbitals with opposite charges only', 'Nuclei before shells'], ans: 0, why: 'Aufbau filling proceeds from lower-energy orbitals to higher-energy orbitals.' },
+        { id: 'C37', topic: '1F Configuration', q: 'The Pauli exclusion principle states that an orbital can hold at most:', options: ['Two electrons with opposite spins', 'Six electrons with parallel spins', 'Ten electrons', 'Eight protons'], ans: 0, why: 'Two electrons in the same orbital must have opposite spins (↑↓).' },
+        { id: 'C38', topic: '1F Configuration', q: 'Which element (Z = 19) has a single electron in its 4s subshell after filling 1s, 2s, 2p, 3s, and 3p?', options: ['Potassium (K)', 'Calcium (Ca)', 'Argon (Ar)', 'Chlorine (Cl)'], ans: 0, why: 'Potassium has Z = 19: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹.' },
+        { id: 'C39', topic: '1F Configuration', q: 'What is the electronic configuration of S²⁻ (Z = 16)?', options: ['2, 8, 8 (1s² 2s² 2p⁶ 3s² 3p⁶)', '2, 8, 6', '2, 8, 4', '2, 8, 7'], ans: 0, why: 'Sulphur (16 electrons) gains 2 electrons to form S²⁻ with 18 electrons (2, 8, 8).' },
+        { id: 'C40', topic: '1F Configuration', q: 'Which configuration corresponds to Chromium (Z = 24) due to half-filled 3d stability?', options: ['[Ar] 3d⁵ 4s¹', '[Ar] 3d⁴ 4s²', '[Ar] 3d⁶ 4s⁰', '[Ar] 3d³ 4s²'], ans: 0, why: 'Chromium adopts [Ar] 3d⁵ 4s¹ with a half-filled 3d subshell.' },
+        { id: 'C41', topic: '1G Scientists', q: 'Which scientist is matched with the discovery of the nucleus via gold-foil alpha scattering?', options: ['Ernest Rutherford', 'John Dalton', 'J. J. Thomson', 'Niels Bohr'], ans: 0, why: 'Rutherford discovered the nucleus in 1911.' },
+        { id: 'C42', topic: '1G Scientists', q: 'Which scientist is matched with determining elementary charge via oil droplets?', options: ['Robert Millikan', 'Henry Moseley', 'John Dalton', 'Niels Bohr'], ans: 0, why: 'Millikan performed the oil-drop experiment.' },
+        { id: 'C43', topic: '1G Scientists', q: 'Which scientist is matched with using X-rays to define atomic number (Z)?', options: ['Henry Moseley', 'J. J. Thomson', 'John Dalton', 'Robert Millikan'], ans: 0, why: 'Moseley established atomic number using X-ray spectra.' },
+        { id: 'C44', topic: '1H Mastery', q: 'An ion M²⁺ has 18 electrons and 20 neutrons. What is the mass number of M?', options: ['40', '38', '20', '18'], ans: 0, why: 'M²⁺ has 18 electrons, so neutral M has 20 electrons and 20 protons (Z = 20). Mass number A = 20 + 20 = 40.' },
+        { id: 'C45', topic: '1H Mastery', q: 'An ion X⁻ has 18 electrons and 19 neutrons. How many protons does X have?', options: ['17', '18', '19', '36'], ans: 0, why: 'X⁻ gained 1 electron to reach 18 electrons, so it has 17 protons (chlorine).' },
+        { id: 'C46', topic: '1H Mastery', q: 'Which statement about a neutral atom is ALWAYS true?', options: ['Number of protons = number of electrons', 'Number of neutrons = number of protons', 'Mass number = 2 × atomic number', 'All shells are completely full'], ans: 0, why: 'Electrical neutrality requires equal numbers of +1 protons and −1 electrons.' },
+        { id: 'C47', topic: '1B Atoms & Ions', q: 'How many atoms are present in one molecule of ozone (O₃)?', options: ['3', '2', '1', '6'], ans: 0, why: 'Ozone (O₃) is a triatomic homonuclear molecule containing 3 oxygen atoms.' },
+        { id: 'C48', topic: '1C Subatomic', q: 'Which particle has a relative charge of +1?', options: ['Proton', 'Electron', 'Neutron', 'Photon'], ans: 0, why: 'A proton carries a relative charge of +1.' },
+        { id: 'C49', topic: '1D Z and A', q: 'If an element has atomic number 12, which element is it?', options: ['Magnesium (Mg)', 'Sodium (Na)', 'Aluminium (Al)', 'Carbon (C)'], ans: 0, why: 'Z = 12 uniquely identifies magnesium.' },
+        { id: 'C50', topic: '1H Mastery', q: 'The valence electrons of an atom are the electrons in its:', options: ['Outermost energy shell', 'Nucleus', 'Innermost K shell only', 'Neutron cloud'], ans: 0, why: 'Valence electrons occupy the outermost shell and determine chemical bonding.' }
+      ];
+
+      const GAP_BANK = [
+        { id: 'CG01', topic: '1A Models', q: 'The smallest particle of an element that can take part in a chemical reaction is an _____.', answer: 'atom' },
+        { id: 'CG02', topic: '1A Models', q: '_____ proposed the first modern atomic theory of matter.', answer: 'dalton', alt: ['john dalton'] },
+        { id: 'CG03', topic: '1A Models', q: 'J. J. Thomson discovered the _____ using cathode-ray tubes.', answer: 'electron', alt: ['electrons'] },
+        { id: 'CG04', topic: '1A Models', q: 'Thomson\'s atomic model is commonly called the plum-_____ model.', answer: 'pudding' },
+        { id: 'CG05', topic: '1A Models', q: 'Rutherford\'s gold-foil experiment used positively charged _____ particles.', answer: 'alpha', alt: ['a'] },
+        { id: 'CG06', topic: '1A Models', q: 'Rutherford discovered the tiny, dense, positively charged _____ at the centre of the atom.', answer: 'nucleus' },
+        { id: 'CG07', topic: '1A Models', q: 'Niels _____ proposed that electrons move in quantized circular energy shells.', answer: 'bohr', alt: ['niels bohr'] },
+        { id: 'CG08', topic: '1A Models', q: 'Robert _____ determined the elementary charge of an electron using the oil-drop experiment.', answer: 'millikan', alt: ['robert millikan'] },
+        { id: 'CG09', topic: '1A Models', q: 'Henry _____ used X-ray spectra to establish atomic number as nuclear proton count.', answer: 'moseley', alt: ['henry moseley'] },
+        { id: 'CG10', topic: '1B Atoms & Ions', q: 'Two or more atoms chemically bonded together as a neutral unit form a _____.', answer: 'molecule' },
+        { id: 'CG11', topic: '1B Atoms & Ions', q: 'A molecule such as O₂ or Cl₂ containing two atoms is _____.', answer: 'diatomic' },
+        { id: 'CG12', topic: '1B Atoms & Ions', q: 'A positively charged ion formed by losing electrons is a _____.', answer: 'cation' },
+        { id: 'CG13', topic: '1B Atoms & Ions', q: 'A negatively charged ion formed by gaining electrons is an _____.', answer: 'anion' },
+        { id: 'CG14', topic: '1B Atoms & Ions', q: 'A charged group of atoms such as SO₄²⁻ or NH₄⁺ is a _____ ion.', answer: 'polyatomic' },
+        { id: 'CG15', topic: '1C Subatomic', q: 'Protons and neutrons together in the nucleus are called _____.', answer: 'nucleons' },
+        { id: 'CG16', topic: '1C Subatomic', q: 'The relative electrical charge of a proton is _____.', answer: '+1', alt: ['1', 'positive 1'] },
+        { id: 'CG17', topic: '1C Subatomic', q: 'The relative electrical charge of a neutron is _____.', answer: '0', alt: ['zero', 'neutral'] },
+        { id: 'CG18', topic: '1C Subatomic', q: 'The relative electrical charge of an electron is _____.', answer: '-1', alt: ['minus 1', 'negative 1'] },
+        { id: 'CG19', topic: '1C Subatomic', q: 'Electrons are held around the nucleus by _____ attraction.', answer: 'electrostatic' },
+        { id: 'CG20', topic: '1D Z and A', q: 'Atomic number (Z) equals the number of _____ in the nucleus.', answer: 'protons' },
+        { id: 'CG21', topic: '1D Z and A', q: 'Mass number (A) is also called the _____ number.', answer: 'nucleon' },
+        { id: 'CG22', topic: '1D Z and A', q: 'Number of neutrons (N) equals mass number (A) minus atomic number (_____).', answer: 'z' },
+        { id: 'CG23', topic: '1D Z and A', q: 'An atom with Z = 11 and mass number 23 has _____ neutrons.', answer: '12', alt: ['twelve'] },
+        { id: 'CG24', topic: '1D Z and A', q: 'An atom with Z = 6 and mass number 12 has _____ neutrons.', answer: '6', alt: ['six'] },
+        { id: 'CG25', topic: '1E Isotopes', q: 'Atoms of the same element with different mass numbers are called _____.', answer: 'isotopes' },
+        { id: 'CG26', topic: '1E Isotopes', q: 'The phenomenon of an element existing in atoms of different mass numbers is _____.', answer: 'isotopy' },
+        { id: 'CG27', topic: '1E Isotopes', q: 'Isotopes of an element differ in their number of _____.', answer: 'neutrons' },
+        { id: 'CG28', topic: '1E Isotopes', q: 'The relative atomic mass of chlorine is approximately _____.', answer: '35.5' },
+        { id: 'CG29', topic: '1E Isotopes', q: 'The radioactive isotope of carbon used in dating ancient materials is carbon-_____.', answer: '14' },
+        { id: 'CG30', topic: '1E Isotopes', q: 'Isotopes have identical _____ properties because they have the same electronic configuration.', answer: 'chemical' },
+        { id: 'CG31', topic: '1F Configuration', q: 'The arrangement of electrons in shells and subshells is called electronic _____.', answer: 'configuration' },
+        { id: 'CG32', topic: '1F Configuration', q: 'The maximum number of electrons in a principal shell n is given by _____.', answer: '2n^2', alt: ['2n²', '2n2'] },
+        { id: 'CG33', topic: '1F Configuration', q: 'The first four electron shells are labelled K, L, M, and _____.', answer: 'n' },
+        { id: 'CG34', topic: '1F Configuration', q: 'The maximum number of electrons in the L shell (n = 2) is _____.', answer: '8', alt: ['eight'] },
+        { id: 'CG35', topic: '1F Configuration', q: 'The maximum number of electrons in the K shell (n = 1) is _____.', answer: '2', alt: ['two'] },
+        { id: 'CG36', topic: '1F Configuration', q: 'The shell electronic configuration of neutral sodium (Z = 11) is 2, 8, _____.', answer: '1', alt: ['one'] },
+        { id: 'CG37', topic: '1F Configuration', q: 'The subshell notation for neutral carbon (Z = 6) is 1s² 2s² _____.', answer: '2p²', alt: ['2p2'] },
+        { id: 'CG38', topic: '1F Configuration', q: 'The _____ principle states that electrons fill lowest-energy orbitals first.', answer: 'aufbau' },
+        { id: 'CG39', topic: '1F Configuration', q: 'The _____ exclusion principle states an orbital holds at most two electrons of opposite spin.', answer: 'pauli' },
+        { id: 'CG40', topic: '1F Configuration', q: '_____ rule states that degenerate orbitals are filled singly before pairing.', answer: 'hund\'s', alt: ['hunds', 'hund'] },
+        { id: 'CG41', topic: '1F Configuration', q: 'An s subshell can hold a maximum of _____ electrons.', answer: '2', alt: ['two'] },
+        { id: 'CG42', topic: '1F Configuration', q: 'A p subshell can hold a maximum of _____ electrons.', answer: '6', alt: ['six'] },
+        { id: 'CG43', topic: '1F Configuration', q: 'A d subshell contains _____ orbitals.', answer: '5', alt: ['five'] },
+        { id: 'CG44', topic: '1F Configuration', q: 'Electrons in the outermost shell of an atom are called _____ electrons.', answer: 'valence' },
+        { id: 'CG45', topic: '1B Atoms & Ions', q: 'A neutral Mg atom (Z = 12) loses 2 electrons to form Mg²⁺ with _____ electrons.', answer: '10', alt: ['ten'] },
+        { id: 'CG46', topic: '1B Atoms & Ions', q: 'A neutral F atom (Z = 9) gains 1 electron to form F⁻ with _____ electrons.', answer: '10', alt: ['ten'] },
+        { id: 'CG47', topic: '1D Z and A', q: 'An atom with 17 protons and 18 neutrons has mass number _____.', answer: '35' },
+        { id: 'CG48', topic: '1D Z and A', q: 'An atom with mass number 16 and 8 neutrons has atomic number _____.', answer: '8', alt: ['eight'] },
+        { id: 'CG49', topic: '1G Scientists', q: 'The neutral subatomic particle in the nucleus was discovered by James _____.', answer: 'chadwick' },
+        { id: 'CG50', topic: '1H Mastery', q: 'In a neutral atom, the number of protons equals the number of _____.', answer: 'electrons' }
+      ];
+
+      function shuffleOptions(bank) {
+        return bank.map((item) => {
+          const arr = item.options.map((text, idx) => ({ text, ok: idx === item.ans }));
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: arr.map((x) => x.text),
+            correctIndex: arr.findIndex((x) => x.ok),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. RULES MODAL, STRICT START GUARDS & DUAL 30-MIN EXAM ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCheck = document.getElementById('rules-agree-checkbox');
+      const beginExamBtn = document.getElementById('confirm-start-exam-btn');
+
+      function canStartExam() {
+        const user = auth.currentUser || state.user;
+        const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+        return Boolean(user) && state.isAssessmentApproved === true && state.eligibilityState === 'approved' && state.completedAttempts < maxAttempts;
+      }
+
+      function openRulesModal() {
+        if (!canStartExam()) {
+          showToast('Assessment is locked until your access request is approved by the administrator.', 'warning');
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      }
+      function closeRulesModal() {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+
+      document.getElementById('open-rules-btn').addEventListener('click', openRulesModal);
+      document.getElementById('close-rules-modal-btn').addEventListener('click', closeRulesModal);
+      document.getElementById('cancel-rules-btn').addEventListener('click', closeRulesModal);
+      rulesCheck.addEventListener('change', () => {
+        beginExamBtn.disabled = !rulesCheck.checked || !canStartExam();
+      });
+      beginExamBtn.addEventListener('click', () => {
+        if (!rulesCheck.checked || !canStartExam()) return;
+        closeRulesModal();
+        startFreshExam();
+      });
+
+      function logIncident(reason) {
+        if (!state.exam.active || !state.security.activityLogging) return;
+        const entry = { reason, section: state.exam.section, time: new Date().toISOString() };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById('integrity-badge');
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold';
+        }
+        if (state.security.interruptionWarnings) {
+          showToast(`Session log: ${reason}`, 'warning');
+        }
+
+        const user = auth.currentUser || state.user;
+        if (user) {
+          db.collection('incidents').add({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            featureKey: FEATURE_KEY,
+            reason,
+            section: state.exam.section,
+            incidentsCount: state.exam.incidents.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+
+          if (state.exam.sessionDocId) {
+            db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              userId: user.uid,
+              uid: user.uid,
+              assessmentId: ASSESSMENT_ID,
+              securityLevel: state.security.level,
+              incidentsCount: state.exam.incidents.length,
+              incidents: state.exam.incidents,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          logIncident('Page visibility changed / hidden');
+        }
+      });
+      window.addEventListener('blur', () => {
+        if (state.exam.active && state.security.tabSwitch) {
+          logIncident('Window focus lost');
+        }
+      });
+      ['copy', 'cut', 'paste', 'contextmenu'].forEach((ev) => {
+        document.addEventListener(ev, (e) => {
+          if (!state.exam.active) return;
+          const shouldBlock =
+            (ev === 'copy' && state.security.copyBlock) ||
+            (ev === 'cut' && state.security.copyBlock) ||
+            (ev === 'paste' && state.security.pasteBlock) ||
+            (ev === 'contextmenu' && state.security.contextMenuBlock);
+          if (shouldBlock) {
+            e.preventDefault();
+            logIncident(`${ev} blocked`);
+          }
+        });
+      });
+
+      function enterExamWorkspace() {
+        document.body.classList.add('exam-locked');
+        document.getElementById('main-navbar').classList.add('hidden');
+        document.getElementById('desktop-sidebar').classList.add('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('assessment-gate-box').classList.add('hidden');
+        document.getElementById('exam-results-workspace').classList.add('hidden');
+        document.getElementById('active-exam-workspace').classList.remove('hidden');
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+      }
+
+      async function startFreshExam() {
+        await evaluateEligibility(auth.currentUser || state.user);
+        if (!canStartExam()) {
+          showToast('Access not approved or attempt limit reached.', 'warning');
+          return;
+        }
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: now,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+
+        enterExamWorkspace();
+
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: 'A',
+            startedAt: now,
+            sectionAStartMs: now,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+
+        renderQuestion();
+        startTimer();
+      }
+
+      function persistProgress() {
+        if (!state.security.autoSave || !state.exam.active) return;
+        const user = auth.currentUser || state.user;
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            sectionAStartMs: state.exam.sectionAStartMs,
+            sectionBStartMs: state.exam.sectionBStartMs,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      function startTimer() {
+        clearInterval(state.exam.timerId);
+        const THIRTY_MIN = 30 * 60 * 1000;
+        function tick() {
+          if (!state.exam.active) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const start = state.exam.section === 'A' ? state.exam.sectionAStartMs : state.exam.sectionBStartMs;
+          const rem = Math.max(0, THIRTY_MIN - (Date.now() - start));
+          const sec = Math.ceil(rem / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          document.getElementById('exam-timer-display').textContent = `${mm}:${ss}`;
+          if (rem <= 0) {
+            clearInterval(state.exam.timerId);
+            if (state.exam.section === 'A') {
+              moveToSectionB();
+            } else {
+              gradeExam();
+            }
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestion() {
+        const isA = state.exam.section === 'A';
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+
+        document.getElementById('exam-section-badge').textContent = isA
+          ? 'SECTION A: 50 MCQs (30m)'
+          : 'SECTION B: 50 FILL-IN-THE-GAPS (30m)';
+
+        const done = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== '').length;
+        document.getElementById('exam-progress-text').textContent = `Section ${state.exam.section} Answered: ${done} / 50`;
+
+        const palette = document.getElementById('question-palette');
+        palette.innerHTML = '';
+        qs.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== '';
+          b.className = `h-7 rounded text-[11px] font-bold ${
+            i === idx ? 'bg-sky-600 text-white ring-2 ring-sky-300' : hasAns ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'
+          }`;
+          b.textContent = i + 1;
+          b.addEventListener('click', () => {
+            state.exam.currentIndex = i;
+            renderQuestion();
+          });
+          palette.appendChild(b);
+        });
+
+        const area = document.getElementById('question-render-area');
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Question ${idx + 1} of 50</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const list = document.createElement('div');
+          list.className = 'space-y-2.5';
+          q.options.forEach((opt, oIdx) => {
+            const picked = ans[q.id] === oIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 ${
+              picked ? 'border-sky-600 bg-sky-50 font-semibold' : 'border-slate-200 bg-white hover:border-sky-300'
+            }`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${picked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${letters[oIdx]}</span><span class="text-sm sm:text-base pt-0.5">${opt}</span>`;
+            btn.addEventListener('click', () => {
+              state.exam.answersA[q.id] = oIdx;
+              persistProgress();
+              renderQuestion();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<label for="gap-input" class="block text-xs font-bold text-slate-600 mb-1.5">Enter your answer:</label>`;
+          const inp = document.createElement('input');
+          inp.id = 'gap-input';
+          inp.type = 'text';
+          inp.value = ans[q.id] || '';
+          inp.placeholder = 'Type answer...';
+          inp.className = 'w-full rounded-xl border-2 border-slate-300 focus:border-sky-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium';
+          inp.addEventListener('input', (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            persistProgress();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById('prev-q-btn').disabled = idx === 0;
+        document.getElementById('next-q-btn').disabled = idx === 49;
+        document.getElementById('submit-section-btn').textContent = isA
+          ? 'Submit Section A & Proceed to Section B →'
+          : 'Submit Examination & View Results';
+      }
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestion(); }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex < 49) { state.exam.currentIndex += 1; renderQuestion(); }
+      });
+
+      const confirmModal = document.getElementById('confirm-submit-modal');
+      let confirmFn = null;
+      function askConfirm(title, body, fn) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        confirmFn = fn;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        if (confirmFn) confirmFn();
+      });
+
+      document.getElementById('submit-section-btn').addEventListener('click', () => {
+        if (state.exam.section === 'A') {
+          askConfirm('Submit Section A?', 'Move to Section B (50 Fill-in-the-Gaps, 30 minutes)?', moveToSectionB);
+        } else {
+          askConfirm('Submit Examination?', 'Submit both sections for instant grading?', gradeExam);
+        }
+      });
+
+      function moveToSectionB() {
+        state.exam.section = 'B';
+        state.exam.currentIndex = 0;
+        state.exam.sectionBStartMs = Date.now();
+        persistProgress();
+        renderQuestion();
+        startTimer();
+        showToast('Section B started (30:00).', 'info');
+      }
+
+      function normalizeAnswer(s) {
+        return String(s || '')
+          .toLowerCase()
+          .trim()
+          .replace(/−/g, '-')
+          .replace(/\s+/g, ' ');
+      }
+
+      function checkGap(val, gap) {
+        const s = normalizeAnswer(val);
+        if (!s) return false;
+        const candidates = [gap.answer, ...(Array.isArray(gap.alt) ? gap.alt : [])];
+        return candidates.some((cand) => s === normalizeAnswer(cand));
+      }
+
+      async function gradeExam() {
+        clearInterval(state.exam.timerId);
+        state.exam.active = false;
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+        document.body.classList.remove('exam-locked');
+        document.getElementById('main-navbar').classList.remove('hidden');
+        document.getElementById('desktop-sidebar').classList.remove('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.remove('hidden'));
+        document.getElementById('active-exam-workspace').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let mcqScore = 0;
+        const topicStats = {};
+
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          if (!topicStats[q.topic]) topicStats[q.topic] = { right: 0, total: 0 };
+          topicStats[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const ok = picked === q.correctIndex;
+          if (ok) {
+            mcqScore += 1;
+            topicStats[q.topic].right += 1;
+          }
+          const wrongNotes = q.options
+            .map((opt, idx) => idx === q.correctIndex ? null : `${letters[idx]}. ${opt} is not the best answer because ${q.why.toLowerCase()}`)
+            .filter(Boolean);
+          return {
+            num: i + 1,
+            topic: q.topic,
+            q: q.q,
+            mine: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : 'Unanswered',
+            right: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            ok,
+            why: q.why,
+            wrongNotes
+          };
+        });
+
+        let gapScore = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          if (!topicStats[g.topic]) topicStats[g.topic] = { right: 0, total: 0 };
+          topicStats[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || '';
+          const ok = checkGap(raw, g);
+          if (ok) {
+            gapScore += 1;
+            topicStats[g.topic].right += 1;
+          }
+          return {
+            num: i + 1,
+            topic: g.topic,
+            q: g.q,
+            mine: raw.trim() || 'Unanswered',
+            right: g.answer,
+            ok
+          };
+        });
+
+        const totalScore = mcqScore + gapScore;
+        const percentage = Number(totalScore.toFixed(1));
+        const user = auth.currentUser || state.user;
+
+        if (user) {
+          const studentName =
+            (state.userData && (state.userData.fullName || state.userData.name)) ||
+            user.displayName ||
+            user.email ||
+            'Student';
+          try {
+            await db.collection('examResults').add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              subject: 'Chemistry',
+              chapter: 'Atomic Structure',
+              assessmentId: ASSESSMENT_ID,
+              featureKey: FEATURE_KEY,
+              mcqScore,
+              subjectiveScore: gapScore,
+              totalScore,
+              percentage,
+              attemptNumber: state.completedAttempts + 1,
+              incidentsCount: state.exam.incidents.length,
+              status: 'completed',
+              completedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            if (state.exam.sessionDocId) {
+              await db.collection('examSessions').doc(state.exam.sessionDocId).set({ status: 'completed' }, { merge: true });
+            }
+            showToast('Examination result saved.', 'success');
+          } catch (err) {
+            console.error('[PrepMode] Save result error:', err);
+            showToast('Results graded locally; save error occurred.', 'warning');
+          }
+        }
+
+        const topicRows = Object.entries(topicStats)
+          .map(([tName, st]) => {
+            const pct = st.total > 0 ? Math.round((st.right / st.total) * 100) : 0;
+            return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold ${pct >= 60 ? 'text-emerald-700' : 'text-rose-700'}">${st.right}/${st.total} (${pct}%)</span></div>`;
+          })
+          .join('');
+
+        const resBox = document.getElementById('exam-results-workspace');
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#071a35] text-white space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Examination Results &amp; Step-by-Step Corrections</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">${percentage}%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section A (MCQ)</div>
+                <div class="text-lg font-extrabold text-sky-300">${mcqScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section B (Fill-Gaps)</div>
+                <div class="text-lg font-extrabold text-sky-300">${gapScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score</div>
+                <div class="text-lg font-extrabold text-emerald-300">${totalScore} / 100</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Breakdown (Strengths &amp; Focus Areas)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${topicRows}</div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-extrabold text-slate-900">Section A Corrections (50 MCQs)</h4>
+            ${reviewA.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold">Q${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct: <strong class="text-emerald-800">${r.right}</strong></div>
+                <div class="bg-white/80 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                  <div><strong>Step-by-Step Explanation:</strong> ${r.why}</div>
+                  <div class="text-xs text-slate-600"><strong>Why Other Options Are Incorrect:</strong> ${r.wrongNotes.join(' | ')}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <h4 class="font-extrabold text-slate-900">Section B Corrections (50 Fill-in-the-Gaps)</h4>
+            ${reviewB.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1">
+                <div class="font-bold">G${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct Answer: <strong class="text-emerald-800">${r.right}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        await evaluateEligibility(auth.currentUser || state.user);
+        resBox.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. ISOLATED JAMB BASIC CALCULATOR (ACTIVE EXAM ONLY)
+       * ------------------------------------------------------------------- */
+      function initCalculator() {
+        const panel = document.getElementById('jamb-calc-panel');
+        const toggleBtn = document.getElementById('jamb-calc-toggle-btn');
+        const closeBtn = document.getElementById('jamb-calc-close-btn');
+        const handle = document.getElementById('jamb-calc-drag-handle');
+        const exprEl = document.getElementById('jamb-calc-expr');
+        const dispEl = document.getElementById('jamb-calc-display');
+        if (!panel || !toggleBtn || !dispEl) return;
+
+        const calc = { current: '0', prev: null, op: null, evaluated: false };
+        const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+        function fmt(num) {
+          if (!Number.isFinite(num)) return 'Error';
+          const r = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+          return String(r).slice(0, 14);
+        }
+        function renderCalc() {
+          dispEl.textContent = calc.current;
+          exprEl.innerHTML = (calc.prev !== null && calc.op) ? `${calc.prev} ${sym[calc.op] || calc.op}` : '&nbsp;';
+        }
+        function clearCalc() {
+          calc.current = '0'; calc.prev = null; calc.op = null; calc.evaluated = false;
+          renderCalc();
+        }
+        function evalOp(a, b, op) {
+          if (op === '+') return a + b;
+          if (op === '-') return a - b;
+          if (op === '*') return a * b;
+          if (op === '/') return b === 0 ? NaN : a / b;
+          return b;
+        }
+        function pressDigit(d) {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = d; calc.evaluated = false; }
+          else if (calc.current === '0') { calc.current = d; }
+          else if (calc.current.length < 13) { calc.current += d; }
+          renderCalc();
+        }
+        function pressDec() {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = '0.'; calc.evaluated = false; }
+          else if (!calc.current.includes('.')) { calc.current += '.'; }
+          renderCalc();
+        }
+        function pressBack() {
+          if (calc.current === 'Error' || calc.evaluated) { clearCalc(); return; }
+          calc.current = calc.current.length <= 1 ? '0' : calc.current.slice(0, -1);
+          renderCalc();
+        }
+        function pressPct() {
+          const v = parseFloat(calc.current);
+          if (!Number.isFinite(v)) return;
+          calc.current = fmt((calc.prev !== null && (calc.op === '+' || calc.op === '-')) ? (calc.prev * v) / 100 : v / 100);
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressOp(op) {
+          const v = parseFloat(calc.current);
+          if (calc.prev !== null && calc.op && !calc.evaluated) {
+            const res = fmt(evalOp(calc.prev, v, calc.op));
+            calc.current = res;
+            calc.prev = res === 'Error' ? null : parseFloat(res);
+          } else {
+            calc.prev = v;
+          }
+          calc.op = calc.prev === null ? null : op;
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressEq() {
+          if (calc.prev === null || !calc.op) return;
+          const v = parseFloat(calc.current);
+          const res = fmt(evalOp(calc.prev, v, calc.op));
+          exprEl.textContent = `${calc.prev} ${sym[calc.op]} ${v} =`;
+          calc.current = res;
+          calc.prev = null; calc.op = null; calc.evaluated = true;
+          dispEl.textContent = calc.current;
+        }
+
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn || !state.exam.active) return;
+          if (btn.dataset.calcDigit !== undefined) pressDigit(btn.dataset.calcDigit);
+          else if (btn.dataset.calcOp !== undefined) pressOp(btn.dataset.calcOp);
+          else if (btn.dataset.calcAction === 'decimal') pressDec();
+          else if (btn.dataset.calcAction === 'clear') clearCalc();
+          else if (btn.dataset.calcAction === 'backspace') pressBack();
+          else if (btn.dataset.calcAction === 'percent') pressPct();
+          else if (btn.dataset.calcAction === 'equals') pressEq();
+        });
+
+        function setOpen(open) {
+          if (!state.exam.active) {
+            panel.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          panel.classList.toggle('hidden', !open);
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        toggleBtn.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+        closeBtn.addEventListener('click', () => setOpen(false));
+
+        let drag = false, dx = 0, dy = 0;
+        function startDrag(cx, cy) {
+          const r = panel.getBoundingClientRect();
+          drag = true; dx = cx - r.left; dy = cy - r.top;
+          panel.style.left = `${r.left}px`; panel.style.top = `${r.top}px`;
+          panel.style.right = 'auto'; panel.style.bottom = 'auto';
+        }
+        function moveDrag(cx, cy) {
+          if (!drag) return;
+          const r = panel.getBoundingClientRect();
+          const x = Math.min(Math.max(8, cx - dx), Math.max(8, window.innerWidth - r.width - 8));
+          const y = Math.min(Math.max(8, cy - dy), Math.max(8, window.innerHeight - r.height - 8));
+          panel.style.left = `${x}px`; panel.style.top = `${y}px`;
+        }
+        handle.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) startDrag(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { drag = false; });
+        handle.addEventListener('touchstart', (e) => { if (!e.target.closest('button') && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (drag && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchend', () => { drag = false; });
+
+        window.PrepModeCBTCalc = {
+          resetAndHide() {
+            clearCalc();
+            panel.classList.add('hidden');
+            panel.style.left = ''; panel.style.top = '';
+            panel.style.right = '1rem'; panel.style.bottom = '1rem';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        };
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initLabs();
+        initCalculator();
+        applyGateUI('Locked — Request assessment access and wait for admin approval', 'locked');
+      });
+    })();
+  </script>
+</body>
+</html>
