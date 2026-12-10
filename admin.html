@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepMode — Admin Control Center</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --sidebar-w: 255px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-success { background: var(--success); color: #0f172a; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* Guard Screen */
+    #status-screen {
+      max-width: 460px;
+      margin: 80px auto;
+      background: var(--surface);
+      padding: 24px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: #0b1220;
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      padding: 6px 10px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .sidebar-brand small {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-radius: 6px;
+      padding: 9px 10px;
+      margin-bottom: 3px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .nav-item:hover { background: var(--surface); }
+    .nav-item.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-count {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 30;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 18px;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    header.topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 120;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 1.35rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="email"],
+    select,
+    textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    input, select, textarea { width: 100%; }
+    .controls input, .controls select { flex: 1; min-width: 170px; width: auto; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .user-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .user-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-email { font-weight: 700; font-size: 0.98rem; word-break: break-all; }
+    .user-uid { font-size: 0.74rem; color: var(--muted); font-family: monospace; }
+
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-active { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+    .badge-pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .badge-suspended { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .badge-withheld { background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge-admin { background: rgba(56, 189, 248, 0.2); color: var(--primary); }
+
+    .features-section {
+      margin: 10px 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .features-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .feature-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .chip.approved { border-color: var(--success); background: rgba(34, 197, 94, 0.12); }
+    .chip.requested { border-color: var(--warning); }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+
+    canvas.chart {
+      width: 100%;
+      max-width: 760px;
+      height: 230px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* Student Profile Modal & Dialogs */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 110;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 880px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .notice-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading / Unauthorized Guard Screen -->
+  <div id="status-screen">
+    <h2 id="status-title">Verifying Admin Access...</h2>
+    <p id="status-msg" style="color: var(--muted); margin: 12px 0 20px;">
+      Checking your PrepMode credentials and permissions.
+    </p>
+    <a href="index.html" class="btn btn-primary">Back to Dashboard</a>
+  </div>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Individual Student Administrative Profile Modal -->
+  <div id="student-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="sp-name" style="font-size: 1.15rem; color: var(--primary);">Student Profile</h2>
+          <div id="sp-meta" style="font-size: 0.8rem; color: var(--muted);"></div>
+        </div>
+        <button type="button" id="sp-close-btn" class="btn btn-outline btn-sm">Close</button>
+      </div>
+
+      <!-- Profile Summary Cards -->
+      <div class="stats-grid" id="sp-stats-grid"></div>
+
+      <!-- Administrative Controls -->
+      <div class="panel" style="background: var(--bg);">
+        <h3>Administrative Account Controls</h3>
+        <div id="sp-admin-controls" class="card-actions" style="margin-top: 0; padding-top: 0; border-top: none;"></div>
+      </div>
+
+      <!-- Graphical Progress Over Time -->
+      <div class="panel" style="background: var(--bg);">
+        <h3>Performance Progress Graph</h3>
+        <canvas id="sp-progress-chart" class="chart" width="760" height="220"></canvas>
+      </div>
+
+      <!-- Subject-by-Subject & Topic-by-Topic Breakdown -->
+      <div class="panel" style="background: var(--bg);">
+        <h3>Subject-by-Subject &amp; Topic-by-Topic Performance</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Topic / Chapter</th>
+                <th>Attempts</th>
+                <th>Best Score</th>
+                <th>Average %</th>
+                <th>Total Time Spent</th>
+              </tr>
+            </thead>
+            <tbody id="sp-topic-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Complete Student Assessment History -->
+      <div class="panel" style="background: var(--bg); margin-bottom: 0;">
+        <h3>Complete Student Assessment History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Assessment / Chapter</th>
+                <th>Subject</th>
+                <th>Attempt</th>
+                <th>Score</th>
+                <th>Time Spent</th>
+                <th>Incidents</th>
+                <th>Result Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sp-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Confirmation / Reason Dialog -->
+  <div id="action-dialog" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="ad-title" style="color: var(--primary);">Confirm Action</h3>
+        <button type="button" id="ad-cancel-btn" class="btn btn-outline btn-sm">Cancel</button>
+      </div>
+      <p id="ad-desc" style="font-size: 0.86rem; color: var(--muted); margin-bottom: 12px;"></p>
+      <div id="ad-input-wrap" class="hidden" style="margin-bottom: 12px;">
+        <label class="field" id="ad-input-label">Reason / Note
+          <input type="text" id="ad-input" placeholder="Enter reason..." />
+        </label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" id="ad-confirm-btn" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Control Centre -->
+  <div id="admin-app" class="layout hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <h2 id="brand-title">PrepMode Control</h2>
+        <small>Admin Control Centre</small>
+      </div>
+      <nav id="sidebar-nav">
+        <button type="button" class="nav-item active" data-section="overview"><span>1. Overview</span></button>
+        <button type="button" class="nav-item" data-section="students"><span>2. Students</span><span class="nav-count" id="nav-count-students">0</span></button>
+        <button type="button" class="nav-item" data-section="subjects"><span>3. Subjects</span><span class="nav-count" id="nav-count-subjects">5</span></button>
+        <button type="button" class="nav-item" data-section="chapters"><span>4. Chapters</span></button>
+        <button type="button" class="nav-item" data-section="notes"><span>5. Lecture Notes</span></button>
+        <button type="button" class="nav-item" data-section="assessments"><span>6. Assessments</span></button>
+        <button type="button" class="nav-item" data-section="security"><span>7. Exam Security</span></button>
+        <button type="button" class="nav-item" data-section="monitoring"><span>8. Live Monitoring</span><span class="nav-count" id="nav-count-live">0</span></button>
+        <button type="button" class="nav-item" data-section="requests"><span>9. Access Requests</span><span class="nav-count" id="nav-count-requests">0</span></button>
+        <button type="button" class="nav-item" data-section="results"><span>10. Results &amp; Reports</span><span class="nav-count" id="nav-count-withheld">0</span></button>
+        <button type="button" class="nav-item" data-section="notifications"><span>11. Notifications</span></button>
+        <button type="button" class="nav-item" data-section="audit"><span>12. Audit Logs</span></button>
+        <button type="button" class="nav-item" data-section="settings"><span>13. Platform Settings</span></button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h1 id="active-section-title">Overview</h1>
+            <small id="admin-email-display" style="color: var(--muted);"></small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="live-pill"><span class="live-dot"></span>Live Sync</span>
+          <a href="index.html" class="btn btn-outline">Student View</a>
+          <button type="button" id="refresh-btn" class="btn btn-primary">Refresh</button>
+          <button type="button" id="logout-btn" class="btn btn-danger">Sign Out</button>
+        </div>
+      </header>
+
+      <!-- 1. OVERVIEW -->
+      <section id="sec-overview" class="section-panel">
+        <div class="stats-grid">
+          <div class="stat-card"><span>Total Registered Students</span><strong id="ov-total-students">0</strong></div>
+          <div class="stat-card"><span>Active Students</span><strong id="ov-active-students" style="color: var(--success);">0</strong></div>
+          <div class="stat-card"><span>Pending Access Requests</span><strong id="ov-pending-requests" style="color: var(--warning);">0</strong></div>
+          <div class="stat-card"><span>Total Completed Assessments</span><strong id="ov-completed-exams">0</strong></div>
+          <div class="stat-card"><span>Students Taking Exams Now</span><strong id="ov-live-exams" style="color: var(--primary);">0</strong></div>
+          <div class="stat-card"><span>Average Student Performance</span><strong id="ov-avg-score">0%</strong></div>
+          <div class="stat-card"><span>Withheld Results (&gt;3 Incidents)</span><strong id="ov-withheld-results" style="color: var(--danger);">0</strong></div>
+          <div class="stat-card"><span>Incidents Awaiting Review</span><strong id="ov-incidents" style="color: var(--warning);">0</strong></div>
+        </div>
+
+        <div class="panel">
+          <h3>Platform Summary Chart</h3>
+          <canvas id="overview-chart" class="chart" width="760" height="230"></canvas>
+        </div>
+      </section>
+
+      <!-- 2. STUDENTS -->
+      <section id="sec-students" class="section-panel hidden">
+        <div class="controls">
+          <input type="text" id="search-input" placeholder="Search by name, email, or UID..." />
+          <select id="status-filter">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending Only</option>
+            <option value="active">Active Only</option>
+            <option value="suspended">Suspended Only</option>
+          </select>
+        </div>
+        <div id="user-list" class="user-list"></div>
+      </section>
+
+      <!-- 3. SUBJECTS -->
+      <section id="sec-subjects" class="section-panel hidden">
+        <div class="panel">
+          <h3>Add / Update Subject</h3>
+          <div class="form-grid">
+            <label class="field">Subject Key (e.g. subject:physics)
+              <input type="text" id="subj-key" placeholder="subject:physics" />
+            </label>
+            <label class="field">Subject Title
+              <input type="text" id="subj-name" placeholder="Physics" />
+            </label>
+            <label class="field">Status
+              <select id="subj-active">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </label>
+          </div>
+          <button type="button" id="save-subject-btn" class="btn btn-primary">Save Subject</button>
+        </div>
+        <div class="panel">
+          <h3>Subjects</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Key</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="subjects-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CHAPTERS -->
+      <section id="sec-chapters" class="section-panel hidden">
+        <div class="panel">
+          <h3>Add Chapter</h3>
+          <div class="form-grid">
+            <label class="field">Subject
+              <select id="chap-subject"></select>
+            </label>
+            <label class="field">Chapter Title
+              <input type="text" id="chap-title" placeholder="Chapter 1: Units and Measurements" />
+            </label>
+            <label class="field">Published Status
+              <select id="chap-published">
+                <option value="true">Published</option>
+                <option value="false">Draft / Unpublished</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-bottom: 10px;">Description
+            <textarea id="chap-desc" rows="2" placeholder="Syllabus scope and learning objectives..."></textarea>
+          </label>
+          <button type="button" id="add-chapter-btn" class="btn btn-primary">Add Chapter</button>
+        </div>
+        <div class="panel">
+          <h3>Chapters</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Order</th><th>Subject</th><th>Title</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="chapters-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. LECTURE NOTES -->
+      <section id="sec-notes" class="section-panel hidden">
+        <div class="panel">
+          <h3>Create / Publish Lecture Note</h3>
+          <div class="form-grid">
+            <label class="field">Subject
+              <select id="note-subject"></select>
+            </label>
+            <label class="field">Chapter / Topic Association (Optional)
+              <select id="note-chapter"></select>
+            </label>
+            <label class="field">Note Title
+              <input type="text" id="note-title" placeholder="Topic 1A: Fundamental Quantities" />
+            </label>
+            <label class="field">State
+              <select id="note-status">
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-bottom: 10px;">Lecture Content / Simulation Notes
+            <textarea id="note-body" rows="4" placeholder="Write clear lesson notes, worked examples, or simulation references..."></textarea>
+          </label>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="save-note-btn" class="btn btn-primary">Save Note</button>
+            <button type="button" id="preview-note-btn" class="btn btn-outline">Preview Note</button>
+          </div>
+          <div id="note-preview-box" class="panel hidden" style="margin-top: 12px; background: var(--bg);"></div>
+        </div>
+        <div class="panel">
+          <h3>Lecture Notes</h3>
+          <div id="notes-list" class="user-list"></div>
+        </div>
+      </section>
+
+      <!-- 6. ASSESSMENTS -->
+      <section id="sec-assessments" class="section-panel hidden">
+        <div class="panel">
+          <h3>Create Assessment</h3>
+          <div class="form-grid">
+            <label class="field">Title
+              <input type="text" id="assess-title" placeholder="Units & Measurements CBT" />
+            </label>
+            <label class="field">Subject
+              <select id="assess-subject"></select>
+            </label>
+            <label class="field">Chapter / Topic (Optional)
+              <input type="text" id="assess-topic" placeholder="e.g. Chapter 1: Measurements" />
+            </label>
+            <label class="field">MCQ Count
+              <input type="number" id="assess-mcq" value="50" min="0" />
+            </label>
+            <label class="field">Subjective Count
+              <input type="number" id="assess-subj" value="50" min="0" />
+            </label>
+            <label class="field">Duration (Minutes)
+              <input type="number" id="assess-duration" value="60" min="5" />
+            </label>
+            <label class="field">Negative Marking (e.g. 0 or 0.5)
+              <input type="number" id="assess-neg" value="0" step="0.25" min="0" />
+            </label>
+            <label class="field">Default Attempts
+              <input type="number" id="assess-attempts" value="1" min="1" />
+            </label>
+            <label class="field">Publish Status
+              <select id="assess-published">
+                <option value="false">Draft / Unpublished</option>
+                <option value="true">Published</option>
+              </select>
+            </label>
+          </div>
+          <button type="button" id="create-assess-btn" class="btn btn-primary">Save Assessment</button>
+        </div>
+        <div class="panel">
+          <h3>Configured Assessments</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Subject / Topic</th><th>Questions</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="assessments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. EXAMINATION SECURITY -->
+      <section id="sec-security" class="section-panel hidden">
+        <div class="panel">
+          <h3>Examination Security Settings</h3>
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <label class="field">Security Profile
+              <select id="sec-level">
+                <option value="STANDARD">STANDARD</option>
+                <option value="STRICT">STRICT</option>
+                <option value="HIGH_INTEGRITY">HIGH INTEGRITY</option>
+              </select>
+            </label>
+            <label class="field">Warnings Before Escalation
+              <input type="number" id="sec-escalation-threshold" value="3" min="1" max="10" />
+            </label>
+            <label class="field">Repeated Incident Consequence
+              <select id="sec-consequence">
+                <option value="flag_for_review">Flag for Admin Review Only</option>
+                <option value="warn_and_log">Warn Student &amp; Log Incident</option>
+                <option value="auto_submit_option">Auto-Submit Only If Enabled</option>
+              </select>
+            </label>
+          </div>
+          <div id="security-toggles"></div>
+          <div style="margin-top: 14px;">
+            <button type="button" id="save-security-btn" class="btn btn-success">Save Security Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. LIVE MONITORING -->
+      <section id="sec-monitoring" class="section-panel hidden">
+        <div class="panel">
+          <h3>Real-Time Examination Monitoring &amp; Incident Review</h3>
+          <p style="color: var(--muted); font-size: 0.84rem; margin-bottom: 12px;">
+            Live session telemetry from Firestore <code>examSessions</code>. Remaining countdown updates every second when <code>deadline</code> is recorded. Administrators can classify incidents, suspend accounts, or cancel active examinations.
+          </p>
+          <div class="controls">
+            <select id="monitoring-filter">
+              <option value="all">All Recorded Sessions</option>
+              <option value="in_progress">In-Progress Only</option>
+              <option value="incidents">Sessions With Incidents (&gt;0)</option>
+              <option value="withhold_threshold">Exceeds 3 Incidents (&gt;3)</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Subject / Assessment</th>
+                  <th>Progress (Q / Ans)</th>
+                  <th>Remaining Time</th>
+                  <th>Connection</th>
+                  <th>Incidents</th>
+                  <th>Classification</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="monitoring-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. ACCESS REQUESTS -->
+      <section id="sec-requests" class="section-panel hidden">
+        <div class="panel">
+          <h3>Student Access &amp; Attempt Requests</h3>
+          <div class="controls">
+            <select id="requests-filter">
+              <option value="all">All Requests</option>
+              <option value="pending">Pending Only</option>
+              <option value="approved">Approved Only</option>
+              <option value="rejected">Rejected Only</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Student / UID</th><th>Requested Key / Type</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="requests-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. RESULTS & REPORTS -->
+      <section id="sec-results" class="section-panel hidden">
+        <div class="panel">
+          <h3>Results &amp; Performance Reports</h3>
+          <div class="notice-box">
+            <strong>Result Withholding Rule:</strong> Any assessment submission with more than 3 incidents awaiting administrator review (<code>pendingReviewCount &gt; 3</code> or <code>incidentCount &gt; 3</code> without clearance) is automatically flagged as <strong>Withheld Pending Review</strong> until an administrator releases or invalidates it.
+          </div>
+          <div class="controls">
+            <input type="text" id="results-search" placeholder="Filter by student, subject, or topic..." />
+            <select id="results-subject-filter">
+              <option value="all">All Subjects</option>
+            </select>
+            <select id="results-status-filter">
+              <option value="all">All Result Statuses</option>
+              <option value="withheld">Withheld (&gt;3 Incidents)</option>
+              <option value="released">Released / Normal</option>
+            </select>
+            <button type="button" id="export-csv-btn" class="btn btn-primary">Export CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Subject / Topic</th>
+                  <th>Score</th>
+                  <th>Percentage</th>
+                  <th>Attempt / Time</th>
+                  <th>Incidents</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. NOTIFICATIONS -->
+      <section id="sec-notifications" class="section-panel hidden">
+        <div class="panel">
+          <h3>Send Student Notification</h3>
+          <div class="form-grid">
+            <label class="field">Audience
+              <select id="notif-audience"></select>
+            </label>
+            <label class="field">Category
+              <select id="notif-type">
+                <option value="announcement">Platform Announcement</option>
+                <option value="chapter">New Chapter</option>
+                <option value="assessment">Assessment Notice</option>
+                <option value="reminder">Exam Reminder</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-bottom: 10px;">Message
+            <textarea id="notif-message" rows="3" placeholder="Enter announcement text..."></textarea>
+          </label>
+          <button type="button" id="send-notif-btn" class="btn btn-primary">Send Notification</button>
+        </div>
+        <div class="panel">
+          <h3>Sent Notifications</h3>
+          <div id="notifications-list" class="user-list"></div>
+        </div>
+      </section>
+
+      <!-- 12. AUDIT LOGS -->
+      <section id="sec-audit" class="section-panel hidden">
+        <div class="panel">
+          <h3>Administrative Audit Log</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Timestamp</th><th>Action</th><th>Target</th><th>Change</th><th>Status</th></tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. PLATFORM SETTINGS -->
+      <section id="sec-settings" class="section-panel hidden">
+        <div class="panel">
+          <h3>Platform Settings</h3>
+          <div class="form-grid">
+            <label class="field">Platform Name
+              <input type="text" id="set-platform-name" value="PrepMode" />
+            </label>
+            <label class="field">Accent Colour
+              <input type="text" id="set-accent-color" value="#38bdf8" />
+            </label>
+            <label class="field">Student Registration
+              <select id="set-registration">
+                <option value="open">Open (Pending Admin Approval)</option>
+                <option value="closed">Closed</option>
+              </select>
+            </label>
+            <label class="field">Maintenance Mode
+              <select id="set-maintenance">
+                <option value="off">Off (Live)</option>
+                <option value="on">On (Maintenance)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-bottom: 10px;">Global Platform Announcement
+            <input type="text" id="set-announcement" placeholder="Optional banner message..." />
+          </label>
+          <button type="button" id="save-settings-btn" class="btn btn-success">Save Platform Settings</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const DEFAULT_SUBJECTS = [
+        { key: "subject:english", name: "Use of English", active: true },
+        { key: "subject:mathematics", name: "Mathematics", active: true },
+        { key: "subject:physics", name: "Physics", active: true },
+        { key: "subject:chemistry", name: "Chemistry", active: true },
+        { key: "subject:biology", name: "Biology", active: true }
+      ];
+
+      const SECURITY_FLAGS = [
+        { id: "tabSwitch", label: "Tab-switch detection" },
+        { id: "pageVisibility", label: "Page visibility monitoring" },
+        { id: "fullScreen", label: "Full-screen examination request" },
+        { id: "copyBlock", label: "Copy restriction" },
+        { id: "pasteBlock", label: "Paste restriction" },
+        { id: "contextMenuBlock", label: "Right-click restriction" },
+        { id: "activityLogging", label: "Suspicious activity logging" },
+        { id: "autoSubmit", label: "Automatic examination submission" },
+        { id: "autoSave", label: "Automatic answer saving" },
+        { id: "networkLogging", label: "Network interruption recording" },
+        { id: "interruptionWarnings", label: "Examination interruption warnings" }
+      ];
+
+      let currentAdminEmail = "";
+      let currentAdminUid = "";
+      let allUsers = [];
+      let subjects = [...DEFAULT_SUBJECTS];
+      let chapters = [];
+      let notes = [];
+      let assessments = [];
+      let accessRequests = [];
+      let liveSessions = [];
+      let results = [];
+      let notifications = [];
+      let auditLogs = [];
+      let activeProfileUid = null;
+      let unsubscribers = [];
+      let countdownTimer = null;
+
+      let securitySettings = {
+        level: "STANDARD",
+        escalationThreshold: 3,
+        consequence: "flag_for_review",
+        flags: {
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: false,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: true,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        }
+      };
+
+      const statusScreen = document.getElementById("status-screen");
+      const statusTitle = document.getElementById("status-title");
+      const statusMsg = document.getElementById("status-msg");
+      const adminApp = document.getElementById("admin-app");
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      const toastEl = document.getElementById("toast");
+
+      function escapeHtml(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3000);
+      }
+
+      function denyAccess(title, message) {
+        cleanupListeners();
+        adminApp.classList.add("hidden");
+        statusScreen.classList.remove("hidden");
+        statusTitle.textContent = title;
+        statusMsg.textContent = message;
+      }
+
+      function cleanupListeners() {
+        unsubscribers.forEach((unsub) => {
+          try { unsub(); } catch (_) {}
+        });
+        unsubscribers = [];
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+      }
+
+      function clearFirebaseStorage() {
+        try {
+          Object.keys(localStorage).forEach((k) => { if (k.startsWith("firebase:")) localStorage.removeItem(k); });
+          Object.keys(sessionStorage).forEach((k) => { if (k.startsWith("firebase:")) sessionStorage.removeItem(k); });
+        } catch (_) {}
+      }
+
+      /* Custom Modal Dialog (replaces browser alert/prompt/confirm) */
+      function openDialog({ title, desc, requireInput = false, inputLabel = "Reason", placeholder = "Enter reason...", confirmLabel = "Confirm", danger = false }) {
+        return new Promise((resolve) => {
+          const dialog = document.getElementById("action-dialog");
+          const titleEl = document.getElementById("ad-title");
+          const descEl = document.getElementById("ad-desc");
+          const inputWrap = document.getElementById("ad-input-wrap");
+          const inputLabelEl = document.getElementById("ad-input-label");
+          const inputEl = document.getElementById("ad-input");
+          const confirmBtn = document.getElementById("ad-confirm-btn");
+          const cancelBtn = document.getElementById("ad-cancel-btn");
+
+          titleEl.textContent = title;
+          descEl.textContent = desc;
+          confirmBtn.textContent = confirmLabel;
+          confirmBtn.className = danger ? "btn btn-danger" : "btn btn-primary";
+
+          if (requireInput) {
+            inputWrap.classList.remove("hidden");
+            inputLabelEl.childNodes[0].textContent = inputLabel + " ";
+            inputEl.placeholder = placeholder;
+            inputEl.value = "";
+          } else {
+            inputWrap.classList.add("hidden");
+          }
+
+          dialog.classList.remove("hidden");
+          if (requireInput) inputEl.focus();
+
+          function close(result) {
+            dialog.classList.add("hidden");
+            confirmBtn.removeEventListener("click", onConfirm);
+            cancelBtn.removeEventListener("click", onCancel);
+            resolve(result);
+          }
+
+          function onConfirm() {
+            if (requireInput) {
+              const val = inputEl.value.trim();
+              if (!val) {
+                showToast("Please enter a reason before confirming.");
+                return;
+              }
+              close(val);
+            } else {
+              close(true);
+            }
+          }
+
+          function onCancel() {
+            close(null);
+          }
+
+          confirmBtn.addEventListener("click", onConfirm);
+          cancelBtn.addEventListener("click", onCancel);
+        });
+      }
+
+      async function logAudit(action, target, prevVal, newVal, status = "Success") {
+        const entry = {
+          timestamp: new Date().toLocaleString(),
+          admin: currentAdminEmail || "admin",
+          action,
+          target,
+          prev: String(prevVal ?? "-"),
+          next: String(newVal ?? "-"),
+          status
+        };
+        try {
+          await db.collection("auditLogs").add({
+            ...entry,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (_) {
+          auditLogs.unshift(entry);
+          renderAudit();
+        }
+      }
+
+      /* Result Withholding Logic (> 3 incidents awaiting review) */
+      function getPendingIncidentsForResult(r) {
+        if (typeof r.pendingReviewCount === "number") return r.pendingReviewCount;
+        if (r.resultStatus === "released" || r.reviewCleared === true) return 0;
+        return Number(r.incidentCount) || 0;
+      }
+
+      function isResultWithheld(r) {
+        if (r.resultStatus === "withheld") return true;
+        if (r.resultStatus === "released") return false;
+        return getPendingIncidentsForResult(r) > 3;
+      }
+
+      function formatDurationSeconds(sec) {
+        if (sec === undefined || sec === null || sec === "") return "Not recorded";
+        const total = Number(sec);
+        if (Number.isNaN(total) || total < 0) return String(sec);
+        const mins = Math.floor(total / 60);
+        const rem = Math.floor(total % 60);
+        return `${mins}m ${rem}s`;
+      }
+
+      function toMillis(ts) {
+        if (!ts) return null;
+        if (typeof ts === "number") return ts;
+        if (typeof ts.toMillis === "function") return ts.toMillis();
+        const parsed = Date.parse(ts);
+        return Number.isNaN(parsed) ? null : parsed;
+      }
+
+      function formatRemainingTime(session) {
+        if (session.status !== "in_progress") return session.status === "cancelled" ? "Cancelled" : "Ended";
+        const deadlineMs = toMillis(session.deadline);
+        if (!deadlineMs) return "Not reported";
+        const diff = deadlineMs - Date.now();
+        if (diff <= 0) return "00:00 (Expired)";
+        const totalSec = Math.floor(diff / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+      }
+
+      function getConnectionSummary(session) {
+        if (session.connectionStatus) return session.connectionStatus;
+        const hbMs = toMillis(session.lastHeartbeat);
+        if (!hbMs) return "No heartbeat";
+        const ageSec = Math.floor((Date.now() - hbMs) / 1000);
+        if (ageSec <= 30) return `Online (${ageSec}s ago)`;
+        if (ageSec <= 120) return `Delayed (${ageSec}s ago)`;
+        return `Offline (${Math.floor(ageSec / 60)}m ago)`;
+      }
+
+      function getSubjectName(subjectKey) {
+        const found = subjects.find((s) => s.key === subjectKey);
+        return found ? found.name : (subjectKey || "-");
+      }
+
+      /* Navigation */
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = btn.dataset.section;
+          document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".section-panel").forEach((p) => p.classList.add("hidden"));
+          document.getElementById(`sec-${sec}`).classList.remove("hidden");
+          document.getElementById("active-section-title").textContent = btn.querySelector("span").textContent.replace(/^\d+\.\s*/, "");
+          sidebar.classList.remove("open");
+          backdrop.classList.remove("open");
+          if (sec === "overview") drawOverviewChart();
+        });
+      });
+
+      document.getElementById("menu-toggle").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        backdrop.classList.toggle("open");
+      });
+      backdrop.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+      });
+
+      /* Auth Guard */
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          denyAccess("Not Signed In", "Please sign in with an authorized admin account first.");
+          return;
+        }
+        try {
+          const adminDoc = await db.collection("users").doc(user.uid).get();
+          if (!adminDoc.exists) {
+            denyAccess("Profile Missing", "No Firestore user document found for this account.");
+            return;
+          }
+          const profile = adminDoc.data();
+          if (profile.role !== "admin" || profile.accountStatus !== "active") {
+            denyAccess("Access Denied", "This page is restricted to active PrepMode administrators.");
+            return;
+          }
+          currentAdminEmail = user.email;
+          currentAdminUid = user.uid;
+          document.getElementById("admin-email-display").textContent = `Signed in as ${user.email}`;
+          statusScreen.classList.add("hidden");
+          adminApp.classList.remove("hidden");
+          startRealtimeSync();
+        } catch (err) {
+          console.error(err);
+          denyAccess("Verification Error", err.message);
+        }
+      });
+
+      /* Real-Time Firestore Subscriptions */
+      function startRealtimeSync() {
+        cleanupListeners();
+
+        const bindCol = (colName, handler) => {
+          const unsub = db.collection(colName).onSnapshot(
+            (snap) => {
+              const items = snap.docs.map((d) => ({ id: d.id, uid: d.id, ...d.data() }));
+              handler(items);
+            },
+            (err) => {
+              console.warn(`Listener warning on ${colName}:`, err.message);
+            }
+          );
+          unsubscribers.push(unsub);
+        };
+
+        bindCol("users", (items) => {
+          allUsers = items;
+          updateOverview();
+          renderUsers();
+          if (activeProfileUid) renderStudentProfileModal(activeProfileUid);
+        });
+
+        bindCol("subjects", (items) => {
+          subjects = items.length ? items : [...DEFAULT_SUBJECTS];
+          populateSubjectDropdowns();
+          renderSubjects();
+          renderUsers();
+          updateOverview();
+        });
+
+        bindCol("chapters", (items) => {
+          chapters = items;
+          populateChapterDropdown();
+          renderChapters();
+        });
+
+        bindCol("lectureNotes", (items) => {
+          notes = items;
+          renderNotes();
+        });
+
+        bindCol("assessments", (items) => {
+          assessments = items;
+          renderAssessments();
+        });
+
+        bindCol("accessRequests", (items) => {
+          accessRequests = items;
+          updateOverview();
+          renderRequests();
+        });
+
+        bindCol("examSessions", (items) => {
+          liveSessions = items;
+          updateOverview();
+          renderMonitoring();
+        });
+
+        bindCol("examResults", (items) => {
+          results = items;
+          updateOverview();
+          renderResults();
+          if (activeProfileUid) renderStudentProfileModal(activeProfileUid);
+        });
+
+        bindCol("notifications", (items) => {
+          notifications = items;
+          renderNotifications();
+        });
+
+        bindCol("auditLogs", (items) => {
+          auditLogs = items.sort((a, b) => (toMillis(b.createdAt) || 0) - (toMillis(a.createdAt) || 0));
+          renderAudit();
+        });
+
+        const secUnsub = db.collection("platformSettings").doc("examSecurity").onSnapshot((doc) => {
+          if (doc.exists) {
+            securitySettings = {
+              ...securitySettings,
+              ...doc.data(),
+              flags: { ...securitySettings.flags, ...(doc.data().flags || {}) }
+            };
+          }
+          renderSecurityForm();
+        });
+        unsubscribers.push(secUnsub);
+
+        const genUnsub = db.collection("platformSettings").doc("general").onSnapshot((doc) => {
+          if (doc.exists) {
+            const g = doc.data();
+            if (g.platformName) {
+              document.getElementById("set-platform-name").value = g.platformName;
+              document.getElementById("brand-title").textContent = `${g.platformName} Control`;
+            }
+            if (g.accentColor) {
+              document.getElementById("set-accent-color").value = g.accentColor;
+              document.documentElement.style.setProperty("--primary", g.accentColor);
+            }
+            if (g.registration) document.getElementById("set-registration").value = g.registration;
+            if (g.maintenance) document.getElementById("set-maintenance").value = g.maintenance;
+            if (g.announcement !== undefined) document.getElementById("set-announcement").value = g.announcement;
+          }
+        });
+        unsubscribers.push(genUnsub);
+
+        // Live 1-second timer refresh for active examination countdowns
+        countdownTimer = setInterval(() => {
+          if (!document.getElementById("sec-monitoring").classList.contains("hidden")) {
+            renderMonitoring();
+          }
+        }, 1000);
+      }
+
+      function populateSubjectDropdowns() {
+        const opts = subjects.map((s) => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.name)}</option>`).join("");
+        ["chap-subject", "note-subject", "assess-subject"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = opts;
+        });
+
+        const resSubjFilter = document.getElementById("results-subject-filter");
+        if (resSubjFilter) {
+          const prev = resSubjFilter.value;
+          resSubjFilter.innerHTML = `<option value="all">All Subjects</option>` + opts;
+          if (prev) resSubjFilter.value = prev;
+        }
+
+        const notifAud = document.getElementById("notif-audience");
+        if (notifAud) {
+          notifAud.innerHTML = `
+            <option value="all">All Students</option>
+            <option value="pending">Students with Pending Access Requests</option>
+            ${subjects.map((s) => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.name)} Students</option>`).join("")}
+          `;
+        }
+      }
+
+      function populateChapterDropdown() {
+        const el = document.getElementById("note-chapter");
+        if (!el) return;
+        el.innerHTML = `<option value="">None / General Subject Note</option>` +
+          chapters.map((c) => `<option value="${escapeHtml(c.title)}">${escapeHtml(c.title)} (${escapeHtml(getSubjectName(c.subject))})</option>`).join("");
+      }
+
+      /* 1. Overview */
+      function updateOverview() {
+        const studentsOnly = allUsers.filter((u) => u.role !== "admin");
+        const activeCount = studentsOnly.filter((u) => u.accountStatus === "active").length;
+        const pendingCount = allUsers.filter((u) => u.accountStatus === "pending").length + accessRequests.filter((r) => r.status === "pending").length;
+        const avgPct = results.length
+          ? Math.round(results.reduce((acc, r) => acc + (Number(r.percentage) || 0), 0) / results.length)
+          : 0;
+        const withheldCount = results.filter((r) => isResultWithheld(r)).length;
+        const sessionIncidents = liveSessions.reduce((acc, s) => acc + (s.classification === "no_action" ? 0 : (Number(s.incidentsCount) || 0)), 0);
+        const resultIncidents = results.reduce((acc, r) => acc + getPendingIncidentsForResult(r), 0);
+        const incidentCount = sessionIncidents + resultIncidents;
+        const liveExamCount = liveSessions.filter((s) => s.status === "in_progress").length;
+
+        document.getElementById("ov-total-students").textContent = studentsOnly.length;
+        document.getElementById("ov-active-students").textContent = activeCount;
+        document.getElementById("ov-pending-requests").textContent = pendingCount;
+        document.getElementById("ov-completed-exams").textContent = results.length;
+        document.getElementById("ov-live-exams").textContent = liveExamCount;
+        document.getElementById("ov-avg-score").textContent = `${avgPct}%`;
+        document.getElementById("ov-withheld-results").textContent = withheldCount;
+        document.getElementById("ov-incidents").textContent = incidentCount;
+
+        document.getElementById("nav-count-students").textContent = studentsOnly.length;
+        document.getElementById("nav-count-subjects").textContent = subjects.length;
+        document.getElementById("nav-count-live").textContent = liveExamCount;
+        document.getElementById("nav-count-requests").textContent = pendingCount;
+        document.getElementById("nav-count-withheld").textContent = withheldCount;
+        drawOverviewChart();
+      }
+
+      function drawOverviewChart() {
+        const canvas = document.getElementById("overview-chart");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const bars = [
+          { label: "Students", val: allUsers.filter((u) => u.role !== "admin").length, color: "#38bdf8" },
+          { label: "Active", val: allUsers.filter((u) => u.accountStatus === "active").length, color: "#22c55e" },
+          { label: "Pending", val: allUsers.filter((u) => u.accountStatus === "pending").length, color: "#f59e0b" },
+          { label: "Results", val: results.length, color: "#a78bfa" },
+          { label: "Withheld", val: results.filter((r) => isResultWithheld(r)).length, color: "#ef4444" }
+        ];
+
+        const maxVal = Math.max(5, ...bars.map((b) => b.val));
+        const barW = 68;
+        const gap = (w - 80 - bars.length * barW) / Math.max(1, bars.length - 1);
+
+        bars.forEach((b, i) => {
+          const x = 40 + i * (barW + gap);
+          const barH = Math.round(((h - 70) * b.val) / maxVal);
+          const y = h - 42 - barH;
+          ctx.fillStyle = b.color;
+          ctx.fillRect(x, y, barW, barH);
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 13px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText(String(b.val), x + barW / 2, y - 6);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "12px system-ui";
+          ctx.fillText(b.label, x + barW / 2, h - 18);
+        });
+      }
+
+      /* 2. Students & Individual Administrative Profiles */
+      const searchInput = document.getElementById("search-input");
+      const statusFilter = document.getElementById("status-filter");
+      const userListEl = document.getElementById("user-list");
+
+      function renderUsers() {
+        const query = (searchInput.value || "").trim().toLowerCase();
+        const filter = statusFilter.value;
+
+        const filtered = allUsers.filter((u) => {
+          const matchesStatus = filter === "all" || u.accountStatus === filter;
+          const matchesQuery =
+            !query ||
+            (u.email && u.email.toLowerCase().includes(query)) ||
+            (u.fullName && u.fullName.toLowerCase().includes(query)) ||
+            u.uid.toLowerCase().includes(query);
+          return matchesStatus && matchesQuery;
+        });
+
+        if (!filtered.length) {
+          userListEl.innerHTML = `<p style="color: var(--muted);">No matching user accounts found.</p>`;
+          return;
+        }
+
+        userListEl.innerHTML = filtered.map((u) => {
+          const approved = Array.isArray(u.approvedFeatures) ? u.approvedFeatures : [];
+          const requested = Array.isArray(u.requestedFeatures) ? u.requestedFeatures : [];
+          const status = u.accountStatus || "pending";
+          const bonusAttempts = Number(u.bonusAttempts) || 0;
+          const studentResults = results.filter((r) => r.uid === u.uid);
+          const withheldCount = studentResults.filter((r) => isResultWithheld(r)).length;
+
+          const chipsHtml = subjects.map((feat) => {
+            const isApproved = approved.includes(feat.key);
+            const isRequested = requested.includes(feat.key);
+            return `
+              <label class="chip ${isApproved ? "approved" : ""} ${isRequested && !isApproved ? "requested" : ""}">
+                <input type="checkbox" ${isApproved ? "checked" : ""} onchange="toggleFeature('${escapeHtml(u.uid)}', '${escapeHtml(feat.key)}', this.checked)" />
+                <span>${escapeHtml(feat.name)}${isRequested && !isApproved ? " (Req)" : ""}</span>
+              </label>
+            `;
+          }).join("");
+
+          return `
+            <article class="user-card">
+              <div class="user-top">
+                <div>
+                  <div class="user-email">${u.fullName ? `${escapeHtml(u.fullName)} — ` : ""}${escapeHtml(u.email || "No email")}</div>
+                  <div class="user-uid">UID: ${escapeHtml(u.uid)} | Bonus Attempts: ${bonusAttempts} | Exams Completed: ${studentResults.length}</div>
+                </div>
+                <div class="badges">
+                  ${u.role === "admin" ? `<span class="badge badge-admin">Admin</span>` : ""}
+                  ${withheldCount > 0 ? `<span class="badge badge-withheld">${withheldCount} Withheld</span>` : ""}
+                  <span class="badge badge-${escapeHtml(status)}">${escapeHtml(status)}</span>
+                </div>
+              </div>
+              <div class="features-section">
+                <span class="features-label">Approved Subjects:</span>
+                <div class="feature-chips">${chipsHtml}</div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openStudentProfile('${escapeHtml(u.uid)}')">Administrative Profile &amp; Analytics</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="updateAccountStatus('${escapeHtml(u.uid)}', 'active')">Approve Account</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="grantAllFeatures('${escapeHtml(u.uid)}')">Unlock All Subjects</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="grantExtraAttempt('${escapeHtml(u.uid)}')">+1 Attempt</button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="updateAccountStatus('${escapeHtml(u.uid)}', 'suspended')">Suspend</button>
+                ${u.uid !== currentAdminUid ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteStudentAccount('${escapeHtml(u.uid)}')">Delete Account</button>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      /* Individual Student Administrative Profile Modal */
+      window.openStudentProfile = (uid) => {
+        activeProfileUid = uid;
+        renderStudentProfileModal(uid);
+        document.getElementById("student-profile-modal").classList.remove("hidden");
+      };
+
+      document.getElementById("sp-close-btn").addEventListener("click", () => {
+        activeProfileUid = null;
+        document.getElementById("student-profile-modal").classList.add("hidden");
+      });
+
+      function renderStudentProfileModal(uid) {
+        const student = allUsers.find((u) => u.uid === uid);
+        if (!student) {
+          document.getElementById("student-profile-modal").classList.add("hidden");
+          activeProfileUid = null;
+          return;
+        }
+
+        const studentResults = results
+          .filter((r) => r.uid === uid)
+          .sort((a, b) => (toMillis(a.submittedAt || a.startedAt) || 0) - (toMillis(b.submittedAt || b.startedAt) || 0));
+
+        const activeSess = liveSessions.filter((s) => s.uid === uid && s.status === "in_progress");
+        const avgScore = studentResults.length
+          ? Math.round(studentResults.reduce((acc, r) => acc + (Number(r.percentage) || 0), 0) / studentResults.length)
+          : 0;
+        const totalTimeSec = studentResults.reduce((acc, r) => acc + (Number(r.timeSpent) || 0), 0);
+        const withheldCount = studentResults.filter((r) => isResultWithheld(r)).length;
+        const totalIncidents = studentResults.reduce((acc, r) => acc + (Number(r.incidentCount) || 0), 0);
+
+        document.getElementById("sp-name").textContent = student.fullName || student.email || uid;
+        document.getElementById("sp-meta").textContent =
+          `Email: ${student.email || "-"} • UID: ${student.uid} • Status: ${(student.accountStatus || "pending").toUpperCase()} • Bonus Attempts: ${Number(student.bonusAttempts) || 0}`;
+
+        document.getElementById("sp-stats-grid").innerHTML = `
+          <div class="stat-card"><span>Total Attempts</span><strong>${studentResults.length}</strong></div>
+          <div class="stat-card"><span>Average Score</span><strong style="color: var(--primary);">${avgScore}%</strong></div>
+          <div class="stat-card"><span>Total Study / Exam Time</span><strong>${formatDurationSeconds(totalTimeSec)}</strong></div>
+          <div class="stat-card"><span>Incidents / Withheld</span><strong style="color: ${withheldCount > 0 ? "var(--danger)" : "var(--success)"};">${totalIncidents} / ${withheldCount}</strong></div>
+        `;
+
+        document.getElementById("sp-admin-controls").innerHTML = `
+          <button type="button" class="btn btn-success btn-sm" onclick="updateAccountStatus('${escapeHtml(uid)}', 'active')">Activate Account</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="updateAccountStatus('${escapeHtml(uid)}', 'suspended')">Suspend Account</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="grantExtraAttempt('${escapeHtml(uid)}')">+1 Bonus Attempt</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="sendPasswordReset('${escapeHtml(student.email || "")}')">Send Password Reset</button>
+          ${activeSess.map((s) => `<button type="button" class="btn btn-danger btn-sm" onclick="cancelExamSession('${escapeHtml(s.id)}')">Cancel Live Exam (${escapeHtml(s.assessmentTitle || s.subject || "Active")})</button>`).join("")}
+          ${uid !== currentAdminUid ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteStudentAccount('${escapeHtml(uid)}')">Delete Student Account</button>` : ""}
+        `;
+
+        // Subject-by-Subject & Topic-by-Topic aggregation
+        const topicMap = new Map();
+        studentResults.forEach((r) => {
+          const subjKey = r.subject || "Unknown Subject";
+          const topicName = r.topic || r.chapter || "General / Unspecified";
+          const mapKey = `${subjKey}|||${topicName}`;
+          if (!topicMap.has(mapKey)) {
+            topicMap.set(mapKey, {
+              subject: getSubjectName(subjKey),
+              topic: topicName,
+              attempts: 0,
+              bestScore: 0,
+              pctSum: 0,
+              timeSpent: 0
+            });
+          }
+          const rec = topicMap.get(mapKey);
+          rec.attempts += 1;
+          rec.bestScore = Math.max(rec.bestScore, Number(r.score) || 0);
+          rec.pctSum += Number(r.percentage) || 0;
+          rec.timeSpent += Number(r.timeSpent) || 0;
+        });
+
+        const topicRows = Array.from(topicMap.values());
+        document.getElementById("sp-topic-tbody").innerHTML = topicRows.length
+          ? topicRows.map((t) => {
+              const avg = Math.round(t.pctSum / t.attempts);
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(t.subject)}</strong></td>
+                  <td>${escapeHtml(t.topic)}</td>
+                  <td>${t.attempts}</td>
+                  <td>${t.bestScore}</td>
+                  <td>
+                    <strong>${avg}%</strong>
+                    <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, avg))}%;"></div></div>
+                  </td>
+                  <td>${formatDurationSeconds(t.timeSpent)}</td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="6" style="color: var(--muted);">No subject or topic assessment data recorded for this student yet.</td></tr>`;
+
+        // Complete Assessment History
+        document.getElementById("sp-history-tbody").innerHTML = studentResults.length
+          ? studentResults.map((r) => {
+              const withheld = isResultWithheld(r);
+              const pendingInc = getPendingIncidentsForResult(r);
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(r.topic || r.chapter || r.assessmentId || "Assessment")}</strong></td>
+                  <td>${escapeHtml(getSubjectName(r.subject))}</td>
+                  <td>#${Number(r.attemptNumber) || 1}</td>
+                  <td>${withheld ? `<span style="color: var(--danger);">Withheld</span>` : `${r.score ?? "-"} (${r.percentage ?? 0}%)`}</td>
+                  <td>${formatDurationSeconds(r.timeSpent)}</td>
+                  <td>${Number(r.incidentCount) || 0} (${pendingInc} pending)</td>
+                  <td>
+                    <span class="badge ${withheld ? "badge-withheld" : "badge-active"}">
+                      ${withheld ? "Withheld (>3 Incidents)" : "Released"}
+                    </span>
+                  </td>
+                  <td>
+                    ${withheld
+                      ? `<button type="button" class="btn btn-success btn-sm" onclick="releaseWithheldResult('${escapeHtml(r.id)}')">Release Result</button>`
+                      : `<button type="button" class="btn btn-warning btn-sm" onclick="withholdResultManually('${escapeHtml(r.id)}')">Withhold</button>`}
+                  </td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="8" style="color: var(--muted);">No completed assessments found for this student.</td></tr>`;
+
+        drawStudentProgressChart(studentResults);
+      }
+
+      function drawStudentProgressChart(studentResults) {
+        const canvas = document.getElementById("sp-progress-chart");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (!studentResults.length) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "13px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText("No completed assessment attempts available to plot progress.", w / 2, h / 2);
+          return;
+        }
+
+        const padL = 46;
+        const padR = 24;
+        const padT = 24;
+        const padB = 38;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        // Horizontal grid lines (0%, 50%, 100%)
+        [0, 50, 100].forEach((pct) => {
+          const y = padT + plotH - (pct / 100) * plotH;
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "11px system-ui";
+          ctx.textAlign = "right";
+          ctx.fillText(`${pct}%`, padL - 6, y + 4);
+        });
+
+        const points = studentResults.map((r, idx) => {
+          const pct = Math.min(100, Math.max(0, Number(r.percentage) || 0));
+          const x = studentResults.length === 1
+            ? padL + plotW / 2
+            : padL + (idx / (studentResults.length - 1)) * plotW;
+          const y = padT + plotH - (pct / 100) * plotH;
+          return { x, y, pct, label: `#${idx + 1}`, withheld: isResultWithheld(r) };
+        });
+
+        if (points.length > 1) {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          points.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+        }
+
+        points.forEach((p) => {
+          ctx.fillStyle = p.withheld ? "#ef4444" : "#22c55e";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText(p.withheld ? "Withheld" : `${p.pct}%`, p.x, p.y - 9);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "11px system-ui";
+          ctx.fillText(p.label, p.x, h - 14);
+        });
+      }
+
+      window.updateAccountStatus = async (uid, newStatus) => {
+        const target = allUsers.find((u) => u.uid === uid);
+        const prevStatus = target?.accountStatus || "unknown";
+        try {
+          await db.collection("users").doc(uid).update({ accountStatus: newStatus });
+          await logAudit("Account Status Change", target?.email || uid, prevStatus, newStatus);
+          showToast(`Account updated to ${newStatus}`);
+        } catch (err) {
+          showToast("Error updating status: " + err.message);
+        }
+      };
+
+      window.deleteStudentAccount = async (uid) => {
+        if (uid === currentAdminUid) {
+          showToast("You cannot delete your own active administrator account.");
+          return;
+        }
+        const target = allUsers.find((u) => u.uid === uid);
+        const reason = await openDialog({
+          title: "Delete Student Account",
+          desc: `This permanently deletes the Firestore profile for ${target?.email || uid}. Enter an administrative reason to confirm.`,
+          requireInput: true,
+          inputLabel: "Deletion Reason",
+          placeholder: "e.g. Duplicate registration / confirmed misconduct",
+          confirmLabel: "Delete Account",
+          danger: true
+        });
+        if (!reason) return;
+
+        try {
+          await db.collection("users").doc(uid).delete();
+          await logAudit("Delete Student Account", `${target?.email || uid} (${reason})`, target?.accountStatus || "active", "deleted");
+          if (activeProfileUid === uid) {
+            activeProfileUid = null;
+            document.getElementById("student-profile-modal").classList.add("hidden");
+          }
+          showToast("Student profile deleted from Firestore");
+        } catch (err) {
+          showToast("Error deleting account: " + err.message);
+        }
+      };
+
+      window.toggleFeature = async (uid, featureKey, isChecked) => {
+        const target = allUsers.find((u) => u.uid === uid);
+        if (!target) return;
+        const current = new Set(Array.isArray(target.approvedFeatures) ? target.approvedFeatures : []);
+        if (isChecked) current.add(featureKey);
+        else current.delete(featureKey);
+        const updatedArray = Array.from(current);
+        try {
+          await db.collection("users").doc(uid).update({ approvedFeatures: updatedArray });
+          await logAudit(isChecked ? "Grant Feature" : "Revoke Feature", target.email || uid, !isChecked, isChecked ? featureKey : `removed ${featureKey}`);
+          showToast("Subject permissions updated");
+        } catch (err) {
+          showToast("Error updating subjects: " + err.message);
+        }
+      };
+
+      window.grantAllFeatures = async (uid) => {
+        const allKeys = subjects.map((f) => f.key);
+        const target = allUsers.find((u) => u.uid === uid);
+        try {
+          await db.collection("users").doc(uid).update({ accountStatus: "active", approvedFeatures: allKeys });
+          await logAudit("Unlock All Subjects", target?.email || uid, "partial", "all subjects active");
+          showToast("All subjects unlocked");
+        } catch (err) {
+          showToast("Error granting full access: " + err.message);
+        }
+      };
+
+      window.grantExtraAttempt = async (uid) => {
+        const reason = await openDialog({
+          title: "Grant Additional Examination Attempt",
+          desc: "Provide the administrative reason for granting +1 bonus attempt:",
+          requireInput: true,
+          inputLabel: "Reason",
+          placeholder: "e.g. Verified power/network interruption",
+          confirmLabel: "Grant +1 Attempt"
+        });
+        if (!reason) return;
+        const target = allUsers.find((u) => u.uid === uid);
+        const prev = Number(target?.bonusAttempts) || 0;
+        const next = prev + 1;
+        try {
+          await db.collection("users").doc(uid).set({ bonusAttempts: next, lastAttemptGrantReason: reason }, { merge: true });
+          await logAudit("Grant Extra Attempt", `${target?.email || uid} (${reason})`, prev, next);
+          showToast("Additional attempt granted");
+        } catch (err) {
+          showToast("Error granting attempt: " + err.message);
+        }
+      };
+
+      window.sendPasswordReset = async (email) => {
+        if (!email) {
+          showToast("No email address on this profile.");
+          return;
+        }
+        try {
+          await auth.sendPasswordResetEmail(email);
+          await logAudit("Password Reset Sent", email, "-", "reset email dispatched");
+          showToast(`Password reset email sent to ${email}`);
+        } catch (err) {
+          showToast("Error sending reset email: " + err.message);
+        }
+      };
+
+      /* 3. Subjects */
+      function renderSubjects() {
+        document.getElementById("subjects-tbody").innerHTML = subjects.map((s) => `
+          <tr>
+            <td><code>${escapeHtml(s.key)}</code></td>
+            <td>${escapeHtml(s.name)}</td>
+            <td><span class="badge ${s.active !== false ? "badge-active" : "badge-suspended"}">${s.active !== false ? "Active" : "Inactive"}</span></td>
+            <td><button type="button" class="btn btn-outline btn-sm" onclick="toggleSubjectActive('${escapeHtml(s.key)}')">${s.active !== false ? "Disable" : "Enable"}</button></td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("save-subject-btn").addEventListener("click", async () => {
+        const rawKey = document.getElementById("subj-key").value.trim().toLowerCase();
+        const name = document.getElementById("subj-name").value.trim();
+        const active = document.getElementById("subj-active").value === "true";
+        if (!rawKey || !name) {
+          showToast("Enter both subject key and title.");
+          return;
+        }
+        const key = rawKey.startsWith("subject:") ? rawKey : `subject:${rawKey}`;
+        try {
+          await db.collection("subjects").doc(key.replace(":", "_")).set({ key, name, active }, { merge: true });
+          await logAudit("Save Subject", key, "-", name);
+          showToast("Subject saved");
+        } catch (err) {
+          showToast("Error saving subject: " + err.message);
+        }
+      });
+
+      window.toggleSubjectActive = async (key) => {
+        const s = subjects.find((x) => x.key === key);
+        if (!s) return;
+        const prev = s.active !== false;
+        try {
+          await db.collection("subjects").doc(key.replace(":", "_")).set({ key: s.key, name: s.name, active: !prev }, { merge: true });
+          await logAudit("Toggle Subject", key, prev, !prev);
+        } catch (err) {
+          showToast("Error toggling subject: " + err.message);
+        }
+      };
+
+      /* 4. Chapters */
+      function renderChapters() {
+        document.getElementById("chapters-tbody").innerHTML = chapters.map((c, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(getSubjectName(c.subject))}</td>
+            <td><strong>${escapeHtml(c.title)}</strong><div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(c.description || "")}</div></td>
+            <td><span class="badge ${c.published ? "badge-active" : "badge-pending"}">${c.published ? "Published" : "Draft"}</span></td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" onclick="moveChapter(${idx}, -1)">↑</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="moveChapter(${idx}, 1)">↓</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="toggleChapterPublish(${idx})">${c.published ? "Unpublish" : "Publish"}</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No chapters added yet.</td></tr>`;
+      }
+
+      document.getElementById("add-chapter-btn").addEventListener("click", async () => {
+        const subject = document.getElementById("chap-subject").value;
+        const title = document.getElementById("chap-title").value.trim();
+        const description = document.getElementById("chap-desc").value.trim();
+        const published = document.getElementById("chap-published").value === "true";
+        if (!title) {
+          showToast("Enter a chapter title.");
+          return;
+        }
+        try {
+          await db.collection("chapters").add({ subject, title, description, published });
+          document.getElementById("chap-title").value = "";
+          document.getElementById("chap-desc").value = "";
+          await logAudit("Add Chapter", title, "-", subject);
+          showToast("Chapter added");
+        } catch (err) {
+          showToast("Error adding chapter: " + err.message);
+        }
+      });
+
+      window.moveChapter = (idx, delta) => {
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= chapters.length) return;
+        const tmp = chapters[idx];
+        chapters[idx] = chapters[targetIdx];
+        chapters[targetIdx] = tmp;
+        renderChapters();
+      };
+
+      window.toggleChapterPublish = async (idx) => {
+        const c = chapters[idx];
+        if (!c || !c.id) return;
+        try {
+          await db.collection("chapters").doc(c.id).update({ published: !c.published });
+          await logAudit("Chapter Publish Toggle", c.title, c.published, !c.published);
+        } catch (err) {
+          showToast("Error updating chapter: " + err.message);
+        }
+      };
+
+      /* 5. Lecture Notes */
+      document.getElementById("preview-note-btn").addEventListener("click", () => {
+        const box = document.getElementById("note-preview-box");
+        const title = document.getElementById("note-title").value || "Untitled Note";
+        const body = document.getElementById("note-body").value || "";
+        box.innerHTML = `<h4>${escapeHtml(title)}</h4><p style="margin-top:6px;white-space:pre-wrap;">${escapeHtml(body)}</p>`;
+        box.classList.remove("hidden");
+      });
+
+      document.getElementById("save-note-btn").addEventListener("click", async () => {
+        const subject = document.getElementById("note-subject").value;
+        const chapter = document.getElementById("note-chapter").value;
+        const title = document.getElementById("note-title").value.trim();
+        const status = document.getElementById("note-status").value;
+        const body = document.getElementById("note-body").value.trim();
+        if (!title || !body) {
+          showToast("Enter both title and content.");
+          return;
+        }
+        const notePayload = { subject, title, status, body };
+        if (chapter) notePayload.chapter = chapter;
+        try {
+          await db.collection("lectureNotes").add(notePayload);
+          await logAudit("Save Lecture Note", title, "-", status);
+          showToast("Lecture note saved");
+        } catch (err) {
+          showToast("Error saving note: " + err.message);
+        }
+      });
+
+      function renderNotes() {
+        document.getElementById("notes-list").innerHTML = notes.map((n, i) => `
+          <div class="user-card">
+            <div class="user-top">
+              <div>
+                <strong>${escapeHtml(n.title)}</strong>
+                <span style="color:var(--muted);font-size:0.8rem;">(${escapeHtml(getSubjectName(n.subject))}${n.chapter ? ` • ${escapeHtml(n.chapter)}` : ""})</span>
+              </div>
+              <span class="badge ${n.status === "published" ? "badge-active" : "badge-pending"}">${escapeHtml(n.status)}</span>
+            </div>
+            <p style="font-size:0.86rem;color:var(--muted);white-space:pre-wrap;">${escapeHtml(n.body)}</p>
+            <div class="card-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleNoteStatus(${i})">${n.status === "published" ? "Unpublish" : "Publish"}</button>
+            </div>
+          </div>
+        `).join("") || `<p style="color:var(--muted);">No lecture notes created yet.</p>`;
+      }
+
+      window.toggleNoteStatus = async (i) => {
+        const n = notes[i];
+        if (!n || !n.id) return;
+        const prev = n.status;
+        const next = prev === "published" ? "draft" : "published";
+        try {
+          await db.collection("lectureNotes").doc(n.id).update({ status: next });
+          await logAudit("Lecture Note Status", n.title, prev, next);
+        } catch (err) {
+          showToast("Error updating note: " + err.message);
+        }
+      };
+
+      /* 6. Assessments */
+      document.getElementById("create-assess-btn").addEventListener("click", async () => {
+        const title = document.getElementById("assess-title").value.trim();
+        const subject = document.getElementById("assess-subject").value;
+        const topic = document.getElementById("assess-topic").value.trim();
+        const mcq = Number(document.getElementById("assess-mcq").value) || 0;
+        const subj = Number(document.getElementById("assess-subj").value) || 0;
+        const duration = Number(document.getElementById("assess-duration").value) || 60;
+        const negMarking = Number(document.getElementById("assess-neg").value) || 0;
+        const defaultAttempts = Number(document.getElementById("assess-attempts").value) || 1;
+        const published = document.getElementById("assess-published").value === "true";
+        if (!title) {
+          showToast("Enter an assessment title.");
+          return;
+        }
+        const item = { title, subject, mcq, subj, duration, negMarking, defaultAttempts, published };
+        if (topic) item.topic = topic;
+        try {
+          await db.collection("assessments").add(item);
+          await logAudit("Create Assessment", title, "-", `${mcq} MCQ + ${subj} Subj`);
+          showToast("Assessment saved");
+        } catch (err) {
+          showToast("Error saving assessment: " + err.message);
+        }
+      });
+
+      function renderAssessments() {
+        document.getElementById("assessments-tbody").innerHTML = assessments.map((a, idx) => `
+          <tr>
+            <td><strong>${escapeHtml(a.title)}</strong></td>
+            <td>${escapeHtml(getSubjectName(a.subject))}${a.topic ? `<div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(a.topic)}</div>` : ""}</td>
+            <td>${a.mcq} MCQ / ${a.subj} Subj</td>
+            <td>${a.duration} min</td>
+            <td><span class="badge ${a.published ? "badge-active" : "badge-pending"}">${a.published ? "Published" : "Draft"}</span></td>
+            <td><button type="button" class="btn btn-outline btn-sm" onclick="toggleAssessmentPublish(${idx})">${a.published ? "Unpublish" : "Publish"}</button></td>
+          </tr>
+        `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No assessments created yet.</td></tr>`;
+      }
+
+      window.toggleAssessmentPublish = async (idx) => {
+        const a = assessments[idx];
+        if (!a || !a.id) return;
+        try {
+          await db.collection("assessments").doc(a.id).update({ published: !a.published });
+          await logAudit("Assessment Publish Toggle", a.title, a.published, !a.published);
+        } catch (err) {
+          showToast("Error updating assessment: " + err.message);
+        }
+      };
+
+      /* 7. Examination Security */
+      function renderSecurityForm() {
+        document.getElementById("sec-level").value = securitySettings.level;
+        document.getElementById("sec-escalation-threshold").value = securitySettings.escalationThreshold;
+        document.getElementById("sec-consequence").value = securitySettings.consequence;
+        document.getElementById("security-toggles").innerHTML = SECURITY_FLAGS.map((f) => `
+          <div class="toggle-row">
+            <span>${escapeHtml(f.label)}</span>
+            <input type="checkbox" style="width:auto;" data-sec-flag="${escapeHtml(f.id)}" ${securitySettings.flags[f.id] ? "checked" : ""} />
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("save-security-btn").addEventListener("click", async () => {
+        const prevLevel = securitySettings.level;
+        securitySettings.level = document.getElementById("sec-level").value;
+        securitySettings.escalationThreshold = Number(document.getElementById("sec-escalation-threshold").value) || 3;
+        securitySettings.consequence = document.getElementById("sec-consequence").value;
+        document.querySelectorAll("[data-sec-flag]").forEach((cb) => {
+          securitySettings.flags[cb.dataset.secFlag] = cb.checked;
+        });
+        try {
+          await db.collection("platformSettings").doc("examSecurity").set(securitySettings, { merge: true });
+          await logAudit("Update Exam Security", securitySettings.level, prevLevel, securitySettings.level);
+          showToast("Examination security settings saved");
+        } catch (err) {
+          showToast("Error saving security settings: " + err.message);
+        }
+      });
+
+      /* 8. Real-Time Live Monitoring & Assessment Cancellation */
+      document.getElementById("monitoring-filter").addEventListener("change", renderMonitoring);
+
+      function renderMonitoring() {
+        const filter = document.getElementById("monitoring-filter").value;
+        const filtered = liveSessions.filter((s) => {
+          const inc = Number(s.incidentsCount) || 0;
+          if (filter === "in_progress") return s.status === "in_progress";
+          if (filter === "incidents") return inc > 0;
+          if (filter === "withhold_threshold") return inc > 3;
+          return true;
+        });
+
+        document.getElementById("monitoring-tbody").innerHTML = filtered.map((s) => {
+          const inc = Number(s.incidentsCount) || 0;
+          const totalQ = s.totalQuestions !== undefined ? s.totalQuestions : "-";
+          const curQ = s.currentQuestion !== undefined ? s.currentQuestion : "-";
+          const ansQ = s.answeredCount !== undefined ? s.answeredCount : "-";
+          const unansQ = s.unansweredCount !== undefined ? s.unansweredCount : "-";
+          const conn = getConnectionSummary(s);
+          const isOnline = conn.toLowerCase().includes("online");
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(s.studentName || s.uid || "Unknown")}</strong>
+                <div class="user-uid">${escapeHtml(s.uid || "")}</div>
+              </td>
+              <td>
+                <strong>${escapeHtml(s.assessmentTitle || "Untitled Assessment")}</strong>
+                <div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(getSubjectName(s.subject))}${s.topic ? ` • ${escapeHtml(s.topic)}` : ""}</div>
+              </td>
+              <td>
+                <div>Current Q: <strong>${escapeHtml(curQ)}</strong> / ${escapeHtml(totalQ)}</div>
+                <div style="font-size:0.78rem;color:var(--muted);">Answered: ${escapeHtml(ansQ)} | Unanswered: ${escapeHtml(unansQ)}</div>
+              </td>
+              <td><strong>${escapeHtml(formatRemainingTime(s))}</strong></td>
+              <td>
+                <span class="badge ${isOnline ? "badge-active" : "badge-pending"}">${escapeHtml(conn)}</span>
+              </td>
+              <td>
+                <strong style="color:${inc > 3 ? "var(--danger)" : inc > 0 ? "var(--warning)" : "var(--text)"};">${inc}</strong>
+                ${inc > 3 ? `<div style="color:var(--danger);font-size:0.72rem;font-weight:700;">&gt;3 Withhold Trigger</div>` : ""}
+              </td>
+              <td>
+                <select id="class-sel-${escapeHtml(s.id)}">
+                  <option value="no_action" ${s.classification === "no_action" ? "selected" : ""}>No action required</option>
+                  <option value="investigation" ${s.classification === "investigation" ? "selected" : ""}>Requires investigation</option>
+                  <option value="violation" ${s.classification === "violation" ? "selected" : ""}>Confirmed rule violation</option>
+                </select>
+              </td>
+              <td>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="saveIncidentClassification('${escapeHtml(s.id)}')">Save Review</button>
+                  ${s.status === "in_progress" ? `<button type="button" class="btn btn-danger btn-sm" onclick="cancelExamSession('${escapeHtml(s.id)}')">Cancel Exam</button>` : ""}
+                  ${s.uid ? `<button type="button" class="btn btn-warning btn-sm" onclick="updateAccountStatus('${escapeHtml(s.uid)}', 'suspended')">Suspend User</button>` : ""}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("") || `<tr><td colspan="8" style="color:var(--muted);">No examination sessions match this filter.</td></tr>`;
+      }
+
+      window.saveIncidentClassification = async (sessionId) => {
+        const s = liveSessions.find((x) => x.id === sessionId);
+        const sel = document.getElementById(`class-sel-${sessionId}`);
+        if (!s || !sel) return;
+        const val = sel.value;
+        try {
+          await db.collection("examSessions").doc(sessionId).update({ classification: val });
+          await logAudit("Classify Exam Incident", s.studentName || sessionId, s.classification || "-", val);
+          showToast("Incident classification saved");
+        } catch (err) {
+          showToast("Error saving classification: " + err.message);
+        }
+      };
+
+      window.cancelExamSession = async (sessionId) => {
+        const s = liveSessions.find((x) => x.id === sessionId);
+        if (!s) return;
+        const reason = await openDialog({
+          title: "Cancel Active Examination",
+          desc: `Cancel the active examination session for ${s.studentName || s.uid}? Enter the reason below.`,
+          requireInput: true,
+          inputLabel: "Cancellation Reason",
+          placeholder: "e.g. Confirmed violation / technical reset",
+          confirmLabel: "Cancel Examination",
+          danger: true
+        });
+        if (!reason) return;
+
+        try {
+          await db.collection("examSessions").doc(sessionId).update({
+            status: "cancelled",
+            cancelledBy: currentAdminEmail,
+            cancellationReason: reason,
+            cancelledAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          await logAudit("Cancel Examination", `${s.studentName || s.uid} (${reason})`, s.status || "in_progress", "cancelled");
+          showToast("Examination session cancelled");
+        } catch (err) {
+          showToast("Error cancelling session: " + err.message);
+        }
+      };
+
+      /* 9. Access Requests */
+      document.getElementById("requests-filter").addEventListener("change", renderRequests);
+
+      function renderRequests() {
+        const filter = document.getElementById("requests-filter").value;
+        const filtered = accessRequests.filter((r) => filter === "all" || (r.status || "pending") === filter);
+
+        document.getElementById("requests-tbody").innerHTML = filtered.map((r) => `
+          <tr>
+            <td>${escapeHtml(r.email || r.uid || "Unknown")}</td>
+            <td><code>${escapeHtml(r.featureKey || r.type || "access")}</code></td>
+            <td><span class="badge badge-${r.status === "approved" ? "active" : r.status === "rejected" ? "suspended" : "pending"}">${escapeHtml(r.status || "pending")}</span></td>
+            <td>
+              <button type="button" class="btn btn-success btn-sm" onclick="handleAccessRequest('${escapeHtml(r.id)}', 'approved')">Approve</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="handleAccessRequest('${escapeHtml(r.id)}', 'rejected')">Reject</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No access requests in queue.</td></tr>`;
+      }
+
+      window.handleAccessRequest = async (reqId, decision) => {
+        const req = accessRequests.find((r) => r.id === reqId);
+        if (!req) return;
+        try {
+          await db.collection("accessRequests").doc(reqId).update({ status: decision });
+          if (decision === "approved" && req.uid && req.featureKey) {
+            const u = allUsers.find((x) => x.uid === req.uid);
+            const list = new Set(u?.approvedFeatures || []);
+            list.add(req.featureKey);
+            await db.collection("users").doc(req.uid).update({
+              accountStatus: "active",
+              approvedFeatures: Array.from(list)
+            });
+          }
+          await logAudit(`Access Request ${decision}`, req.email || req.uid, req.status || "pending", decision);
+          showToast(`Request ${decision}`);
+        } catch (err) {
+          showToast("Error processing request: " + err.message);
+        }
+      };
+
+      
+      /* 10. Results & Reports (with >3 Incident Withholding) */
+      document.getElementById("results-search").addEventListener("input", renderResults);
+      document.getElementById("results-subject-filter").addEventListener("change", renderResults);
+      document.getElementById("results-status-filter").addEventListener("change", renderResults);
+
+      function getFilteredResults() {
+        const q = (document.getElementById("results-search").value || "").trim().toLowerCase();
+        const subjFilter = document.getElementById("results-subject-filter").value;
+        const statFilter = document.getElementById("results-status-filter").value;
+
+        return results.filter((r) => {
+          const withheld = isResultWithheld(r);
+          const matchesQuery =
+            !q ||
+            (r.studentName || "").toLowerCase().includes(q) ||
+            (r.uid || "").toLowerCase().includes(q) ||
+            (r.subject || "").toLowerCase().includes(q) ||
+            (r.topic || r.chapter || "").toLowerCase().includes(q);
+          const matchesSubj = subjFilter === "all" || r.subject === subjFilter;
+          const matchesStat =
+            statFilter === "all" ||
+            (statFilter === "withheld" && withheld) ||
+            (statFilter === "released" && !withheld);
+          return matchesQuery && matchesSubj && matchesStat;
+        });
+      }
+
+      function renderResults() {
+        const rows = getFilteredResults();
+        document.getElementById("results-tbody").innerHTML = rows.map((r) => {
+          const withheld = isResultWithheld(r);
+          const totalInc = Number(r.incidentCount) || 0;
+          const pendingInc = getPendingIncidentsForResult(r);
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(r.studentName || r.uid || "Student")}</strong>
+                ${r.uid ? `<div><button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="openStudentProfile('${escapeHtml(r.uid)}')">View Profile</button></div>` : ""}
+              </td>
+              <td>
+                <strong>${escapeHtml(getSubjectName(r.subject))}</strong>
+                <div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(r.topic || r.chapter || "-")}</div>
+              </td>
+              <td>${withheld ? `<span style="color:var(--danger);font-weight:700;">Withheld</span>` : escapeHtml(r.score ?? "-")}</td>
+              <td>${withheld ? `-` : `${r.percentage ?? 0}%`}</td>
+              <td>
+                <div>Attempt #${Number(r.attemptNumber) || 1}</div>
+                <div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(formatDurationSeconds(r.timeSpent))}</div>
+              </td>
+              <td>
+                <strong style="color:${pendingInc > 3 ? "var(--danger)" : "var(--text)"};">${totalInc}</strong>
+                <div style="color:var(--muted);font-size:0.76rem;">${pendingInc} awaiting review</div>
+              </td>
+              <td>
+                <span class="badge ${withheld ? "badge-withheld" : "badge-active"}">
+                  ${withheld ? "Withheld (>3 Incidents)" : "Released"}
+                </span>
+              </td>
+              <td>
+                ${withheld
+                  ? `<button type="button" class="btn btn-success btn-sm" onclick="releaseWithheldResult('${escapeHtml(r.id)}')">Approve &amp; Release</button>`
+                  : `<button type="button" class="btn btn-warning btn-sm" onclick="withholdResultManually('${escapeHtml(r.id)}')">Withhold Result</button>`}
+              </td>
+            </tr>
+          `;
+        }).join("") || `<tr><td colspan="8" style="color:var(--muted);">No assessment results match the current filter.</td></tr>`;
+      }
+
+      window.releaseWithheldResult = async (resultId) => {
+        const r = results.find((x) => x.id === resultId);
+        if (!r) return;
+        const note = await openDialog({
+          title: "Approve & Release Withheld Result",
+          desc: `Clear the pending incident hold for ${r.studentName || r.uid} and release their score (${r.score ?? "-"} / ${r.percentage ?? 0}%)?`,
+          requireInput: true,
+          inputLabel: "Review Clearance Note",
+          placeholder: "e.g. Verified network drops, no malpractice",
+          confirmLabel: "Release Result"
+        });
+        if (!note) return;
+
+        try {
+          await db.collection("examResults").doc(resultId).update({
+            resultStatus: "released",
+            pendingReviewCount: 0,
+            reviewCleared: true,
+            reviewNote: note,
+            reviewedBy: currentAdminEmail
+          });
+          await logAudit("Release Withheld Result", `${r.studentName || r.uid} (${note})`, "withheld", "released");
+          showToast("Assessment result released");
+        } catch (err) {
+          showToast("Error releasing result: " + err.message);
+        }
+      };
+
+      window.withholdResultManually = async (resultId) => {
+        const r = results.find((x) => x.id === resultId);
+        if (!r) return;
+        const reason = await openDialog({
+          title: "Withhold Assessment Result",
+          desc: `Withhold the result for ${r.studentName || r.uid} pending administrative review?`,
+          requireInput: true,
+          inputLabel: "Withholding Reason",
+          placeholder: "e.g. Integrity audit in progress",
+          confirmLabel: "Withhold Result",
+          danger: true
+        });
+        if (!reason) return;
+
+        try {
+          await db.collection("examResults").doc(resultId).update({
+            resultStatus: "withheld",
+            reviewCleared: false,
+            reviewNote: reason,
+            reviewedBy: currentAdminEmail
+          });
+          await logAudit("Withhold Result", `${r.studentName || r.uid} (${reason})`, "released", "withheld");
+          showToast("Assessment result withheld");
+        } catch (err) {
+          showToast("Error withholding result: " + err.message);
+        }
+      };
+
+      document.getElementById("export-csv-btn").addEventListener("click", () => {
+        const lines = ["Student,UID,Subject,Topic/Chapter,Score,Percentage,Attempt,TimeSpentSec,Incidents,Status"];
+        getFilteredResults().forEach((r) => {
+          const withheld = isResultWithheld(r);
+          lines.push(
+            `"${(r.studentName || "").replace(/"/g, '""')}","${r.uid || ""}","${r.subject || ""}","${(r.topic || r.chapter || "").replace(/"/g, '""')}","${withheld ? "WITHHELD" : (r.score ?? "")}","${withheld ? "WITHHELD" : `${r.percentage ?? 0}%`}","${r.attemptNumber || 1}","${r.timeSpent ?? ""}","${r.incidentCount ?? 0}","${withheld ? "withheld" : "released"}"`
+          );
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "prepmode-results.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Results CSV exported");
+      });
+
+      /* 11. Notifications */
+      document.getElementById("send-notif-btn").addEventListener("click", async () => {
+        const audience = document.getElementById("notif-audience").value;
+        const type = document.getElementById("notif-type").value;
+        const message = document.getElementById("notif-message").value.trim();
+        if (!message) {
+          showToast("Enter a notification message.");
+          return;
+        }
+        const item = { audience, type, message, sentAt: new Date().toLocaleString() };
+        try {
+          await db.collection("notifications").add(item);
+          document.getElementById("notif-message").value = "";
+          await logAudit("Send Notification", audience, "-", type);
+          showToast("Notification sent");
+        } catch (err) {
+          showToast("Error sending notification: " + err.message);
+        }
+      });
+
+      function renderNotifications() {
+        document.getElementById("notifications-list").innerHTML = notifications.map((n) => `
+          <div class="user-card">
+            <div class="user-top">
+              <strong>${escapeHtml((n.type || "notice").toUpperCase())} → ${escapeHtml(n.audience || "all")}</strong>
+              <span class="user-uid">${escapeHtml(n.sentAt || "")}</span>
+            </div>
+            <p style="font-size:0.86rem;">${escapeHtml(n.message || "")}</p>
+          </div>
+        `).join("") || `<p style="color:var(--muted);">No notifications sent yet.</p>`;
+      }
+
+      /* 12. Audit Log */
+      function renderAudit() {
+        document.getElementById("audit-tbody").innerHTML = auditLogs.map((l) => `
+          <tr>
+            <td>${escapeHtml(l.timestamp)}</td>
+            <td>${escapeHtml(l.action)}</td>
+            <td>${escapeHtml(l.target)}</td>
+            <td>${escapeHtml(l.prev)} → ${escapeHtml(l.next)}</td>
+            <td>${escapeHtml(l.status)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No audit actions recorded yet.</td></tr>`;
+      }
+
+      /* 13. Platform Settings */
+      document.getElementById("save-settings-btn").addEventListener("click", async () => {
+        const payload = {
+          platformName: document.getElementById("set-platform-name").value.trim() || "PrepMode",
+          accentColor: document.getElementById("set-accent-color").value.trim() || "#38bdf8",
+          registration: document.getElementById("set-registration").value,
+          maintenance: document.getElementById("set-maintenance").value,
+          announcement: document.getElementById("set-announcement").value.trim()
+        };
+        document.documentElement.style.setProperty("--primary", payload.accentColor);
+        document.getElementById("brand-title").textContent = `${payload.platformName} Control`;
+        try {
+          await db.collection("platformSettings").doc("general").set(payload, { merge: true });
+          await logAudit("Save Platform Settings", "general", "-", payload.platformName);
+          showToast("Platform settings saved");
+        } catch (err) {
+          showToast("Error saving platform settings: " + err.message);
+        }
+      });
+
+      /* Toolbar Actions */
+      searchInput.addEventListener("input", renderUsers);
+      statusFilter.addEventListener("change", renderUsers);
+      document.getElementById("refresh-btn").addEventListener("click", () => {
+        startRealtimeSync();
+        showToast("Real-time listeners refreshed");
+      });
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        const btn = document.getElementById("logout-btn");
+        btn.disabled = true;
+        btn.textContent = "Signing out...";
+        try {
+          cleanupListeners();
+          await auth.signOut();
+          clearFirebaseStorage();
+          denyAccess("Signed Out", "You have signed out of PrepMode.");
+        } catch (err) {
+          showToast("Sign out error: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign Out";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
