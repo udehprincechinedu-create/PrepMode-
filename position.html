@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — SSCE &amp; UTME Physics | Position, Distance and Displacement</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040f21',
+              900: '#071a35',
+              800: '#0c274d',
+              700: '#13386b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #0284c7;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(7, 26, 53, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid var(--pm-accent);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 480px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #071a35;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Active-Assessment-Only JAMB Basic Calculator */
+    #jamb-calc-panel {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      width: min(286px, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1rem);
+      z-index: 48;
+      touch-action: none;
+    }
+    #jamb-calc-panel .jamb-key {
+      min-height: 44px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ANNOUNCEMENT & MAINTENANCE BANNER CONTAINER -->
+  <div id="platform-banners" class="bg-sky-900 text-sky-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR (STUDENT VIEW — NO ADMIN LINKS) -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#071a35] text-white shadow-lg border-b border-sky-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-sky-900/50 hover:bg-sky-800 text-sky-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-sky-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">SSCE &amp; UTME Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#lecture-notes" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#lab-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">2D Physics Labs</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="user-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0a2244] border-t border-sky-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="#topic-1a" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1A Position</a>
+      <a href="#topic-1b" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1B Dist &amp; Disp</a>
+      <a href="#topic-1c" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1C Differences</a>
+      <a href="#topic-1d" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1D Coordinates</a>
+      <a href="#topic-1e" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1E Reference Frame</a>
+      <a href="#topic-1f" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1F Direction &amp; Bearing</a>
+      <a href="#topic-1g" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1G Compass &amp; Protractor</a>
+      <a href="#topic-1h" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1H Graphs</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#071a35] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-sky-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Position, Distance &amp; Displacement</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="#topic-1a" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1A. Concept of Position</a>
+      <a href="#topic-1b" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1B. Distance and Displacement</a>
+      <a href="#topic-1c" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1C. Differences Between Distance &amp; Displacement</a>
+      <a href="#topic-1d" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1D. Coordinates &amp; Cartesian Systems</a>
+      <a href="#topic-1e" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1E. Frame of Reference</a>
+      <a href="#topic-1f" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1F. Direction and Bearing</a>
+      <a href="#topic-1g" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1G. Use of Compass and Protractor</a>
+      <a href="#topic-1h" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1H. Plotting &amp; Interpreting Graphs</a>
+      <div class="pt-3 mt-3 border-t border-sky-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">Go to Assessment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#071a35] via-[#0d2b57] to-[#0369a1] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-sky-900">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-semibold mb-4">
+        <span>WAEC SSCE &amp; JAMB UTME Physics</span>
+        <span>&bull;</span>
+        <span>Motion &amp; Kinematics Foundations</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-sky-300 mr-1">PrepMode</span>
+        Physics &mdash; Position, Distance and Displacement
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete SSCE and UTME classroom notes covering position, distance, displacement, Cartesian coordinates, frames of reference, bearings, compass/protractor work, and motion graphs &mdash; paired with five 2D physics labs and a 100-question dual-section assessment.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="#topic-1a" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Start Lecture Notes
+        </a>
+        <a href="#lab-1" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+          Explore 2D Physics Labs
+        </a>
+        <a href="#assessment-hub" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Assessment Hub
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">8 Core Subtopics</div>
+          <div class="text-slate-200">Topics 1A to 1H</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">5 Interactive Labs</div>
+          <div class="text-slate-200">2D Canvas Simulations</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQs + 50 Fill-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">60 Minutes</div>
+          <div class="text-slate-200">30m MCQ + 30m Fill-Gaps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="lecture-notes" class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Position, Distance &amp; Displacement</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1A. Concept of Position</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1B. Distance and Displacement</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1C. Differences Between Distance &amp; Displacement</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1D. Coordinates &amp; Cartesian Systems</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1E. Frame of Reference</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1F. Direction and Bearing</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1G. Use of Compass and Protractor</a>
+          <a href="#topic-1h" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1H. Plotting &amp; Interpreting Graphs</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-center text-xs font-bold shadow transition">
+            Assessment Hub &rarr;
+          </a>
+        </div>
+      </aside>
+
+      <!-- LECTURE NOTES & ASSESSMENT COLUMN -->
+      <div id="notes-container" class="flex-1 min-w-0 space-y-8">
+
+        <!-- 1A. CONCEPT OF POSITION -->
+        <article id="topic-1a" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1A</span>
+            <span>Foundations of Kinematics</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1A. Concept of Position</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              In physics, the <strong>position</strong> of an object specifies where it is located at a given instant relative to a chosen fixed <strong>origin</strong> or <strong>reference point</strong>. Position has no meaning in isolation: saying a car is &ldquo;at 15 m&rdquo; is incomplete unless you state from which origin (such as a kilometre post or traffic light) and in which direction along the line or plane it is measured.
+            </p>
+            <p>
+              In one-dimensional (1D) motion along a straight road, position is often denoted by <strong>x</strong> (with SI unit <strong>metre, m</strong>), where values to one side of the origin are positive (<strong>+</strong>) and values to the opposite side are negative (<strong>&minus;</strong>). In two-dimensional (2D) motion on a flat plane, a <strong>position vector</strong> (often written <strong>r</strong>) points from the origin <strong>O</strong> to the object&apos;s location. When an object moves from initial position <strong>x₁</strong> to final position <strong>x₂</strong>, its <strong>change in position</strong> is <strong>&Delta;x = x₂ &minus; x₁</strong>.
+            </p>
+            <p>
+              <strong>Everyday Nigerian Examples:</strong> A commuter waiting at a bus stop <strong>250 m</strong> east of the school gate along a straight avenue has position <strong>x = +250 m</strong> (taking the school gate as origin and east as positive). A milepost reading <strong>12 km</strong> from a city toll gate marks position relative to that toll gate.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Change in 1D Position: &Delta;x = x₂ &minus; x₁</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>SI Unit of Position &amp; &Delta;x: metre (m)</code></div>
+              <div class="text-xs font-normal text-slate-700">Where <code>x₁</code> = initial position (m), <code>x₂</code> = final position (m), and <code>&Delta;x</code> = change in position (m).</div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: Position Relative to an Origin &amp; Change in Position</div>
+              <svg viewBox="0 0 640 155" class="w-full h-auto max-h-40 mx-auto" role="img" aria-label="Number line showing origin O, initial position x1, final position x2, and change in position delta x">
+                <rect x="0" y="0" width="640" height="155" rx="10" fill="#f8fafc" />
+                <line x1="40" y1="88" x2="600" y2="88" stroke="#0f172a" stroke-width="2.5" />
+                <polygon points="600,88 590,83 590,93" fill="#0f172a" />
+                <text x="585" y="108" font-size="11" font-weight="700" fill="#334155">+x (East, m)</text>
+
+                <!-- Origin O -->
+                <circle cx="220" cy="88" r="6" fill="#0284c7" />
+                <text x="220" y="112" font-size="12" font-weight="700" fill="#071a35" text-anchor="middle">O (x = 0 m)</text>
+                <text x="220" y="128" font-size="10" fill="#475569" text-anchor="middle">Reference Origin</text>
+
+                <!-- Initial x1 -->
+                <circle cx="310" cy="88" r="5.5" fill="#d97706" />
+                <text x="310" y="68" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">x₁ = +40 m</text>
+
+                <!-- Final x2 -->
+                <circle cx="490" cy="88" r="5.5" fill="#0f766e" />
+                <text x="490" y="68" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">x₂ = +120 m</text>
+
+                <!-- Delta x arrow -->
+                <line x1="310" y1="42" x2="490" y2="42" stroke="#0284c7" stroke-width="2.5" />
+                <polygon points="490,42 480,37 480,47" fill="#0284c7" />
+                <text x="400" y="31" font-size="11" font-weight="700" fill="#0369a1" text-anchor="middle">&Delta;x = x₂ &minus; x₁ = +80 m</text>
+              </svg>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1A)</div>
+              <p>A cyclist starts at <strong>x₁ = &minus;15 m</strong> (15 m west of a milestone) and stops at <strong>x₂ = +35 m</strong> (35 m east of the same milestone). Find the change in position <strong>&Delta;x</strong>.</p>
+              <p class="font-mono text-slate-900">&Delta;x = x₂ &minus; x₁ = (+35 m) &minus; (&minus;15 m) = +50 m (50 m east of the initial point).</p>
+            </div>
+
+            <div class="pitfall-box text-xs sm:text-sm text-amber-950">
+              <strong>Common WAEC/JAMB Pitfall:</strong> Subtracting a negative initial position often causes sign errors: <code>(+35) &minus; (&minus;15) = +50</code>, not <code>+20</code>. Always keep parentheses around negative coordinates.
+            </div>
+          </div>
+        </article>
+
+        <!-- 1B. DISTANCE AND DISPLACEMENT -->
+        <article id="topic-1b" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1B</span>
+            <span>Path Length vs. Net Change</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1B. Distance and Displacement</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Distance (d)</strong> is the total length of the actual path travelled by a moving body regardless of direction. Because it accumulates every segment walked or driven along winding streets, curves, or detours, distance is a <strong>scalar quantity</strong> measured in <strong>metres (m)</strong> and never decreases as motion continues.
+            </p>
+            <p>
+              <strong>Displacement (s or &Delta;r)</strong> is the shortest straight-line change in position from the starting (initial) point to the finishing (final) point, together with its direction. Displacement is a <strong>vector quantity</strong> with SI unit <strong>metre (m)</strong>. For motion along a single straight line without turning back, the magnitude of displacement equals the distance travelled; when an object turns or moves in two dimensions, displacement is found using vector addition or the Pythagorean theorem for perpendicular legs.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Total Distance: d = d₁ + d₂ + d₃ + ...</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>Right-Angled Displacement Magnitude: s = &radic;(a² + b²)</code></div>
+              <div class="text-xs font-normal text-slate-700">Where <code>d₁, d₂</code> are path segment lengths (m), and <code>a, b</code> are perpendicular displacement components (m).</div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1.5">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1B)</div>
+              <p>A student walks <strong>60 m due East</strong> from point A to B, then walks <strong>80 m due North</strong> from B to C. Calculate (i) the total distance covered and (ii) the magnitude of the displacement from A to C.</p>
+              <p class="font-mono text-slate-900">(i) Distance d = 60 m + 80 m = 140 m.</p>
+              <p class="font-mono text-slate-900">(ii) Since East and North are perpendicular (90&deg;), s = &radic;(60² + 80²) = &radic;(3600 + 6400) = &radic;10000 = 100 m.</p>
+            </div>
+
+            <!-- Interactive Lab 1 -->
+            <div id="lab-1" class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 1: Distance vs. Displacement &amp; Path Lab</span>
+                <span id="lab1-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">d = 140.0 m | s = 100.0 m</span>
+              </div>
+              <canvas id="lab1-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label for="lab1-east" class="block font-bold text-slate-700 mb-1">East Leg (m): <span id="lab1-east-lbl" class="text-sky-700">60 m</span></label>
+                  <input id="lab1-east" type="range" min="-100" max="100" step="10" value="60" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab1-north" class="block font-bold text-slate-700 mb-1">North Leg (m): <span id="lab1-north-lbl" class="text-sky-700">80 m</span></label>
+                  <input id="lab1-north" type="range" min="-100" max="100" step="10" value="80" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab1-return" class="block font-bold text-slate-700 mb-1">Return to Start?</label>
+                  <select id="lab1-return" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="no" selected>No (Stop at Final Point)</option>
+                    <option value="yes">Yes (Complete Closed Loop)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="lab1-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1C. DIFFERENCES BETWEEN DISTANCE AND DISPLACEMENT -->
+        <article id="topic-1c" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1C</span>
+            <span>Comparison &amp; Key Rules</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1C. Differences Between Distance and Displacement</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Distinguishing distance from displacement is a staple of WAEC SSCE and JAMB UTME Physics questions. In every motion, the magnitude of displacement is always less than or equal to the distance travelled (<strong>|s| &le; d</strong>), with equality holding only when motion occurs in a single straight line without reversal. Around any closed path (such as one complete lap of a 400 m running track), the distance is <strong>400 m</strong> while the net displacement is <strong>0 m</strong>.
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Feature</th>
+                    <th>Distance (d)</th>
+                    <th>Displacement (s)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Quantity Type</strong></td>
+                    <td>Scalar quantity (magnitude only)</td>
+                    <td>Vector quantity (magnitude and direction)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Physical Meaning</strong></td>
+                    <td>Total actual path length covered</td>
+                    <td>Shortest straight-line change from start to finish</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SI Unit</strong></td>
+                    <td>Metre (m)</td>
+                    <td>Metre (m) with specified direction</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sign / Closed Path</strong></td>
+                    <td>Always non-negative (&ge; 0); non-zero around a closed loop</td>
+                    <td>Can be positive, negative, or zero; equals <strong>0 m</strong> around a closed loop</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Inequality Rule</strong></td>
+                    <td>Greater than or equal to |s| (<code>d &ge; |s|</code>)</td>
+                    <td>Magnitude never exceeds distance (<code>|s| &le; d</code>)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1C)</div>
+              <p>An athlete runs once around a circular track of radius <strong>r = 7 m</strong> (&pi; = 22/7) and stops at the starting line. State the distance covered and the displacement.</p>
+              <p class="font-mono text-slate-900">Distance d = 2&pi;r = 2 &times; (22/7) &times; 7 = 44 m. &nbsp;|&nbsp; Displacement s = 0 m (returns to start).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1D. COORDINATES AND CARTESIAN COORDINATE SYSTEMS -->
+        <article id="topic-1d" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1D</span>
+            <span>Spatial Representation in 1D &amp; 2D</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1D. Coordinates and Cartesian Coordinate Systems</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Coordinates</strong> are numerical values that pinpoint the location of a point relative to a reference axis or grid. A <strong>1D coordinate system</strong> uses a single number line (such as <code>x</code>), whereas a <strong>2D Cartesian coordinate system</strong> uses two perpendicular axes &mdash; a horizontal <strong>x-axis</strong> and a vertical <strong>y-axis</strong> &mdash; intersecting at the <strong>origin O(0, 0)</strong>. Any point <strong>P</strong> is written as an ordered pair <strong>(x, y)</strong>, where <code>x</code> is the horizontal coordinate (abscissa) and <code>y</code> is the vertical coordinate (ordinate).
+            </p>
+            <p>
+              The two axes divide the plane into <strong>four quadrants</strong>: <strong>Quadrant I</strong> (<code>x &gt; 0, y &gt; 0</code>), <strong>Quadrant II</strong> (<code>x &lt; 0, y &gt; 0</code>), <strong>Quadrant III</strong> (<code>x &lt; 0, y &lt; 0</code>), and <strong>Quadrant IV</strong> (<code>x &gt; 0, y &lt; 0</code>). Moving from <strong>P₁(x₁, y₁)</strong> to <strong>P₂(x₂, y₂)</strong> gives displacement components <strong>&Delta;x = x₂ &minus; x₁</strong> and <strong>&Delta;y = y₂ &minus; y₁</strong>, with straight-line distance <strong>d = &radic;((x₂ &minus; x₁)² + (y₂ &minus; y₁)²)</strong>.
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>&Delta;x = x₂ &minus; x₁</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>&Delta;y = y₂ &minus; y₁</code> &nbsp;&nbsp;|&nbsp;&nbsp; <code>Straight-Line Distance: d = &radic;(&Delta;x² + &Delta;y²)</code></div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: 2D Cartesian Plane, Quadrants I–IV &amp; Displacement Vector</div>
+              <svg viewBox="0 0 640 200" class="w-full h-auto max-h-52 mx-auto" role="img" aria-label="Cartesian coordinate system showing x-axis, y-axis, origin (0,0), quadrants I to IV, and points P1 and P2">
+                <rect x="0" y="0" width="640" height="200" rx="10" fill="#f8fafc" />
+                <!-- Axes -->
+                <line x1="60" y1="100" x2="580" y2="100" stroke="#0f172a" stroke-width="2" />
+                <line x1="320" y1="18" x2="320" y2="182" stroke="#0f172a" stroke-width="2" />
+                <text x="568" y="92" font-size="11" font-weight="700" fill="#0f172a">+x</text>
+                <text x="68" y="92" font-size="11" font-weight="700" fill="#0f172a">&minus;x</text>
+                <text x="328" y="28" font-size="11" font-weight="700" fill="#0f172a">+y</text>
+                <text x="328" y="176" font-size="11" font-weight="700" fill="#0f172a">&minus;y</text>
+
+                <!-- Quadrant labels -->
+                <text x="515" y="38" font-size="11" font-weight="700" fill="#0284c7" text-anchor="middle">Quadrant I (+, +)</text>
+                <text x="135" y="38" font-size="11" font-weight="700" fill="#0284c7" text-anchor="middle">Quadrant II (&minus;, +)</text>
+                <text x="135" y="168" font-size="11" font-weight="700" fill="#0284c7" text-anchor="middle">Quadrant III (&minus;, &minus;)</text>
+                <text x="515" y="168" font-size="11" font-weight="700" fill="#0284c7" text-anchor="middle">Quadrant IV (+, &minus;)</text>
+
+                <!-- Origin -->
+                <circle cx="320" cy="100" r="4.5" fill="#071a35" />
+                <text x="334" y="114" font-size="10" font-weight="700" fill="#071a35">O(0, 0)</text>
+
+                <!-- P1 and P2 -->
+                <circle cx="380" cy="70" r="5" fill="#d97706" />
+                <text x="386" y="64" font-size="10" font-weight="700" fill="#b45309">P₁(2, 1)</text>
+
+                <circle cx="480" cy="35" r="5" fill="#0f766e" />
+                <text x="486" y="32" font-size="10" font-weight="700" fill="#0f766e">P₂(5, 3)</text>
+
+                <line x1="380" y1="70" x2="480" y2="35" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 2" />
+              </svg>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1D)</div>
+              <p>Find the straight-line distance between <strong>P₁(1 m, 2 m)</strong> and <strong>P₂(4 m, 6 m)</strong>.</p>
+              <p class="font-mono text-slate-900">&Delta;x = 4 &minus; 1 = 3 m, &Delta;y = 6 &minus; 2 = 4 m &rArr; d = &radic;(3² + 4²) = &radic;(9 + 16) = &radic;25 = 5 m.</p>
+            </div>
+
+            <!-- Interactive Lab 2 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 2: Cartesian Coordinate &amp; Distance/Displacement Lab</span>
+                <span id="lab2-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">d = 5.0 m</span>
+              </div>
+              <canvas id="lab2-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div>
+                  <label for="lab2-x1" class="block font-bold text-slate-700 mb-1">x₁: <span id="lab2-x1-lbl" class="text-sky-700">1</span></label>
+                  <input id="lab2-x1" type="range" min="-6" max="6" step="1" value="1" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab2-y1" class="block font-bold text-slate-700 mb-1">y₁: <span id="lab2-y1-lbl" class="text-sky-700">2</span></label>
+                  <input id="lab2-y1" type="range" min="-6" max="6" step="1" value="2" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab2-x2" class="block font-bold text-slate-700 mb-1">x₂: <span id="lab2-x2-lbl" class="text-sky-700">4</span></label>
+                  <input id="lab2-x2" type="range" min="-6" max="6" step="1" value="4" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab2-y2" class="block font-bold text-slate-700 mb-1">y₂: <span id="lab2-y2-lbl" class="text-sky-700">6</span></label>
+                  <input id="lab2-y2" type="range" min="-6" max="6" step="1" value="6" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab2-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1E. FRAME OF REFERENCE -->
+        <article id="topic-1e" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1E</span>
+            <span>Observer &amp; Relativity of Motion</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1E. Frame of Reference</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A <strong>frame of reference</strong> is a coordinate system together with a clock used by an observer to specify position and measure motion. Whether an object is at rest or in motion depends on the observer&apos;s frame of reference.
+            </p>
+            <p>
+              For example, a passenger sitting quietly in a moving train has <strong>zero displacement</strong> relative to the train cabin (or a fellow passenger beside them), yet is moving rapidly relative to a person standing stationary on the railway platform. An <strong>inertial frame of reference</strong> is one that is stationary or moving at constant velocity (zero acceleration), where Newton&apos;s laws hold in their standard form, whereas a <strong>non-inertial frame of reference</strong> is accelerating or rotating.
+            </p>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1E)</div>
+              <p>A bus travels due East at <strong>15 m/s</strong> relative to the road. A child inside walks forward toward the front of the bus at <strong>2 m/s</strong> relative to the bus. What is the child&apos;s velocity relative to the road?</p>
+              <p class="font-mono text-slate-900">v(child/road) = v(child/bus) + v(bus/road) = 2 m/s + 15 m/s = 17 m/s due East.</p>
+            </div>
+
+            <!-- Interactive Lab 3 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 3: Frame of Reference &amp; Observer Lab</span>
+                <span id="lab3-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Ground Frame</span>
+              </div>
+              <canvas id="lab3-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab3-frame" class="block font-bold text-slate-700 mb-1">Observer Frame of Reference</label>
+                  <select id="lab3-frame" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="ground" selected>Stationary Ground Observer</option>
+                    <option value="bus">Passenger Inside Moving Bus</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab3-t" class="block font-bold text-slate-700 mb-1">Elapsed Time t (s): <span id="lab3-t-lbl" class="text-sky-700">4 s</span></label>
+                  <input id="lab3-t" type="range" min="0" max="10" step="1" value="4" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab3-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1F. DIRECTION AND BEARING -->
+        <article id="topic-1f" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1F</span>
+            <span>Angular Direction &amp; Navigation</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1F. Direction and Bearing</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Direction</strong> specifies the line and sense along which a vector points. Cardinal directions are <strong>North (N)</strong>, <strong>East (E)</strong>, <strong>South (S)</strong>, and <strong>West (W)</strong>, separated by 90&deg; angles, with intercardinal directions such as <strong>North-East (NE, 45&deg;)</strong>, <strong>South-East (SE, 135&deg;)</strong>, <strong>South-West (SW, 225&deg;)</strong>, and <strong>North-West (NW, 315&deg;)</strong>.
+            </p>
+            <p>
+              A <strong>three-figure bearing</strong> (true bearing) is measured <strong>clockwise from North (000&deg;)</strong> through East (<strong>090&deg;</strong>), South (<strong>180&deg;</strong>), and West (<strong>270&deg;</strong>) up to <strong>360&deg;</strong>, always written with three digits (e.g., <strong>045&deg;</strong>, <strong>135&deg;</strong>, <strong>225&deg;</strong>, <strong>300&deg;</strong>). A <strong>compass bearing</strong> states the angle from North or South toward East or West, such as <strong>N 30&deg; E</strong> (which equals three-figure bearing <strong>030&deg;</strong>) or <strong>S 40&deg; W</strong> (which equals 180&deg; + 40&deg; = <strong>220&deg;</strong>).
+            </p>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>N &theta;&deg; E &rarr; &theta;&deg;</code> &nbsp;|&nbsp; <code>S &theta;&deg; E &rarr; (180 &minus; &theta;)&deg;</code> &nbsp;|&nbsp; <code>S &theta;&deg; W &rarr; (180 + &theta;)&deg;</code> &nbsp;|&nbsp; <code>N &theta;&deg; W &rarr; (360 &minus; &theta;)&deg;</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1F)</div>
+              <p>Convert (a) compass bearing <strong>S 35&deg; E</strong> to a three-figure bearing, and (b) three-figure bearing <strong>310&deg;</strong> to a compass bearing.</p>
+              <p class="font-mono text-slate-900">(a) S 35&deg; E = 180&deg; &minus; 35&deg; = 145&deg;. &nbsp;|&nbsp; (b) 310&deg; is 360&deg; &minus; 310&deg; = 50&deg; west of North &rarr; N 50&deg; W.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1G. USE OF COMPASS AND PROTRACTOR -->
+        <article id="topic-1g" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1G</span>
+            <span>Practical Instruments &amp; Scale Drawing</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1G. Use of Compass and Protractor</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              A <strong>magnetic compass</strong> has a magnetized needle that aligns along Earth&apos;s magnetic field (pointing approximately magnetic North) to help determine headings in field work or navigation. When using a compass, hold it flat and level, wait for the needle to settle, and keep it away from magnets, iron/steel objects, and mobile phones or power cables that cause <strong>magnetic deviation/interference</strong>.
+            </p>
+            <p>
+              A <strong>protractor</strong> is used on paper or diagrams to measure or plot angles accurately. To measure a bearing or vector direction on a drawing: draw a clear North reference line at the starting point; align the <strong>center mark (crosshair)</strong> of the protractor precisely on the starting vertex; align the <strong>0&deg;</strong> baseline accurately with the reference direction; read the angle carefully along the intended rotation sense (clockwise from North for bearings); and draw a scaled straight line using a ruler and clear scale (for example, <strong>1 cm = 10 m</strong>).
+            </p>
+
+            <!-- Interactive Lab 4 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 4: Compass, Protractor &amp; Three-Figure Bearing Lab</span>
+                <span id="lab4-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">Bearing: 060&deg;</span>
+              </div>
+              <canvas id="lab4-canvas" class="w-full h-60 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab4-deg" class="block font-bold text-slate-700 mb-1">Clockwise Bearing from North: <span id="lab4-deg-lbl" class="text-sky-700">060&deg;</span></label>
+                  <input id="lab4-deg" type="range" min="0" max="355" step="5" value="60" class="w-full accent-sky-600" />
+                </div>
+                <div>
+                  <label for="lab4-dist" class="block font-bold text-slate-700 mb-1">Magnitude (m): <span id="lab4-dist-lbl" class="text-sky-700">50 m</span></label>
+                  <input id="lab4-dist" type="range" min="10" max="100" step="10" value="50" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab4-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1H. PLOTTING GRAPHS AND INTERPRETING GRAPHS -->
+        <article id="topic-1h" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1H</span>
+            <span>Graphical Analysis of Motion</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1H. Plotting Graphs and Interpreting Graphs</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              To plot an accurate physics graph: select a <strong>convenient, uniform scale</strong> (such as 2 cm = 10 m or 2 cm = 2 s) so plotted points fill most of the grid without awkward fractions; label both axes clearly with the <strong>physical quantity and SI unit</strong> (e.g., <code>Displacement, s (m)</code> on the vertical axis and <code>Time, t (s)</code> on the horizontal axis); mark plotted points neatly with small crosses (<strong>&times;</strong>); and draw a smooth best-fit line or curve.
+            </p>
+            <p>
+              On a <strong>position&ndash;time (x&ndash;t)</strong> or <strong>displacement&ndash;time (s&ndash;t)</strong> graph, the <strong>gradient (slope)</strong> equals <strong>velocity</strong> (<code>v = &Delta;s / &Delta;t</code>):
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Horizontal line (zero slope):</strong> Object is <strong>at rest</strong> (<code>v = 0 m/s</code>); position/displacement stays constant as time passes.</li>
+              <li><strong>Straight inclined line (constant slope):</strong> Object moves with <strong>uniform (constant) velocity</strong>; positive slope means motion in the positive direction, negative slope means motion in the negative direction.</li>
+              <li><strong>Curved line (changing slope):</strong> Object has <strong>non-uniform velocity (acceleration or deceleration)</strong>; steepening curve shows speeding up, flattening curve shows slowing down.</li>
+            </ul>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Gradient of s&ndash;t Graph = &Delta;s / &Delta;t = (s₂ &minus; s₁) / (t₂ &minus; t₁) = Velocity (v)</code> &nbsp;|&nbsp; <code>SI Unit: m/s</code></div>
+            </div>
+
+            <div class="worked-example text-xs sm:text-sm space-y-1">
+              <div class="font-extrabold text-teal-900">Worked Numerical Example (1H)</div>
+              <p>A straight line on a displacement&ndash;time graph passes through <strong>(t₁ = 2 s, s₁ = 10 m)</strong> and <strong>(t₂ = 6 s, s₂ = 30 m)</strong>. Calculate the velocity.</p>
+              <p class="font-mono text-slate-900">v = (30 &minus; 10) / (6 &minus; 2) = 20 m / 4 s = 5 m/s.</p>
+            </div>
+
+            <!-- Interactive Lab 5 -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 5: Position/Displacement&ndash;Time Graph Plotter &amp; Interpreter Lab</span>
+                <span id="lab5-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Uniform Velocity</span>
+              </div>
+              <canvas id="lab5-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab5-mode" class="block font-bold text-slate-700 mb-1">Motion Profile</label>
+                  <select id="lab5-mode" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="uniform" selected>Uniform Velocity (Straight Inclined Line)</option>
+                    <option value="rest">At Rest (Horizontal Line)</option>
+                    <option value="accel">Accelerating Motion (Curved Line)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lab5-param" class="block font-bold text-slate-700 mb-1">Rate / Scale: <span id="lab5-param-lbl" class="text-sky-700">5.0</span></label>
+                  <input id="lab5-param" type="range" min="1" max="10" step="1" value="5" class="w-full accent-sky-600" />
+                </div>
+              </div>
+              <div id="lab5-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800 font-mono"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSESSMENT HUB & PROCTORED ENGINE -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-sky-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#071a35] text-sky-300 text-xs font-bold uppercase tracking-wider">Position, Distance &amp; Displacement Assessment</span>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                <span class="pm-brand-name brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1">PrepMode</span>
+                SSCE &amp; UTME Assessment
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>60 Minutes Total</strong>: <strong>Section A (50 MCQs &mdash; 30 minutes)</strong> and <strong>Section B (50 Fill-in-the-Gaps &mdash; 30 minutes)</strong>. Requires administrator approval before starting.
+          </p>
+
+          <div id="assessment-gate-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div id="eligibility-status-text" class="text-sm text-slate-800 font-semibold">
+              Locked &mdash; Request assessment access and wait for admin approval
+            </div>
+            <div id="gate-actions" class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition">
+                Check Status
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow transition">
+                View 8 Rules &amp; Start Assessment
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Exam Workspace -->
+          <div id="active-exam-workspace" class="hidden mt-6 space-y-5">
+            <div class="sticky top-2 z-30 bg-[#071a35] text-white rounded-2xl p-3.5 sm:p-4 shadow-xl border border-sky-700 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="pm-brand-name brand-cursive text-xl sm:text-2xl text-sky-300">PrepMode</span>
+                  <span id="exam-section-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-xs font-bold text-sky-100">SECTION A: 50 MCQs</span>
+                </div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 50</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="jamb-calc-toggle-btn" type="button" aria-expanded="false" aria-controls="jamb-calc-panel" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-navy-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+                  <span>Calculator</span>
+                </button>
+                <div id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                  Incidents: 0
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/50 text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-sky-300">Time Left</div>
+                  <div id="exam-timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">30:00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active-Assessment-Only JAMB Basic Calculator -->
+            <div id="jamb-calc-panel" class="hidden rounded-2xl bg-[#071a35] text-white border-2 border-sky-500/70 shadow-2xl overflow-hidden" role="dialog" aria-label="JAMB Basic Calculator">
+              <div id="jamb-calc-drag-handle" class="px-3 py-2 bg-[#0c274d] border-b border-sky-800 flex items-center justify-between gap-2 cursor-move">
+                <span class="text-xs font-extrabold tracking-wide text-sky-200 truncate">CBT Calculator</span>
+                <button id="jamb-calc-close-btn" type="button" aria-label="Close Calculator" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+              </div>
+              <div class="p-2.5 space-y-2">
+                <div class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-right font-mono">
+                  <div id="jamb-calc-expr" class="text-[11px] text-sky-300/80 min-h-[16px] truncate">&nbsp;</div>
+                  <div id="jamb-calc-display" class="text-xl font-extrabold text-emerald-300 tracking-tight truncate">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-sm font-extrabold">
+                  <button type="button" data-calc-action="clear" class="jamb-key rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white">C</button>
+                  <button type="button" data-calc-action="backspace" aria-label="Backspace" class="jamb-key rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white">&larr;</button>
+                  <button type="button" data-calc-action="percent" class="jamb-key rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200">%</button>
+                  <button type="button" data-calc-op="/" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&divide;</button>
+
+                  <button type="button" data-calc-digit="7" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">7</button>
+                  <button type="button" data-calc-digit="8" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">8</button>
+                  <button type="button" data-calc-digit="9" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">9</button>
+                  <button type="button" data-calc-op="*" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&times;</button>
+
+                  <button type="button" data-calc-digit="4" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">4</button>
+                  <button type="button" data-calc-digit="5" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">5</button>
+                  <button type="button" data-calc-digit="6" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">6</button>
+                  <button type="button" data-calc-op="-" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&minus;</button>
+
+                  <button type="button" data-calc-digit="1" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">1</button>
+                  <button type="button" data-calc-digit="2" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">2</button>
+                  <button type="button" data-calc-digit="3" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">3</button>
+                  <button type="button" data-calc-op="+" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">+</button>
+
+                  <button type="button" data-calc-digit="0" class="jamb-key col-span-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">0</button>
+                  <button type="button" data-calc-action="decimal" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">.</button>
+                  <button type="button" data-calc-action="equals" class="jamb-key rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white">=</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+              <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-5">
+                <div id="question-render-area" class="space-y-4"></div>
+                <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">&larr; Previous</button>
+                    <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">Next &rarr;</button>
+                  </div>
+                  <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                    Submit Section A &amp; Proceed to Section B &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Question Navigator</div>
+                <div id="question-palette" class="grid grid-cols-10 lg:grid-cols-5 gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results & Step-by-Step Corrections -->
+          <div id="exam-results-workspace" class="hidden mt-6 space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 8 EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 sm:p-6 bg-[#071a35] text-white flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+          <h3 class="text-lg sm:text-xl font-extrabold">8 Mandatory Examination Rules</h3>
+        </div>
+        <button id="close-rules-modal-btn" type="button" aria-label="Close Rules" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li><strong>Two Timed Sections (60 Minutes Total):</strong> Section A has 50 MCQs (30 minutes) and Section B has 50 Fill-in-the-Gaps questions (30 minutes).</li>
+          <li><strong>Independent Timers:</strong> Each section runs its own 30-minute countdown and advances or submits when time expires.</li>
+          <li><strong>Authorized Access Only:</strong> Approved access is required before starting, and attempts are limited to your allowed count.</li>
+          <li><strong>Focus &amp; Tab Integrity:</strong> Switching tabs, minimizing, or losing window focus is logged to your session telemetry.</li>
+          <li><strong>No Copy, Cut, Paste, or Context Menu:</strong> Clipboard actions and right-click menus are restricted during active testing.</li>
+          <li><strong>Allowed Calculator Only:</strong> Use only the built-in CBT calculator provided during active assessment answering.</li>
+          <li><strong>Honest Individual Attempt:</strong> Work out all calculations and responses independently.</li>
+          <li><strong>Final Submission:</strong> Once submitted, answers are graded automatically with full step-by-step corrections.</li>
+        </ol>
+
+        <label class="flex items-start gap-2.5 pt-3 border-t border-slate-200 cursor-pointer">
+          <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-800">I have read and agree to abide by all 8 PrepMode examination rules.</span>
+        </label>
+
+        <div class="pt-3 flex flex-wrap justify-end gap-2">
+          <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm">Cancel</button>
+          <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs sm:text-sm shadow">
+            Begin Section A (30:00)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#071a35] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300 mr-2">PrepMode</span>
+        <span>SSCE &amp; UTME Physics &mdash; Position, Distance and Displacement</span>
+      </div>
+      <div class="text-slate-400">Student Learning &amp; Assessment Portal</div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. FIREBASE COMPAT v10 (10.12.2) INITIALIZATION
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const FEATURE_KEY = 'assessment:physics_position_displacement';
+      const LEGACY_FEATURE_KEY = 'assessment:physics_ch1';
+      const ASSESSMENT_ID = 'physics_position_displacement';
+
+      const state = {
+        user: null,
+        userData: null,
+        isAssessmentApproved: false,
+        eligibilityState: 'locked', // 'locked' | 'pending' | 'approved' | 'exhausted' | 'inactive' | 'error'
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        defaultAttempts: 1,
+        security: {
+          level: 'STANDARD',
+          escalationThreshold: 3,
+          consequence: 'flag_for_review',
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: false,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: false,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        },
+        exam: {
+          active: false,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: null,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null
+        }
+      };
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const map = {
+          info: 'bg-slate-900 text-white border-sky-400',
+          success: 'bg-emerald-900 text-white border-emerald-400',
+          warning: 'bg-amber-900 text-amber-50 border-amber-400',
+          danger: 'bg-rose-900 text-white border-rose-400'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${map[type] || map.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 350);
+        }, 4000);
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById('platform-banners');
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.innerHTML = valid.map((b) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-sky-800/60 font-medium">${b}</div>`).join('');
+      }
+
+      async function syncAdminControls() {
+        const banners = [];
+        try {
+          const genSnap = await db.collection('platformSettings').doc('general').get().catch(() => null);
+          if (genSnap && genSnap.exists) {
+            const g = genSnap.data() || {};
+            if (g.platformName && typeof g.platformName === 'string') {
+              document.querySelectorAll('.pm-brand-name').forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty('--pm-accent', g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === 'on' || g.maintenance === true) {
+              const isAdmin = state.userData && state.userData.role === 'admin';
+              banners.push('Maintenance Mode is active: non-admin assessment access is temporarily paused.');
+              if (!isAdmin) {
+                state.isAssessmentApproved = false;
+                applyGateUI('Locked — Platform is under maintenance.', 'inactive');
+              }
+            }
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/general error:', err);
+        }
+
+        try {
+          const secSnap = await db.collection('platformSettings').doc('examSecurity').get().catch(() => null);
+          if (secSnap && secSnap.exists) {
+            const s = secSnap.data() || {};
+            state.security = {
+              level: s.level || 'STANDARD',
+              escalationThreshold: Number(s.escalationThreshold) || 3,
+              consequence: s.consequence || 'flag_for_review',
+              tabSwitch: s.tabSwitch !== undefined ? Boolean(s.tabSwitch) : true,
+              pageVisibility: s.pageVisibility !== undefined ? Boolean(s.pageVisibility) : true,
+              fullScreen: Boolean(s.fullScreen),
+              copyBlock: s.copyBlock !== undefined ? Boolean(s.copyBlock) : true,
+              pasteBlock: s.pasteBlock !== undefined ? Boolean(s.pasteBlock) : true,
+              contextMenuBlock: s.contextMenuBlock !== undefined ? Boolean(s.contextMenuBlock) : true,
+              activityLogging: s.activityLogging !== undefined ? Boolean(s.activityLogging) : true,
+              autoSubmit: Boolean(s.autoSubmit),
+              autoSave: s.autoSave !== undefined ? Boolean(s.autoSave) : true,
+              networkLogging: s.networkLogging !== undefined ? Boolean(s.networkLogging) : true,
+              interruptionWarnings: s.interruptionWarnings !== undefined ? Boolean(s.interruptionWarnings) : true
+            };
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/examSecurity error:', err);
+        }
+
+        try {
+          const nSnap = await db.collection('notifications').get().catch(() => null);
+          if (nSnap && !nSnap.empty) {
+            nSnap.forEach((doc) => {
+              const n = doc.data() || {};
+              const aud = n.audience || n.target || 'all';
+              const matchesAll = aud === 'all';
+              const matchesSubject = aud === 'subject:physics';
+              const matchesPending = aud === 'pending' && state.eligibilityState === 'pending';
+              if ((matchesAll || matchesSubject || matchesPending) && (n.message || n.title)) {
+                banners.push(`${n.title ? n.title + ': ' : ''}${n.message}`);
+              }
+            });
+          }
+        } catch (_) {}
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out Handler */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          await auth.signOut();
+        } catch (err) {
+          console.error('[PrepMode] Sign out error:', err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isAssessmentApproved = false;
+          state.eligibilityState = 'locked';
+          window.location.href = 'index.html';
+        }
+      }
+      document.getElementById('sign-out-btn').addEventListener('click', handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      function openDrawer() {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 2. TIMEOUT-GUARDED, ERROR-RESILIENT ELIGIBILITY ENGINE
+       * ------------------------------------------------------------------- */
+      function applyGateUI(messageText, nextState) {
+        state.eligibilityState = nextState;
+        const statusEl = document.getElementById('eligibility-status-text');
+        const badgeEl = document.getElementById('eligibility-badge');
+        const reqBtn = document.getElementById('request-access-btn');
+        const startBtn = document.getElementById('open-rules-btn');
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === 'approved') {
+            badgeEl.textContent = 'Approved';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900';
+          } else if (nextState === 'pending') {
+            badgeEl.textContent = 'Pending Approval';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else if (nextState === 'exhausted') {
+            badgeEl.textContent = 'Attempt Limit Reached';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900';
+          } else if (nextState === 'inactive') {
+            badgeEl.textContent = 'Inactive';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else {
+            badgeEl.textContent = 'Locked';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800';
+          }
+        }
+
+        if (reqBtn) {
+          const canRequest = Boolean(state.user) && (nextState === 'locked' || nextState === 'error');
+          reqBtn.disabled = !canRequest;
+          reqBtn.textContent =
+            nextState === 'pending'
+              ? 'Request Pending Approval'
+              : nextState === 'error'
+              ? 'Retry Request / Check'
+              : 'Request Assessment Access';
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== 'approved';
+        }
+      }
+
+      async function evaluateEligibility(user) {
+        state.isAssessmentApproved = false;
+        state.completedAttempts = 0;
+        state.bonusAttempts = 0;
+
+        if (!user) {
+          applyGateUI('Locked — Sign in with your PrepMode student account to request assessment access.', 'locked');
+          return;
+        }
+
+        applyGateUI('Checking Eligibility...', 'locked');
+        const startBtn = document.getElementById('open-rules-btn');
+        const reqBtn = document.getElementById('request-access-btn');
+        if (startBtn) startBtn.disabled = true;
+        if (reqBtn) reqBtn.disabled = true;
+
+        let finalMessage = 'Locked — Request assessment access and wait for admin approval';
+        let finalState = 'locked';
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Eligibility check timed out after 8s')), 8000);
+        });
+
+        try {
+          await Promise.race([
+            (async () => {
+              const userSnap = await db.collection('users').doc(user.uid).get();
+              const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+              state.userData = uData;
+              state.bonusAttempts = Number(uData.bonusAttempts || 0);
+
+              const isAdmin = uData.role === 'admin' && uData.accountStatus === 'active';
+              const isActive = uData.accountStatus === 'active';
+              const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+              const hasPhysicsSubject = approvedFeatures.includes('subject:physics');
+              const hasAssessmentFeature =
+                approvedFeatures.includes(FEATURE_KEY) || approvedFeatures.includes(LEGACY_FEATURE_KEY);
+
+              let hasPending = false;
+              let hasApprovedReq = false;
+              try {
+                let reqSnap = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+                if (!reqSnap || reqSnap.empty) {
+                  reqSnap = await db.collection('accessRequests').where('uid', '==', user.uid).get();
+                }
+                if (reqSnap) {
+                  reqSnap.forEach((doc) => {
+                    const r = doc.data() || {};
+                    const matchFeat =
+                      r.featureKey === FEATURE_KEY ||
+                      r.featureKey === LEGACY_FEATURE_KEY ||
+                      r.assessmentId === ASSESSMENT_ID;
+                    if (matchFeat) {
+                      if (r.status === 'approved') hasApprovedReq = true;
+                      if (r.status === 'pending') hasPending = true;
+                    }
+                  });
+                }
+              } catch (reqErr) {
+                console.error('[PrepMode] accessRequests read error:', reqErr);
+              }
+
+              let completed = 0;
+              try {
+                let resSnap = await db.collection('examResults').where('userId', '==', user.uid).get();
+                if (!resSnap || resSnap.empty) {
+                  resSnap = await db.collection('examResults').where('uid', '==', user.uid).get();
+                }
+                if (resSnap) {
+                  resSnap.forEach((doc) => {
+                    const res = doc.data() || {};
+                    const matchAssess =
+                      res.assessmentId === ASSESSMENT_ID ||
+                      res.featureKey === FEATURE_KEY ||
+                      res.featureKey === LEGACY_FEATURE_KEY ||
+                      String(res.chapter || '').toLowerCase().includes('position, distance');
+                    if (res.status === 'completed' && matchAssess) {
+                      completed += 1;
+                    }
+                  });
+                }
+              } catch (resErr) {
+                console.error('[PrepMode] examResults read error:', resErr);
+              }
+              state.completedAttempts = completed;
+
+              const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+              const approved =
+                isAdmin ||
+                (isActive && (hasApprovedReq || hasAssessmentFeature || (hasPhysicsSubject && hasApprovedReq)));
+
+              if (!isActive && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'inactive';
+                finalMessage = 'Inactive — Your account is not active. Contact your administrator.';
+              } else if (!isAdmin && !hasPhysicsSubject && !hasAssessmentFeature && !hasApprovedReq && !hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Physics subject or assessment approval required. Request access below.';
+              } else if (completed >= maxAttempts && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'exhausted';
+                finalMessage = `Attempt limit reached (${completed}/${maxAttempts} used).`;
+              } else if (approved) {
+                state.isAssessmentApproved = true;
+                finalState = 'approved';
+                finalMessage = `Approved — Attempts remaining: ${Math.max(0, maxAttempts - completed)} of ${maxAttempts}.`;
+              } else if (hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'pending';
+                finalMessage = 'Request Pending Approval';
+              } else {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Request assessment access and wait for admin approval';
+              }
+            })(),
+            timeoutPromise
+          ]);
+        } catch (err) {
+          console.error('[PrepMode] Eligibility evaluation error:', err);
+          state.isAssessmentApproved = false;
+          finalState = 'error';
+          finalMessage = 'Unable to verify eligibility right now — Tap Retry';
+        } finally {
+          applyGateUI(finalMessage, finalState);
+        }
+      }
+
+      async function requestAssessmentAccess() {
+        const user = auth.currentUser || state.user;
+        if (!user) {
+          showToast('Please sign in first to request assessment access.', 'warning');
+          return;
+        }
+        if (state.eligibilityState === 'pending') {
+          showToast('Your access request is already pending approval.', 'info');
+          return;
+        }
+
+        const reqBtn = document.getElementById('request-access-btn');
+        if (reqBtn) reqBtn.disabled = true;
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          'Student';
+
+        try {
+          let duplicate = false;
+          try {
+            const existing = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+            if (existing) {
+              existing.forEach((doc) => {
+                const d = doc.data() || {};
+                const match =
+                  d.featureKey === FEATURE_KEY ||
+                  d.featureKey === LEGACY_FEATURE_KEY ||
+                  d.assessmentId === ASSESSMENT_ID;
+                if (match && (d.status === 'pending' || d.status === 'approved')) {
+                  duplicate = true;
+                }
+              });
+            }
+          } catch (_) {}
+
+          if (!duplicate) {
+            await db.collection('accessRequests').add({
+              userId: user.uid,
+              uid: user.uid,
+              email: user.email || '',
+              studentName,
+              subject: 'subject:physics',
+              chapter: 'Position, Distance and Displacement',
+              featureKey: FEATURE_KEY,
+              assessmentId: ASSESSMENT_ID,
+              status: 'pending',
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast('Access request submitted. Status: Request Pending Approval.', 'success');
+          await evaluateEligibility(user);
+        } catch (err) {
+          console.error('[PrepMode] Request access error:', err);
+          showToast('Could not submit request right now. Tap Retry.', 'warning');
+          applyGateUI('Unable to verify eligibility right now — Tap Retry', 'error');
+        }
+      }
+
+      document.getElementById('request-access-btn').addEventListener('click', requestAssessmentAccess);
+      document.getElementById('refresh-eligibility-btn').addEventListener('click', () => {
+        evaluateEligibility(auth.currentUser || state.user);
+      });
+
+      auth.onAuthStateChanged(async (user) => {
+        state.user = user || null;
+        const nameEl = document.getElementById('user-display-name');
+        const dotEl = document.getElementById('user-status-dot');
+
+        if (!user) {
+          nameEl.textContent = 'Guest';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          await syncAdminControls();
+          await evaluateEligibility(null);
+          return;
+        }
+
+        nameEl.textContent = user.displayName || user.email || 'Student';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        await evaluateEligibility(user);
+        await syncAdminControls();
+      });
+
+      /* -------------------------------------------------------------------
+       * 3. FIVE INTERACTIVE 2D PHYSICS CANVAS LABS (RESIZE-SAFE)
+       * ------------------------------------------------------------------- */
+      function initLabs() {
+        // Lab 1: Distance vs Displacement
+        const l1Canvas = document.getElementById('lab1-canvas');
+        const l1East = document.getElementById('lab1-east');
+        const l1North = document.getElementById('lab1-north');
+        const l1Return = document.getElementById('lab1-return');
+        const l1Badge = document.getElementById('lab1-badge');
+        const l1Readout = document.getElementById('lab1-readout');
+
+        function drawLab1() {
+          if (!l1Canvas) return;
+          const rect = l1Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l1Canvas.width = rect.width * dpr;
+          l1Canvas.height = rect.height * dpr;
+          const ctx = l1Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const e = parseFloat(l1East.value);
+          const n = parseFloat(l1North.value);
+          const closed = l1Return.value === 'yes';
+          document.getElementById('lab1-east-lbl').textContent = `${e} m`;
+          document.getElementById('lab1-north-lbl').textContent = `${n} m`;
+
+          const leg1 = Math.abs(e);
+          const leg2 = Math.abs(n);
+          const direct = Math.hypot(e, n);
+          const totalDist = closed ? leg1 + leg2 + direct : leg1 + leg2;
+          const netDisp = closed ? 0 : direct;
+
+          l1Badge.textContent = `d = ${totalDist.toFixed(1)} m | |s| = ${netDisp.toFixed(1)} m`;
+
+          const cx = w * 0.35, cy = h * 0.56;
+          const scale = Math.min(w, h) * 0.0032;
+          const px = cx + e * scale;
+          const py = cy - n * scale;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          // Path: O -> (px, cy) -> (px, py)
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, cy);
+          ctx.lineTo(px, py);
+          if (closed) ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          // Displacement vector from O to (px, py)
+          if (!closed) {
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.fillStyle = '#071a35';
+          ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f766e';
+          ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('Start (A)', cx - 18, cy + 16);
+          ctx.fillText(closed ? 'Back at A' : 'End (C)', px - 14, py - 9);
+
+          const infoX = Math.max(w * 0.62, 18);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText(`East: ${e} m`, infoX, 38, w - infoX - 16);
+          ctx.fillText(`North: ${n} m`, infoX, 58, w - infoX - 16);
+          ctx.fillStyle = '#b45309';
+          ctx.fillText(`Distance: ${totalDist.toFixed(1)} m`, infoX, 82, w - infoX - 16);
+          ctx.fillStyle = '#0369a1';
+          ctx.fillText(`|s|: ${netDisp.toFixed(1)} m`, infoX, 102, w - infoX - 16);
+
+          l1Readout.innerHTML = `Total Distance <strong>d = ${totalDist.toFixed(1)} m</strong> &bull; Net Displacement Magnitude <strong>|s| = ${netDisp.toFixed(1)} m</strong> ${closed ? '(Closed loop: net displacement = 0 m)' : ''}`;
+        }
+        [l1East, l1North, l1Return].forEach((el) => el.addEventListener('input', drawLab1));
+
+        // Lab 2: Cartesian Coordinates
+        const l2Canvas = document.getElementById('lab2-canvas');
+        const l2x1 = document.getElementById('lab2-x1');
+        const l2y1 = document.getElementById('lab2-y1');
+        const l2x2 = document.getElementById('lab2-x2');
+        const l2y2 = document.getElementById('lab2-y2');
+        const l2Badge = document.getElementById('lab2-badge');
+        const l2Readout = document.getElementById('lab2-readout');
+
+        function drawLab2() {
+          if (!l2Canvas) return;
+          const rect = l2Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l2Canvas.width = rect.width * dpr;
+          l2Canvas.height = rect.height * dpr;
+          const ctx = l2Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const x1 = parseFloat(l2x1.value), y1 = parseFloat(l2y1.value);
+          const x2 = parseFloat(l2x2.value), y2 = parseFloat(l2y2.value);
+          document.getElementById('lab2-x1-lbl').textContent = x1;
+          document.getElementById('lab2-y1-lbl').textContent = y1;
+          document.getElementById('lab2-x2-lbl').textContent = x2;
+          document.getElementById('lab2-y2-lbl').textContent = y2;
+
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const dist = Math.hypot(dx, dy);
+          l2Badge.textContent = `d = ${dist.toFixed(2)} m`;
+
+          const ox = w * 0.45, oy = h * 0.5;
+          const unit = Math.min(w * 0.35, h * 0.38) / 6;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(18, oy); ctx.lineTo(w * 0.85, oy);
+          ctx.moveTo(ox, 18); ctx.lineTo(ox, h - 18);
+          ctx.stroke();
+
+          const p1x = ox + x1 * unit, p1y = oy - y1 * unit;
+          const p2x = ox + x2 * unit, p2y = oy - y2 * unit;
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath(); ctx.arc(p1x, p1y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f766e';
+          ctx.beginPath(); ctx.arc(p2x, p2y, 5, 0, Math.PI * 2); ctx.fill();
+
+          l2Readout.innerHTML = `P₁(${x1}, ${y1}) to P₂(${x2}, ${y2}) &rarr; <strong>&Delta;x = ${dx} m</strong>, <strong>&Delta;y = ${dy} m</strong>, <strong>d = ${dist.toFixed(2)} m</strong>`;
+        }
+        [l2x1, l2y1, l2x2, l2y2].forEach((el) => el.addEventListener('input', drawLab2));
+
+        // Lab 3: Frame of Reference
+        const l3Canvas = document.getElementById('lab3-canvas');
+        const l3Frame = document.getElementById('lab3-frame');
+        const l3T = document.getElementById('lab3-t');
+        const l3Badge = document.getElementById('lab3-badge');
+        const l3Readout = document.getElementById('lab3-readout');
+
+        function drawLab3() {
+          if (!l3Canvas) return;
+          const rect = l3Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l3Canvas.width = rect.width * dpr;
+          l3Canvas.height = rect.height * dpr;
+          const ctx = l3Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const frame = l3Frame.value;
+          const t = parseFloat(l3T.value);
+          document.getElementById('lab3-t-lbl').textContent = `${t} s`;
+
+          // Bus moves at 10 m/s, child walks inside at 2 m/s relative to bus
+          const busPos = 10 * t;
+          const childInBus = 2 * t;
+          const childOnGround = busPos + childInBus;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+
+          if (frame === 'ground') {
+            l3Badge.textContent = 'Ground Frame';
+            ctx.fillText(`t = ${t} s | Bus at x = ${busPos} m | Child at x = ${childOnGround} m`, 22, 48, w - 44);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(22, 68, Math.min(w - 50, 40 + childOnGround * 2), 20);
+          } else {
+            l3Badge.textContent = 'Bus Frame';
+            ctx.fillText(`t = ${t} s | Child relative to Bus: x' = ${childInBus} m (Bus is frame origin)`, 22, 48, w - 44);
+            ctx.fillStyle = '#0f766e';
+            ctx.fillRect(22, 68, Math.min(w - 50, 40 + childInBus * 15), 20);
+          }
+
+          l3Readout.innerHTML = `At t = <strong>${t} s</strong>: Child position in Bus frame = <strong>${childInBus} m</strong>; Child position in Ground frame = <strong>${childOnGround} m</strong>.`;
+        }
+        [l3Frame, l3T].forEach((el) => el.addEventListener('input', drawLab3));
+
+        // Lab 4: Compass, Protractor & Bearing
+        const l4Canvas = document.getElementById('lab4-canvas');
+        const l4Deg = document.getElementById('lab4-deg');
+        const l4Dist = document.getElementById('lab4-dist');
+        const l4Badge = document.getElementById('lab4-badge');
+        const l4Readout = document.getElementById('lab4-readout');
+
+        function bearingToCompass(deg) {
+          const b = ((deg % 360) + 360) % 360;
+          if (b === 0) return 'Due North (N)';
+          if (b === 90) return 'Due East (E)';
+          if (b === 180) return 'Due South (S)';
+          if (b === 270) return 'Due West (W)';
+          if (b < 90) return `N ${b}° E`;
+          if (b < 180) return `S ${180 - b}° E`;
+          if (b < 270) return `S ${b - 180}° W`;
+          return `N ${360 - b}° W`;
+        }
+
+        function drawLab4() {
+          if (!l4Canvas) return;
+          const rect = l4Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l4Canvas.width = rect.width * dpr;
+          l4Canvas.height = rect.height * dpr;
+          const ctx = l4Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const deg = parseInt(l4Deg.value, 10);
+          const dist = parseFloat(l4Dist.value);
+          const padded = String(deg).padStart(3, '0');
+          document.getElementById('lab4-deg-lbl').textContent = `${padded}°`;
+          document.getElementById('lab4-dist-lbl').textContent = `${dist} m`;
+          l4Badge.textContent = `Bearing: ${padded}°`;
+
+          const cx = w * 0.36, cy = h * 0.54;
+          const r = Math.min(w * 0.28, h * 0.38);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+          // N-S and E-W axes
+          ctx.strokeStyle = '#64748b';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - r - 8); ctx.lineTo(cx, cy + r + 8);
+          ctx.moveTo(cx - r - 8, cy); ctx.lineTo(cx + r + 8, cy);
+          ctx.stroke();
+
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('N (000°)', cx - 22, cy - r - 10);
+          ctx.fillText('E (090°)', cx + r + 10, cy + 4);
+
+          // Clockwise from North: angle from +x is (deg - 90) in radians
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const len = r * (dist / 100);
+          const ex = cx + len * Math.cos(rad);
+          const ey = cy + len * Math.sin(rad);
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.fillStyle = '#0f766e';
+          ctx.beginPath(); ctx.arc(ex, ey, 5, 0, Math.PI * 2); ctx.fill();
+
+          const comp = bearingToCompass(deg);
+          l4Readout.innerHTML = `Three-Figure Bearing: <strong>${padded}&deg;</strong> &bull; Compass Bearing: <strong>${comp}</strong> &bull; Magnitude: <strong>${dist} m</strong>`;
+        }
+        [l4Deg, l4Dist].forEach((el) => el.addEventListener('input', drawLab4));
+
+        // Lab 5: Position / Displacement - Time Graph
+        const l5Canvas = document.getElementById('lab5-canvas');
+        const l5Mode = document.getElementById('lab5-mode');
+        const l5Param = document.getElementById('lab5-param');
+        const l5Badge = document.getElementById('lab5-badge');
+        const l5Readout = document.getElementById('lab5-readout');
+
+        function drawLab5() {
+          if (!l5Canvas) return;
+          const rect = l5Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l5Canvas.width = rect.width * dpr;
+          l5Canvas.height = rect.height * dpr;
+          const ctx = l5Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const mode = l5Mode.value;
+          const k = parseFloat(l5Param.value);
+          document.getElementById('lab5-param-lbl').textContent = k.toFixed(1);
+
+          const padL = 44, padR = 20, padT = 20, padB = 34;
+          const gw = Math.max(60, w - padL - padR);
+          const gh = Math.max(60, h - padT - padB);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT);
+          ctx.lineTo(padL, padT + gh);
+          ctx.lineTo(padL + gw, padT + gh);
+          ctx.stroke();
+
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('s (m)', 10, padT + 10);
+          ctx.fillText('t (s)', padL + gw - 18, padT + gh + 22);
+
+          const maxT = 10;
+          const maxS = 100;
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+
+          for (let i = 0; i <= 40; i++) {
+            const t = (i / 40) * maxT;
+            let s = 0;
+            if (mode === 'rest') s = k * 5;
+            else if (mode === 'uniform') s = k * 2 * t;
+            else s = 0.5 * k * t * t;
+
+            const px = padL + (t / maxT) * gw;
+            const py = padT + gh - Math.min(1, s / maxS) * gh;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          if (mode === 'rest') {
+            l5Badge.textContent = 'At Rest (v = 0)';
+            l5Readout.innerHTML = `Horizontal line (slope = 0): Object is <strong>at rest</strong> at s = <strong>${(k * 5).toFixed(1)} m</strong>, velocity = <strong>0 m/s</strong>.`;
+          } else if (mode === 'uniform') {
+            l5Badge.textContent = `Uniform v = ${(k * 2).toFixed(1)} m/s`;
+            l5Readout.innerHTML = `Straight inclined line: <strong>Uniform velocity v = ${(k * 2).toFixed(1)} m/s</strong> (constant gradient).`;
+          } else {
+            l5Badge.textContent = `Accelerating (a = ${k.toFixed(1)} m/s²)`;
+            l5Readout.innerHTML = `Curved s&ndash;t graph (increasing slope): <strong>Accelerating motion</strong> with a = <strong>${k.toFixed(1)} m/s&sup2;</strong>.`;
+          }
+        }
+        [l5Mode, l5Param].forEach((el) => el.addEventListener('input', drawLab5));
+
+        function redrawLabs() {
+          drawLab1();
+          drawLab2();
+          drawLab3();
+          drawLab4();
+          drawLab5();
+        }
+        redrawLabs();
+        window.addEventListener('resize', redrawLabs);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(redrawLabs);
+          [l1Canvas, l2Canvas, l3Canvas, l4Canvas, l5Canvas].forEach((c) => {
+            if (c && c.parentElement) ro.observe(c.parentElement);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. QUESTION BANK: 50 MCQs (SECTION A) + 50 FILL-IN-THE-GAPS (SECTION B)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: 'P01', topic: '1A Position', q: 'The position of a particle is always specified relative to:', options: ['A chosen origin or reference point', 'The Earth\'s equator only', 'The speed of light', 'Atmospheric pressure'], ans: 0, why: 'Position is defined relative to a chosen origin or reference point.' },
+        { id: 'P02', topic: '1A Position', q: 'The SI unit of position and change in position is the:', options: ['Metre (m)', 'Kilogram (kg)', 'Second (s)', 'Newton (N)'], ans: 0, why: 'Position and displacement are lengths measured in metres (m).' },
+        { id: 'P03', topic: '1A Position', q: 'A car moves from x₁ = +15 m to x₂ = +55 m. Its change in position Δx is:', options: ['+40 m', '+70 m', '−40 m', '+20 m'], ans: 0, why: 'Δx = x₂ − x₁ = 55 − 15 = +40 m.' },
+        { id: 'P04', topic: '1A Position', q: 'If x₁ = −20 m and x₂ = +10 m, then Δx equals:', options: ['+30 m', '−10 m', '−30 m', '+10 m'], ans: 0, why: 'Δx = (+10) − (−20) = +30 m.' },
+        { id: 'P05', topic: '1B Dist & Disp', q: 'Distance is defined as:', options: ['Total length of the actual path travelled', 'Shortest straight-line change in position', 'Rate of change of velocity', 'Change in momentum'], ans: 0, why: 'Distance measures the total path length covered regardless of direction.' },
+        { id: 'P06', topic: '1B Dist & Disp', q: 'Displacement is defined as:', options: ['Shortest straight-line change in position with direction', 'Total path length travelled', 'Scalar product of force and time', 'Mass times acceleration'], ans: 0, why: 'Displacement is a vector pointing straight from initial to final position.' },
+        { id: 'P07', topic: '1B Dist & Disp', q: 'A boy walks 30 m East then 40 m North. His displacement magnitude is:', options: ['50 m', '70 m', '10 m', '1200 m'], ans: 0, why: 's = √(30² + 40²) = √2500 = 50 m.' },
+        { id: 'P08', topic: '1B Dist & Disp', q: 'In the same walk (30 m East then 40 m North), total distance covered is:', options: ['70 m', '50 m', '10 m', '35 m'], ans: 0, why: 'Distance = 30 m + 40 m = 70 m.' },
+        { id: 'P09', topic: '1C Differences', q: 'Which statement correctly contrasts distance and displacement?', options: ['Distance is a scalar; displacement is a vector', 'Distance is a vector; displacement is a scalar', 'Both are always zero on a closed loop', 'Displacement is always larger than distance'], ans: 0, why: 'Distance has magnitude only (scalar), whereas displacement has magnitude and direction (vector).' },
+        { id: 'P10', topic: '1C Differences', q: 'Around one complete lap of a 400 m track back to start, displacement is:', options: ['0 m', '400 m', '200 m', '800 m'], ans: 0, why: 'Initial and final positions coincide, so net displacement is 0 m.' },
+        { id: 'P11', topic: '1C Differences', q: 'For any motion, the relationship between displacement magnitude |s| and distance d is:', options: ['|s| ≤ d', '|s| > d', '|s| = 2d', 'd = 0 always'], ans: 0, why: 'Straight-line displacement never exceeds total path length d.' },
+        { id: 'P12', topic: '1C Differences', q: 'When does displacement magnitude equal distance travelled?', options: ['Straight-line motion without turning back', 'Circular motion at constant speed', 'Zigzag motion in a room', 'Any round trip'], ans: 0, why: 'When motion is strictly unidirectional along a straight line, |s| = d.' },
+        { id: 'P13', topic: '1D Coordinates', q: 'In a 2D Cartesian plane, the intersection of x- and y-axes is the:', options: ['Origin O(0, 0)', 'Focus', 'Slope', 'Tangent'], ans: 0, why: 'Both axes intersect at the origin (0, 0).' },
+        { id: 'P14', topic: '1D Coordinates', q: 'A point with x < 0 and y > 0 lies in:', options: ['Quadrant II', 'Quadrant I', 'Quadrant III', 'Quadrant IV'], ans: 0, why: 'Quadrant II has negative x and positive y.' },
+        { id: 'P15', topic: '1D Coordinates', q: 'Distance between P₁(0, 0) and P₂(6, 8) is:', options: ['10 m', '14 m', '2 m', '48 m'], ans: 0, why: 'd = √(6² + 8²) = √100 = 10 m.' },
+        { id: 'P16', topic: '1D Coordinates', q: 'From A(2, 5) to B(7, 5), the displacement component Δy is:', options: ['0 m', '5 m', '9 m', '12 m'], ans: 0, why: 'Δy = 5 − 5 = 0 m.' },
+        { id: 'P17', topic: '1E Reference Frame', q: 'A frame of reference is essential to:', options: ['Specify position and measure motion', 'Increase the mass of a body', 'Eliminate gravity', 'Change SI units'], ans: 0, why: 'Position and motion are measured relative to a chosen frame of reference.' },
+        { id: 'P18', topic: '1E Reference Frame', q: 'A passenger sitting still inside a moving bus has zero displacement relative to:', options: ['The bus cabin', 'A tree beside the road', 'A parked car outside', 'A roadside signpost'], ans: 0, why: 'Relative to the bus itself, the seated passenger\'s position does not change.' },
+        { id: 'P19', topic: '1E Reference Frame', q: 'An inertial frame of reference is one that:', options: ['Is stationary or moves at constant velocity', 'Is accelerating rapidly', 'Spins in a circle', 'Has no coordinates'], ans: 0, why: 'Inertial frames have zero acceleration (at rest or constant velocity).' },
+        { id: 'P20', topic: '1E Reference Frame', q: 'A car moves East at 20 m/s relative to the ground; a person walks East inside it at 2 m/s relative to the car. Speed relative to ground is:', options: ['22 m/s', '18 m/s', '10 m/s', '40 m/s'], ans: 0, why: '20 m/s + 2 m/s = 22 m/s in the same direction.' },
+        { id: 'P21', topic: '1F Direction & Bearing', q: 'Three-figure bearings are measured:', options: ['Clockwise from North (000° to 360°)', 'Anticlockwise from East', 'Clockwise from South only', 'From the centre of a circle upward'], ans: 0, why: 'True/three-figure bearings run 000° to 360° clockwise from North.' },
+        { id: 'P22', topic: '1F Direction & Bearing', q: 'Which three-figure bearing corresponds to due East?', options: ['090°', '000°', '180°', '270°'], ans: 0, why: 'East is 90° clockwise from North, written 090°.' },
+        { id: 'P23', topic: '1F Direction & Bearing', q: 'Which three-figure bearing corresponds to South-West?', options: ['225°', '045°', '135°', '315°'], ans: 0, why: 'South is 180° plus 45° toward West gives 225°.' },
+        { id: 'P24', topic: '1F Direction & Bearing', q: 'Compass bearing N 30° E as a three-figure bearing is:', options: ['030°', '150°', '210°', '330°'], ans: 0, why: '30° east of North is 030°.' },
+        { id: 'P25', topic: '1F Direction & Bearing', q: 'Compass bearing S 40° W as a three-figure bearing is:', options: ['220°', '140°', '040°', '320°'], ans: 0, why: '180° + 40° = 220°.' },
+        { id: 'P26', topic: '1F Direction & Bearing', q: 'Three-figure bearing 135° corresponds to:', options: ['South-East (SE)', 'North-East (NE)', 'North-West (NW)', 'South-West (SW)'], ans: 0, why: '180° − 135° = 45° east of South, which is SE.' },
+        { id: 'P27', topic: '1G Compass & Protractor', q: 'When reading a magnetic compass, you should avoid:', options: ['Nearby magnets, iron/steel, and phones', 'Holding it level', 'Waiting for the needle to settle', 'Noting the North mark'], ans: 0, why: 'Magnets, iron/steel, and magnetic fields deflect the compass needle.' },
+        { id: 'P28', topic: '1G Compass & Protractor', q: 'To measure an angle with a protractor, you first align its center mark with:', options: ['The starting vertex/origin', 'The outer edge of the paper', 'The end of the arrow tip', 'The bottom margin'], ans: 0, why: 'The protractor center sits on the vertex from which rays originate.' },
+        { id: 'P29', topic: '1G Compass & Protractor', q: 'If scale is 1 cm = 10 m, a line of length 6.5 cm represents:', options: ['65 m', '6.5 m', '650 m', '1.5 m'], ans: 0, why: '6.5 cm × 10 m/cm = 65 m.' },
+        { id: 'P30', topic: '1G Compass & Protractor', q: 'Why must a compass be held flat (horizontal) during use?', options: ['So the needle pivots freely without tilting/dragging', 'To heat the needle', 'To reverse polarity', 'To magnify degrees'], ans: 0, why: 'Tilting can cause the needle to touch the casing and stick.' },
+        { id: 'P31', topic: '1H Graphs', q: 'On a displacement–time (s–t) graph, the gradient (slope) represents:', options: ['Velocity', 'Acceleration', 'Mass', 'Force'], ans: 0, why: 'Gradient Δs/Δt equals velocity.' },
+        { id: 'P32', topic: '1H Graphs', q: 'A horizontal straight line on a position–time (x–t) graph shows the body is:', options: ['At rest (zero velocity)', 'Accelerating uniformly', 'Moving with increasing speed', 'Changing mass'], ans: 0, why: 'Zero change in position over time means zero velocity (at rest).' },
+        { id: 'P33', topic: '1H Graphs', q: 'A straight inclined line on an s–t graph indicates:', options: ['Uniform (constant) velocity', 'Zero speed', 'Random acceleration', 'Circular path'], ans: 0, why: 'Constant gradient Δs/Δt means uniform velocity.' },
+        { id: 'P34', topic: '1H Graphs', q: 'A curved s–t graph whose slope becomes steeper over time indicates:', options: ['Increasing velocity (acceleration)', 'Constant velocity', 'Zero displacement', 'Stationary body'], ans: 0, why: 'Increasing gradient over time means velocity is increasing.' },
+        { id: 'P35', topic: '1H Graphs', q: 'A line goes from (t = 0 s, s = 0 m) to (t = 5 s, s = 25 m). Velocity is:', options: ['5 m/s', '125 m/s', '0.2 m/s', '20 m/s'], ans: 0, why: 'v = 25 m / 5 s = 5 m/s.' },
+        { id: 'P36', topic: '1H Graphs', q: 'When choosing a graph scale, you should aim to:', options: ['Use a uniform scale that spreads points cleanly', 'Change scale mid-axis', 'Squeeze all points into one corner', 'Omit units on axes'], ans: 0, why: 'A uniform, well-proportioned scale with units makes readings accurate.' },
+        { id: 'P37', topic: '1B Dist & Disp', q: 'A runner goes 100 m North and then 100 m South. Net displacement is:', options: ['0 m', '200 m North', '100 m South', '50 m'], ans: 0, why: '+100 m + (−100 m) = 0 m.' },
+        { id: 'P38', topic: '1B Dist & Disp', q: 'In that same run (100 m North then 100 m South), distance covered is:', options: ['200 m', '0 m', '100 m', '10 m'], ans: 0, why: '100 m + 100 m = 200 m.' },
+        { id: 'P39', topic: '1D Coordinates', q: 'Quadrant IV has coordinates with signs:', options: ['x > 0, y < 0', 'x > 0, y > 0', 'x < 0, y > 0', 'x < 0, y < 0'], ans: 0, why: 'Quadrant IV is bottom-right: positive x and negative y.' },
+        { id: 'P40', topic: '1F Direction & Bearing', q: 'Due West as a three-figure bearing is:', options: ['270°', '090°', '180°', '000°'], ans: 0, why: 'West is 270° clockwise from North.' },
+        { id: 'P41', topic: '1F Direction & Bearing', q: 'Due North as a three-figure bearing is:', options: ['000°', '090°', '180°', '270°'], ans: 0, why: 'Reference North is 000°.' },
+        { id: 'P42', topic: '1F Direction & Bearing', q: 'Due South as a three-figure bearing is:', options: ['180°', '090°', '270°', '045°'], ans: 0, why: 'South is 180° clockwise from North.' },
+        { id: 'P43', topic: '1A Position', q: 'A milestone at 8 km West of town is at x = −8 km if East is positive. Its distance from town is:', options: ['8 km', '−8 km', '0 km', '16 km'], ans: 0, why: 'Distance is non-negative (8 km).' },
+        { id: 'P44', topic: '1C Differences', q: 'Which quantity can be negative depending on sign convention along a line?', options: ['1D displacement / change in position', 'Distance travelled', 'Speed', 'Time elapsed'], ans: 0, why: 'Displacement along a signed axis can be positive, negative, or zero.' },
+        { id: 'P45', topic: '1D Coordinates', q: 'For P₁(−2, 3) and P₂(1, 7), Δx equals:', options: ['3', '−3', '5', '10'], ans: 0, why: 'Δx = 1 − (−2) = 3.' },
+        { id: 'P46', topic: '1D Coordinates', q: 'For P₁(−2, 3) and P₂(1, 7), Δy equals:', options: ['4', '−4', '10', '1'], ans: 0, why: 'Δy = 7 − 3 = 4.' },
+        { id: 'P47', topic: '1E Reference Frame', q: 'Motion is always described relative to:', options: ['A frame of reference', 'A vacuum', 'Atomic mass', 'Celsius temperature'], ans: 0, why: 'A frame of reference defines the observer and axes for measuring motion.' },
+        { id: 'P48', topic: '1G Compass & Protractor', q: 'Which instrument measures angles on a diagram or vector plot?', options: ['Protractor', 'Stopclock', 'Vernier calliper', 'Thermometer'], ans: 0, why: 'A protractor measures and sets angles in degrees.' },
+        { id: 'P49', topic: '1H Graphs', q: 'A negative slope on a position–time graph indicates motion:', options: ['In the negative axis direction', 'At rest', 'With infinite speed', 'Along a circle'], ans: 0, why: 'Negative Δx/Δt means velocity in the negative coordinate direction.' },
+        { id: 'P50', topic: '1H Graphs', q: 'If displacement s = 0 m at t = 0 s and s = 40 m at t = 8 s along a straight line, average velocity is:', options: ['5 m/s', '320 m/s', '4 m/s', '8 m/s'], ans: 0, why: 'v = 40 m / 8 s = 5 m/s.' }
+      ];
+
+      const GAP_BANK = [
+        { id: 'G01', topic: '1A Position', q: 'Position is defined relative to a chosen _____ or reference point.', answer: 'origin', alt: ['reference point'] },
+        { id: 'G02', topic: '1A Position', q: 'SI unit of position and displacement is the _____.', answer: 'metre', alt: ['meter', 'm'] },
+        { id: 'G03', topic: '1A Position', q: 'Change in 1D position is given by Δx = x₂ − _____.', answer: 'x1', alt: ['x₁'] },
+        { id: 'G04', topic: '1A Position', q: 'If x₁ = 10 m and x₂ = 35 m, Δx equals _____ m.', answer: '25' },
+        { id: 'G05', topic: '1B Dist & Disp', q: 'Total length of the actual path covered is called _____.', answer: 'distance' },
+        { id: 'G06', topic: '1B Dist & Disp', q: 'Shortest straight-line change in position with direction is _____.', answer: 'displacement' },
+        { id: 'G07', topic: '1B Dist & Disp', q: 'Walking 60 m East then 80 m North gives displacement magnitude _____ m.', answer: '100' },
+        { id: 'G08', topic: '1B Dist & Disp', q: 'Walking 60 m East then 80 m North gives total distance _____ m.', answer: '140' },
+        { id: 'G09', topic: '1C Differences', q: 'Distance is a _____ quantity because it has magnitude without direction.', answer: 'scalar' },
+        { id: 'G10', topic: '1C Differences', q: 'Displacement is a _____ quantity because it has both magnitude and direction.', answer: 'vector' },
+        { id: 'G11', topic: '1C Differences', q: 'Around a closed path returning to the start, net displacement is _____ m.', answer: '0', alt: ['zero'] },
+        { id: 'G12', topic: '1C Differences', q: 'Displacement magnitude |s| is always less than or _____ to distance d.', answer: 'equal' },
+        { id: 'G13', topic: '1D Coordinates', q: 'In a 2D Cartesian system, the x- and y-axes are _____ to each other.', answer: 'perpendicular' },
+        { id: 'G14', topic: '1D Coordinates', q: 'The origin in a 2D Cartesian plane has coordinates (_____, 0).', answer: '0', alt: ['zero'] },
+        { id: 'G15', topic: '1D Coordinates', q: 'A point with x > 0 and y > 0 lies in Quadrant _____.', answer: 'i', alt: ['1', 'one', 'first'] },
+        { id: 'G16', topic: '1D Coordinates', q: 'Distance between (0, 0) and (3, 4) is _____ m.', answer: '5' },
+        { id: 'G17', topic: '1E Reference Frame', q: 'A coordinate system and clock used by an observer is a frame of _____.', answer: 'reference' },
+        { id: 'G18', topic: '1E Reference Frame', q: 'An _____ frame is stationary or moves at constant velocity.', answer: 'inertial' },
+        { id: 'G19', topic: '1E Reference Frame', q: 'A car at 12 m/s East with a passenger walking forward at 3 m/s relative to the car moves at _____ m/s East relative to ground.', answer: '15' },
+        { id: 'G20', topic: '1E Reference Frame', q: 'Whether a body is at rest or moving depends on the observer\'s frame of _____.', answer: 'reference' },
+        { id: 'G21', topic: '1F Direction & Bearing', q: 'Three-figure bearings are measured _____ from North.', answer: 'clockwise' },
+        { id: 'G22', topic: '1F Direction & Bearing', q: 'Due East is written as three-figure bearing _____°.', answer: '090', alt: ['90'] },
+        { id: 'G23', topic: '1F Direction & Bearing', q: 'Due South is written as three-figure bearing _____°.', answer: '180' },
+        { id: 'G24', topic: '1F Direction & Bearing', q: 'Due West is written as three-figure bearing _____°.', answer: '270' },
+        { id: 'G25', topic: '1F Direction & Bearing', q: 'Compass bearing N 25° E as a three-figure bearing is _____°.', answer: '025', alt: ['25'] },
+        { id: 'G26', topic: '1F Direction & Bearing', q: 'Compass bearing S 30° W as a three-figure bearing is _____°.', answer: '210' },
+        { id: 'G27', topic: '1G Compass & Protractor', q: 'A magnetic _____ aligns with Earth\'s magnetic field to indicate direction.', answer: 'compass' },
+        { id: 'G28', topic: '1G Compass & Protractor', q: 'A _____ is used to measure or plot angles in degrees.', answer: 'protractor' },
+        { id: 'G29', topic: '1G Compass & Protractor', q: 'Keep a compass away from magnets and _____ objects that cause deflection.', answer: 'iron', alt: ['steel', 'magnetic', 'metal'] },
+        { id: 'G30', topic: '1G Compass & Protractor', q: 'At scale 1 cm = 20 m, a 4 cm line represents _____ m.', answer: '80' },
+        { id: 'G31', topic: '1H Graphs', q: 'The gradient (slope) of a displacement–time graph equals _____.', answer: 'velocity', alt: ['speed'] },
+        { id: 'G32', topic: '1H Graphs', q: 'A horizontal line on an x–t graph shows the object is at _____.', answer: 'rest' },
+        { id: 'G33', topic: '1H Graphs', q: 'A straight inclined line on an s–t graph shows _____ velocity.', answer: 'uniform', alt: ['constant'] },
+        { id: 'G34', topic: '1H Graphs', q: 'A curved s–t graph indicates _____ velocity.', answer: 'changing', alt: ['non-uniform', 'varying', 'accelerating'] },
+        { id: 'G35', topic: '1H Graphs', q: 'From s = 0 m at t = 0 s to s = 30 m at t = 6 s, velocity is _____ m/s.', answer: '5' },
+        { id: 'G36', topic: '1H Graphs', q: 'Graph axes must carry clear labels and SI _____.', answer: 'units' },
+        { id: 'G37', topic: '1A Position', q: 'If x₁ = −10 m and x₂ = 20 m, Δx equals _____ m.', answer: '30' },
+        { id: 'G38', topic: '1B Dist & Disp', q: 'A car travels 50 m East then 50 m West; distance is _____ m.', answer: '100' },
+        { id: 'G39', topic: '1B Dist & Disp', q: 'A car travels 50 m East then 50 m West; net displacement is _____ m.', answer: '0', alt: ['zero'] },
+        { id: 'G40', topic: '1C Differences', q: 'Distance around a 200 m circular track back to start is _____ m.', answer: '200' },
+        { id: 'G41', topic: '1D Coordinates', q: 'A point with x < 0 and y < 0 lies in Quadrant _____.', answer: 'iii', alt: ['3', 'three', 'third'] },
+        { id: 'G42', topic: '1D Coordinates', q: 'A point with x > 0 and y < 0 lies in Quadrant _____.', answer: 'iv', alt: ['4', 'four', 'fourth'] },
+        { id: 'G43', topic: '1D Coordinates', q: 'For P₁(1, 2) and P₂(4, 2), Δx equals _____.', answer: '3' },
+        { id: 'G44', topic: '1D Coordinates', q: 'For P₁(1, 2) and P₂(1, 9), Δy equals _____.', answer: '7' },
+        { id: 'G45', topic: '1F Direction & Bearing', q: 'Due North as a three-figure bearing is _____°.', answer: '000', alt: ['0', '360'] },
+        { id: 'G46', topic: '1F Direction & Bearing', q: 'Three-figure bearing 045° is North-_____.', answer: 'east' },
+        { id: 'G47', topic: '1F Direction & Bearing', q: 'Three-figure bearing 315° is North-_____.', answer: 'west' },
+        { id: 'G48', topic: '1G Compass & Protractor', q: 'Protractor center mark is placed over the _____ of the angle.', answer: 'vertex', alt: ['origin'] },
+        { id: 'G49', topic: '1H Graphs', q: 'Velocity formula from s–t graph is v = Δs / _____.', answer: 'Δt', alt: ['dt', 'delta t', 't'] },
+        { id: 'G50', topic: '1H Graphs', q: 'Zero slope on an s–t graph means velocity is _____ m/s.', answer: '0', alt: ['zero'] }
+      ];
+
+      function shuffleOptions(bank) {
+        return bank.map((item) => {
+          const arr = item.options.map((text, idx) => ({ text, ok: idx === item.ans }));
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: arr.map((x) => x.text),
+            correctIndex: arr.findIndex((x) => x.ok),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. RULES MODAL, STRICT START GUARDS & DUAL 30-MIN EXAM ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCheck = document.getElementById('rules-agree-checkbox');
+      const beginExamBtn = document.getElementById('confirm-start-exam-btn');
+
+      function canStartExam() {
+        const user = auth.currentUser || state.user;
+        const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+        return Boolean(user) && state.isAssessmentApproved === true && state.eligibilityState === 'approved' && state.completedAttempts < maxAttempts;
+      }
+
+      function openRulesModal() {
+        if (!canStartExam()) {
+          showToast('Assessment is locked until your access request is approved by the administrator.', 'warning');
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      }
+      function closeRulesModal() {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+
+      document.getElementById('open-rules-btn').addEventListener('click', openRulesModal);
+      document.getElementById('close-rules-modal-btn').addEventListener('click', closeRulesModal);
+      document.getElementById('cancel-rules-btn').addEventListener('click', closeRulesModal);
+      rulesCheck.addEventListener('change', () => {
+        beginExamBtn.disabled = !rulesCheck.checked || !canStartExam();
+      });
+      beginExamBtn.addEventListener('click', () => {
+        if (!rulesCheck.checked || !canStartExam()) return;
+        closeRulesModal();
+        startFreshExam();
+      });
+
+      function logIncident(reason) {
+        if (!state.exam.active || !state.security.activityLogging) return;
+        const entry = { reason, section: state.exam.section, time: new Date().toISOString() };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById('integrity-badge');
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold';
+        }
+        if (state.security.interruptionWarnings) {
+          showToast(`Session log: ${reason}`, 'warning');
+        }
+
+        const user = auth.currentUser || state.user;
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            securityLevel: state.security.level,
+            incidentsCount: state.exam.incidents.length,
+            incidents: state.exam.incidents,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          logIncident('Page visibility changed / hidden');
+        }
+      });
+      window.addEventListener('blur', () => {
+        if (state.exam.active && state.security.tabSwitch) {
+          logIncident('Window focus lost');
+        }
+      });
+      ['copy', 'cut', 'paste', 'contextmenu'].forEach((ev) => {
+        document.addEventListener(ev, (e) => {
+          if (!state.exam.active) return;
+          const shouldBlock =
+            (ev === 'copy' && state.security.copyBlock) ||
+            (ev === 'cut' && state.security.copyBlock) ||
+            (ev === 'paste' && state.security.pasteBlock) ||
+            (ev === 'contextmenu' && state.security.contextMenuBlock);
+          if (shouldBlock) {
+            e.preventDefault();
+            logIncident(`${ev} blocked`);
+          }
+        });
+      });
+
+      function enterExamWorkspace() {
+        document.body.classList.add('exam-locked');
+        document.getElementById('main-navbar').classList.add('hidden');
+        document.getElementById('desktop-sidebar').classList.add('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('assessment-gate-box').classList.add('hidden');
+        document.getElementById('exam-results-workspace').classList.add('hidden');
+        document.getElementById('active-exam-workspace').classList.remove('hidden');
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+      }
+
+      async function startFreshExam() {
+        await evaluateEligibility(auth.currentUser || state.user);
+        if (!canStartExam()) {
+          showToast('Access not approved or attempt limit reached.', 'warning');
+          return;
+        }
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: now,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+
+        enterExamWorkspace();
+
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: 'A',
+            startedAt: now,
+            sectionAStartMs: now,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+
+        renderQuestion();
+        startTimer();
+      }
+
+      function resumeExamSession(sessData) {
+        if (!canStartExam() || !sessData || sessData.status !== 'in_progress') return;
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: sessData.section === 'B' ? 'B' : 'A',
+          currentIndex: Number(sessData.currentIndex || 0),
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: sessData.answersA || {},
+          answersB: sessData.answersB || {},
+          sectionAStartMs: Number(sessData.sectionAStartMs || sessData.startedAt || now),
+          sectionBStartMs: sessData.sectionBStartMs ? Number(sessData.sectionBStartMs) : now,
+          timerId: null,
+          incidents: Array.isArray(sessData.incidents) ? sessData.incidents : [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+        enterExamWorkspace();
+        renderQuestion();
+        startTimer();
+      }
+
+      function persistProgress() {
+        if (!state.security.autoSave || !state.exam.active) return;
+        const user = auth.currentUser || state.user;
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            sectionAStartMs: state.exam.sectionAStartMs,
+            sectionBStartMs: state.exam.sectionBStartMs,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      function startTimer() {
+        clearInterval(state.exam.timerId);
+        const THIRTY_MIN = 30 * 60 * 1000;
+        function tick() {
+          if (!state.exam.active) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const start = state.exam.section === 'A' ? state.exam.sectionAStartMs : state.exam.sectionBStartMs;
+          const rem = Math.max(0, THIRTY_MIN - (Date.now() - start));
+          const sec = Math.ceil(rem / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          document.getElementById('exam-timer-display').textContent = `${mm}:${ss}`;
+          if (rem <= 0) {
+            clearInterval(state.exam.timerId);
+            if (state.exam.section === 'A') {
+              moveToSectionB();
+            } else {
+              gradeExam();
+            }
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestion() {
+        const isA = state.exam.section === 'A';
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+
+        document.getElementById('exam-section-badge').textContent = isA
+          ? 'SECTION A: 50 MCQs (30m)'
+          : 'SECTION B: 50 FILL-IN-THE-GAPS (30m)';
+
+        const done = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== '').length;
+        document.getElementById('exam-progress-text').textContent = `Section ${state.exam.section} Answered: ${done} / 50`;
+
+        const palette = document.getElementById('question-palette');
+        palette.innerHTML = '';
+        qs.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== '';
+          b.className = `h-7 rounded text-[11px] font-bold ${
+            i === idx ? 'bg-sky-600 text-white ring-2 ring-sky-300' : hasAns ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'
+          }`;
+          b.textContent = i + 1;
+          b.addEventListener('click', () => {
+            state.exam.currentIndex = i;
+            renderQuestion();
+          });
+          palette.appendChild(b);
+        });
+
+        const area = document.getElementById('question-render-area');
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Question ${idx + 1} of 50</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const list = document.createElement('div');
+          list.className = 'space-y-2.5';
+          q.options.forEach((opt, oIdx) => {
+            const picked = ans[q.id] === oIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 ${
+              picked ? 'border-sky-600 bg-sky-50 font-semibold' : 'border-slate-200 bg-white hover:border-sky-300'
+            }`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${picked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${letters[oIdx]}</span><span class="text-sm sm:text-base pt-0.5">${opt}</span>`;
+            btn.addEventListener('click', () => {
+              state.exam.answersA[q.id] = oIdx;
+              persistProgress();
+              renderQuestion();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<label for="gap-input" class="block text-xs font-bold text-slate-600 mb-1.5">Enter your answer:</label>`;
+          const inp = document.createElement('input');
+          inp.id = 'gap-input';
+          inp.type = 'text';
+          inp.value = ans[q.id] || '';
+          inp.placeholder = 'Type answer...';
+          inp.className = 'w-full rounded-xl border-2 border-slate-300 focus:border-sky-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium';
+          inp.addEventListener('input', (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            persistProgress();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById('prev-q-btn').disabled = idx === 0;
+        document.getElementById('next-q-btn').disabled = idx === 49;
+        document.getElementById('submit-section-btn').textContent = isA
+          ? 'Submit Section A & Proceed to Section B →'
+          : 'Submit Examination & View Results';
+      }
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestion(); }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex < 49) { state.exam.currentIndex += 1; renderQuestion(); }
+      });
+
+      const confirmModal = document.getElementById('confirm-submit-modal');
+      let confirmFn = null;
+      function askConfirm(title, body, fn) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        confirmFn = fn;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        if (confirmFn) confirmFn();
+      });
+
+      document.getElementById('submit-section-btn').addEventListener('click', () => {
+        if (state.exam.section === 'A') {
+          askConfirm('Submit Section A?', 'Move to Section B (50 Fill-in-the-Gaps, 30 minutes)?', moveToSectionB);
+        } else {
+          askConfirm('Submit Examination?', 'Submit both sections for instant grading?', gradeExam);
+        }
+      });
+
+      function moveToSectionB() {
+        state.exam.section = 'B';
+        state.exam.currentIndex = 0;
+        state.exam.sectionBStartMs = Date.now();
+        persistProgress();
+        renderQuestion();
+        startTimer();
+        showToast('Section B started (30:00).', 'info');
+      }
+
+      function normalizeAnswer(s) {
+        return String(s || '')
+          .toLowerCase()
+          .trim()
+          .replace(/−/g, '-')
+          .replace(/°/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
+      function checkGap(val, gap) {
+        const s = normalizeAnswer(val);
+        if (!s) return false;
+        const main = normalizeAnswer(gap.answer);
+        if (s === main || s === `${main} m` || s === `${main} m/s`) return true;
+        if (Array.isArray(gap.alt)) {
+          return gap.alt.some((a) => {
+            const na = normalizeAnswer(a);
+            return s === na || s === `${na} m` || s === `${na} m/s`;
+          });
+        }
+        return false;
+      }
+
+      async function gradeExam() {
+        clearInterval(state.exam.timerId);
+        state.exam.active = false;
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+        document.body.classList.remove('exam-locked');
+        document.getElementById('main-navbar').classList.remove('hidden');
+        document.getElementById('desktop-sidebar').classList.remove('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.remove('hidden'));
+        document.getElementById('active-exam-workspace').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let mcqScore = 0;
+        const topicStats = {};
+
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          if (!topicStats[q.topic]) topicStats[q.topic] = { right: 0, total: 0 };
+          topicStats[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const ok = picked === q.correctIndex;
+          if (ok) {
+            mcqScore += 1;
+            topicStats[q.topic].right += 1;
+          }
+          const wrongNotes = q.options
+            .map((opt, idx) => idx === q.correctIndex ? null : `${letters[idx]}. ${opt} is incorrect because ${q.why.toLowerCase()}`)
+            .filter(Boolean);
+          return {
+            num: i + 1,
+            topic: q.topic,
+            q: q.q,
+            mine: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : 'Unanswered',
+            right: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            ok,
+            why: q.why,
+            wrongNotes
+          };
+        });
+
+        let gapScore = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          if (!topicStats[g.topic]) topicStats[g.topic] = { right: 0, total: 0 };
+          topicStats[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || '';
+          const ok = checkGap(raw, g);
+          if (ok) {
+            gapScore += 1;
+            topicStats[g.topic].right += 1;
+          }
+          return {
+            num: i + 1,
+            topic: g.topic,
+            q: g.q,
+            mine: raw.trim() || 'Unanswered',
+            right: g.answer,
+            ok
+          };
+        });
+
+        const totalScore = mcqScore + gapScore;
+        const percentage = Number(totalScore.toFixed(1));
+        const user = auth.currentUser || state.user;
+
+        if (user) {
+          const studentName =
+            (state.userData && (state.userData.fullName || state.userData.name)) ||
+            user.displayName ||
+            user.email ||
+            'Student';
+          try {
+            await db.collection('examResults').add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              subject: 'Physics',
+              chapter: 'Position, Distance and Displacement',
+              assessmentId: ASSESSMENT_ID,
+              featureKey: FEATURE_KEY,
+              mcqScore,
+              subjectiveScore: gapScore,
+              totalScore,
+              percentage,
+              attemptNumber: state.completedAttempts + 1,
+              incidentsCount: state.exam.incidents.length,
+              status: 'completed',
+              completedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            if (state.exam.sessionDocId) {
+              await db.collection('examSessions').doc(state.exam.sessionDocId).set({ status: 'completed' }, { merge: true });
+            }
+            showToast('Examination result saved.', 'success');
+          } catch (err) {
+            console.error('[PrepMode] Save result error:', err);
+            showToast('Results graded locally; save error occurred.', 'warning');
+          }
+        }
+
+        const topicRows = Object.entries(topicStats)
+          .map(([tName, st]) => {
+            const pct = st.total > 0 ? Math.round((st.right / st.total) * 100) : 0;
+            return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold ${pct >= 60 ? 'text-emerald-700' : 'text-rose-700'}">${st.right}/${st.total} (${pct}%)</span></div>`;
+          })
+          .join('');
+
+        const resBox = document.getElementById('exam-results-workspace');
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#071a35] text-white space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Examination Results &amp; Step-by-Step Corrections</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">${percentage}%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section A (MCQ)</div>
+                <div class="text-lg font-extrabold text-sky-300">${mcqScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section B (Fill-Gaps)</div>
+                <div class="text-lg font-extrabold text-sky-300">${gapScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score</div>
+                <div class="text-lg font-extrabold text-emerald-300">${totalScore} / 100</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Breakdown (Strengths &amp; Focus Areas)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${topicRows}</div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-extrabold text-slate-900">Section A Corrections (50 MCQs)</h4>
+            ${reviewA.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold">Q${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct: <strong class="text-emerald-800">${r.right}</strong></div>
+                <div class="bg-white/80 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                  <div><strong>Step-by-Step Explanation:</strong> ${r.why}</div>
+                  <div class="text-xs text-slate-600"><strong>Why Other Options Are Incorrect:</strong> ${r.wrongNotes.join(' | ')}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <h4 class="font-extrabold text-slate-900">Section B Corrections (50 Fill-in-the-Gaps)</h4>
+            ${reviewB.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1">
+                <div class="font-bold">G${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct Answer: <strong class="text-emerald-800">${r.right}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        await evaluateEligibility(auth.currentUser || state.user);
+        resBox.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. ISOLATED JAMB BASIC CALCULATOR (ACTIVE EXAM ONLY)
+       * ------------------------------------------------------------------- */
+      function initCalculator() {
+        const panel = document.getElementById('jamb-calc-panel');
+        const toggleBtn = document.getElementById('jamb-calc-toggle-btn');
+        const closeBtn = document.getElementById('jamb-calc-close-btn');
+        const handle = document.getElementById('jamb-calc-drag-handle');
+        const exprEl = document.getElementById('jamb-calc-expr');
+        const dispEl = document.getElementById('jamb-calc-display');
+        if (!panel || !toggleBtn || !dispEl) return;
+
+        const calc = { current: '0', prev: null, op: null, evaluated: false };
+        const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+        function fmt(num) {
+          if (!Number.isFinite(num)) return 'Error';
+          const r = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+          return String(r).slice(0, 14);
+        }
+        function renderCalc() {
+          dispEl.textContent = calc.current;
+          exprEl.innerHTML = (calc.prev !== null && calc.op) ? `${calc.prev} ${sym[calc.op] || calc.op}` : '&nbsp;';
+        }
+        function clearCalc() {
+          calc.current = '0'; calc.prev = null; calc.op = null; calc.evaluated = false;
+          renderCalc();
+        }
+        function evalOp(a, b, op) {
+          if (op === '+') return a + b;
+          if (op === '-') return a - b;
+          if (op === '*') return a * b;
+          if (op === '/') return b === 0 ? NaN : a / b;
+          return b;
+        }
+        function pressDigit(d) {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = d; calc.evaluated = false; }
+          else if (calc.current === '0') { calc.current = d; }
+          else if (calc.current.length < 13) { calc.current += d; }
+          renderCalc();
+        }
+        function pressDec() {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = '0.'; calc.evaluated = false; }
+          else if (!calc.current.includes('.')) { calc.current += '.'; }
+          renderCalc();
+        }
+        function pressBack() {
+          if (calc.current === 'Error' || calc.evaluated) { clearCalc(); return; }
+          calc.current = calc.current.length <= 1 ? '0' : calc.current.slice(0, -1);
+          renderCalc();
+        }
+        function pressPct() {
+          const v = parseFloat(calc.current);
+          if (!Number.isFinite(v)) return;
+          calc.current = fmt((calc.prev !== null && (calc.op === '+' || calc.op === '-')) ? (calc.prev * v) / 100 : v / 100);
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressOp(op) {
+          const v = parseFloat(calc.current);
+          if (calc.prev !== null && calc.op && !calc.evaluated) {
+            const res = fmt(evalOp(calc.prev, v, calc.op));
+            calc.current = res;
+            calc.prev = res === 'Error' ? null : parseFloat(res);
+          } else {
+            calc.prev = v;
+          }
+          calc.op = calc.prev === null ? null : op;
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressEq() {
+          if (calc.prev === null || !calc.op) return;
+          const v = parseFloat(calc.current);
+          const res = fmt(evalOp(calc.prev, v, calc.op));
+          exprEl.textContent = `${calc.prev} ${sym[calc.op]} ${v} =`;
+          calc.current = res;
+          calc.prev = null; calc.op = null; calc.evaluated = true;
+          dispEl.textContent = calc.current;
+        }
+
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn || !state.exam.active) return;
+          if (btn.dataset.calcDigit !== undefined) pressDigit(btn.dataset.calcDigit);
+          else if (btn.dataset.calcOp !== undefined) pressOp(btn.dataset.calcOp);
+          else if (btn.dataset.calcAction === 'decimal') pressDec();
+          else if (btn.dataset.calcAction === 'clear') clearCalc();
+          else if (btn.dataset.calcAction === 'backspace') pressBack();
+          else if (btn.dataset.calcAction === 'percent') pressPct();
+          else if (btn.dataset.calcAction === 'equals') pressEq();
+        });
+
+        function setOpen(open) {
+          if (!state.exam.active) {
+            panel.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          panel.classList.toggle('hidden', !open);
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        toggleBtn.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+        closeBtn.addEventListener('click', () => setOpen(false));
+
+        let drag = false, dx = 0, dy = 0;
+        function startDrag(cx, cy) {
+          const r = panel.getBoundingClientRect();
+          drag = true; dx = cx - r.left; dy = cy - r.top;
+          panel.style.left = `${r.left}px`; panel.style.top = `${r.top}px`;
+          panel.style.right = 'auto'; panel.style.bottom = 'auto';
+        }
+        function moveDrag(cx, cy) {
+          if (!drag) return;
+          const r = panel.getBoundingClientRect();
+          const x = Math.min(Math.max(8, cx - dx), Math.max(8, window.innerWidth - r.width - 8));
+          const y = Math.min(Math.max(8, cy - dy), Math.max(8, window.innerHeight - r.height - 8));
+          panel.style.left = `${x}px`; panel.style.top = `${y}px`;
+        }
+        handle.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) startDrag(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { drag = false; });
+        handle.addEventListener('touchstart', (e) => { if (!e.target.closest('button') && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (drag && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchend', () => { drag = false; });
+
+        window.PrepModeCBTCalc = {
+          resetAndHide() {
+            clearCalc();
+            panel.classList.add('hidden');
+            panel.style.left = ''; panel.style.top = '';
+            panel.style.right = '1rem'; panel.style.bottom = '1rem';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        };
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initLabs();
+        initCalculator();
+        applyGateUI('Locked — Request assessment access and wait for admin approval', 'locked');
+      });
+    })();
+  </script>
+</body>
+</html>
