@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — SSCE &amp; UTME Biology | Evolution Among Major Groups of Organisms</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040f21',
+              900: '#071a35',
+              800: '#0c274d',
+              700: '#13386b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #0284c7;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(7, 26, 53, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid var(--pm-accent);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 540px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #071a35;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Active-Assessment-Only JAMB Basic Calculator */
+    #jamb-calc-panel {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      width: min(286px, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1rem);
+      z-index: 48;
+      touch-action: none;
+    }
+    #jamb-calc-panel .jamb-key {
+      min-height: 44px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ANNOUNCEMENT & MAINTENANCE BANNER CONTAINER -->
+  <div id="platform-banners" class="bg-sky-900 text-sky-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR (STUDENT VIEW — NO ADMIN LINKS) -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#071a35] text-white shadow-lg border-b border-sky-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-sky-900/50 hover:bg-sky-800 text-sky-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-sky-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">SSCE &amp; UTME Biology</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="variety-of-organisms.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sky-200 transition">&larr; Back to Variety of Organisms</a>
+        <a href="#lecture-notes" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#lab-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">2D Biology Labs</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="user-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0a2244] border-t border-sky-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="variety-of-organisms.html" class="px-2.5 py-1 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-100 font-semibold">&larr; Variety of Organisms</a>
+      <a href="#topic-1a" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1A Foundations</a>
+      <a href="#topic-1b" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1B Monera</a>
+      <a href="#topic-1c" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1C Protista</a>
+      <a href="#topic-1d" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1D Fungi</a>
+      <a href="#topic-1e" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1E Plantae</a>
+      <a href="#topic-1f" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1F Animalia</a>
+      <a href="#topic-1g" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1G Relationships</a>
+      <a href="#topic-1h" class="px-2.5 py-1 rounded-full bg-white/10 text-sky-200">1H Summary</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#071a35] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-sky-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Evolution Among Major Groups</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="variety-of-organisms.html" class="drawer-link block px-3 py-2 rounded-lg bg-sky-900/60 text-sky-200 font-semibold mb-2">&larr; Back to Variety of Organisms</a>
+      <a href="#topic-1a" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1A. Foundations of Organic Evolution</a>
+      <a href="#topic-1b" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1B. Evolution Among Monera</a>
+      <a href="#topic-1c" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1C. Evolution Among Protista</a>
+      <a href="#topic-1d" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1D. Evolution Among Fungi</a>
+      <a href="#topic-1e" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1E. Evolution Among Plantae</a>
+      <a href="#topic-1f" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1F. Evolution Among Animalia</a>
+      <a href="#topic-1g" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1G. Evolutionary Relationships</a>
+      <a href="#topic-1h" class="drawer-link block px-3 py-2 rounded-lg hover:bg-sky-800/60 text-slate-200">1H. Comparative Summary &amp; Mastery</a>
+      <div class="pt-3 mt-3 border-t border-sky-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">Go to Assessment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#071a35] via-[#0d2b57] to-[#0369a1] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-sky-900">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="variety-of-organisms.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-sky-200 text-xs font-bold transition">
+          &larr; Back to Variety of Organisms
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-xs font-semibold">
+          <span>WAEC SSCE &amp; JAMB UTME Biology</span>
+          <span>&bull;</span>
+          <span>Diversity &amp; Evolution of Living Things</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-sky-300 mr-1">PrepMode</span>
+        Biology &mdash; Evolution Among Major Groups of Organisms
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete SSCE and UTME classroom notes tracing progressive evolutionary changes across <strong>Monera</strong>, <strong>Protista</strong>, <strong>Fungi</strong>, <strong>Plantae</strong>, and <strong>Animalia</strong>, along with phylogenetic relationships, 5 interactive 2D Biology labs, and a 100-question dual-section assessment.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="#topic-1a" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Start Lecture Notes
+        </a>
+        <a href="#lab-1" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+          Explore 2D Biology Labs
+        </a>
+        <a href="#assessment-hub" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Assessment Hub
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">8 Core Subtopics</div>
+          <div class="text-slate-200">Topics 1A to 1H</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">5 Interactive Labs</div>
+          <div class="text-slate-200">2D Canvas &amp; Drills</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQs + 50 Fill-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-sky-300 font-extrabold text-base sm:text-lg">60 Minutes</div>
+          <div class="text-slate-200">30m MCQ + 30m Fill-Gaps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="lecture-notes" class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Evolution of Organisms</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1A. Foundations of Organic Evolution</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1B. Evolution Among Monera</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1C. Evolution Among Protista</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1D. Evolution Among Fungi</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1E. Evolution Among Plantae</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1F. Evolution Among Animalia</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1G. Evolutionary Relationships</a>
+          <a href="#topic-1h" class="block px-3 py-2 rounded-lg hover:bg-sky-50 hover:text-sky-800 transition">1H. Comparative Summary &amp; Mastery</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#071a35] hover:bg-sky-800 text-white text-center text-xs font-bold shadow transition">
+            Assessment Hub &rarr;
+          </a>
+          <a href="variety-of-organisms.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Variety of Organisms
+          </a>
+        </div>
+      </aside>
+
+      <!-- LECTURE NOTES & ASSESSMENT COLUMN -->
+      <div id="notes-container" class="flex-1 min-w-0 space-y-8">
+
+        <!-- 1A. FOUNDATIONS OF ORGANIC EVOLUTION & EVOLUTIONARY TRENDS -->
+        <article id="topic-1a" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1A</span>
+            <span>Principles &amp; Evidences of Evolution</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1A. Foundations of Organic Evolution &amp; Evolutionary Trends</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Organic evolution</strong> is the gradual, cumulative change in the heritable characteristics of populations of organisms over successive generations, resulting in the emergence of new species from pre-existing ancestral forms. Across geological time (over 3.5 billion years), living organisms show clear macro-evolutionary trends: progression from <strong>simple unicellular prokaryotic</strong> cells to <strong>complex multicellular eukaryotic</strong> organisms; transition from <strong>aquatic habitats</strong> to <strong>terrestrial environments</strong>; increasing division of labour among specialized tissues, organs, and organ systems; and growing independence from external water for reproduction.
+            </p>
+            <p>
+              <strong>Key Evidences Supporting Evolution (High-Yield WAEC &amp; JAMB):</strong>
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Palaeontology (Fossil Records):</strong> Preserved remains or impressions of ancient organisms in sedimentary rocks show a sequence from simple invertebrates and fishes in older deeper strata to amphibians, reptiles, birds, and mammals (including early hominids) in younger upper strata. Transitional fossils such as <em>Archaeopteryx</em> link reptiles (teeth, clawed fingers, long bony tail) and birds (feathers and wings).</li>
+              <li><strong>Comparative Anatomy:</strong>
+                <br/>&bull; <strong>Homologous structures</strong> share a common evolutionary origin and basic anatomical plan (e.g., the <strong>pentadactyl limb</strong> of humans, bats, whales, and birds) even though modified for different functions &mdash; evidence of <strong>divergent evolution</strong>.
+                <br/>&bull; <strong>Analogous structures</strong> perform similar functions in unrelated groups without a common ancestral origin (e.g., wings of an insect and wings of a bird/bat) &mdash; evidence of <strong>convergent evolution</strong>.
+                <br/>&bull; <strong>Vestigial organs</strong> are reduced, functionless remnants of structures that were functional in ancestors (e.g., human appendix, coccyx/tailbone, ear muscles, and pelvic bones in whales/pythons).
+              </li>
+              <li><strong>Comparative Embryology:</strong> Early embryos of vertebrates (fish, amphibian, reptile, bird, mammal) share gill slits, a notochord, and a post-anal tail, indicating common ancestry.</li>
+              <li><strong>Comparative Biochemistry &amp; Molecular Biology:</strong> Universal genetic code (DNA/RNA), ATP as energy currency, and close similarities in cytochrome-c and haemoglobin amino acid sequences between closely related species (such as humans, <em>Homo sapiens</em>, and chimpanzees).</li>
+            </ul>
+
+            <div class="formula-box text-xs sm:text-sm space-y-1 text-slate-900 font-semibold">
+              <div><code>Core Evolutionary Trend: Prokaryotic &rarr; Eukaryotic &rarr; Unicellular &rarr; Colonial/Filamentous &rarr; Multicellular &rarr; Aquatic &rarr; Terrestrial</code></div>
+            </div>
+
+            <!-- Interactive Lab 1: Five-Kingdom Evolutionary Timeline & Complexity Explorer -->
+            <div id="lab-1" class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 1: Five-Kingdom Evolutionary Timeline &amp; Complexity Explorer</span>
+                <span id="lab1-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">Kingdom 1: Monera</span>
+              </div>
+              <canvas id="lab1-canvas" class="w-full h-56 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab1-kingdom" class="block font-bold text-slate-700 mb-1">Select Evolutionary Stage (1&ndash;5): <span id="lab1-k-lbl" class="text-sky-700">Monera (~3.5 Bya)</span></label>
+                  <input id="lab1-kingdom" type="range" min="1" max="5" step="1" value="1" class="w-full accent-sky-600" />
+                </div>
+                <div class="flex flex-wrap items-end gap-1.5">
+                  <button type="button" data-k-btn="1" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-sky-200 text-slate-900 font-bold">Monera</button>
+                  <button type="button" data-k-btn="2" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-sky-200 text-slate-900 font-bold">Protista</button>
+                  <button type="button" data-k-btn="3" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-sky-200 text-slate-900 font-bold">Fungi</button>
+                  <button type="button" data-k-btn="4" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-sky-200 text-slate-900 font-bold">Plantae</button>
+                  <button type="button" data-k-btn="5" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-sky-200 text-slate-900 font-bold">Animalia</button>
+                </div>
+              </div>
+              <div id="lab1-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1B. EVOLUTION AMONG MONERA -->
+        <article id="topic-1b" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1B</span>
+            <span>Prokaryotic Origins &amp; Metabolic Diversification</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1B. Evolution Among Monera</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Members of Kingdom <strong>Monera</strong> (bacteria and cyanobacteria/blue-green algae) are the oldest and structurally simplest living organisms, appearing about <strong>3.5 billion years ago</strong>. They are <strong>unicellular prokaryotes</strong>: their cells lack a true membrane-bound nucleus (genetic material lies as a circular DNA loop in the <strong>nucleoid</strong> region) and lack membrane-bound organelles such as mitochondria, chloroplasts, endoplasmic reticulum, and Golgi bodies. Most possess a rigid cell wall strengthened by <strong>peptidoglycan (murein)</strong> and reproduce rapidly by asexual <strong>binary fission</strong>.
+            </p>
+            <p>
+              <strong>Metabolic Evolution Within Monera:</strong>
+            </p>
+            <ol class="list-decimal pl-5 space-y-1.5 text-sm">
+              <li><strong>Anaerobic Heterotrophs (Earliest Cells):</strong> The primitive Earth atmosphere lacked free oxygen (reducing atmosphere). The first prokaryotes absorbed pre-formed organic molecules from the primordial soup and respired anaerobically.</li>
+              <li><strong>Chemoautotrophs:</strong> As organic nutrients became scarce, bacteria evolved that oxidized inorganic chemicals (such as H₂S, NH₃, or Fe²⁺) to synthesize organic food (e.g., nitrifying bacteria <em>Nitrosomonas</em> and <em>Nitrobacter</em>).</li>
+              <li><strong>Photosynthetic Autotrophs (Cyanobacteria):</strong> Blue-green algae such as <em>Nostoc</em>, <em>Anabaena</em>, and <em>Oscillatoria</em> evolved chlorophyll-a and split water during photosynthesis, releasing <strong>free oxygen (O₂)</strong> into Earth&apos;s atmosphere (the Great Oxidation Event) and forming the protective ozone (O₃) layer.</li>
+              <li><strong>Aerobic Bacteria &amp; Nitrogen Fixers:</strong> Accumulation of atmospheric O₂ favoured aerobic prokaryotes capable of high-yield aerobic respiration, as well as symbiotic nitrogen-fixing bacteria (<em>Rhizobium</em> in legume root nodules) and decomposers that recycle nutrients in ecosystems.</li>
+            </ol>
+            <p>
+              <strong>Major Divisions:</strong> <strong>Archaebacteria</strong> (ancient extremophiles living in hot springs, salt lakes, and anaerobic swamps) and <strong>Eubacteria</strong> (true bacteria, including cocci, bacilli, spirilla, vibrios, and cyanobacteria).
+            </p>
+
+            <div class="pitfall-box text-xs sm:text-sm text-amber-950">
+              <strong>Common WAEC/JAMB Pitfall:</strong> Blue-green algae (cyanobacteria like <em>Nostoc</em> and <em>Anabaena</em>) belong to Kingdom <strong>Monera</strong> (prokaryotic), NOT Kingdom Plantae or Protista! By contrast, <em>Spirogyra</em> and <em>Chlamydomonas</em> are eukaryotic green algae in Kingdom Protista.
+            </div>
+          </div>
+        </article>
+
+        <!-- 1C. EVOLUTION AMONG PROTISTA (PROTOCTISTA) -->
+        <article id="topic-1c" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1C</span>
+            <span>Origin of Eukaryotes &amp; Endosymbiosis</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1C. Evolution Among Protista (Protoctista)</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Kingdom <strong>Protista</strong> (Protoctista) marks the evolutionary leap from prokaryotic to <strong>eukaryotic cellular organization</strong> around <strong>1.5&ndash;2.0 billion years ago</strong>. Protists possess a true membrane-bound nucleus, linear chromosomes, and membrane-bound organelles (mitochondria, chloroplasts, contractile vacuoles).
+            </p>
+            <p>
+              <strong>The Endosymbiotic Theory:</strong> According to Lynn Margulis&apos;s endosymbiotic theory, eukaryotic cells evolved when a large ancestral anaerobic prokaryote engulfed smaller aerobic bacteria (which became <strong>mitochondria</strong>) and photosynthetic cyanobacteria (which became <strong>chloroplasts</strong>) in a mutually beneficial symbiosis. Both mitochondria and chloroplasts still retain their own circular DNA and 70S ribosomes!
+            </p>
+            <p>
+              <strong>Evolutionary Progression Within Protista (Bridge to Multicellular Kingdoms):</strong>
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Unicellular Flagellates &amp; Protozoa:</strong> <em>Euglena viridis</em> exhibits both plant-like (chloroplasts for holophytic photosynthesis) and animal-like (flagellum, pellicle, eyespot, holozoic feeding in darkness) traits, illustrating shared ancestry. <em>Chlamydomonas</em> is a motile unicellular green alga, while <em>Amoeba</em> and <em>Paramecium</em> represent animal-like protozoa (ancestral to Animalia).</li>
+              <li><strong>Colonial Forms (<em>Pandorina</em> &rarr; <em>Volvox</em>):</strong> <em>Volvox</em> consists of thousands of <em>Chlamydomonas</em>-like cells embedded in a hollow gelatinous sphere coordinated by cytoplasmic strands, showing early division of labour between somatic (locomotory) cells and specialized reproductive cells.</li>
+              <li><strong>Filamentous &amp; Thalloid Forms (<em>Spirogyra</em>, <em>Ulva</em>):</strong> Unbranched filaments of cylindrical cells with spiral chloroplasts demonstrate multicellular organization without vascular tissues, forming the evolutionary bridge to Kingdom Plantae.</li>
+            </ul>
+
+            <!-- Labelled SVG: Endosymbiosis & Unicellular -> Colonial -> Filamentous Progression -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: Evolutionary Progression in Protista (Unicellular &rarr; Colonial &rarr; Filamentous)</div>
+              <svg viewBox="0 0 640 165" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Evolutionary progression from unicellular Chlamydomonas to colonial Volvox to filamentous Spirogyra">
+                <rect x="0" y="0" width="640" height="165" rx="10" fill="#f8fafc" />
+                <!-- Unicellular Chlamydomonas -->
+                <ellipse cx="105" cy="78" rx="28" ry="34" fill="#bbf7d0" stroke="#15803d" stroke-width="2" />
+                <circle cx="105" cy="75" r="8" fill="#0f766e" />
+                <path d="M 98 45 Q 82 22 70 18" fill="none" stroke="#0f172a" stroke-width="1.8" />
+                <path d="M 112 45 Q 128 22 140 18" fill="none" stroke="#0f172a" stroke-width="1.8" />
+                <text x="105" y="132" font-size="11" font-weight="700" fill="#071a35" text-anchor="middle">Chlamydomonas</text>
+                <text x="105" y="147" font-size="10" fill="#475569" text-anchor="middle">(Unicellular)</text>
+
+                <!-- Arrow 1 -->
+                <line x1="165" y1="78" x2="225" y2="78" stroke="#0284c7" stroke-width="2.5" />
+                <polygon points="225,78 216,73 216,83" fill="#0284c7" />
+
+                <!-- Colonial Volvox -->
+                <circle cx="315" cy="78" r="42" fill="#dcfce7" stroke="#15803d" stroke-width="2" />
+                <circle cx="315" cy="42" r="4" fill="#15803d" />
+                <circle cx="346" cy="58" r="4" fill="#15803d" />
+                <circle cx="346" cy="98" r="4" fill="#15803d" />
+                <circle cx="315" cy="114" r="4" fill="#15803d" />
+                <circle cx="284" cy="98" r="4" fill="#15803d" />
+                <circle cx="284" cy="58" r="4" fill="#15803d" />
+                <circle cx="315" cy="78" r="10" fill="#86efac" stroke="#0f766e" stroke-width="1.5" />
+                <text x="315" y="136" font-size="11" font-weight="700" fill="#071a35" text-anchor="middle">Volvox</text>
+                <text x="315" y="151" font-size="10" fill="#475569" text-anchor="middle">(Colonial Division of Labour)</text>
+
+                <!-- Arrow 2 -->
+                <line x1="385" y1="78" x2="445" y2="78" stroke="#0284c7" stroke-width="2.5" />
+                <polygon points="445,78 436,73 436,83" fill="#0284c7" />
+
+                <!-- Filamentous Spirogyra -->
+                <rect x="465" y="56" width="50" height="44" fill="#bbf7d0" stroke="#15803d" stroke-width="2" />
+                <rect x="515" y="56" width="50" height="44" fill="#bbf7d0" stroke="#15803d" stroke-width="2" />
+                <rect x="565" y="56" width="50" height="44" fill="#bbf7d0" stroke="#15803d" stroke-width="2" />
+                <path d="M 470 64 Q 490 92 510 64 Q 535 92 560 64 Q 585 92 610 64" fill="none" stroke="#0f766e" stroke-width="2.2" />
+                <text x="540" y="122" font-size="11" font-weight="700" fill="#071a35" text-anchor="middle">Spirogyra</text>
+                <text x="540" y="137" font-size="10" fill="#475569" text-anchor="middle">(Multicellular Filament)</text>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1D. EVOLUTION AMONG FUNGI -->
+        <article id="topic-1d" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1D</span>
+            <span>Absorptive Heterotrophs &amp; Terrestrial Adaptation</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1D. Evolution Among Fungi</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Kingdom <strong>Fungi</strong> comprises non-photosynthetic, eukaryotic organisms that lack chlorophyll and obtain nutrition via <strong>extracellular digestion and absorption</strong> as <strong>saprophytes</strong> (decomposers) or <strong>parasites</strong>. Unlike plants, fungal cell walls are composed of <strong>chitin</strong> rather than cellulose, and they store carbohydrate as <strong>glycogen</strong> (like animals) rather than starch.
+            </p>
+            <p>
+              <strong>Evolutionary Progression Within Fungi:</strong>
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Chytridiomycota (Aquatic Ancestors):</strong> Primitive, mostly aquatic fungi possessing <strong>flagellated zoospores</strong>, demonstrating that fungi evolved from aquatic flagellated protist ancestors.</li>
+              <li><strong>Zygomycota (Terrestrial Coenocytic Moulds):</strong> Bread moulds such as <em>Rhizopus nigricans</em> and <em>Mucor</em> adapted to land by losing flagella, developing a branching network of <strong>non-septate (coenocytic) hyphae</strong> forming a <strong>mycelium</strong>, and producing airborne spores inside sporangia alongside resistant thick-walled <strong>zygospores</strong>.</li>
+              <li><strong>Ascomycota (Sac Fungi):</strong> Includes unicellular <em>Saccharomyces</em> (yeast, reproducing by budding) and multicellular septate moulds like <em>Penicillium</em> and <em>Aspergillus</em>, bearing sexual <strong>ascospores</strong> inside an ascus.</li>
+              <li><strong>Basidiomycota (Club Fungi):</strong> Most structurally complex terrestrial fungi, such as mushrooms (<em>Agaricus</em>), toadstools, puffballs, and bracket fungi, featuring <strong>septate hyphae</strong>, large aerial fruiting bodies (basidiocarps) for wide wind dispersal of <strong>basidiospores</strong>, and symbiotic partnerships with algae/cyanobacteria (<strong>lichens</strong>) and plant roots (<strong>mycorrhizae</strong>).</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 1E. EVOLUTION AMONG PLANTAE -->
+        <article id="topic-1e" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1E</span>
+            <span>Conquest of Land: Algae &rarr; Bryophytes &rarr; Pteridophytes &rarr; Spermatophytes</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1E. Evolution Among Plantae</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Land plants evolved from aquatic multicellular <strong>green algae (Chlorophyta)</strong>. Moving from water onto dry land required key evolutionary adaptations: a <strong>waxy cuticle</strong> to prevent desiccation, <strong>stomata</strong> for gas exchange, <strong>roots/rhizoids</strong> for anchorage and water absorption, <strong>vascular tissues (xylem and phloem)</strong> for internal transport and mechanical support, and reproduction independent of external liquid water.
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plant Group &amp; Nigerian Examples</th>
+                    <th>Vascular Tissue</th>
+                    <th>True Roots, Stems &amp; Leaves</th>
+                    <th>Dominant Generation &amp; Fertilization</th>
+                    <th>Seeds &amp; Fruits</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Thallophyta (Algae)</strong><br/><em>Spirogyra, Ulva, Sargassum</em></td>
+                    <td>Absent</td>
+                    <td>Absent (undifferentiated thallus)</td>
+                    <td>Gametophyte; external water required</td>
+                    <td>None (spores/gametes)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Bryophyta (Mosses &amp; Liverworts)</strong><br/><em>Funaria, Marchantia</em></td>
+                    <td>Absent (non-vascular)</td>
+                    <td>Absent (rhizoids, simple stem-like &amp; leaf-like structures)</td>
+                    <td><strong>Gametophyte</strong> dominant; swimming sperm requires film of water</td>
+                    <td>None (spores in capsule)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Pteridophyta (Ferns)</strong><br/><em>Dryopteris, Nephrolepis, Pteris</em></td>
+                    <td><strong>Present</strong> (primitive xylem &amp; phloem)</td>
+                    <td><strong>Present</strong> (true roots, underground rhizome, fronds)</td>
+                    <td><strong>Sporophyte</strong> dominant; still requires water for swimming sperm</td>
+                    <td>None (spores in sori on fronds)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Gymnospermae (Conifers/Cycads)</strong><br/><em>Pinus, Cycas, Podocarpus</em></td>
+                    <td><strong>Present</strong> (tracheids &amp; sieve cells)</td>
+                    <td><strong>Present</strong> (deep taproot, woody stem, needle leaves)</td>
+                    <td><strong>Sporophyte</strong> dominant; <strong>pollen tube</strong> eliminates need for water</td>
+                    <td><strong>Naked seeds</strong> on cones; no fruits</td>
+                  </tr>
+                  <tr>
+                    <td><strong>5. Angiospermae (Flowering Plants)</strong><br/><em>Zea mays, Hibiscus, Mangifera</em></td>
+                    <td><strong>Present</strong> (xylem vessels &amp; sieve tubes)</td>
+                    <td><strong>Present</strong> (highly specialized roots, stems, broad leaves)</td>
+                    <td><strong>Sporophyte</strong> dominant; pollen tube &amp; <strong>double fertilization</strong></td>
+                    <td><strong>Enclosed seeds inside fruits</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Interactive Lab 2: Plant Land-Conquest Progression Lab -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 2: Plant Land-Conquest Progression Lab</span>
+                <span id="lab2-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Stage 3: Pteridophyta</span>
+              </div>
+              <canvas id="lab2-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab2-plant" class="block font-bold text-slate-700 mb-1">Select Plant Division</label>
+                  <select id="lab2-plant" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="algae">1. Thallophyta (Green Algae &mdash; e.g., Spirogyra)</option>
+                    <option value="bryo">2. Bryophyta (Mosses &amp; Liverworts &mdash; e.g., Funaria)</option>
+                    <option value="pteri" selected>3. Pteridophyta (Ferns &mdash; e.g., Dryopteris)</option>
+                    <option value="gymno">4. Gymnospermae (Conifers &mdash; e.g., Pinus)</option>
+                    <option value="angio">5. Angiospermae (Flowering Plants &mdash; e.g., Zea mays)</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <div id="lab2-summary-pill" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-bold text-sky-900">
+                    First vascular land plants; sporophyte dominant
+                  </div>
+                </div>
+              </div>
+              <div id="lab2-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1F. EVOLUTION AMONG ANIMALIA -->
+        <article id="topic-1f" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1F</span>
+            <span>Invertebrate Body Plans &amp; Vertebrate Transition to Land</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1F. Evolution Among Animalia</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              Animals evolved from colonial flagellated protists (choanoflagellates). Progressive evolutionary trends across animal phyla include:
+            </p>
+            <ul class="list-disc pl-5 space-y-1 text-sm">
+              <li><strong>Level of Organization:</strong> Cellular (Porifera) &rarr; Tissue (Cnidaria) &rarr; Organ (Platyhelminthes) &rarr; Organ-system (Nematoda to Chordata).</li>
+              <li><strong>Body Symmetry &amp; Cephalization:</strong> Asymmetry (sponges) &rarr; Radial symmetry (cnidarians, adult echinoderms) &rarr; <strong>Bilateral symmetry</strong> with concentration of sense organs and nerve ganglia at the anterior head end (<strong>cephalization</strong>, starting in Platyhelminthes).</li>
+              <li><strong>Germ Layers &amp; Body Cavity (Coelom):</strong> Diploblastic (ectoderm + endoderm in Cnidaria) &rarr; <strong>Triploblastic</strong> (ectoderm + mesoderm + endoderm from Platyhelminthes onward): <strong>Acoelomate</strong> (Platyhelminthes) &rarr; <strong>Pseudocoelomate</strong> (Nematoda) &rarr; <strong>True Coelomate</strong> (Annelida, Mollusca, Arthropoda, Echinodermata, Chordata).</li>
+              <li><strong>Metameric Segmentation &amp; Jointed Appendages:</strong> True segmentation in Annelida (<em>Lumbricus</em>), specialized tagmata and chitinous exoskeleton in Arthropoda (insects, crustaceans, arachnids), and dorsal hollow nerve cord + notochord in Chordata.</li>
+            </ul>
+
+            <p>
+              <strong>Vertebrate Evolution from Water to Land (Pisces &rarr; Mammalia):</strong>
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vertebrate Class &amp; Example</th>
+                    <th>Habitat &amp; Skin</th>
+                    <th>Respiration</th>
+                    <th>Heart Chambers &amp; Circulation</th>
+                    <th>Reproduction &amp; Thermoregulation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Pisces (Fishes)</strong><br/><em>Tilapia, Clarias, Shark</em></td>
+                    <td>Aquatic; moist scales</td>
+                    <td>Gills</td>
+                    <td><strong>2-chambered</strong> (1 auricle, 1 ventricle); single circulation</td>
+                    <td>External fertilization in water; poikilothermic</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Amphibia</strong><br/><em>Bufo regularis (toad), Rana</em></td>
+                    <td>Dual (water &amp; moist land); moist naked skin</td>
+                    <td>Gills (tadpole), lungs, skin &amp; buccal cavity</td>
+                    <td><strong>3-chambered</strong> (2 auricles, 1 ventricle); incomplete double</td>
+                    <td>External fertilization in water; jelly-coated eggs; poikilothermic</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Reptilia</strong><br/><em>Agama agama, Crocodile</em></td>
+                    <td>Fully terrestrial; dry horny epidermal scales</td>
+                    <td>Lungs only</td>
+                    <td><strong>3-chambered</strong> (partially divided ventricle; 4 in crocodiles)</td>
+                    <td>Internal fertilization; leathery <strong>amniotic egg</strong>; poikilothermic</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Aves (Birds)</strong><br/><em>Columba (pigeon), Gallus</em></td>
+                    <td>Aerial/terrestrial; feathers &amp; leg scales</td>
+                    <td>Lungs with air sacs</td>
+                    <td><strong>4-chambered</strong> (complete double circulation)</td>
+                    <td>Internal fertilization; calcareous shelled egg; <strong>homoiothermic</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mammalia</strong><br/><em>Rattus, Homo sapiens</em></td>
+                    <td>Terrestrial/aquatic; hair/fur &amp; sweat/sebaceous glands</td>
+                    <td>Lungs with muscular diaphragm</td>
+                    <td><strong>4-chambered</strong> (complete double circulation)</td>
+                    <td>Internal fertilization; placenta &amp; mammary glands; <strong>homoiothermic</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Interactive Lab 3: Animal Body-Plan & Vertebrate Transition Simulator -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 3: Vertebrate Heart &amp; Land-Transition Simulator</span>
+                <span id="lab3-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Amphibia: 3-Chambered Heart</span>
+              </div>
+              <canvas id="lab3-canvas" class="w-full h-52 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab3-class" class="block font-bold text-slate-700 mb-1">Select Vertebrate Class</label>
+                  <select id="lab3-class" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="pisces">1. Pisces (e.g., Tilapia) &mdash; 2 Chambers</option>
+                    <option value="amphibia" selected>2. Amphibia (e.g., Bufo regularis) &mdash; 3 Chambers</option>
+                    <option value="reptilia">3. Reptilia (e.g., Agama agama) &mdash; 3.5 Chambers</option>
+                    <option value="aves">4. Aves (e.g., Pigeon) &mdash; 4 Chambers</option>
+                    <option value="mammalia">5. Mammalia (e.g., Human) &mdash; 4 Chambers</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <div id="lab3-pill" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-bold text-slate-800">
+                    Poikilothermic &bull; External fertilization in water
+                  </div>
+                </div>
+              </div>
+              <div id="lab3-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1G. EVOLUTIONARY RELATIONSHIPS AMONG ORGANISMS -->
+        <article id="topic-1g" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1G</span>
+            <span>Phylogeny, Cladograms, Adaptive Radiation &amp; Divergence/Convergence</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1G. Evolutionary Relationships Among Organisms</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Phylogeny</strong> is the evolutionary history and pattern of descent among a group of organisms. Scientists depict evolutionary relationships using branching diagrams called <strong>phylogenetic trees</strong> or <strong>cladograms</strong>, where each branching point (<strong>node</strong>) represents the <strong>most recent common ancestor</strong> shared by the lineages arising from it. Organisms that share a more recent common ancestor are more closely related structurally and genetically.
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm">
+              <li><strong>Divergent Evolution &amp; Adaptive Radiation:</strong> Occurs when closely related populations descending from a common ancestor adapt to different ecological niches and accumulate structural differences. Classic examples include <strong>Darwin&apos;s finches</strong> on the Gal&aacute;pagos Islands (beak shapes adapted to seeds, insects, cactus, or nectar) and the <strong>mammalian pentadactyl limb</strong> (modified for grasping in humans, flying in bats, swimming in whales, and running in horses).</li>
+              <li><strong>Convergent Evolution:</strong> Occurs when distantly related organisms independently evolve superficially similar <strong>analogous structures</strong> because they inhabit similar environments or face similar selection pressures (e.g., streamlined bodies and fins/flippers in sharks [fish], dolphins [mammal], and penguins [bird]; or wings in insects, birds, and bats).</li>
+              <li><strong>Universal Tree of Life Connections:</strong> Protista arose from Monera via endosymbiosis, and ancient protist lineages gave rise independently to <strong>Fungi</strong> (from choanoflagellate-like/chytrid ancestors), <strong>Plantae</strong> (from green algae), and <strong>Animalia</strong> (from colonial flagellated protozoa).</li>
+            </ul>
+
+            <!-- Labelled SVG: Five-Kingdom Phylogenetic Tree -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs font-bold text-slate-600 uppercase mb-2">Labelled SVG Diagram: Phylogenetic Tree Showing Evolutionary Relationships Among the Five Kingdoms</div>
+              <svg viewBox="0 0 640 205" class="w-full h-auto max-h-52 mx-auto" role="img" aria-label="Phylogenetic tree showing Monera at the base branching to Protista, which then branches into Plantae, Fungi, and Animalia">
+                <rect x="0" y="0" width="640" height="205" rx="10" fill="#f8fafc" />
+                <!-- Trunk -->
+                <line x1="320" y1="184" x2="320" y2="122" stroke="#071a35" stroke-width="3.5" />
+                <rect x="245" y="164" width="150" height="26" rx="6" fill="#071a35" />
+                <text x="320" y="181" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle">MONERA (Prokaryotes)</text>
+
+                <!-- Protista node -->
+                <rect x="235" y="102" width="170" height="26" rx="6" fill="#0284c7" />
+                <text x="320" y="119" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">PROTISTA (Eukaryotes)</text>
+
+                <!-- Three upper branches -->
+                <line x1="265" y1="102" x2="115" y2="46" stroke="#15803d" stroke-width="2.5" />
+                <line x1="320" y1="102" x2="320" y2="46" stroke="#b45309" stroke-width="2.5" />
+                <line x1="375" y1="102" x2="525" y2="46" stroke="#be123c" stroke-width="2.5" />
+
+                <rect x="40" y="18" width="150" height="28" rx="6" fill="#15803d" />
+                <text x="115" y="36" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">PLANTAE (Green Algae)</text>
+
+                <rect x="255" y="18" width="130" height="28" rx="6" fill="#b45309" />
+                <text x="320" y="36" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">FUNGI (Chytrids)</text>
+
+                <rect x="445" y="18" width="160" height="28" rx="6" fill="#be123c" />
+                <text x="525" y="36" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ANIMALIA (Protozoa)</text>
+              </svg>
+            </div>
+
+            <!-- Interactive Lab 4: Homologous vs. Analogous & Phylogenetic Tree Explorer -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 4: Homologous vs. Analogous &amp; Evolutionary Pattern Explorer</span>
+                <span id="lab4-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900">Divergent Evolution</span>
+              </div>
+              <canvas id="lab4-canvas" class="w-full h-48 bg-white rounded-lg border border-slate-300"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="lab4-case" class="block font-bold text-slate-700 mb-1">Select Evolutionary Comparison</label>
+                  <select id="lab4-case" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800">
+                    <option value="pentadactyl" selected>Pentadactyl Limb (Human Arm, Bat Wing, Whale Flipper)</option>
+                    <option value="wings">Bird Wing vs. Insect Wing (Flight Adaptation)</option>
+                    <option value="finches">Darwin&apos;s Finches (Beak Adaptive Radiation)</option>
+                    <option value="aquatic">Streamlined Body of Shark, Dolphin &amp; Penguin</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <div id="lab4-pill" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-bold text-indigo-900">
+                    Homologous Structures &rarr; Common Ancestry
+                  </div>
+                </div>
+              </div>
+              <div id="lab4-readout" class="text-xs sm:text-sm bg-white p-3 rounded-lg border border-slate-200 text-slate-800"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1H. COMPREHENSIVE COMPARATIVE SUMMARY & WAEC/JAMB EXAM MASTERY -->
+        <article id="topic-1h" class="lecture-card p-5 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">Topic 1H</span>
+            <span>Master Comparison Table &amp; Interactive Self-Check</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">1H. Comprehensive Comparative Summary &amp; WAEC/JAMB Exam Mastery</h2>
+
+          <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kingdom</th>
+                    <th>Cell Type</th>
+                    <th>Cell Wall &amp; Storage</th>
+                    <th>Nutrition</th>
+                    <th>Representative Examples</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Monera</strong></td>
+                    <td>Prokaryotic (unicellular)</td>
+                    <td>Peptidoglycan (murein); glycogen/polyphosphate</td>
+                    <td>Autotrophic (chemo/photo) or heterotrophic</td>
+                    <td><em>Escherichia coli, Nostoc, Anabaena, Rhizobium</em></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Protista</strong></td>
+                    <td>Eukaryotic (unicellular, colonial, filamentous)</td>
+                    <td>Cellulose (algae) or pellicle/absent (protozoa)</td>
+                    <td>Photosynthetic, holozoic, saprophytic, or parasitic</td>
+                    <td><em>Euglena, Chlamydomonas, Volvox, Spirogyra, Amoeba</em></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Fungi</strong></td>
+                    <td>Eukaryotic (mostly multicellular hyphae; yeast unicellular)</td>
+                    <td><strong>Chitin</strong>; stores <strong>glycogen</strong> &amp; oil</td>
+                    <td>Absorptive heterotrophic (saprophytic/parasitic)</td>
+                    <td><em>Rhizopus, Mucor, Saccharomyces, Penicillium, Agaricus</em></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Plantae</strong></td>
+                    <td>Eukaryotic (multicellular with tissues/organs)</td>
+                    <td><strong>Cellulose</strong>; stores <strong>starch</strong></td>
+                    <td>Photosynthetic autotrophic (chlorophyll a &amp; b)</td>
+                    <td><em>Funaria, Dryopteris, Pinus, Zea mays, Hibiscus</em></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Animalia</strong></td>
+                    <td>Eukaryotic (multicellular with organ systems)</td>
+                    <td>No cell wall; stores <strong>glycogen</strong></td>
+                    <td>Ingestive heterotrophic (holozoic)</td>
+                    <td><em>Hydra, Taenia, Lumbricus, Periplaneta, Bufo, Agama, Homo</em></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pitfall-box text-xs sm:text-sm text-amber-950 space-y-1">
+              <div><strong>Top 4 WAEC &amp; JAMB Biology Exam Traps on Evolution:</strong></div>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Cyanobacteria vs. Green Algae:</strong> <em>Nostoc</em> and <em>Anabaena</em> are prokaryotic <strong>Monera</strong>; <em>Spirogyra</em> and <em>Chlamydomonas</em> are eukaryotic <strong>Protista</strong>.</li>
+                <li><strong>Bryophytes vs. Pteridophytes:</strong> Both require external water for fertilization, but <strong>Pteridophytes (ferns)</strong> have true roots, stems, leaves, and vascular tissues (xylem &amp; phloem) with a dominant sporophyte, whereas <strong>Bryophytes (mosses)</strong> lack vascular tissues and have a dominant gametophyte.</li>
+                <li><strong>Homologous vs. Analogous:</strong> Bat wing and whale flipper are <strong>homologous</strong> (common pentadactyl origin = divergent evolution); bird wing and insect wing are <strong>analogous</strong> (different origin, same flight function = convergent evolution).</li>
+                <li><strong>Fungi vs. Plants:</strong> Fungi have <strong>chitin</strong> cell walls and store <strong>glycogen</strong>, showing closer biochemical kinship to Animalia than to Plantae.</li>
+              </ul>
+            </div>
+
+            <!-- Interactive Lab 5: Rapid Evolution Syllabus Self-Check Drill -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-200 px-2.5 py-1 rounded-md">2D Lab 5: Rapid Evolution Syllabus Self-Check Drill</span>
+                <span id="lab5-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Drill Score: 0 / 0</span>
+              </div>
+              <div id="lab5-question" class="text-sm sm:text-base font-bold text-slate-900"></div>
+              <div id="lab5-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div id="lab5-feedback" class="text-xs sm:text-sm font-semibold text-slate-700">Select an option to check your understanding.</div>
+                <button id="lab5-next-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#071a35] hover:bg-sky-800 text-white text-xs font-bold transition">Next Prompt &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSESSMENT HUB & PROCTORED ENGINE -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-sky-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#071a35] text-sky-300 text-xs font-bold uppercase tracking-wider">Evolution Among Major Groups Assessment</span>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                <span class="pm-brand-name brand-cursive text-3xl sm:text-4xl text-sky-700 mr-1">PrepMode</span>
+                SSCE &amp; UTME Assessment
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>60 Minutes Total</strong>: <strong>Section A (50 MCQs &mdash; 30 minutes)</strong> and <strong>Section B (50 Fill-in-the-Gaps &mdash; 30 minutes)</strong>. Requires administrator approval before starting.
+          </p>
+
+          <div id="assessment-gate-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div id="eligibility-status-text" class="text-sm text-slate-800 font-semibold">
+              Locked &mdash; Request assessment access and wait for admin approval
+            </div>
+            <div id="gate-actions" class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition">
+                Check Status
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow transition">
+                View 8 Rules &amp; Start Assessment
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Exam Workspace -->
+          <div id="active-exam-workspace" class="hidden mt-6 space-y-5">
+            <div class="sticky top-2 z-30 bg-[#071a35] text-white rounded-2xl p-3.5 sm:p-4 shadow-xl border border-sky-700 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="pm-brand-name brand-cursive text-xl sm:text-2xl text-sky-300">PrepMode</span>
+                  <span id="exam-section-badge" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-xs font-bold text-sky-100">SECTION A: 50 MCQs</span>
+                </div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 50</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="jamb-calc-toggle-btn" type="button" aria-expanded="false" aria-controls="jamb-calc-panel" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-navy-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+                  <span>Calculator</span>
+                </button>
+                <div id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                  Incidents: 0
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/50 text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-sky-300">Time Left</div>
+                  <div id="exam-timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">30:00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active-Assessment-Only JAMB Basic Calculator -->
+            <div id="jamb-calc-panel" class="hidden rounded-2xl bg-[#071a35] text-white border-2 border-sky-500/70 shadow-2xl overflow-hidden" role="dialog" aria-label="JAMB Basic Calculator">
+              <div id="jamb-calc-drag-handle" class="px-3 py-2 bg-[#0c274d] border-b border-sky-800 flex items-center justify-between gap-2 cursor-move">
+                <span class="text-xs font-extrabold tracking-wide text-sky-200 truncate">CBT Calculator</span>
+                <button id="jamb-calc-close-btn" type="button" aria-label="Close Calculator" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+              </div>
+              <div class="p-2.5 space-y-2">
+                <div class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-right font-mono">
+                  <div id="jamb-calc-expr" class="text-[11px] text-sky-300/80 min-h-[16px] truncate">&nbsp;</div>
+                  <div id="jamb-calc-display" class="text-xl font-extrabold text-emerald-300 tracking-tight truncate">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-sm font-extrabold">
+                  <button type="button" data-calc-action="clear" class="jamb-key rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white">C</button>
+                  <button type="button" data-calc-action="backspace" aria-label="Backspace" class="jamb-key rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white">&larr;</button>
+                  <button type="button" data-calc-action="percent" class="jamb-key rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200">%</button>
+                  <button type="button" data-calc-op="/" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&divide;</button>
+
+                  <button type="button" data-calc-digit="7" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">7</button>
+                  <button type="button" data-calc-digit="8" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">8</button>
+                  <button type="button" data-calc-digit="9" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">9</button>
+                  <button type="button" data-calc-op="*" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&times;</button>
+
+                  <button type="button" data-calc-digit="4" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">4</button>
+                  <button type="button" data-calc-digit="5" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">5</button>
+                  <button type="button" data-calc-digit="6" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">6</button>
+                  <button type="button" data-calc-op="-" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">&minus;</button>
+
+                  <button type="button" data-calc-digit="1" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">1</button>
+                  <button type="button" data-calc-digit="2" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">2</button>
+                  <button type="button" data-calc-digit="3" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">3</button>
+                  <button type="button" data-calc-op="+" class="jamb-key rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white">+</button>
+
+                  <button type="button" data-calc-digit="0" class="jamb-key col-span-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">0</button>
+                  <button type="button" data-calc-action="decimal" class="jamb-key rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white">.</button>
+                  <button type="button" data-calc-action="equals" class="jamb-key rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white">=</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+              <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-5">
+                <div id="question-render-area" class="space-y-4"></div>
+                <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">&larr; Previous</button>
+                    <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">Next &rarr;</button>
+                  </div>
+                  <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                    Submit Section A &amp; Proceed to Section B &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Question Navigator</div>
+                <div id="question-palette" class="grid grid-cols-10 lg:grid-cols-5 gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results & Step-by-Step Corrections -->
+          <div id="exam-results-workspace" class="hidden mt-6 space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 8 EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 sm:p-6 bg-[#071a35] text-white flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="pm-brand-name brand-cursive text-2xl text-sky-300">PrepMode</span>
+          <h3 class="text-lg sm:text-xl font-extrabold">8 Mandatory Examination Rules</h3>
+        </div>
+        <button id="close-rules-modal-btn" type="button" aria-label="Close Rules" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li><strong>Two Timed Sections (60 Minutes Total):</strong> Section A has 50 MCQs (30 minutes) and Section B has 50 Fill-in-the-Gaps questions (30 minutes).</li>
+          <li><strong>Independent Timers:</strong> Each section runs its own 30-minute countdown and advances or submits when time expires.</li>
+          <li><strong>Authorized Access Only:</strong> Approved access is required before starting, and attempts are limited to your allowed count.</li>
+          <li><strong>Focus &amp; Tab Integrity:</strong> Switching tabs, minimizing, or losing window focus is logged to your session telemetry.</li>
+          <li><strong>No Copy, Cut, Paste, or Context Menu:</strong> Clipboard actions and right-click menus are restricted during active testing.</li>
+          <li><strong>Allowed Calculator Only:</strong> Use only the built-in CBT calculator provided during active assessment answering.</li>
+          <li><strong>Honest Individual Attempt:</strong> Work out all questions and responses independently.</li>
+          <li><strong>Final Submission:</strong> Once submitted, answers are graded automatically with full step-by-step corrections.</li>
+        </ol>
+
+        <label class="flex items-start gap-2.5 pt-3 border-t border-slate-200 cursor-pointer">
+          <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-800">I have read and agree to abide by all 8 PrepMode examination rules.</span>
+        </label>
+
+        <div class="pt-3 flex flex-wrap justify-end gap-2">
+          <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm">Cancel</button>
+          <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs sm:text-sm shadow">
+            Begin Section A (30:00)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 bg-slate-950/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#071a35] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-sky-300 mr-2">PrepMode</span>
+        <span>SSCE &amp; UTME Biology &mdash; Evolution Among Major Groups of Organisms</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="variety-of-organisms.html" class="text-sky-300 hover:underline">&larr; Back to Variety of Organisms</a>
+        <span class="text-slate-400">Student Learning &amp; Assessment Portal</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. FIREBASE COMPAT v10 (10.12.2) INITIALIZATION
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const FEATURE_KEY = 'assessment:biology_evolution';
+      const ASSESSMENT_ID = 'biology_evolution';
+
+      const state = {
+        user: null,
+        userData: null,
+        isAssessmentApproved: false,
+        eligibilityState: 'locked',
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        defaultAttempts: 1,
+        security: {
+          level: 'STANDARD',
+          escalationThreshold: 3,
+          consequence: 'flag_for_review',
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: false,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: false,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        },
+        exam: {
+          active: false,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: null,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null
+        }
+      };
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const map = {
+          info: 'bg-slate-900 text-white border-sky-400',
+          success: 'bg-emerald-900 text-white border-emerald-400',
+          warning: 'bg-amber-900 text-amber-50 border-amber-400',
+          danger: 'bg-rose-900 text-white border-rose-400'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${map[type] || map.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 350);
+        }, 4000);
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById('platform-banners');
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.innerHTML = valid.map((b) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-sky-800/60 font-medium">${b}</div>`).join('');
+      }
+
+      async function syncAdminControls() {
+        const banners = [];
+        try {
+          const genSnap = await db.collection('platformSettings').doc('general').get().catch(() => null);
+          if (genSnap && genSnap.exists) {
+            const g = genSnap.data() || {};
+            if (g.platformName && typeof g.platformName === 'string') {
+              document.querySelectorAll('.pm-brand-name').forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty('--pm-accent', g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === 'on' || g.maintenance === true) {
+              const isAdmin = state.userData && state.userData.role === 'admin';
+              banners.push('Maintenance Mode is active: non-admin assessment access is temporarily paused.');
+              if (!isAdmin) {
+                state.isAssessmentApproved = false;
+                applyGateUI('Locked — Platform is under maintenance.', 'inactive');
+              }
+            }
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/general error:', err);
+        }
+
+        try {
+          const secSnap = await db.collection('platformSettings').doc('examSecurity').get().catch(() => null);
+          if (secSnap && secSnap.exists) {
+            const s = secSnap.data() || {};
+            state.security = {
+              level: s.level || 'STANDARD',
+              escalationThreshold: Number(s.escalationThreshold) || 3,
+              consequence: s.consequence || 'flag_for_review',
+              tabSwitch: s.tabSwitch !== undefined ? Boolean(s.tabSwitch) : true,
+              pageVisibility: s.pageVisibility !== undefined ? Boolean(s.pageVisibility) : true,
+              fullScreen: Boolean(s.fullScreen),
+              copyBlock: s.copyBlock !== undefined ? Boolean(s.copyBlock) : true,
+              pasteBlock: s.pasteBlock !== undefined ? Boolean(s.pasteBlock) : true,
+              contextMenuBlock: s.contextMenuBlock !== undefined ? Boolean(s.contextMenuBlock) : true,
+              activityLogging: s.activityLogging !== undefined ? Boolean(s.activityLogging) : true,
+              autoSubmit: Boolean(s.autoSubmit),
+              autoSave: s.autoSave !== undefined ? Boolean(s.autoSave) : true,
+              networkLogging: s.networkLogging !== undefined ? Boolean(s.networkLogging) : true,
+              interruptionWarnings: s.interruptionWarnings !== undefined ? Boolean(s.interruptionWarnings) : true
+            };
+          }
+        } catch (err) {
+          console.error('[PrepMode] platformSettings/examSecurity error:', err);
+        }
+
+        // Graceful optional reads for chapters, lectureNotes, and notifications
+        await db.collection('chapters').limit(5).get().catch(() => null);
+        await db.collection('lectureNotes').limit(5).get().catch(() => null);
+
+        try {
+          const nSnap = await db.collection('notifications').get().catch(() => null);
+          if (nSnap && !nSnap.empty) {
+            nSnap.forEach((doc) => {
+              const n = doc.data() || {};
+              const aud = n.audience || n.target || 'all';
+              const matchesAll = aud === 'all';
+              const matchesSubject = aud === 'subject:biology';
+              const matchesPending = aud === 'pending' && state.eligibilityState === 'pending';
+              if ((matchesAll || matchesSubject || matchesPending) && (n.message || n.title)) {
+                banners.push(`${n.title ? n.title + ': ' : ''}${n.message}`);
+              }
+            });
+          }
+        } catch (_) {}
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out Handler */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          await auth.signOut();
+        } catch (err) {
+          console.error('[PrepMode] Sign out error:', err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith('firebase:')) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isAssessmentApproved = false;
+          state.eligibilityState = 'locked';
+          window.location.href = 'index.html';
+        }
+      }
+      document.getElementById('sign-out-btn').addEventListener('click', handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      function openDrawer() {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 2. TIMEOUT-GUARDED, ERROR-RESILIENT ELIGIBILITY ENGINE
+       * ------------------------------------------------------------------- */
+      function applyGateUI(messageText, nextState) {
+        state.eligibilityState = nextState;
+        const statusEl = document.getElementById('eligibility-status-text');
+        const badgeEl = document.getElementById('eligibility-badge');
+        const reqBtn = document.getElementById('request-access-btn');
+        const startBtn = document.getElementById('open-rules-btn');
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === 'approved') {
+            badgeEl.textContent = 'Approved';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900';
+          } else if (nextState === 'pending') {
+            badgeEl.textContent = 'Pending Approval';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else if (nextState === 'exhausted') {
+            badgeEl.textContent = 'Attempt Limit Reached';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900';
+          } else if (nextState === 'inactive') {
+            badgeEl.textContent = 'Inactive';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900';
+          } else {
+            badgeEl.textContent = 'Locked';
+            badgeEl.className = 'px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800';
+          }
+        }
+
+        if (reqBtn) {
+          const canRequest = Boolean(state.user) && (nextState === 'locked' || nextState === 'error');
+          reqBtn.disabled = !canRequest;
+          reqBtn.textContent =
+            nextState === 'pending'
+              ? 'Request Pending Approval'
+              : nextState === 'error'
+              ? 'Retry Request / Check'
+              : 'Request Assessment Access';
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== 'approved';
+        }
+      }
+
+      async function evaluateEligibility(user) {
+        state.isAssessmentApproved = false;
+        state.completedAttempts = 0;
+        state.bonusAttempts = 0;
+
+        if (!user) {
+          applyGateUI('Locked — Sign in with your PrepMode student account to request assessment access.', 'locked');
+          return;
+        }
+
+        applyGateUI('Checking Eligibility...', 'locked');
+        const startBtn = document.getElementById('open-rules-btn');
+        const reqBtn = document.getElementById('request-access-btn');
+        if (startBtn) startBtn.disabled = true;
+        if (reqBtn) reqBtn.disabled = true;
+
+        let finalMessage = 'Locked — Request assessment access and wait for admin approval';
+        let finalState = 'locked';
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Eligibility check timed out after 8s')), 8000);
+        });
+
+        try {
+          await Promise.race([
+            (async () => {
+              const userSnap = await db.collection('users').doc(user.uid).get();
+              const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+              state.userData = uData;
+              state.bonusAttempts = Number(uData.bonusAttempts || 0);
+
+              const isAdmin = uData.role === 'admin' && uData.accountStatus === 'active';
+              const isActive = uData.accountStatus === 'active';
+              const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+              const hasBiologySubject = approvedFeatures.includes('subject:biology');
+              const hasAssessmentFeature = approvedFeatures.includes(FEATURE_KEY);
+
+              let hasPending = false;
+              let hasApprovedReq = false;
+              try {
+                let reqSnap = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+                if (!reqSnap || reqSnap.empty) {
+                  reqSnap = await db.collection('accessRequests').where('uid', '==', user.uid).get();
+                }
+                if (reqSnap) {
+                  reqSnap.forEach((doc) => {
+                    const r = doc.data() || {};
+                    const matchFeat =
+                      r.featureKey === FEATURE_KEY ||
+                      r.assessmentId === ASSESSMENT_ID;
+                    if (matchFeat) {
+                      if (r.status === 'approved') hasApprovedReq = true;
+                      if (r.status === 'pending') hasPending = true;
+                    }
+                  });
+                }
+              } catch (reqErr) {
+                console.error('[PrepMode] accessRequests read error:', reqErr);
+              }
+
+              let completed = 0;
+              try {
+                let resSnap = await db.collection('examResults').where('userId', '==', user.uid).get();
+                if (!resSnap || resSnap.empty) {
+                  resSnap = await db.collection('examResults').where('uid', '==', user.uid).get();
+                }
+                if (resSnap) {
+                  resSnap.forEach((doc) => {
+                    const res = doc.data() || {};
+                    const matchAssess =
+                      res.assessmentId === ASSESSMENT_ID ||
+                      res.featureKey === FEATURE_KEY;
+                    if (res.status === 'completed' && res.isResultWithheld !== true && matchAssess) {
+                      completed += 1;
+                    }
+                  });
+                }
+              } catch (resErr) {
+                console.error('[PrepMode] examResults read error:', resErr);
+              }
+              state.completedAttempts = completed;
+
+              const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+              const approved =
+                isAdmin ||
+                (isActive && (hasApprovedReq || hasAssessmentFeature || (hasBiologySubject && hasApprovedReq)));
+
+              if (!isActive && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'inactive';
+                finalMessage = 'Inactive — Your account is not active. Contact your administrator.';
+              } else if (!isAdmin && !hasBiologySubject && !hasAssessmentFeature && !hasApprovedReq && !hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Biology subject or assessment approval required. Request access below.';
+              } else if (completed >= maxAttempts && !isAdmin) {
+                state.isAssessmentApproved = false;
+                finalState = 'exhausted';
+                finalMessage = `Attempt limit reached (${completed}/${maxAttempts} used).`;
+              } else if (approved) {
+                state.isAssessmentApproved = true;
+                finalState = 'approved';
+                finalMessage = `Approved — Attempts remaining: ${Math.max(0, maxAttempts - completed)} of ${maxAttempts}.`;
+              } else if (hasPending) {
+                state.isAssessmentApproved = false;
+                finalState = 'pending';
+                finalMessage = 'Request Pending Approval';
+              } else {
+                state.isAssessmentApproved = false;
+                finalState = 'locked';
+                finalMessage = 'Locked — Request assessment access and wait for admin approval';
+              }
+            })(),
+            timeoutPromise
+          ]);
+        } catch (err) {
+          console.error('[PrepMode] Eligibility evaluation error:', err);
+          state.isAssessmentApproved = false;
+          finalState = 'error';
+          finalMessage = 'Unable to verify eligibility right now — Tap Retry';
+        } finally {
+          applyGateUI(finalMessage, finalState);
+        }
+      }
+
+      async function requestAssessmentAccess() {
+        const user = auth.currentUser || state.user;
+        if (!user) {
+          showToast('Please sign in first to request assessment access.', 'warning');
+          return;
+        }
+        if (state.eligibilityState === 'pending') {
+          showToast('Your access request is already pending approval.', 'info');
+          return;
+        }
+
+        const reqBtn = document.getElementById('request-access-btn');
+        if (reqBtn) reqBtn.disabled = true;
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          'Student';
+
+        try {
+          let duplicate = false;
+          try {
+            const existing = await db.collection('accessRequests').where('userId', '==', user.uid).get();
+            if (existing) {
+              existing.forEach((doc) => {
+                const d = doc.data() || {};
+                const match =
+                  d.featureKey === FEATURE_KEY ||
+                  d.assessmentId === ASSESSMENT_ID;
+                if (match && (d.status === 'pending' || d.status === 'approved')) {
+                  duplicate = true;
+                }
+              });
+            }
+          } catch (_) {}
+
+          if (!duplicate) {
+            await db.collection('accessRequests').add({
+              userId: user.uid,
+              uid: user.uid,
+              email: user.email || '',
+              studentName,
+              featureKey: FEATURE_KEY,
+              assessmentId: ASSESSMENT_ID,
+              subject: 'subject:biology',
+              topic: 'Evolution Among Major Groups of Organisms',
+              status: 'pending',
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast('Access request submitted. Status: Request Pending Approval.', 'success');
+          await evaluateEligibility(user);
+        } catch (err) {
+          console.error('[PrepMode] Request access error:', err);
+          showToast('Could not submit request right now. Tap Retry.', 'warning');
+          applyGateUI('Unable to verify eligibility right now — Tap Retry', 'error');
+        }
+      }
+
+      document.getElementById('request-access-btn').addEventListener('click', requestAssessmentAccess);
+      document.getElementById('refresh-eligibility-btn').addEventListener('click', () => {
+        evaluateEligibility(auth.currentUser || state.user);
+      });
+
+      auth.onAuthStateChanged(async (user) => {
+        state.user = user || null;
+        const nameEl = document.getElementById('user-display-name');
+        const dotEl = document.getElementById('user-status-dot');
+
+        if (!user) {
+          nameEl.textContent = 'Guest';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+          await syncAdminControls();
+          await evaluateEligibility(null);
+          return;
+        }
+
+        nameEl.textContent = user.displayName || user.email || 'Student';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        await evaluateEligibility(user);
+        await syncAdminControls();
+      });
+
+      /* -------------------------------------------------------------------
+       * 3. FIVE INTERACTIVE 2D BIOLOGY LABS (RESIZE-SAFE)
+       * ------------------------------------------------------------------- */
+      function initLabs() {
+        // Lab 1: Five-Kingdom Evolutionary Timeline & Complexity Explorer
+        const KINGDOMS = {
+          1: { name: 'Monera (~3.5 Bya)', cell: 'Prokaryotic (Unicellular)', wall: 'Peptidoglycan', nutr: 'Anaerobic -> Chemo -> Photo -> Aerobic', hab: 'Aquatic / Ubiquitous', org: 'Single cell without nucleus or organelles', level: 0.2 },
+          2: { name: 'Protista (~1.8 Bya)', cell: 'Eukaryotic (Unicellular / Colonial)', wall: 'Cellulose or Pellicle', nutr: 'Autotrophic & Heterotrophic', hab: 'Mainly Aquatic / Moist', org: 'True nucleus, mitochondria, chloroplasts', level: 0.4 },
+          3: { name: 'Fungi (~1.0 Bya)', cell: 'Eukaryotic (Hyphae / Mycelium)', wall: 'Chitin', nutr: 'Absorptive Heterotrophic', hab: 'Moist Terrestrial', org: 'Coenocytic -> Septate hyphae & fruiting bodies', level: 0.6 },
+          4: { name: 'Plantae (~470 Mya)', cell: 'Eukaryotic (Multicellular)', wall: 'Cellulose', nutr: 'Photosynthetic Autotrophic', hab: 'Aquatic -> Fully Terrestrial', org: 'Thallus -> Vascular tissues -> Flowers & Fruits', level: 0.8 },
+          5: { name: 'Animalia (~600 Mya)', cell: 'Eukaryotic (Multicellular)', wall: 'Absent', nutr: 'Ingestive Heterotrophic', hab: 'Aquatic -> Terrestrial & Aerial', org: 'Cellular -> Tissue -> Organ -> Organ Systems', level: 1.0 }
+        };
+        const l1Canvas = document.getElementById('lab1-canvas');
+        const l1Slider = document.getElementById('lab1-kingdom');
+        const l1Badge = document.getElementById('lab1-badge');
+        const l1Readout = document.getElementById('lab1-readout');
+
+        function drawLab1() {
+          if (!l1Canvas) return;
+          const rect = l1Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l1Canvas.width = rect.width * dpr;
+          l1Canvas.height = rect.height * dpr;
+          const ctx = l1Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const idx = parseInt(l1Slider.value, 10);
+          const k = KINGDOMS[idx] || KINGDOMS[1];
+          document.getElementById('lab1-k-lbl').textContent = k.name;
+          l1Badge.textContent = `Kingdom ${idx}: ${k.name.split(' ')[0]}`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const padL = 36, padR = 26, baseY = h - 34, maxH = h - 68;
+          const barW = Math.max(28, (w - padL - padR - 40) / 5);
+
+          for (let i = 1; i <= 5; i++) {
+            const item = KINGDOMS[i];
+            const bx = padL + (i - 1) * (barW + 10);
+            const bh = item.level * maxH;
+            ctx.fillStyle = i === idx ? '#0284c7' : '#cbd5e1';
+            ctx.fillRect(bx, baseY - bh, barW, bh);
+
+            ctx.fillStyle = i === idx ? '#071a35' : '#475569';
+            ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+            ctx.fillText(item.name.split(' ')[0], bx, baseY + 16, barW + 6);
+          }
+
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          ctx.fillText(`Cell: ${k.cell} | Wall: ${k.wall}`, 24, 28, w - 48);
+
+          l1Readout.innerHTML = `<strong>${k.name}</strong> &bull; Cell: <strong>${k.cell}</strong> &bull; Nutrition: <strong>${k.nutr}</strong> &bull; Organization: <strong>${k.org}</strong>`;
+        }
+        l1Slider.addEventListener('input', drawLab1);
+        document.querySelectorAll('[data-k-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            l1Slider.value = btn.getAttribute('data-k-btn');
+            drawLab1();
+          });
+        });
+
+        // Lab 2: Plant Land-Conquest Progression Lab
+        const PLANTS = {
+          algae: { title: 'Stage 1: Thallophyta (Green Algae)', vasc: false, water: true, seed: false, fruit: false, dom: 'Gametophyte', sum: 'Aquatic thallus; no vascular tissue; water required', desc: 'Aquatic green algae (e.g., Spirogyra) lack cuticle, stomata, roots, and vascular bundles.' },
+          bryo: { title: 'Stage 2: Bryophyta (Mosses & Liverworts)', vasc: false, water: true, seed: false, fruit: false, dom: 'Gametophyte', sum: 'Non-vascular pioneer land plants; water required for sperm', desc: 'Bryophytes (e.g., Funaria) colonize damp land with rhizoids but lack xylem/phloem and rely on water for motile sperm.' },
+          pteri: { title: 'Stage 3: Pteridophyta (Ferns)', vasc: true, water: true, seed: false, fruit: false, dom: 'Sporophyte', sum: 'First vascular land plants; sporophyte dominant', desc: 'Ferns (e.g., Dryopteris) possess true roots, rhizomes, fronds, and vascular tissue, but still need water for fertilization.' },
+          gymno: { title: 'Stage 4: Gymnospermae (Conifers)', vasc: true, water: false, seed: true, fruit: false, dom: 'Sporophyte', sum: 'Naked seeds on cones; pollen tube removes water dependence', desc: 'Conifers (e.g., Pinus) produce pollen tubes for water-independent fertilization and bear naked seeds on cones.' },
+          angio: { title: 'Stage 5: Angiospermae (Flowering Plants)', vasc: true, water: false, seed: true, fruit: true, dom: 'Sporophyte', sum: 'Flowers, double fertilization & seeds enclosed in fruits', desc: 'Flowering plants (e.g., Zea mays, Hibiscus) have xylem vessels, flowers, double fertilization, and protective fruits.' }
+        };
+        const l2Canvas = document.getElementById('lab2-canvas');
+        const l2Sel = document.getElementById('lab2-plant');
+        const l2Badge = document.getElementById('lab2-badge');
+        const l2Pill = document.getElementById('lab2-summary-pill');
+        const l2Readout = document.getElementById('lab2-readout');
+
+        function drawLab2() {
+          if (!l2Canvas) return;
+          const rect = l2Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l2Canvas.width = rect.width * dpr;
+          l2Canvas.height = rect.height * dpr;
+          const ctx = l2Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const p = PLANTS[l2Sel.value] || PLANTS.pteri;
+          l2Badge.textContent = p.title;
+          l2Pill.textContent = p.sum;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const traits = [
+            ['Vascular Tissue (Xylem/Phloem)', p.vasc],
+            ['Water-Independent Fertilization', !p.water],
+            ['Seed Production', p.seed],
+            ['Fruit Enclosure of Seeds', p.fruit]
+          ];
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+          traits.forEach(([label, ok], idx) => {
+            const y = 38 + idx * 36;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(label, 24, y);
+            ctx.fillStyle = ok ? '#0f766e' : '#e11d48';
+            ctx.fillText(ok ? 'PRESENT / ACHIEVED' : 'ABSENT / NOT YET', Math.min(w - 165, 290), y);
+          });
+
+          l2Readout.innerHTML = `<strong>${p.title}</strong> &bull; Dominant Generation: <strong>${p.dom}</strong> &mdash; ${p.desc}`;
+        }
+        l2Sel.addEventListener('change', drawLab2);
+
+        // Lab 3: Vertebrate Heart & Land-Transition Simulator
+        const VERTS = {
+          pisces: { name: 'Pisces (Fishes)', chambers: 2, desc: '2-chambered heart (1 auricle, 1 ventricle)', resp: 'Gills', thermo: 'Poikilothermic', fert: 'External fertilization in water' },
+          amphibia: { name: 'Amphibia (e.g., Bufo)', chambers: 3, desc: '3-chambered heart (2 auricles, 1 ventricle)', resp: 'Gills (larva), lungs & moist skin', thermo: 'Poikilothermic', fert: 'External fertilization in water' },
+          reptilia: { name: 'Reptilia (e.g., Agama)', chambers: 3.5, desc: '3-chambered heart with partially divided ventricle', resp: 'Lungs only', thermo: 'Poikilothermic', fert: 'Internal fertilization; leathery amniotic egg' },
+          aves: { name: 'Aves (Birds)', chambers: 4, desc: '4-chambered heart (complete double circulation)', resp: 'Lungs with air sacs', thermo: 'Homoiothermic', fert: 'Internal fertilization; calcareous egg' },
+          mammalia: { name: 'Mammalia (e.g., Human)', chambers: 4, desc: '4-chambered heart (complete double circulation)', resp: 'Lungs with muscular diaphragm', thermo: 'Homoiothermic', fert: 'Internal fertilization; placenta & mammary glands' }
+        };
+        const l3Canvas = document.getElementById('lab3-canvas');
+        const l3Sel = document.getElementById('lab3-class');
+        const l3Badge = document.getElementById('lab3-badge');
+        const l3Pill = document.getElementById('lab3-pill');
+        const l3Readout = document.getElementById('lab3-readout');
+
+        function drawLab3() {
+          if (!l3Canvas) return;
+          const rect = l3Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l3Canvas.width = rect.width * dpr;
+          l3Canvas.height = rect.height * dpr;
+          const ctx = l3Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const v = VERTS[l3Sel.value] || VERTS.amphibia;
+          l3Badge.textContent = `${v.name}: ${v.chambers} Chambers`;
+          l3Pill.textContent = `${v.thermo} • ${v.fert}`;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          const hx = 30, hy = 30, hw = 130, hh = h - 60;
+          ctx.strokeStyle = '#071a35';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(hx, hy, hw, hh);
+
+          if (v.chambers === 2) {
+            ctx.beginPath(); ctx.moveTo(hx, hy + hh / 2); ctx.lineTo(hx + hw, hy + hh / 2); ctx.stroke();
+            ctx.fillStyle = '#0284c7'; ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+            ctx.fillText('1 Auricle', hx + 34, hy + hh * 0.28);
+            ctx.fillText('1 Ventricle', hx + 30, hy + hh * 0.78);
+          } else if (v.chambers === 3) {
+            ctx.beginPath();
+            ctx.moveTo(hx, hy + hh / 2); ctx.lineTo(hx + hw, hy + hh / 2);
+            ctx.moveTo(hx + hw / 2, hy); ctx.lineTo(hx + hw / 2, hy + hh / 2);
+            ctx.stroke();
+            ctx.fillStyle = '#0284c7'; ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+            ctx.fillText('RA', hx + 22, hy + hh * 0.3);
+            ctx.fillText('LA', hx + hw * 0.68, hy + hh * 0.3);
+            ctx.fillText('1 Ventricle', hx + 30, hy + hh * 0.78);
+          } else if (v.chambers === 3.5) {
+            ctx.beginPath();
+            ctx.moveTo(hx, hy + hh / 2); ctx.lineTo(hx + hw, hy + hh / 2);
+            ctx.moveTo(hx + hw / 2, hy); ctx.lineTo(hx + hw / 2, hy + hh * 0.82);
+            ctx.stroke();
+            ctx.fillStyle = '#0284c7'; ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+            ctx.fillText('RA', hx + 22, hy + hh * 0.3);
+            ctx.fillText('LA', hx + hw * 0.68, hy + hh * 0.3);
+            ctx.fillText('Partial Septum', hx + 22, hy + hh * 0.78);
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(hx, hy + hh / 2); ctx.lineTo(hx + hw, hy + hh / 2);
+            ctx.moveTo(hx + hw / 2, hy); ctx.lineTo(hx + hw / 2, hy + hh);
+            ctx.stroke();
+            ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+            ctx.fillText('RA', hx + 22, hy + hh * 0.3);
+            ctx.fillText('LA', hx + hw * 0.68, hy + hh * 0.3);
+            ctx.fillText('RV', hx + 22, hy + hh * 0.78);
+            ctx.fillText('LV', hx + hw * 0.68, hy + hh * 0.78);
+          }
+
+          const tx = hx + hw + 22;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`Heart: ${v.desc}`, tx, 48, w - tx - 20);
+          ctx.fillText(`Respiration: ${v.resp}`, tx, 76, w - tx - 20);
+          ctx.fillText(`Thermoregulation: ${v.thermo}`, tx, 104, w - tx - 20);
+
+          l3Readout.innerHTML = `<strong>${v.name}</strong>: ${v.desc} &bull; Respiration: <strong>${v.resp}</strong> &bull; Reproduction: <strong>${v.fert}</strong>.`;
+        }
+        l3Sel.addEventListener('change', drawLab3);
+
+        // Lab 4: Homologous vs. Analogous & Evolutionary Pattern Explorer
+        const CASES = {
+          pentadactyl: {
+            badge: 'Divergent Evolution',
+            pill: 'Homologous Structures → Common Ancestry',
+            left: 'Common Pentadactyl Ancestor',
+            right: 'Human Hand (Grasping) | Bat Wing (Flying) | Whale Flipper (Swimming)',
+            desc: 'Same underlying bone plan (humerus, radius, ulna, carpals, metacarpals, phalanges) modified for different environments — classic divergent evolution.'
+          },
+          wings: {
+            badge: 'Convergent Evolution',
+            pill: 'Analogous Structures → Independent Origin',
+            left: 'Different Ancestors (Insect vs. Bird)',
+            right: 'Chitinous Insect Wing vs. Feathered Bird Wing (Both for Flight)',
+            desc: 'Different embryonic and structural origins performing the same function (flight) — classic convergent evolution.'
+          },
+          finches: {
+            badge: 'Adaptive Radiation',
+            pill: 'Divergent Evolution in Island Niches',
+            left: 'Mainland Seed-Eating Ancestral Finch',
+            right: 'Crushing Beak (Seeds) | Probing Beak (Insects) | Cactus Finch',
+            desc: 'Rapid diversification of a single ancestral species into multiple specialized species occupying distinct feeding niches.'
+          },
+          aquatic: {
+            badge: 'Convergent Evolution',
+            pill: 'Analogous Streamlined Body Form',
+            left: 'Unrelated Vertebrate Classes (Fish, Mammal, Bird)',
+            right: 'Shark (Pisces) | Dolphin (Mammalia) | Penguin (Aves)',
+            desc: 'Independent evolution of streamlined bodies and paddle-like limbs in unrelated lineages adapting to aquatic swimming.'
+          }
+        };
+        const l4Canvas = document.getElementById('lab4-canvas');
+        const l4Sel = document.getElementById('lab4-case');
+        const l4Badge = document.getElementById('lab4-badge');
+        const l4Pill = document.getElementById('lab4-pill');
+        const l4Readout = document.getElementById('lab4-readout');
+
+        function drawLab4() {
+          if (!l4Canvas) return;
+          const rect = l4Canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          l4Canvas.width = rect.width * dpr;
+          l4Canvas.height = rect.height * dpr;
+          const ctx = l4Canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const w = rect.width, h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const c = CASES[l4Sel.value] || CASES.pentadactyl;
+          l4Badge.textContent = c.badge;
+          l4Pill.textContent = c.pill;
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(10, 10, w - 20, h - 20);
+
+          ctx.fillStyle = '#071a35';
+          ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`Origin: ${c.left}`, 24, 46, w - 48);
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(40, 64); ctx.lineTo(w - 40, 64);
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f766e';
+          ctx.fillText(`Outcome: ${c.right}`, 24, 92, w - 48);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText(`Pattern Classification: ${c.badge.toUpperCase()}`, 24, 126, w - 48);
+
+          l4Readout.innerHTML = `<strong>${c.badge}</strong> (${c.pill}): ${c.desc}`;
+        }
+        l4Sel.addEventListener('change', drawLab4);
+
+        // Lab 5: Rapid Evolution Syllabus Self-Check Drill
+        const DRILL_ITEMS = [
+          { q: 'Which kingdom consists of prokaryotic organisms lacking a membrane-bound nucleus?', opts: ['Monera', 'Protista', 'Fungi', 'Plantae'], ans: 0, exp: 'Monera (bacteria and cyanobacteria) are the only prokaryotic kingdom.' },
+          { q: 'Which organism bridges unicellular and multicellular organization via a hollow spherical colony?', opts: ['Volvox', 'Amoeba', 'Rhizopus', 'Dryopteris'], ans: 0, exp: 'Volvox forms a colonial sphere of flagellated cells with division of labour.' },
+          { q: 'What structural polymer forms the cell walls of Kingdom Fungi?', opts: ['Chitin', 'Cellulose', 'Peptidoglycan', 'Lignin'], ans: 0, exp: 'Fungal cell walls are made of chitin and fungi store glycogen.' },
+          { q: 'Which plant division is the first to possess true roots, stems, leaves, and vascular tissues while still producing spores?', opts: ['Pteridophyta (Ferns)', 'Bryophyta (Mosses)', 'Thallophyta (Algae)', 'Angiospermae'], ans: 0, exp: 'Pteridophytes (ferns) are seedless vascular plants.' },
+          { q: 'Which vertebrate class first evolved the amniotic egg for reproduction completely independent of water?', opts: ['Reptilia', 'Amphibia', 'Pisces', 'Agnatha'], ans: 0, exp: 'Reptiles evolved internal fertilization and the waterproof amniotic egg.' },
+          { q: 'The wings of an insect and the wings of a bird illustrate:', opts: ['Analogous structures & convergent evolution', 'Homologous structures & divergent evolution', 'Vestigial structures', 'Coenocytic organization'], ans: 0, exp: 'Insect wings (chitin) and bird wings (modified forelimb) evolved independently for flight.' }
+        ];
+        let drillIdx = 0, drillCorrect = 0, drillTotal = 0, drillAnswered = false;
+        const qEl = document.getElementById('lab5-question');
+        const optsEl = document.getElementById('lab5-options');
+        const fbEl = document.getElementById('lab5-feedback');
+        const scEl = document.getElementById('lab5-score-badge');
+
+        function renderDrill() {
+          const item = DRILL_ITEMS[drillIdx % DRILL_ITEMS.length];
+          drillAnswered = false;
+          qEl.textContent = `Drill ${drillIdx + 1}: ${item.q}`;
+          fbEl.textContent = 'Select an option to check your understanding.';
+          fbEl.className = 'text-xs sm:text-sm font-semibold text-slate-700';
+          optsEl.innerHTML = '';
+          item.opts.forEach((opt, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'text-left px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-sky-500 font-semibold text-slate-800 transition';
+            b.textContent = opt;
+            b.addEventListener('click', () => {
+              if (drillAnswered) return;
+              drillAnswered = true;
+              drillTotal += 1;
+              if (i === item.ans) {
+                drillCorrect += 1;
+                b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-900';
+                fbEl.textContent = `Correct! ${item.exp}`;
+                fbEl.className = 'text-xs sm:text-sm font-bold text-emerald-800';
+              } else {
+                b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-rose-600 bg-rose-50 font-bold text-rose-900';
+                fbEl.textContent = `Incorrect — Correct: ${item.opts[item.ans]}. ${item.exp}`;
+                fbEl.className = 'text-xs sm:text-sm font-bold text-rose-800';
+              }
+              scEl.textContent = `Drill Score: ${drillCorrect} / ${drillTotal}`;
+            });
+            optsEl.appendChild(b);
+          });
+        }
+        document.getElementById('lab5-next-btn').addEventListener('click', () => {
+          drillIdx += 1;
+          renderDrill();
+        });
+        renderDrill();
+
+        function redrawLabs() {
+          drawLab1();
+          drawLab2();
+          drawLab3();
+          drawLab4();
+        }
+        redrawLabs();
+        window.addEventListener('resize', redrawLabs);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(redrawLabs);
+          [l1Canvas, l2Canvas, l3Canvas, l4Canvas].forEach((c) => {
+            if (c && c.parentElement) ro.observe(c.parentElement);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. QUESTION BANK: 50 MCQs (SECTION A) + 50 FILL-IN-THE-GAPS (SECTION B)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: 'B01', topic: '1A Foundations', q: 'Organic evolution is best defined as the:', options: ['Gradual, cumulative change in heritable traits of populations over generations', 'Sudden appearance of identical organisms without variation', 'Seasonal migration of birds between continents', 'Growth of a single embryo into an adult'], ans: 0, why: 'Organic evolution involves heritable genetic and phenotypic changes across successive generations.' },
+        { id: 'B02', topic: '1A Foundations', q: 'The transitional fossil Archaeopteryx exhibits features linking:', options: ['Reptiles and birds', 'Fishes and amphibians', 'Amphibians and mammals', 'Algae and bryophytes'], ans: 0, why: 'Archaeopteryx had reptilian teeth, claws, and bony tail alongside avian feathers and wings.' },
+        { id: 'B03', topic: '1A Foundations', q: 'Structures that share a common embryonic and anatomical origin but perform different functions are called:', options: ['Homologous structures', 'Analogous structures', 'Vestigial organs', 'Exoskeletons'], ans: 0, why: 'Homologous structures (such as the pentadactyl limb) reflect common ancestry and divergent evolution.' },
+        { id: 'B04', topic: '1A Foundations', q: 'Which of the following is a vestigial organ in humans?', options: ['Appendix (and coccyx)', 'Heart', 'Kidney', 'Cerebellum'], ans: 0, why: 'The human appendix and coccyx are reduced remnants of functional ancestral structures.' },
+        { id: 'B05', topic: '1A Foundations', q: 'In undisturbed sedimentary rock strata, fossils of the simplest organisms are typically found in the:', options: ['Deepest (oldest) rock layers', 'Topmost (youngest) rock layers', 'Surface topsoil only', 'Volcanic lava flows'], ans: 0, why: 'Older deeper strata contain simpler ancestral forms, while younger upper layers contain more complex forms.' },
+        { id: 'B06', topic: '1B Monera', q: 'Organisms in Kingdom Monera are characterized by:', options: ['Prokaryotic cells lacking a membrane-bound nucleus', 'Multicellular bodies with xylem and phloem', 'Cell walls made of chitin and glycogen storage', 'True mitochondria and chloroplasts'], ans: 0, why: 'Monera (bacteria and cyanobacteria) are prokaryotes without membrane-bound nuclei or organelles.' },
+        { id: 'B07', topic: '1B Monera', q: 'The genetic material of a bacterium is located in a non-membrane-bound region called the:', options: ['Nucleoid', 'Nucleolus', 'Centrosome', 'Vacuole'], ans: 0, why: 'Prokaryotic circular DNA lies free in the cytoplasm in the nucleoid region.' },
+        { id: 'B08', topic: '1B Monera', q: 'The rigid cell wall of most eubacteria is strengthened by:', options: ['Peptidoglycan (murein)', 'Cellulose', 'Chitin', 'Suberin'], ans: 0, why: 'Bacterial cell walls contain peptidoglycan, unlike plant cellulose or fungal chitin.' },
+        { id: 'B09', topic: '1B Monera', q: 'Which moneran group first evolved oxygenic photosynthesis and enriched Earth\'s early atmosphere with free O₂?', options: ['Cyanobacteria (blue-green algae)', 'Anaerobic heterotrophs', 'Methanogenic archaebacteria', 'Nitrifying bacteria'], ans: 0, why: 'Photosynthetic cyanobacteria split water and released free molecular oxygen into the atmosphere.' },
+        { id: 'B10', topic: '1B Monera', q: 'The earliest living cells on primitive Earth were most likely:', options: ['Anaerobic heterotrophic prokaryotes', 'Aerobic flowering plants', 'Multicellular vertebrates', 'Terrestrial fungi'], ans: 0, why: 'Because early Earth lacked free oxygen, the first cells were anaerobic heterotrophs.' },
+        { id: 'B11', topic: '1B Monera', q: 'Which of the following organisms belongs to Kingdom Monera?', options: ['Nostoc (and Anabaena)', 'Spirogyra', 'Chlamydomonas', 'Euglena'], ans: 0, why: 'Nostoc and Anabaena are filamentous cyanobacteria (prokaryotes) in Kingdom Monera.' },
+        { id: 'B12', topic: '1C Protista', q: 'Kingdom Protista represents the evolutionary origin of:', options: ['Eukaryotic cells', 'Prokaryotic cells', 'Vascular seed plants', 'Four-chambered hearts'], ans: 0, why: 'Protists are the earliest eukaryotes with true nuclei and membrane-bound organelles.' },
+        { id: 'B13', topic: '1C Protista', q: 'According to the endosymbiotic theory, mitochondria and chloroplasts originated from:', options: ['Engulfed aerobic bacteria and photosynthetic cyanobacteria', 'Fragmented cell walls of fungi', 'Folded cellulose fibres', 'Viral capsids'], ans: 0, why: 'Endosymbiosis explains why mitochondria and chloroplasts have circular DNA and 70S ribosomes.' },
+        { id: 'B14', topic: '1C Protista', q: 'Which protist exhibits both autotrophic (plant-like) and heterotrophic (animal-like) modes of nutrition?', options: ['Euglena viridis', 'Amoeba proteus', 'Plasmodium falciparum', 'Paramecium caudatum'], ans: 0, why: 'Euglena photosynthesizes in light using chloroplasts and feeds heterotrophically in darkness.' },
+        { id: 'B15', topic: '1C Protista', q: 'The evolutionary sequence from unicellular to colonial to filamentous green protists is illustrated by:', options: ['Chlamydomonas → Volvox → Spirogyra', 'Spirogyra → Volvox → Chlamydomonas', 'Amoeba → Rhizopus → Pinus', 'Mucor → Funaria → Agama'], ans: 0, why: 'Chlamydomonas is unicellular, Volvox is colonial, and Spirogyra is multicellular filamentous.' },
+        { id: 'B16', topic: '1C Protista', q: 'Which protist is a hollow spherical colony showing early division of labour between somatic and reproductive cells?', options: ['Volvox', 'Chlamydomonas', 'Euglena', 'Trypanosoma'], ans: 0, why: 'Volvox consists of hundreds to thousands of coordinated cells in a gelatinous sphere.' },
+        { id: 'B17', topic: '1D Fungi', q: 'Fungal cell walls are composed primarily of:', options: ['Chitin', 'Cellulose', 'Peptidoglycan', 'Silica'], ans: 0, why: 'Fungi have chitinous cell walls, distinguishing them from cellulose-walled plants.' },
+        { id: 'B18', topic: '1D Fungi', q: 'Which storage carbohydrate is found in Kingdom Fungi?', options: ['Glycogen', 'Starch', 'Inulin', 'Sucrose'], ans: 0, why: 'Like animals, fungi store excess carbohydrate as glycogen rather than starch.' },
+        { id: 'B19', topic: '1D Fungi', q: 'Which fungal division retains flagellated zoospores, showing aquatic protist ancestry?', options: ['Chytridiomycota', 'Basidiomycota', 'Ascomycota', 'Zygomycota'], ans: 0, why: 'Chytrids are primitive aquatic fungi with motile flagellated spores.' },
+        { id: 'B20', topic: '1D Fungi', q: 'Bread mould (Rhizopus) adapts to terrestrial life by having:', options: ['Coenocytic hyphae and airborne spores in sporangia', 'Flagellated swimming gametes', 'Chlorophyll and xylem vessels', 'Seeds enclosed in fruits'], ans: 0, why: 'Zygomycetes lost flagella and evolved aerial sporangiophores and resistant zygospores.' },
+        { id: 'B21', topic: '1D Fungi', q: 'The most structurally complex fungi with large aerial fruiting bodies (basidiocarps) include:', options: ['Mushrooms (Agaricus)', 'Unicellular yeasts', 'Aquatic chytrids', 'Nostoc filaments'], ans: 0, why: 'Basidiomycetes produce prominent mushrooms and bracket fungi for wind spore dispersal.' },
+        { id: 'B22', topic: '1E Plantae', q: 'Land plants are believed to have evolved directly from:', options: ['Aquatic green algae (Chlorophyta)', 'Terrestrial mushrooms', 'Marine sponges', 'Cyanobacteria'], ans: 0, why: 'Green algae share chlorophyll a & b, cellulose cell walls, and starch storage with land plants.' },
+        { id: 'B23', topic: '1E Plantae', q: 'Which plant division lacks true roots, stems, leaves, and vascular tissues and has a dominant gametophyte?', options: ['Bryophyta (mosses and liverworts)', 'Pteridophyta (ferns)', 'Gymnospermae (conifers)', 'Angiospermae (flowering plants)'], ans: 0, why: 'Bryophytes are non-vascular plants anchored by rhizoids with a dominant gametophyte.' },
+        { id: 'B24', topic: '1E Plantae', q: 'Why are Bryophytes and Pteridophytes restricted to moist habitats for sexual reproduction?', options: ['Their flagellated male gametes require a film of water to swim to the egg', 'They lack chlorophyll', 'They respire only through gills', 'Their seeds float only in deep water'], ans: 0, why: 'Both mosses and ferns depend on external water for motile sperm to reach the archegonium.' },
+        { id: 'B25', topic: '1E Plantae', q: 'Which group represents the earliest vascular land plants with true roots, rhizomes, and fronds?', options: ['Pteridophyta (e.g., Dryopteris)', 'Bryophyta (e.g., Funaria)', 'Thallophyta (e.g., Spirogyra)', 'Zygomycota (e.g., Mucor)'], ans: 0, why: 'Pteridophytes (ferns) evolved xylem and phloem and a dominant sporophyte generation.' },
+        { id: 'B26', topic: '1E Plantae', q: 'What evolutionary innovation enabled seed plants (Gymnosperms and Angiosperms) to reproduce independently of external water?', options: ['The pollen tube carrying male nuclei directly to the ovule', 'Flagellated zoospores', 'Absence of a waxy cuticle', 'External fertilization in ponds'], ans: 0, why: 'Pollen grains and pollen tubes eliminated the need for swimming sperm in liquid water.' },
+        { id: 'B27', topic: '1E Plantae', q: 'Gymnosperms differ from Angiosperms because Gymnosperms bear:', options: ['Naked seeds on cones without enclosing fruits', 'Seeds enclosed inside true fruits', 'Double fertilization and flowers', 'No vascular tissues'], ans: 0, why: 'Gymnosperms (e.g., Pinus, Cycas) produce exposed seeds on cone scales rather than inside ovaries/fruits.' },
+        { id: 'B28', topic: '1E Plantae', q: 'The highest evolutionary advancement in Kingdom Plantae is shown by Angiosperms, which possess:', options: ['Flowers, double fertilization, xylem vessels, and seeds enclosed in fruits', 'Naked seeds and swimming sperm', 'Dominant gametophytes and rhizoids', 'Chitin cell walls and hyphae'], ans: 0, why: 'Angiosperms dominate terrestrial ecosystems due to flowers, double fertilization, fruits, and efficient vessels.' },
+        { id: 'B29', topic: '1F Animalia', q: 'Which animal phylum exhibits cellular level of organization and asymmetry?', options: ['Porifera (sponges)', 'Cnidaria (Hydra)', 'Annelida (earthworm)', 'Arthropoda (insects)'], ans: 0, why: 'Sponges lack true tissues and organs, remaining at the cellular level of organization.' },
+        { id: 'B30', topic: '1F Animalia', q: 'Bilateral symmetry and cephalization first appear in phylum:', options: ['Platyhelminthes (flatworms)', 'Porifera (sponges)', 'Cnidaria (jellyfish)', 'Protozoa'], ans: 0, why: 'Flatworms are the simplest bilaterally symmetrical, triploblastic animals with an anterior head.' },
+        { id: 'B31', topic: '1F Animalia', q: 'Which phylum is pseudocoelomate?', options: ['Nematoda (roundworms)', 'Platyhelminthes (flatworms)', 'Annelida (segmented worms)', 'Chordata (vertebrates)'], ans: 0, why: 'Nematodes possess a false body cavity (pseudocoelom) not completely lined by mesoderm.' },
+        { id: 'B32', topic: '1F Animalia', q: 'True metameric segmentation first appears in phylum:', options: ['Annelida', 'Porifera', 'Cnidaria', 'Mollusca'], ans: 0, why: 'Annelids (such as earthworms, Lumbricus) show clear metameric segmentation.' },
+        { id: 'B33', topic: '1F Animalia', q: 'Which invertebrate phylum is the most diverse and successful on land due to its chitinous exoskeleton, jointed appendages, and tracheal respiration?', options: ['Arthropoda', 'Porifera', 'Echinodermata', 'Platyhelminthes'], ans: 0, why: 'Arthropods (especially insects) adapted to terrestrial life with waterproof chitin cuticles and tracheae.' },
+        { id: 'B34', topic: '1F Animalia', q: 'The evolutionary sequence of heart chambers across vertebrates from Pisces to Mammalia is:', options: ['2 → 3 → 3.5 → 4', '4 → 3 → 2 → 1', '1 → 2 → 3 → 5', '3 → 2 → 4 → 3'], ans: 0, why: 'Pisces have 2 chambers, Amphibia 3, Reptilia 3.5 (4 in crocodiles), and Aves/Mammalia 4.' },
+        { id: 'B35', topic: '1F Animalia', q: 'Which vertebrate class is the first to be fully adapted to terrestrial reproduction via internal fertilization and the amniotic egg?', options: ['Reptilia', 'Amphibia', 'Pisces', 'Osteichthyes'], ans: 0, why: 'Reptiles evolved dry scaly skin and waterproof amniotic eggs independent of water.' },
+        { id: 'B36', topic: '1F Animalia', q: 'Amphibians (such as Bufo regularis) are not completely adapted to terrestrial life because they:', options: ['Lack a waterproof skin and must return to water for external fertilization', 'Have a four-chambered heart', 'Possess feathers and hollow bones', 'Lack lungs in the adult stage'], ans: 0, why: 'Amphibians have moist permeable skin and lay jelly-coated eggs in water.' },
+        { id: 'B37', topic: '1F Animalia', q: 'Which two vertebrate classes are homoiothermic (warm-blooded) with complete four-chambered hearts?', options: ['Aves and Mammalia', 'Pisces and Amphibia', 'Amphibia and Reptilia', 'Pisces and Reptilia'], ans: 0, why: 'Birds and mammals maintain constant body temperature with complete separation of oxygenated and deoxygenated blood.' },
+        { id: 'B38', topic: '1G Relationships', q: 'A branching diagram showing evolutionary relationships and common ancestors among species is called a:', options: ['Phylogenetic tree (or cladogram)', 'Food web', 'Pyramid of biomass', 'Punnett square'], ans: 0, why: 'Phylogenetic trees and cladograms depict evolutionary descent and shared common ancestors.' },
+        { id: 'B39', topic: '1G Relationships', q: 'The wings of a butterfly (insect) and the wings of a pigeon (bird) are examples of:', options: ['Analogous structures resulting from convergent evolution', 'Homologous structures resulting from divergent evolution', 'Vestigial organs', 'Identical embryonic tissues'], ans: 0, why: 'They perform the same function (flight) but evolved independently from different anatomical structures.' },
+        { id: 'B40', topic: '1G Relationships', q: 'The forelimb of a human, flipper of a whale, and wing of a bat illustrate:', options: ['Homologous structures and divergent evolution', 'Analogous structures and convergent evolution', 'Asexual binary fission', 'Spontaneous generation'], ans: 0, why: 'All three share the ancestral vertebrate pentadactyl limb plan modified for different habitats.' },
+        { id: 'B41', topic: '1G Relationships', q: 'Rapid diversification of a single ancestral species into many species adapted to different ecological niches (such as Darwin\'s finches) is called:', options: ['Adaptive radiation', 'Convergent evolution', 'Endosymbiosis', 'Osmoregulation'], ans: 0, why: 'Adaptive radiation produces multiple specialized descendant species from one common ancestor.' },
+        { id: 'B42', topic: '1G Relationships', q: 'Streamlined body shapes in sharks (fish), dolphins (mammal), and penguins (bird) demonstrate:', options: ['Convergent evolution', 'Divergent evolution', 'Coenocytic organization', 'Alternation of generations'], ans: 0, why: 'Unrelated aquatic vertebrates independently evolved streamlined forms for swimming.' },
+        { id: 'B43', topic: '1H Summary', q: 'Biochemically, Fungi are more closely related to Animalia than to Plantae because both Fungi and Animalia:', options: ['Store carbohydrate as glycogen and lack chlorophyll', 'Carry out oxygenic photosynthesis', 'Have cell walls made of cellulose', 'Possess xylem and phloem'], ans: 0, why: 'Both Fungi and Animalia are heterotrophic and store glycogen rather than starch.' },
+        { id: 'B44', topic: '1H Summary', q: 'Which of the following correctly lists the five kingdoms from simplest prokaryotic to most complex multicellular ingestive heterotrophs?', options: ['Monera → Protista → Fungi → Plantae → Animalia', 'Protista → Monera → Plantae → Fungi → Animalia', 'Fungi → Monera → Protista → Animalia → Plantae', 'Animalia → Plantae → Fungi → Protista → Monera'], ans: 0, why: 'Whittaker\'s evolutionary sequence progresses from Monera to Protista, then Fungi, Plantae, and Animalia.' },
+        { id: 'B45', topic: '1E Plantae', q: 'In the evolutionary progression from Bryophytes to Angiosperms, the gametophyte generation becomes:', options: ['Progressively smaller and dependent on the dominant sporophyte', 'Progressively larger and independent', 'Completely identical to a bacterial cell', 'Replaced by chitin hyphae'], ans: 0, why: 'Gametophyte is dominant in mosses, reduced to a small prothallus in ferns, and microscopic in seed plants.' },
+        { id: 'B46', topic: '1F Animalia', q: 'Which chordate feature is present in the embryonic stage of all vertebrates?', options: ['Notochord, dorsal hollow nerve cord, and pharyngeal gill slits', 'Chitinous exoskeleton and jointed legs', 'Nematocysts and radial symmetry', 'Cellulose cell wall'], ans: 0, why: 'All chordates share a notochord, dorsal hollow nerve cord, pharyngeal slits, and post-anal tail.' },
+        { id: 'B47', topic: '1A Foundations', q: 'Close similarity in the amino acid sequence of cytochrome-c between humans and chimpanzees provides evidence from:', options: ['Comparative biochemistry / molecular biology', 'Palaeontology', 'Soil pH analysis', 'Meteorology'], ans: 0, why: 'Molecular sequence comparisons measure genetic and evolutionary relatedness.' },
+        { id: 'B48', topic: '1B Monera', q: 'Bacteria reproduce most commonly by asexual:', options: ['Binary fission', 'Double fertilization', 'Meiotic spore formation in cones', 'Budding of flowers'], ans: 0, why: 'Prokaryotic bacteria replicate their circular DNA and divide by binary fission.' },
+        { id: 'B49', topic: '1D Fungi', q: 'A symbiotic association between a fungus and a photosynthetic alga or cyanobacterium is called a:', options: ['Lichen', 'Mycorrhiza', 'Rhizome', 'Prothallus'], ans: 0, why: 'Lichens are mutualistic partnerships between fungi and algae/cyanobacteria.' },
+        { id: 'B50', topic: '1G Relationships', q: 'On a phylogenetic tree, two species are most closely related if they:', options: ['Share the most recent common ancestor node', 'Live in the same geographical country', 'Have the exact same body size', 'Eat the same type of plant'], ans: 0, why: 'Recency of common ancestry determines evolutionary closeness on a phylogenetic tree.' }
+      ];
+
+      const GAP_BANK = [
+        { id: 'BG01', topic: '1A Foundations', q: 'Gradual, cumulative change in heritable traits of populations over generations is organic _____.', answer: 'evolution' },
+        { id: 'BG02', topic: '1A Foundations', q: 'Preserved remains or impressions of ancient organisms in sedimentary rocks are called _____.', answer: 'fossils' },
+        { id: 'BG03', topic: '1A Foundations', q: 'The transitional fossil _____ links reptiles and birds.', answer: 'archaeopteryx' },
+        { id: 'BG04', topic: '1A Foundations', q: 'Structures with a common ancestral origin modified for different functions are _____ structures.', answer: 'homologous' },
+        { id: 'BG05', topic: '1A Foundations', q: 'Structures with different evolutionary origins performing the same function are _____ structures.', answer: 'analogous' },
+        { id: 'BG06', topic: '1A Foundations', q: 'Reduced, non-functional remnants of ancestral structures (e.g., human appendix) are _____ organs.', answer: 'vestigial' },
+        { id: 'BG07', topic: '1B Monera', q: 'Organisms in Kingdom _____ are unicellular prokaryotes lacking a membrane-bound nucleus.', answer: 'monera' },
+        { id: 'BG08', topic: '1B Monera', q: 'Bacterial circular DNA lies in a region of the cytoplasm called the _____.', answer: 'nucleoid' },
+        { id: 'BG09', topic: '1B Monera', q: 'Eubacterial cell walls are strengthened by _____ (murein).', answer: 'peptidoglycan' },
+        { id: 'BG10', topic: '1B Monera', q: 'Photosynthetic _____ (blue-green algae) released free oxygen into Earth\'s early atmosphere.', answer: 'cyanobacteria' },
+        { id: 'BG11', topic: '1B Monera', q: 'Bacteria divide asexually by _____ fission.', answer: 'binary' },
+        { id: 'BG12', topic: '1C Protista', q: 'Kingdom _____ represents the evolutionary emergence of eukaryotic cells.', answer: 'protista', alt: ['protoctista'] },
+        { id: 'BG13', topic: '1C Protista', q: 'The _____ theory explains the origin of mitochondria and chloroplasts from engulfed prokaryotes.', answer: 'endosymbiotic', alt: ['endosymbiosis'] },
+        { id: 'BG14', topic: '1C Protista', q: '_____ viridis shows both plant-like photosynthesis and animal-like locomotion/feeding.', answer: 'euglena' },
+        { id: 'BG15', topic: '1C Protista', q: '_____ is a colonial green protist showing early division of labour among cells.', answer: 'volvox' },
+        { id: 'BG16', topic: '1C Protista', q: '_____ is a filamentous green alga with spiral chloroplasts.', answer: 'spirogyra' },
+        { id: 'BG17', topic: '1D Fungi', q: 'Fungal cell walls are composed of _____.', answer: 'chitin' },
+        { id: 'BG18', topic: '1D Fungi', q: 'Fungi store excess carbohydrate as _____ rather than starch.', answer: 'glycogen' },
+        { id: 'BG19', topic: '1D Fungi', q: 'Thread-like filaments making up the body (mycelium) of a mould are called _____.', answer: 'hyphae' },
+        { id: 'BG20', topic: '1D Fungi', q: 'Primitive aquatic fungi with flagellated zoospores belong to _____.', answer: 'chytridiomycota', alt: ['chytrids'] },
+        { id: 'BG21', topic: '1D Fungi', q: 'Unicellular fungi such as Saccharomyces (yeast) reproduce asexually by _____.', answer: 'budding' },
+        { id: 'BG22', topic: '1E Plantae', q: 'Land plants evolved from aquatic green _____ (Chlorophyta).', answer: 'algae' },
+        { id: 'BG23', topic: '1E Plantae', q: 'Non-vascular land plants such as mosses and liverworts belong to division _____.', answer: 'bryophyta', alt: ['bryophytes'] },
+        { id: 'BG24', topic: '1E Plantae', q: 'In Bryophytes, the _____ generation is dominant over the sporophyte.', answer: 'gametophyte' },
+        { id: 'BG25', topic: '1E Plantae', q: 'Ferns belong to division _____ and are the earliest vascular land plants.', answer: 'pteridophyta', alt: ['pteridophytes'] },
+        { id: 'BG26', topic: '1E Plantae', q: 'In ferns, the _____ generation is dominant and bears sori on fronds.', answer: 'sporophyte' },
+        { id: 'BG27', topic: '1E Plantae', q: 'The _____ tube eliminated the need for external water during fertilization in seed plants.', answer: 'pollen' },
+        { id: 'BG28', topic: '1E Plantae', q: '_____ bear naked seeds on cones without enclosing fruits.', answer: 'gymnosperms', alt: ['gymnospermae'] },
+        { id: 'BG29', topic: '1E Plantae', q: '_____ are flowering plants that enclose their seeds inside fruits.', answer: 'angiosperms', alt: ['angiospermae'] },
+        { id: 'BG30', topic: '1E Plantae', q: '_____ fertilization is a unique reproductive feature of flowering plants (Angiosperms).', answer: 'double' },
+        { id: 'BG31', topic: '1F Animalia', q: 'Sponges belong to phylum _____ and show cellular level of organization.', answer: 'porifera' },
+        { id: 'BG32', topic: '1F Animalia', q: 'Bilateral symmetry and _____ (head concentration of sense organs) first appear in flatworms.', answer: 'cephalization' },
+        { id: 'BG33', topic: '1F Animalia', q: 'Flatworms (Platyhelminthes) have three germ layers (triploblastic) and no body cavity, making them _____.', answer: 'acoelomate', alt: ['acoelomates'] },
+        { id: 'BG34', topic: '1F Animalia', q: 'Roundworms (Nematoda) possess a false body cavity and are called _____.', answer: 'pseudocoelomate', alt: ['pseudocoelomates'] },
+        { id: 'BG35', topic: '1F Animalia', q: 'True metameric segmentation first appears in phylum _____.', answer: 'annelida', alt: ['annelids'] },
+        { id: 'BG36', topic: '1F Animalia', q: 'Insects and crustaceans belong to phylum _____ and have jointed appendages and a chitin exoskeleton.', answer: 'arthropoda', alt: ['arthropods'] },
+        { id: 'BG37', topic: '1F Animalia', q: 'Fishes (Pisces) possess a _____-chambered heart with single circulation.', answer: '2', alt: ['two'] },
+        { id: 'BG38', topic: '1F Animalia', q: 'Amphibians (such as Bufo) possess a _____-chambered heart.', answer: '3', alt: ['three'] },
+        { id: 'BG39', topic: '1F Animalia', q: 'Reptiles evolved internal fertilization and the waterproof _____ egg for terrestrial reproduction.', answer: 'amniotic', alt: ['cleidoic'] },
+        { id: 'BG40', topic: '1F Animalia', q: 'Birds (Aves) and mammals (Mammalia) have complete _____-chambered hearts.', answer: '4', alt: ['four'] },
+        { id: 'BG41', topic: '1F Animalia', q: 'Animals that maintain a constant internal body temperature (Aves and Mammalia) are _____.', answer: 'homoiothermic', alt: ['homeothermic', 'endothermic', 'warm-blooded'] },
+        { id: 'BG42', topic: '1G Relationships', q: 'The evolutionary history and pattern of descent of a group of organisms is its _____.', answer: 'phylogeny' },
+        { id: 'BG43', topic: '1G Relationships', q: 'A branching diagram illustrating evolutionary relationships is a phylogenetic tree or _____.', answer: 'cladogram' },
+        { id: 'BG44', topic: '1G Relationships', q: 'The vertebrate five-digit limb plan modified in humans, bats, and whales is the _____ limb.', answer: 'pentadactyl' },
+        { id: 'BG45', topic: '1G Relationships', q: 'Homologous structures arise through _____ evolution from a common ancestor.', answer: 'divergent' },
+        { id: 'BG46', topic: '1G Relationships', q: 'Analogous structures arise through _____ evolution in unrelated lineages.', answer: 'convergent' },
+        { id: 'BG47', topic: '1G Relationships', q: 'Rapid diversification of Darwin\'s finches into varied feeding niches is adaptive _____.', answer: 'radiation' },
+        { id: 'BG48', topic: '1H Summary', q: 'Plant cell walls are composed of _____, whereas fungal cell walls contain chitin.', answer: 'cellulose' },
+        { id: 'BG49', topic: '1H Summary', q: 'A mutualistic association between a fungus and plant roots is called a _____.', answer: 'mycorrhiza', alt: ['mycorrhizae'] },
+        { id: 'BG50', topic: '1H Summary', q: 'In Whittaker\'s five-kingdom system, Kingdom _____ is the sole prokaryotic kingdom.', answer: 'monera' }
+      ];
+
+      function shuffleOptions(bank) {
+        return bank.map((item) => {
+          const arr = item.options.map((text, idx) => ({ text, ok: idx === item.ans }));
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: arr.map((x) => x.text),
+            correctIndex: arr.findIndex((x) => x.ok),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. RULES MODAL, STRICT START GUARDS & DUAL 30-MIN EXAM ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCheck = document.getElementById('rules-agree-checkbox');
+      const beginExamBtn = document.getElementById('confirm-start-exam-btn');
+
+      function canStartExam() {
+        const user = auth.currentUser || state.user;
+        const maxAttempts = state.defaultAttempts + state.bonusAttempts;
+        return Boolean(user) && state.isAssessmentApproved === true && state.eligibilityState === 'approved' && state.completedAttempts < maxAttempts;
+      }
+
+      function openRulesModal() {
+        if (!canStartExam()) {
+          showToast('Assessment is locked until your access request is approved by the administrator.', 'warning');
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      }
+      function closeRulesModal() {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+
+      document.getElementById('open-rules-btn').addEventListener('click', openRulesModal);
+      document.getElementById('close-rules-modal-btn').addEventListener('click', closeRulesModal);
+      document.getElementById('cancel-rules-btn').addEventListener('click', closeRulesModal);
+      rulesCheck.addEventListener('change', () => {
+        beginExamBtn.disabled = !rulesCheck.checked || !canStartExam();
+      });
+      beginExamBtn.addEventListener('click', () => {
+        if (!rulesCheck.checked || !canStartExam()) return;
+        closeRulesModal();
+        startFreshExam();
+      });
+
+      function logIncident(reason) {
+        if (!state.exam.active || !state.security.activityLogging) return;
+        const entry = { reason, section: state.exam.section, time: new Date().toISOString() };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById('integrity-badge');
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold';
+        }
+        if (state.security.interruptionWarnings) {
+          showToast(`Session log: ${reason}`, 'warning');
+        }
+
+        const user = auth.currentUser || state.user;
+        if (user) {
+          db.collection('incidents').add({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            featureKey: FEATURE_KEY,
+            reason,
+            section: state.exam.section,
+            incidentsCount: state.exam.incidents.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+
+          if (state.exam.sessionDocId) {
+            db.collection('examSessions').doc(state.exam.sessionDocId).set({
+              userId: user.uid,
+              uid: user.uid,
+              assessmentId: ASSESSMENT_ID,
+              securityLevel: state.security.level,
+              incidentsCount: state.exam.incidents.length,
+              incidents: state.exam.incidents,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          logIncident('Page visibility changed / hidden');
+        }
+      });
+      window.addEventListener('blur', () => {
+        if (state.exam.active && state.security.tabSwitch) {
+          logIncident('Window focus lost');
+        }
+      });
+      ['copy', 'cut', 'paste', 'contextmenu'].forEach((ev) => {
+        document.addEventListener(ev, (e) => {
+          if (!state.exam.active) return;
+          const shouldBlock =
+            (ev === 'copy' && state.security.copyBlock) ||
+            (ev === 'cut' && state.security.copyBlock) ||
+            (ev === 'paste' && state.security.pasteBlock) ||
+            (ev === 'contextmenu' && state.security.contextMenuBlock);
+          if (shouldBlock) {
+            e.preventDefault();
+            logIncident(`${ev} blocked`);
+          }
+        });
+      });
+
+      function enterExamWorkspace() {
+        document.body.classList.add('exam-locked');
+        document.getElementById('main-navbar').classList.add('hidden');
+        document.getElementById('desktop-sidebar').classList.add('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('assessment-gate-box').classList.add('hidden');
+        document.getElementById('exam-results-workspace').classList.add('hidden');
+        document.getElementById('active-exam-workspace').classList.remove('hidden');
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+      }
+
+      async function startFreshExam() {
+        await evaluateEligibility(auth.currentUser || state.user);
+        if (!canStartExam()) {
+          showToast('Access not approved or attempt limit reached.', 'warning');
+          return;
+        }
+        const now = Date.now();
+        const user = auth.currentUser || state.user;
+        state.exam = {
+          active: true,
+          section: 'A',
+          currentIndex: 0,
+          sectionAQuestions: shuffleOptions(MCQ_BANK),
+          sectionBQuestions: GAP_BANK.slice(0, 50),
+          answersA: {},
+          answersB: {},
+          sectionAStartMs: now,
+          sectionBStartMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: user ? `${user.uid}_${ASSESSMENT_ID}` : null
+        };
+
+        enterExamWorkspace();
+
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: 'A',
+            startedAt: now,
+            sectionAStartMs: now,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+
+        renderQuestion();
+        startTimer();
+      }
+
+      function persistProgress() {
+        if (!state.security.autoSave || !state.exam.active) return;
+        const user = auth.currentUser || state.user;
+        if (user && state.exam.sessionDocId) {
+          db.collection('examSessions').doc(state.exam.sessionDocId).set({
+            userId: user.uid,
+            uid: user.uid,
+            assessmentId: ASSESSMENT_ID,
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            sectionAStartMs: state.exam.sectionAStartMs,
+            sectionBStartMs: state.exam.sectionBStartMs,
+            status: 'in_progress'
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      function startTimer() {
+        clearInterval(state.exam.timerId);
+        const THIRTY_MIN = 30 * 60 * 1000;
+        function tick() {
+          if (!state.exam.active) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const start = state.exam.section === 'A' ? state.exam.sectionAStartMs : state.exam.sectionBStartMs;
+          const rem = Math.max(0, THIRTY_MIN - (Date.now() - start));
+          const sec = Math.ceil(rem / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          document.getElementById('exam-timer-display').textContent = `${mm}:${ss}`;
+          if (rem <= 0) {
+            clearInterval(state.exam.timerId);
+            if (state.exam.section === 'A') {
+              moveToSectionB();
+            } else {
+              gradeExam();
+            }
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestion() {
+        const isA = state.exam.section === 'A';
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+
+        document.getElementById('exam-section-badge').textContent = isA
+          ? 'SECTION A: 50 MCQs (30m)'
+          : 'SECTION B: 50 FILL-IN-THE-GAPS (30m)';
+
+        const done = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== '').length;
+        document.getElementById('exam-progress-text').textContent = `Section ${state.exam.section} Answered: ${done} / 50`;
+
+        const palette = document.getElementById('question-palette');
+        palette.innerHTML = '';
+        qs.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== '';
+          b.className = `h-7 rounded text-[11px] font-bold ${
+            i === idx ? 'bg-sky-600 text-white ring-2 ring-sky-300' : hasAns ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'
+          }`;
+          b.textContent = i + 1;
+          b.addEventListener('click', () => {
+            state.exam.currentIndex = i;
+            renderQuestion();
+          });
+          palette.appendChild(b);
+        });
+
+        const area = document.getElementById('question-render-area');
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Question ${idx + 1} of 50</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const list = document.createElement('div');
+          list.className = 'space-y-2.5';
+          q.options.forEach((opt, oIdx) => {
+            const picked = ans[q.id] === oIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 ${
+              picked ? 'border-sky-600 bg-sky-50 font-semibold' : 'border-slate-200 bg-white hover:border-sky-300'
+            }`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${picked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${letters[oIdx]}</span><span class="text-sm sm:text-base pt-0.5">${opt}</span>`;
+            btn.addEventListener('click', () => {
+              state.exam.answersA[q.id] = oIdx;
+              persistProgress();
+              renderQuestion();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<label for="gap-input" class="block text-xs font-bold text-slate-600 mb-1.5">Enter your answer:</label>`;
+          const inp = document.createElement('input');
+          inp.id = 'gap-input';
+          inp.type = 'text';
+          inp.value = ans[q.id] || '';
+          inp.placeholder = 'Type answer...';
+          inp.className = 'w-full rounded-xl border-2 border-slate-300 focus:border-sky-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium';
+          inp.addEventListener('input', (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            persistProgress();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById('prev-q-btn').disabled = idx === 0;
+        document.getElementById('next-q-btn').disabled = idx === 49;
+        document.getElementById('submit-section-btn').textContent = isA
+          ? 'Submit Section A & Proceed to Section B →'
+          : 'Submit Examination & View Results';
+      }
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestion(); }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.exam.currentIndex < 49) { state.exam.currentIndex += 1; renderQuestion(); }
+      });
+
+      const confirmModal = document.getElementById('confirm-submit-modal');
+      let confirmFn = null;
+      function askConfirm(title, body, fn) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        confirmFn = fn;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        if (confirmFn) confirmFn();
+      });
+
+      document.getElementById('submit-section-btn').addEventListener('click', () => {
+        if (state.exam.section === 'A') {
+          askConfirm('Submit Section A?', 'Move to Section B (50 Fill-in-the-Gaps, 30 minutes)?', moveToSectionB);
+        } else {
+          askConfirm('Submit Examination?', 'Submit both sections for instant grading?', gradeExam);
+        }
+      });
+
+      function moveToSectionB() {
+        state.exam.section = 'B';
+        state.exam.currentIndex = 0;
+        state.exam.sectionBStartMs = Date.now();
+        persistProgress();
+        renderQuestion();
+        startTimer();
+        showToast('Section B started (30:00).', 'info');
+      }
+
+      function normalizeAnswer(s) {
+        return String(s || '')
+          .toLowerCase()
+          .trim()
+          .replace(/−/g, '-')
+          .replace(/\s+/g, ' ');
+      }
+
+      function checkGap(val, gap) {
+        const s = normalizeAnswer(val);
+        if (!s) return false;
+        const candidates = [gap.answer, ...(Array.isArray(gap.alt) ? gap.alt : [])];
+        return candidates.some((cand) => s === normalizeAnswer(cand));
+      }
+
+      async function gradeExam() {
+        clearInterval(state.exam.timerId);
+        state.exam.active = false;
+        if (window.PrepModeCBTCalc) window.PrepModeCBTCalc.resetAndHide();
+        document.body.classList.remove('exam-locked');
+        document.getElementById('main-navbar').classList.remove('hidden');
+        document.getElementById('desktop-sidebar').classList.remove('hidden');
+        document.getElementById('notes-container').querySelectorAll('article').forEach((el) => el.classList.remove('hidden'));
+        document.getElementById('active-exam-workspace').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let mcqScore = 0;
+        const topicStats = {};
+
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          if (!topicStats[q.topic]) topicStats[q.topic] = { right: 0, total: 0 };
+          topicStats[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const ok = picked === q.correctIndex;
+          if (ok) {
+            mcqScore += 1;
+            topicStats[q.topic].right += 1;
+          }
+          const wrongNotes = q.options
+            .map((opt, idx) => idx === q.correctIndex ? null : `${letters[idx]}. ${opt} is incorrect because ${q.why.toLowerCase()}`)
+            .filter(Boolean);
+          return {
+            num: i + 1,
+            topic: q.topic,
+            q: q.q,
+            mine: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : 'Unanswered',
+            right: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            ok,
+            why: q.why,
+            wrongNotes
+          };
+        });
+
+        let gapScore = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          if (!topicStats[g.topic]) topicStats[g.topic] = { right: 0, total: 0 };
+          topicStats[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || '';
+          const ok = checkGap(raw, g);
+          if (ok) {
+            gapScore += 1;
+            topicStats[g.topic].right += 1;
+          }
+          return {
+            num: i + 1,
+            topic: g.topic,
+            q: g.q,
+            mine: raw.trim() || 'Unanswered',
+            right: g.answer,
+            ok
+          };
+        });
+
+        const totalScore = mcqScore + gapScore;
+        const percentage = Number(totalScore.toFixed(1));
+        const user = auth.currentUser || state.user;
+
+        if (user) {
+          const studentName =
+            (state.userData && (state.userData.fullName || state.userData.name)) ||
+            user.displayName ||
+            user.email ||
+            'Student';
+          try {
+            await db.collection('examResults').add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              subject: 'Biology',
+              chapter: 'Evolution Among Major Groups of Organisms',
+              assessmentId: ASSESSMENT_ID,
+              featureKey: FEATURE_KEY,
+              mcqScore,
+              subjectiveScore: gapScore,
+              totalScore,
+              percentage,
+              attemptNumber: state.completedAttempts + 1,
+              incidentsCount: state.exam.incidents.length,
+              status: 'completed',
+              completedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            if (state.exam.sessionDocId) {
+              await db.collection('examSessions').doc(state.exam.sessionDocId).set({ status: 'completed' }, { merge: true });
+            }
+            showToast('Examination result saved.', 'success');
+          } catch (err) {
+            console.error('[PrepMode] Save result error:', err);
+            showToast('Results graded locally; save error occurred.', 'warning');
+          }
+        }
+
+        const topicRows = Object.entries(topicStats)
+          .map(([tName, st]) => {
+            const pct = st.total > 0 ? Math.round((st.right / st.total) * 100) : 0;
+            return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold ${pct >= 60 ? 'text-emerald-700' : 'text-rose-700'}">${st.right}/${st.total} (${pct}%)</span></div>`;
+          })
+          .join('');
+
+        const resBox = document.getElementById('exam-results-workspace');
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#071a35] text-white space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Examination Results &amp; Step-by-Step Corrections</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">${percentage}%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section A (MCQ)</div>
+                <div class="text-lg font-extrabold text-sky-300">${mcqScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Section B (Fill-Gaps)</div>
+                <div class="text-lg font-extrabold text-sky-300">${gapScore} / 50</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score</div>
+                <div class="text-lg font-extrabold text-emerald-300">${totalScore} / 100</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Breakdown (Strengths &amp; Focus Areas)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${topicRows}</div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-extrabold text-slate-900">Section A Corrections (50 MCQs)</h4>
+            ${reviewA.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold">Q${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct: <strong class="text-emerald-800">${r.right}</strong></div>
+                <div class="bg-white/80 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                  <div><strong>Step-by-Step Explanation:</strong> ${r.why}</div>
+                  <div class="text-xs text-slate-600"><strong>Why Other Options Are Incorrect:</strong> ${r.wrongNotes.join(' | ')}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <h4 class="font-extrabold text-slate-900">Section B Corrections (50 Fill-in-the-Gaps)</h4>
+            ${reviewB.map((r) => `
+              <div class="p-4 rounded-xl border ${r.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} text-xs sm:text-sm space-y-1">
+                <div class="font-bold">G${r.num} [${r.topic}]: ${r.q}</div>
+                <div>Your Answer: <strong>${r.mine}</strong> &bull; Correct Answer: <strong class="text-emerald-800">${r.right}</strong></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        await evaluateEligibility(auth.currentUser || state.user);
+        resBox.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. ISOLATED JAMB BASIC CALCULATOR (ACTIVE EXAM ONLY)
+       * ------------------------------------------------------------------- */
+      function initCalculator() {
+        const panel = document.getElementById('jamb-calc-panel');
+        const toggleBtn = document.getElementById('jamb-calc-toggle-btn');
+        const closeBtn = document.getElementById('jamb-calc-close-btn');
+        const handle = document.getElementById('jamb-calc-drag-handle');
+        const exprEl = document.getElementById('jamb-calc-expr');
+        const dispEl = document.getElementById('jamb-calc-display');
+        if (!panel || !toggleBtn || !dispEl) return;
+
+        const calc = { current: '0', prev: null, op: null, evaluated: false };
+        const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+        function fmt(num) {
+          if (!Number.isFinite(num)) return 'Error';
+          const r = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+          return String(r).slice(0, 14);
+        }
+        function renderCalc() {
+          dispEl.textContent = calc.current;
+          exprEl.innerHTML = (calc.prev !== null && calc.op) ? `${calc.prev} ${sym[calc.op] || calc.op}` : '&nbsp;';
+        }
+        function clearCalc() {
+          calc.current = '0'; calc.prev = null; calc.op = null; calc.evaluated = false;
+          renderCalc();
+        }
+        function evalOp(a, b, op) {
+          if (op === '+') return a + b;
+          if (op === '-') return a - b;
+          if (op === '*') return a * b;
+          if (op === '/') return b === 0 ? NaN : a / b;
+          return b;
+        }
+        function pressDigit(d) {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = d; calc.evaluated = false; }
+          else if (calc.current === '0') { calc.current = d; }
+          else if (calc.current.length < 13) { calc.current += d; }
+          renderCalc();
+        }
+        function pressDec() {
+          if (calc.current === 'Error' || calc.evaluated) { calc.current = '0.'; calc.evaluated = false; }
+          else if (!calc.current.includes('.')) { calc.current += '.'; }
+          renderCalc();
+        }
+        function pressBack() {
+          if (calc.current === 'Error' || calc.evaluated) { clearCalc(); return; }
+          calc.current = calc.current.length <= 1 ? '0' : calc.current.slice(0, -1);
+          renderCalc();
+        }
+        function pressPct() {
+          const v = parseFloat(calc.current);
+          if (!Number.isFinite(v)) return;
+          calc.current = fmt((calc.prev !== null && (calc.op === '+' || calc.op === '-')) ? (calc.prev * v) / 100 : v / 100);
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressOp(op) {
+          const v = parseFloat(calc.current);
+          if (calc.prev !== null && calc.op && !calc.evaluated) {
+            const res = fmt(evalOp(calc.prev, v, calc.op));
+            calc.current = res;
+            calc.prev = res === 'Error' ? null : parseFloat(res);
+          } else {
+            calc.prev = v;
+          }
+          calc.op = calc.prev === null ? null : op;
+          calc.evaluated = true;
+          renderCalc();
+        }
+        function pressEq() {
+          if (calc.prev === null || !calc.op) return;
+          const v = parseFloat(calc.current);
+          const res = fmt(evalOp(calc.prev, v, calc.op));
+          exprEl.textContent = `${calc.prev} ${sym[calc.op]} ${v} =`;
+          calc.current = res;
+          calc.prev = null; calc.op = null; calc.evaluated = true;
+          dispEl.textContent = calc.current;
+        }
+
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn || !state.exam.active) return;
+          if (btn.dataset.calcDigit !== undefined) pressDigit(btn.dataset.calcDigit);
+          else if (btn.dataset.calcOp !== undefined) pressOp(btn.dataset.calcOp);
+          else if (btn.dataset.calcAction === 'decimal') pressDec();
+          else if (btn.dataset.calcAction === 'clear') clearCalc();
+          else if (btn.dataset.calcAction === 'backspace') pressBack();
+          else if (btn.dataset.calcAction === 'percent') pressPct();
+          else if (btn.dataset.calcAction === 'equals') pressEq();
+        });
+
+        function setOpen(open) {
+          if (!state.exam.active) {
+            panel.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          panel.classList.toggle('hidden', !open);
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        toggleBtn.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+        closeBtn.addEventListener('click', () => setOpen(false));
+
+        let drag = false, dx = 0, dy = 0;
+        function startDrag(cx, cy) {
+          const r = panel.getBoundingClientRect();
+          drag = true; dx = cx - r.left; dy = cy - r.top;
+          panel.style.left = `${r.left}px`; panel.style.top = `${r.top}px`;
+          panel.style.right = 'auto'; panel.style.bottom = 'auto';
+        }
+        function moveDrag(cx, cy) {
+          if (!drag) return;
+          const r = panel.getBoundingClientRect();
+          const x = Math.min(Math.max(8, cx - dx), Math.max(8, window.innerWidth - r.width - 8));
+          const y = Math.min(Math.max(8, cy - dy), Math.max(8, window.innerHeight - r.height - 8));
+          panel.style.left = `${x}px`; panel.style.top = `${y}px`;
+        }
+        handle.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) startDrag(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { drag = false; });
+        handle.addEventListener('touchstart', (e) => { if (!e.target.closest('button') && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (drag && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchend', () => { drag = false; });
+
+        window.PrepModeCBTCalc = {
+          resetAndHide() {
+            clearCalc();
+            panel.classList.add('hidden');
+            panel.style.left = ''; panel.style.top = '';
+            panel.style.right = '1rem'; panel.style.bottom = '1rem';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        };
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initLabs();
+        initCalculator();
+        applyGateUI('Locked — Request assessment access and wait for admin approval', 'locked');
+      });
+    })();
+  </script>
+</body>
+</html>
