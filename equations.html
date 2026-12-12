@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Equations of Uniformly Accelerated Motion</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind theme tokens matching PrepMode visual design system
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="physics.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Physics</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">10 Topics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Connecting...</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="physics.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Linear Motion</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Speed</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Velocity</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Acceleration</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Uniform Accel.</a>
+      <a href="#topic-6" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">SUVAT Equations</a>
+      <a href="#topic-7" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Gravity</a>
+      <a href="#topic-8" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">d-t Graphs</a>
+      <a href="#topic-9" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">v-t Graphs</a>
+      <a href="#topic-10" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Instantaneous</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Physics: Accelerated Motion</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="physics.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Linear Motion</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Speed</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Velocity</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Acceleration</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Uniform Acceleration</a>
+      <a href="#topic-6" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Equations of Uniformly Accelerated Motion</a>
+      <a href="#topic-7" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Motion Under Gravity</a>
+      <a href="#topic-8" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">8. Distance-Time Graphs</a>
+      <a href="#topic-9" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">9. Velocity-Time Graphs</a>
+      <a href="#topic-10" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">10. Instantaneous Velocity &amp; Acceleration</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="physics.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Physics
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB Physics &bull; Kinematics &amp; Mechanics</span>
+          <span>&bull;</span>
+          <span>Module ID: physics_uniform_acceleration</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Equations of Uniformly Accelerated Motion
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete WAEC and JAMB Physics notes on linear motion, speed, velocity, acceleration, uniform acceleration, kinematic equations, motion under gravity, distance-time and velocity-time graphs, and instantaneous rates—paired with a 100-question proctored assessment (50 MCQs + 50 Fill-in-the-Gap, graded separately with zero negative marking).
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q Proctored Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">10 Study Sections</div>
+          <div class="text-slate-200">Full WAEC/JAMB Scope</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQ + 50 Fill-Gap</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Separate Grading</div>
+          <div class="text-slate-200">Sec A &amp; Sec B + Overall</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Zero Negative Mark</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Physics: Accelerated Motion</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Linear Motion</a>
+          <a href="#topic-2" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Speed</a>
+          <a href="#topic-3" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Velocity</a>
+          <a href="#topic-4" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Acceleration</a>
+          <a href="#topic-5" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Uniform Acceleration</a>
+          <a href="#topic-6" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Equations of Uniformly Accelerated Motion</a>
+          <a href="#topic-7" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. Motion Under Gravity</a>
+          <a href="#topic-8" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">8. Distance-Time Graphs</a>
+          <a href="#topic-9" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">9. Velocity-Time Graphs</a>
+          <a href="#topic-10" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">10. Instantaneous Velocity &amp; Acceleration</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="physics.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Physics
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:physics_uniform_acceleration"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Equations of Uniformly Accelerated Motion</strong> lecture notes requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:physics_uniform_acceleration</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- 1. LINEAR MOTION -->
+          <article id="topic-1" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 1</span>
+              <span>Kinematics &bull; Rectilinear Motion, Distance &amp; Displacement</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Linear Motion</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Linear motion</em> (also called <em>rectilinear motion</em>) is the motion of an object along a straight line. Motion is always measured relative to a chosen <strong>frame of reference</strong> (origin).
+              </p>
+              <p>
+                To describe linear motion accurately in WAEC and JAMB Physics, you must distinguish <strong>distance</strong> from <strong>displacement</strong>:
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Key Quantities, Classifications &amp; Characteristics</div>
+                <div><strong>Distance (s or d):</strong> Total length of the actual path travelled regardless of direction. It is a <strong>scalar</strong> quantity (magnitude only) and is always non-negative (&ge; 0).</div>
+                <div><strong>Displacement (s or x):</strong> Shortest straight-line distance from the initial position to the final position, together with direction. It is a <strong>vector</strong> quantity (magnitude + direction) and can be positive, negative, or zero (e.g., zero if a runner returns to the starting point).</div>
+                <div><strong>Types of Linear Motion:</strong> Horizontal straight-line motion (car on a straight level road), vertical straight-line motion (falling stone or vertical lift), and inclined-plane motion (block sliding straight down a smooth ramp).</div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Distance</th>
+                      <th>Displacement</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Quantity Type</strong></td>
+                      <td>Scalar (magnitude only)</td>
+                      <td>Vector (magnitude and direction)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>SI Unit</strong></td>
+                      <td>Metre (m)</td>
+                      <td>Metre (m)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Can Be Zero or Negative?</strong></td>
+                      <td>Never negative; only zero if stationary</td>
+                      <td>Can be positive, negative, or zero (e.g., round trip)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Path Dependence</strong></td>
+                      <td>Depends on actual path taken</td>
+                      <td>Depends only on start and end positions</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Calculation: Distance vs. Displacement</div>
+                <div>A cyclist rides <strong>12 m East</strong> along a straight road, then turns around and rides <strong>5 m West</strong>. Find (a) total distance covered and (b) net displacement.</div>
+                <div>&bull; <strong>(a) Distance:</strong> <code class="font-mono">12 m + 5 m = 17 m</code>.</div>
+                <div>&bull; <strong>(b) Displacement:</strong> Taking East as positive (<code class="font-mono">+</code>) and West as negative (<code class="font-mono">&minus;</code>), <code class="font-mono">s = +12 m &minus; 5 m = +7 m</code> (<strong>7 m East</strong>).</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; For straight-line motion in a <strong>single direction</strong> without reversing, magnitude of displacement equals distance travelled.</div>
+                <div>&bull; Returning to the starting point gives <strong>zero displacement</strong> even when distance is large.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Distance and displacement are always equal in magnitude. <strong>Correction:</strong> They are equal only when motion along a straight line does not reverse direction.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. SPEED -->
+          <article id="topic-2" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 2</span>
+              <span>Scalar Rate of Motion &bull; Average Speed &amp; Uniform Speed</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Speed</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Speed</em> is the rate of change of distance with time. Because distance is a scalar and time is a scalar, speed is a <strong>scalar quantity</strong> with SI unit <strong>metres per second (<code class="font-mono">m s&minus;1</code> or <code class="font-mono">m/s</code>)</strong>.
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Formulas &amp; Types of Speed</div>
+                <div><strong>Average Speed:</strong> <code class="font-mono">v_avg = Total Distance / Total Time</code>.</div>
+                <div><strong>Uniform (Constant) Speed:</strong> Equal distances are covered in equal time intervals, no matter how small the intervals are.</div>
+                <div><strong>Non-Uniform (Variable) Speed:</strong> Unequal distances are covered in equal time intervals (e.g., a car in traffic).</div>
+                <div><strong>Unit Conversion:</strong> To convert <code class="font-mono">km/h</code> to <code class="font-mono">m/s</code>, multiply by <code class="font-mono">1000 / 3600 = 5 / 18</code> (e.g., <code class="font-mono">72 km/h = 72 &times; (5/18) = 20 m/s</code>).</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Calculation: Average Speed Across Two Legs</div>
+                <div>A vehicle travels <strong>60 km</strong> in <strong>1.5 h</strong> and then <strong>90 km</strong> in <strong>2.5 h</strong>. Find its average speed in <code class="font-mono">km/h</code> and <code class="font-mono">m/s</code>.</div>
+                <div>&bull; Total distance <code class="font-mono">= 60 + 90 = 150 km</code>; Total time <code class="font-mono">= 1.5 + 2.5 = 4.0 h</code>.</div>
+                <div>&bull; Average speed <code class="font-mono">= 150 / 4.0 = 37.5 km/h = 37.5 &times; (5/18) &approx; 10.42 m/s</code>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Never average two speeds directly when time intervals are unequal; always use <code class="font-mono">Total Distance / Total Time</code>.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Going <code class="font-mono">40 km/h</code> for half the distance and <code class="font-mono">60 km/h</code> for the other half gives an average speed of <code class="font-mono">50 km/h</code>. <strong>Correction:</strong> Because more time is spent at the slower speed, the true average speed is <code class="font-mono">2(40)(60)/(40+60) = 48 km/h</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. VELOCITY -->
+          <article id="topic-3" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 3</span>
+              <span>Vector Rate of Motion &bull; Displacement Over Time</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Velocity</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Velocity</em> is the rate of change of displacement with time (or speed in a specified direction). It is a <strong>vector quantity</strong> with SI unit <strong><code class="font-mono">m s&minus;1</code></strong> and a stated direction.
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Key Relationships &amp; Types</div>
+                <div><strong>Average Velocity:</strong> <code class="font-mono">v_avg = &Delta;s / &Delta;t = (s_2 &minus; s_1) / (t_2 &minus; t_1)</code>.</div>
+                <div><strong>Uniform Velocity:</strong> Equal displacements in equal time intervals along a <em>fixed straight-line direction</em>. If direction changes even at constant speed (e.g., around a bend), velocity is <em>not</em> uniform.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Calculation: Velocity vs. Speed</div>
+                <div>A runner jogs <strong>400 m East</strong> in <strong>50 s</strong> and then <strong>100 m West</strong> in <strong>25 s</strong>. Find average speed and average velocity.</div>
+                <div>&bull; Average speed <code class="font-mono">= (400 + 100) / (50 + 25) = 500 / 75 &approx; 6.67 m/s</code>.</div>
+                <div>&bull; Net displacement <code class="font-mono">= 400 &minus; 100 = 300 m East</code>; Average velocity <code class="font-mono">= 300 / 75 = 4.0 m/s East</code>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Uniform velocity requires <strong>both</strong> constant speed and constant direction.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Moving at steady speed in a circle is uniform velocity. <strong>Correction:</strong> Direction changes continuously around a circle, so velocity is changing even when speed is constant.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. ACCELERATION -->
+          <article id="topic-4" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 4</span>
+              <span>Rate of Change of Velocity &bull; Deceleration &amp; Retardation</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Acceleration</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Acceleration</em> is the rate of change of velocity with time. It is a <strong>vector quantity</strong> with SI unit <strong>metres per second squared (<code class="font-mono">m s&minus;2</code> or <code class="font-mono">m/s&sup2;</code>)</strong>.
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Formula &amp; Sign Conventions</div>
+                <div><strong>Average Acceleration:</strong> <code class="font-mono">a = (v &minus; u) / t</code>, where <code class="font-mono">u</code> is initial velocity, <code class="font-mono">v</code> is final velocity, and <code class="font-mono">t</code> is time taken.</div>
+                <div><strong>Positive Acceleration:</strong> Velocity increases in the chosen positive direction.</div>
+                <div><strong>Deceleration / Retardation:</strong> Rate at which speed decreases (e.g., braking car). Note that deceleration of <code class="font-mono">4 m/s&sup2;</code> means acceleration is <code class="font-mono">&minus;4 m/s&sup2;</code> when taking forward motion as positive.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Calculation: Acceleration &amp; Retardation</div>
+                <div>A car accelerates from <code class="font-mono">10 m/s</code> to <code class="font-mono">30 m/s</code> in <code class="font-mono">5 s</code>, then brakes to rest in <code class="font-mono">4 s</code>. Find acceleration in each stage.</div>
+                <div>&bull; Stage 1: <code class="font-mono">a_1 = (30 &minus; 10) / 5 = +4.0 m/s&sup2;</code>.</div>
+                <div>&bull; Stage 2: <code class="font-mono">a_2 = (0 &minus; 30) / 4 = &minus;7.5 m/s&sup2;</code> (retardation of <code class="font-mono">7.5 m/s&sup2;</code>).</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Zero acceleration means velocity is constant (stationary or steady straight-line motion), not necessarily zero velocity.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Negative acceleration always means slowing down. <strong>Correction:</strong> If an object moves in the negative direction and speeds up, its acceleration is negative while its speed increases.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. UNIFORM ACCELERATION -->
+          <article id="topic-5" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 5</span>
+              <span>Constant Rate of Velocity Change</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Uniform Acceleration</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Uniform acceleration</em> occurs when an object's velocity changes by <strong>equal amounts in equal time intervals</strong> along a straight line; i.e., acceleration <code class="font-mono">a</code> is constant in both magnitude and direction.
+              </p>
+              <p>
+                Under uniform acceleration, velocity varies linearly with time, displacement varies quadratically with time, and the standard kinematic (SUVAT) equations apply directly.
+              </p>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Standard SUVAT equations are valid <strong>only</strong> when acceleration is uniform (constant).</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Uniform acceleration means uniform velocity. <strong>Correction:</strong> Uniform velocity means <code class="font-mono">a = 0</code>; uniform acceleration means <code class="font-mono">a</code> is a non-zero constant changing velocity steadily.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. EQUATIONS OF UNIFORMLY ACCELERATED MOTION -->
+          <article id="topic-6" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 6</span>
+              <span>Core Kinematic Equations (SUVAT) &amp; Problem Solving</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Equations of Uniformly Accelerated Motion</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                Let <code class="font-mono">u</code> = initial velocity (<code class="font-mono">m/s</code>), <code class="font-mono">v</code> = final velocity (<code class="font-mono">m/s</code>), <code class="font-mono">a</code> = uniform acceleration (<code class="font-mono">m/s&sup2;</code>), <code class="font-mono">s</code> = displacement (<code class="font-mono">m</code>), and <code class="font-mono">t</code> = time interval (<code class="font-mono">s</code>).
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">The Four Standard Equations</div>
+                <div><strong>1. First Equation:</strong> <code class="font-mono font-bold">v = u + at</code> (relates <code class="font-mono">v, u, a, t</code>)</div>
+                <div><strong>2. Second Equation:</strong> <code class="font-mono font-bold">s = ut + &frac12;at&sup2;</code> (relates <code class="font-mono">s, u, t, a</code>)</div>
+                <div><strong>3. Third Equation:</strong> <code class="font-mono font-bold">v&sup2; = u&sup2; + 2as</code> (relates <code class="font-mono">v, u, a, s</code>; time-independent)</div>
+                <div><strong>4. Average-Velocity Displacement Equation:</strong> <code class="font-mono font-bold">s = ((u + v) / 2)t</code> (valid for uniform acceleration)</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation 1: Starting From Rest</div>
+                <div>A train starts from rest (<code class="font-mono">u = 0</code>) with uniform acceleration <code class="font-mono">a = 2.0 m/s&sup2;</code> for <code class="font-mono">10 s</code>. Find final velocity <code class="font-mono">v</code> and distance <code class="font-mono">s</code>.</div>
+                <div>&bull; <code class="font-mono">v = u + at = 0 + (2.0)(10) = 20 m/s</code>.</div>
+                <div>&bull; <code class="font-mono">s = ut + &frac12;at&sup2; = 0 + &frac12;(2.0)(10)&sup2; = 100 m</code>.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation 2: Time-Independent Equation</div>
+                <div>A car moving at <code class="font-mono">25 m/s</code> brakes with uniform retardation <code class="font-mono">5.0 m/s&sup2;</code> (<code class="font-mono">a = &minus;5.0 m/s&sup2;</code>) until it stops (<code class="font-mono">v = 0</code>). Find stopping distance <code class="font-mono">s</code>.</div>
+                <div>&bull; Using <code class="font-mono">v&sup2; = u&sup2; + 2as</code>: <code class="font-mono">0&sup2; = (25)&sup2; + 2(&minus;5.0)s &rArr; 10s = 625 &rArr; s = 62.5 m</code>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; "Starts from rest" means <code class="font-mono">u = 0</code>; "comes to rest" or "stops" means <code class="font-mono">v = 0</code>.</div>
+                <div>&bull; Pick the equation containing the three knowns and the one unknown you need.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> In <code class="font-mono">s = ut + &frac12;at&sup2;</code>, squaring <code class="font-mono">at</code> gives <code class="font-mono">a&sup2;t&sup2;</code>. <strong>Correction:</strong> Only <code class="font-mono">t</code> is squared: <code class="font-mono">&frac12; &times; a &times; (t&sup2;)</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. MOTION UNDER GRAVITY -->
+          <article id="topic-7" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 7</span>
+              <span>Free Fall &amp; Vertical Projection &bull; Acceleration Due to Gravity (g)</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Motion Under Gravity</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Motion under gravity</em> is vertical motion of a body acted upon predominantly by gravity (neglecting air resistance in standard textbook problems), with acceleration due to gravity <code class="font-mono">g</code> (approximately <code class="font-mono">9.8 m/s&sup2;</code> or <code class="font-mono">10 m/s&sup2;</code> as given in the question).
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Free Fall &amp; Vertical Projection Key Results</div>
+                <div><strong>1. Free Fall From Rest (<code class="font-mono">u = 0</code>, downward positive):</strong> <code class="font-mono">v = gt</code>, <code class="font-mono">h = &frac12;gt&sup2;</code>, <code class="font-mono">v&sup2; = 2gh</code>.</div>
+                <div><strong>2. Thrown Vertically Upwards (upward positive, <code class="font-mono">a = &minus;g</code>):</strong> At maximum height, instantaneous velocity is <code class="font-mono">v = 0</code>.</div>
+                <div><strong>3. Maximum Height:</strong> <code class="font-mono">H_max = u&sup2; / (2g)</code>.</div>
+                <div><strong>4. Time to Reach Maximum Height:</strong> <code class="font-mono">t_up = u / g</code>; total time of flight back to launch level is <code class="font-mono">T = 2u / g</code>.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation: Vertical Projection (<code class="font-mono">g = 10 m/s&sup2;</code>)</div>
+                <div>A stone is projected vertically upwards with initial speed <code class="font-mono">u = 20 m/s</code>. Find (a) maximum height reached, (b) time to reach maximum height, and (c) total time of flight back to the launch level.</div>
+                <div>&bull; <strong>(a)</strong> <code class="font-mono">H_max = u&sup2; / (2g) = 20&sup2; / (2 &times; 10) = 400 / 20 = 20 m</code>.</div>
+                <div>&bull; <strong>(b)</strong> <code class="font-mono">t_up = u / g = 20 / 10 = 2.0 s</code>.</div>
+                <div>&bull; <strong>(c)</strong> <code class="font-mono">T = 2u / g = 4.0 s</code>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Always check whether the question specifies <code class="font-mono">g = 9.8 m/s&sup2;</code> or <code class="font-mono">g = 10 m/s&sup2;</code>.</div>
+                <div>&bull; At the highest point of vertical throw, velocity is momentarily <strong>zero</strong>, while acceleration is still <code class="font-mono">g</code> downwards.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Acceleration due to gravity becomes zero at maximum height. <strong>Correction:</strong> Gravity still pulls the object downward (<code class="font-mono">a = &minus;g</code>), which is why the object begins falling back down after reaching peak height.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. DISTANCE-TIME GRAPHS -->
+          <article id="topic-8" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 8</span>
+              <span>Graphical Analysis &bull; Gradient of a Distance-Time Graph</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Distance-Time Graphs</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A <em>distance-time (<code class="font-mono">d&ndash;t</code>) graph</em> plots distance (or displacement) on the vertical axis against time on the horizontal axis. The <strong>gradient (slope)</strong> of a distance-time graph equals <strong>speed</strong>:
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1 text-slate-900">
+                <div><code class="font-mono font-bold">Gradient of d&ndash;t graph = &Delta;d / &Delta;t = Speed</code></div>
+                <div>&bull; <strong>Horizontal line (zero gradient):</strong> Object is <strong>stationary</strong> (speed = 0).</div>
+                <div>&bull; <strong>Straight inclined line (constant gradient):</strong> Object moves with <strong>uniform speed</strong>; steeper slope means higher speed.</div>
+                <div>&bull; <strong>Curved line (changing gradient):</strong> Object moves with <strong>non-uniform speed</strong> (accelerating if slope increases; decelerating if slope decreases).</div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Distance-Time Graphs -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Distance-Time Graphs (Gradient = Speed)</div>
+                <svg viewBox="0 0 680 175" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Distance-time graphs showing stationary horizontal line, uniform speed straight line, and accelerating curve">
+                  <rect x="0" y="0" width="680" height="175" rx="10" fill="#060d1f" />
+                  <!-- Graph 1 -->
+                  <line x1="35" y1="30" x2="35" y2="135" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="35" y1="135" x2="195" y2="135" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="35" y1="75" x2="185" y2="75" stroke="#fbbf24" stroke-width="3" />
+                  <text x="42" y="24" font-size="10.5" font-weight="700" fill="#fbbf24">Stationary (v = 0)</text>
+                  <text x="165" y="152" font-size="10" fill="#cbd5e1">t</text>
+
+                  <!-- Graph 2 -->
+                  <line x1="255" y1="30" x2="255" y2="135" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="255" y1="135" x2="415" y2="135" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="255" y1="135" x2="400" y2="45" stroke="#34d399" stroke-width="3" />
+                  <text x="255" y="24" font-size="10.5" font-weight="700" fill="#34d399">Uniform Speed (slope = v)</text>
+                  <text x="385" y="152" font-size="10" fill="#cbd5e1">t</text>
+
+                  <!-- Graph 3 -->
+                  <line x1="475" y1="30" x2="475" y2="135" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="475" y1="135" x2="640" y2="135" stroke="#94a3b8" stroke-width="2" />
+                  <path d="M 475 135 Q 555 130 625 42" fill="none" stroke="#22d3ee" stroke-width="3" />
+                  <text x="475" y="24" font-size="10.5" font-weight="700" fill="#22d3ee">Increasing Speed (curve)</text>
+                  <text x="615" y="152" font-size="10" fill="#cbd5e1">t</text>
+                </svg>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Gradient of a <code class="font-mono">d&ndash;t</code> graph gives <strong>speed</strong>, not acceleration.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> A straight sloping line on a distance-time graph means uniform acceleration. <strong>Correction:</strong> A straight sloping line on a <code class="font-mono">d&ndash;t</code> graph means <strong>uniform speed</strong> (zero acceleration).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. VELOCITY-TIME GRAPHS -->
+          <article id="topic-9" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 9</span>
+              <span>Graphical Kinematics &bull; Gradient = Acceleration &amp; Area = Displacement</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Velocity-Time Graphs</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A <em>velocity-time (<code class="font-mono">v&ndash;t</code>) graph</em> plots velocity on the vertical axis against time on the horizontal axis. Two key rules govern <code class="font-mono">v&ndash;t</code> graphs:
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1 text-slate-900">
+                <div><strong>1. Gradient (Slope):</strong> <code class="font-mono">Gradient = &Delta;v / &Delta;t = Acceleration</code> (positive slope = acceleration; zero slope = uniform velocity; negative slope = deceleration).</div>
+                <div><strong>2. Area Under the Graph:</strong> The area bounded between the <code class="font-mono">v&ndash;t</code> curve/line and the time axis equals <strong>displacement</strong> (or distance for one-way motion).</div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Velocity-Time Trapezium -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Velocity-Time Graph (Slope = Acceleration, Area = Displacement)</div>
+                <svg viewBox="0 0 680 180" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Velocity-time graph showing acceleration phase, uniform velocity plateau, and deceleration phase">
+                  <rect x="0" y="0" width="680" height="180" rx="10" fill="#060d1f" />
+                  <line x1="65" y1="25" x2="65" y2="145" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="65" y1="145" x2="620" y2="145" stroke="#94a3b8" stroke-width="2" />
+                  <text x="16" y="34" font-size="10.5" fill="#cbd5e1">v (m/s)</text>
+                  <text x="585" y="164" font-size="10.5" fill="#cbd5e1">t (s)</text>
+
+                  <polygon points="65,145 210,55 430,55 555,145" fill="#06b6d4" fill-opacity="0.22" stroke="#22d3ee" stroke-width="2.5" />
+                  <text x="95" y="92" font-size="10" font-weight="700" fill="#34d399">+a (accel.)</text>
+                  <text x="275" y="46" font-size="10" font-weight="700" fill="#fbbf24">a = 0 (uniform v)</text>
+                  <text x="475" y="92" font-size="10" font-weight="700" fill="#f87171">&minus;a (decel.)</text>
+                  <text x="265" y="108" font-size="10.5" font-weight="700" fill="#e0f2fe">Area = Total Displacement</text>
+                </svg>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Calculation: Area Under a Velocity-Time Graph</div>
+                <div>A vehicle accelerates uniformly from rest to <code class="font-mono">20 m/s</code> in <code class="font-mono">4 s</code>, maintains <code class="font-mono">20 m/s</code> for <code class="font-mono">6 s</code>, and stops in <code class="font-mono">2 s</code>. Find total distance travelled.</div>
+                <div>&bull; Total time at base <code class="font-mono">= 4 + 6 + 2 = 12 s</code>; top plateau <code class="font-mono">= 6 s</code>; peak height <code class="font-mono">= 20 m/s</code>.</div>
+                <div>&bull; Area of trapezium <code class="font-mono">= &frac12; &times; (12 + 6) &times; 20 = 180 m</code>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; On a <code class="font-mono">v&ndash;t</code> graph: <strong>gradient = acceleration</strong> and <strong>area = displacement</strong>.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> A horizontal line on a <code class="font-mono">v&ndash;t</code> graph means the object is stationary. <strong>Correction:</strong> A horizontal line on a <code class="font-mono">v&ndash;t</code> graph means <strong>constant non-zero velocity</strong> (zero acceleration); being stationary is shown along the time axis (<code class="font-mono">v = 0</code>).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10. INSTANTANEOUS VELOCITY AND ACCELERATION -->
+          <article id="topic-10" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 10</span>
+              <span>Rates at a Specific Instant &bull; Tangents &amp; Calculus Limits</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Instantaneous Velocity and Acceleration</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Instantaneous velocity</em> is the velocity of an object at a specific instant in time—the limit of average displacement over time as <code class="font-mono">&Delta;t &rarr; 0</code>, equal to the slope of the tangent to a displacement-time curve at that instant: <code class="font-mono">v(t) = ds/dt</code>.
+              </p>
+              <p>
+                <strong>Instantaneous Acceleration:</strong> The rate of change of velocity at a specific instant—the limit as <code class="font-mono">&Delta;t &rarr; 0</code>, equal to the slope of the tangent to a velocity-time curve at that instant: <code class="font-mono">a(t) = dv/dt = d&sup2;s/dt&sup2;</code>.
+              </p>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Calculation: Instantaneous Velocity &amp; Acceleration</div>
+                <div>Suppose displacement along a line is given by <code class="font-mono">s(t) = 3t&sup2; + 2t</code> (in metres, with <code class="font-mono">t</code> in seconds). Find velocity and acceleration at <code class="font-mono">t = 2 s</code>.</div>
+                <div>&bull; <code class="font-mono">v(t) = ds/dt = 6t + 2</code> &rArr; at <code class="font-mono">t = 2 s</code>, <code class="font-mono">v(2) = 6(2) + 2 = 14 m/s</code>.</div>
+                <div>&bull; <code class="font-mono">a(t) = dv/dt = 6 m/s&sup2;</code> (constant in this example).</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; When acceleration is uniform, instantaneous acceleration equals average acceleration at every instant.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Instantaneous velocity requires a long time interval to measure. <strong>Correction:</strong> Instantaneous velocity describes the state at a single instant (<code class="font-mono">&Delta;t &rarr; 0</code>), whereas average velocity spans a finite time interval.</div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:physics_uniform_acceleration"
+             moduleId: "physics_uniform_acceleration"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; Proctored Assessment</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Examination Gate &amp; 100-Question CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Questions (50 MCQ + 50 Fill) &bull; 60m &bull; Separate Grading &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Browser security note: Fullscreen, tab/visibility monitoring, and clipboard/context-menu guards are used during active examinations, while standard browser pages cannot prevent OS-level split-screen or external/second devices.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 MCQs</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base">
+                  <span id="exam-timer-display">60:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Palette -->
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+
+            <!-- Question Card -->
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <!-- Navigation & Submit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Switch to Section B
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULTS / WITHHELD WORKSPACE -->
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div><!-- /Main Content Column -->
+    </div>
+  </main>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Separate Section Grading &amp; Zero Negative Marking:</strong> Section A (MCQ) and Section B (Fill-in-the-Gap) are graded independently with their own marks and percentages, alongside the combined overall score. Each correct answer awards <strong>+1 mark</strong>; wrong answers, incorrect spelling, and unanswered items award <strong>0 marks</strong>.</li>
+        <li><strong>Attempts &amp; Session Integrity:</strong> Default allowance is 1 attempt unless additional attempts are granted by an administrator. Refreshing or opening another tab does not create extra attempts.</li>
+        <li><strong>Fullscreen &amp; Monitoring:</strong> Starting requests fullscreen and logs tab switching, visibility changes, focus loss, and blocked copy/paste/context-menu events. Web browsers cannot prevent OS split-screen or external devices.</li>
+        <li><strong>Result Release:</strong> Scores and corrections are displayed only when authorized for release and not withheld by the administrator.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Physics &bull; Equations of Uniformly Accelerated Motion</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="physics.html" class="hover:text-cyan-300 transition">Back to Physics</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. ACTUAL PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "physics_uniform_acceleration";
+      const NOTES_FEATURE_KEY = "notes:physics_uniform_acceleration";
+      const EXAM_FEATURE_KEY = "assessment:physics_uniform_acceleration";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+        firebaseReady = false;
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE (NEVER TRUST LOCALSTORAGE ALONE FOR AUTHORITY)
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null,
+        userData: null,
+        maintenanceActive: false,
+        assessmentEnabled: true,
+        isNotesApproved: false,
+        notesEligibilityState: "locked",
+        notesUnsubscribe: null,
+        isAssessmentApproved: false,
+        assessmentEligibilityState: "locked",
+        userUnsubscribe: null,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        maxAttemptsAllowed: 1,
+        durationMinutes: 60,
+        mcqCount: 50,
+        gapCount: 50,
+        resultsReleased: true,
+        resultsWithheld: false,
+        latestResultDoc: null,
+        security: {
+          level: "STANDARD",
+          requireFullscreen: true,
+          fullscreenFailPolicy: "warn_and_log", // "warn_and_log" | "block_start" | "auto_submit"
+          tabSwitch: true,
+          pageVisibility: true,
+          focusChange: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmitOnViolation: false,
+          maxIncidentsAutoSubmit: 5,
+          interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle", // "idle" | "active" | "completed"
+          active: false,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          startedAtMs: null,
+          endsAtMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null,
+          attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 350);
+        }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot");
+        const lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. READ ADMIN CONFIG FROM platformSettings/global & assessments/{MODULE_ID}
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig() {
+        if (!firebaseReady || !db) {
+          setSyncPill(false, "Offline / Unconnected");
+          return;
+        }
+
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName && typeof g.platformName === "string") {
+              document.querySelectorAll(".pm-brand-name").forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty("--pm-accent", g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) {
+              maintenance = true;
+              banners.push("Maintenance Mode is active: protected learning and assessment actions are paused.");
+            }
+            if (g.security && typeof g.security === "object") {
+              Object.assign(state.security, g.security);
+            }
+            if (g.examSecurity && typeof g.examSecurity === "object") {
+              Object.assign(state.security, g.examSecurity);
+            }
+          }
+
+          state.maintenanceActive = maintenance;
+
+          let defaultAttempts = 1;
+          let durationMins = 60;
+          let mcqCount = 50;
+          let gapCount = 50;
+          let enabled = true;
+          let resultsReleased = true;
+          let resultsWithheld = false;
+
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false || a.isOpen === false) {
+              enabled = false;
+            }
+            const rawAttempts = Number(a.maxAttempts ?? a.allowedAttempts ?? a.defaultAttempts ?? 1);
+            if (Number.isFinite(rawAttempts) && rawAttempts >= 1) {
+              defaultAttempts = Math.floor(rawAttempts);
+            }
+            const rawDuration = Number(a.durationMinutes ?? a.duration ?? 60);
+            if (Number.isFinite(rawDuration) && rawDuration > 0) {
+              durationMins = Math.floor(rawDuration);
+            }
+            const rawMcq = Number(a.mcqCount ?? 50);
+            const rawGap = Number(a.gapCount ?? a.fillGapCount ?? 50);
+            if (Number.isFinite(rawMcq) && rawMcq >= 1 && rawMcq <= MCQ_BANK.length) mcqCount = Math.floor(rawMcq);
+            if (Number.isFinite(rawGap) && rawGap >= 1 && rawGap <= GAP_BANK.length) gapCount = Math.floor(rawGap);
+
+            if (typeof a.resultsReleased === "boolean") resultsReleased = a.resultsReleased;
+            if (typeof a.releaseResults === "boolean") resultsReleased = a.releaseResults;
+            if (typeof a.resultsWithheld === "boolean") resultsWithheld = a.resultsWithheld;
+            if (typeof a.withholdResults === "boolean") resultsWithheld = a.withholdResults;
+
+            if (a.security && typeof a.security === "object") {
+              Object.assign(state.security, a.security);
+            }
+          }
+
+          state.assessmentEnabled = enabled;
+          state.durationMinutes = durationMins;
+          state.mcqCount = mcqCount;
+          state.gapCount = gapCount;
+          state.resultsReleased = resultsReleased;
+          state.resultsWithheld = resultsWithheld;
+          state.maxAttemptsAllowed = Math.max(1, defaultAttempts + state.bonusAttempts);
+
+          const totalQs = state.mcqCount + state.gapCount;
+          const metaEl = document.getElementById("assessment-meta-summary");
+          if (metaEl) {
+            metaEl.textContent = `${totalQs} Questions (${state.mcqCount} MCQ + ${state.gapCount} Fill) • ${state.durationMinutes}m • Separate Grading • +1 / 0`;
+          }
+
+          setSyncPill(true, "Live Admin Sync");
+        } catch (err) {
+          console.error("[PrepMode] Admin config sync error:", err);
+          setSyncPill(false, "Sync Degraded");
+        }
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          if (state.notesUnsubscribe) state.notesUnsubscribe();
+          if (state.userUnsubscribe) state.userUnsubscribe();
+          if (auth) await auth.signOut();
+        } catch (err) {
+          console.error("[PrepMode] Sign out error:", err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          window.location.href = "index.html";
+        }
+      }
+      document.getElementById("sign-out-btn").addEventListener("click", handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      function openDrawer() {
+        drawer.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      }
+      function closeDrawer() {
+        drawer.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+      document.getElementById("mobile-menu-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT) EVALUATION
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text");
+        const badgeEl = document.getElementById("notes-eligibility-badge");
+        const heroEl = document.getElementById("hero-notes-status");
+        const reqBtn = document.getElementById("request-notes-btn");
+        const notesContainer = document.getElementById("notes-gated-container");
+
+        if (textEl) textEl.textContent = messageText;
+
+        if (nextState === "approved" && state.isNotesApproved === true && !state.maintenanceActive) {
+          if (badgeEl) {
+            badgeEl.textContent = "Notes Unlocked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          }
+          if (heroEl) {
+            heroEl.textContent = "Unlocked (All 10 Sections Active)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          }
+          if (notesContainer && !state.exam.active) {
+            notesContainer.classList.remove("hidden");
+          }
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) {
+            if (nextState === "pending") {
+              badgeEl.textContent = "Pending Approval";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+            } else if (nextState === "restricted") {
+              badgeEl.textContent = "Restricted / Inactive";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+            } else {
+              badgeEl.textContent = "Locked";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+            }
+          }
+          if (heroEl) {
+            heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Lecture Notes Approved"
+              : nextState === "pending"
+              ? "Notes Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Notes Request"
+              : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text");
+        const badgeEl = document.getElementById("eligibility-badge");
+        const heroEl = document.getElementById("hero-assess-status");
+        const reqBtn = document.getElementById("request-access-btn");
+        const startBtn = document.getElementById("open-rules-btn");
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === "approved") {
+            badgeEl.textContent = "Assessment Approved";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          } else if (nextState === "pending") {
+            badgeEl.textContent = "Pending Approval";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+          } else if (nextState === "exhausted") {
+            badgeEl.textContent = "Attempts Exhausted";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else if (nextState === "restricted") {
+            badgeEl.textContent = "Restricted / Closed";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else {
+            badgeEl.textContent = "Locked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+          }
+        }
+
+        if (heroEl) {
+          if (nextState === "approved") {
+            heroEl.textContent = "Approved (Ready to Begin)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          } else if (nextState === "pending") {
+            heroEl.textContent = "Pending Admin Approval";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          } else if (nextState === "exhausted") {
+            heroEl.textContent = "Attempt Limit Reached";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5";
+          } else {
+            heroEl.textContent = "Locked (Separate Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Assessment Access Approved"
+              : nextState === "pending"
+              ? "Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Status Check"
+              : "Request Assessment Access";
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+        }
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false;
+        state.isAssessmentApproved = false;
+
+        if (!user) {
+          applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked");
+          applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked");
+          return;
+        }
+
+        if (!firebaseReady || !db) {
+          applyNotesGateUI("Locked — Unable to verify access while offline. Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Locked — Unable to verify eligibility while offline. Tap Refresh Status.", "error");
+          return;
+        }
+
+        applyNotesGateUI("Checking Lecture Notes permission...", "locked");
+        applyAssessmentGateUI("Checking Assessment eligibility & attempts...", "locked");
+
+        try {
+          await syncAdminConfig();
+
+          const userSnap = await db.collection("users").doc(user.uid).get();
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+
+          const suspended =
+            uData.suspended === true ||
+            uData.isSuspended === true ||
+            uData.restricted === true ||
+            uData.accountStatus === "suspended" ||
+            uData.accountStatus === "restricted" ||
+            uData.status === "suspended";
+
+          const activeAccount = !suspended && (uData.accountStatus === "active" || uData.accountStatus === undefined);
+
+          if (!activeAccount || state.maintenanceActive) {
+            const msg = state.maintenanceActive
+              ? "Locked — Platform is currently in Maintenance Mode."
+              : "Restricted — Your student account is inactive, suspended, or restricted.";
+            applyNotesGateUI(msg, "restricted");
+            applyAssessmentGateUI(msg, "restricted");
+            return;
+          }
+
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          const hasNotesFeat = approvedFeatures.includes(NOTES_FEATURE_KEY);
+          const hasExamFeat = approvedFeatures.includes(EXAM_FEATURE_KEY);
+
+          const moduleBonus =
+            (uData.bonusAttemptsByModule && typeof uData.bonusAttemptsByModule === "object"
+              ? Number(uData.bonusAttemptsByModule[MODULE_ID] || 0)
+              : 0) || Number(uData.bonusAttempts || 0);
+          state.bonusAttempts = Number.isFinite(moduleBonus) && moduleBonus >= 0 ? Math.floor(moduleBonus) : 0;
+
+          let hasPendingNotes = false;
+          let hasApprovedNotesReq = false;
+          let hasPendingExam = false;
+          let hasApprovedExamReq = false;
+
+          try {
+            const reqSnap = await db.collection("accessRequests").where("userId", "==", user.uid).get();
+            if (reqSnap) {
+              reqSnap.forEach((doc) => {
+                const r = doc.data() || {};
+                if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedNotesReq = true;
+                  if (r.status === "pending") hasPendingNotes = true;
+                }
+                if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedExamReq = true;
+                  if (r.status === "pending") hasPendingExam = true;
+                }
+              });
+            }
+          } catch (reqErr) {
+            console.warn("[PrepMode] accessRequests query note:", reqErr);
+          }
+
+          const notesApproved = hasNotesFeat || hasApprovedNotesReq;
+          state.isNotesApproved = notesApproved;
+          if (notesApproved) {
+            applyNotesGateUI("Approved — Physics Lecture Notes (all 10 sections) are unlocked.", "approved");
+          } else if (hasPendingNotes) {
+            applyNotesGateUI("Pending Approval — Your Lecture Notes request is awaiting administrator approval.", "pending");
+          } else {
+            applyNotesGateUI("Locked — Request lecture notes access and wait for administrator approval.", "locked");
+          }
+
+          let completedCount = 0;
+          let latestResult = null;
+          let latestTs = 0;
+          try {
+            const resSnap = await db.collection("examResults").where("userId", "==", user.uid).get();
+            if (resSnap) {
+              resSnap.forEach((doc) => {
+                const d = doc.data() || {};
+                if (d.moduleId === MODULE_ID || d.assessmentId === MODULE_ID || d.featureKey === EXAM_FEATURE_KEY) {
+                  if (d.status === "completed" || d.completed === true || typeof d.score === "number" || typeof d.totalScore === "number") {
+                    completedCount += 1;
+                  }
+                  const t = d.completedAt && typeof d.completedAt.toMillis === "function"
+                    ? d.completedAt.toMillis()
+                    : Number(d.completedAtMs || 0);
+                  if (t >= latestTs) {
+                    latestTs = t;
+                    latestResult = { id: doc.id, ...d };
+                  }
+                }
+              });
+            }
+          } catch (resErr) {
+            console.warn("[PrepMode] examResults query note:", resErr);
+          }
+
+          state.completedAttempts = completedCount;
+          const baseAllowance = Math.max(1, state.maxAttemptsAllowed - state.bonusAttempts);
+          state.maxAttemptsAllowed = baseAllowance + state.bonusAttempts;
+
+          const examApproved = hasExamFeat || hasApprovedExamReq;
+
+          if (!state.assessmentEnabled) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Closed — This assessment is currently closed by the administrator.", "restricted");
+          } else if (completedCount >= state.maxAttemptsAllowed) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI(
+              `Attempt Limit Reached (${completedCount}/${state.maxAttemptsAllowed} used). Additional attempts require administrator approval.`,
+              "exhausted"
+            );
+          } else if (examApproved) {
+            state.isAssessmentApproved = true;
+            const remaining = Math.max(0, state.maxAttemptsAllowed - completedCount);
+            applyAssessmentGateUI(
+              `Approved — ${remaining} of ${state.maxAttemptsAllowed} permitted attempt(s) available (${state.durationMinutes} mins).`,
+              "approved"
+            );
+          } else if (hasPendingExam) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Pending Approval — Your Assessment access request is awaiting administrator approval.", "pending");
+          } else {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Locked — Request assessment access and wait for administrator approval.", "locked");
+          }
+
+          if (latestResult && !state.exam.active) {
+            state.latestResultDoc = latestResult;
+            renderResultPanel(latestResult);
+          }
+
+          if (!state.exam.active && state.isAssessmentApproved) {
+            await tryRecoverActiveSession(user);
+          }
+        } catch (err) {
+          console.error("[PrepMode] Access evaluation error:", err);
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          applyNotesGateUI("Unable to verify Lecture Notes status — Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Unable to verify Assessment status — Tap Refresh Status.", "error");
+        }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) {
+          showToast("Please sign in first to request access.", "warning");
+          return;
+        }
+        if (state.maintenanceActive) {
+          showToast("Platform is in Maintenance Mode.", "warning");
+          return;
+        }
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          "Student";
+
+        try {
+          const existing = await db.collection("accessRequests").where("userId", "==", user.uid).get().catch(() => null);
+          let alreadyOpen = false;
+          if (existing) {
+            existing.forEach((doc) => {
+              const d = doc.data() || {};
+              if (d.featureKey === featureKey && (d.status === "pending" || d.status === "approved")) {
+                alreadyOpen = true;
+              }
+            });
+          }
+
+          if (!alreadyOpen) {
+            await db.collection("accessRequests").add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              userName: studentName,
+              email: user.email || "",
+              userEmail: user.email || "",
+              subject: "Physics",
+              topic: "Equations of Uniformly Accelerated Motion",
+              moduleId: MODULE_ID,
+              featureKey,
+              requestType,
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast(successMsg, "success");
+          await evaluateStudentAccessAndResults(user);
+        } catch (err) {
+          console.error("[PrepMode] Access request error:", err);
+          showToast("Could not submit access request. Please try again.", "warning");
+        }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => {
+        submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted for administrator review.");
+      });
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+      document.getElementById("request-access-btn").addEventListener("click", () => {
+        submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment access request submitted for administrator review.");
+      });
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+
+      function attachLiveListeners(user) {
+        if (state.notesUnsubscribe) { state.notesUnsubscribe(); state.notesUnsubscribe = null; }
+        if (state.userUnsubscribe) { state.userUnsubscribe(); state.userUnsubscribe = null; }
+        if (!user || !firebaseReady || !db) return;
+
+        state.notesUnsubscribe = db.collection("accessRequests")
+          .where("userId", "==", user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+
+        state.userUnsubscribe = db.collection("users")
+          .doc(user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+      }
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const nameEl = document.getElementById("user-display-name");
+          const dotEl = document.getElementById("user-status-dot");
+
+          if (!user) {
+            if (nameEl) nameEl.textContent = "Guest";
+            if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
+            if (state.notesUnsubscribe) state.notesUnsubscribe();
+            if (state.userUnsubscribe) state.userUnsubscribe();
+            await syncAdminConfig();
+            await evaluateStudentAccessAndResults(null);
+            return;
+          }
+
+          if (nameEl) nameEl.textContent = user.displayName || user.email || "Student";
+          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
+          await evaluateStudentAccessAndResults(user);
+          attachLiveListeners(user);
+        });
+      } else {
+        setSyncPill(false, "Firebase Unavailable");
+        applyNotesGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 100-QUESTION PHYSICS BANK (50 MCQs + 50 FILL-IN-THE-GAP)
+       *    Zero negative marking (+1 right, 0 wrong/blank) & separate grading
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: "PM01", topic: "Linear Motion", q: "Which statement best describes linear (rectilinear) motion?", options: ["Motion along a straight line", "Motion only in a circle", "Back-and-forth vibration about a fixed point", "Motion with zero time elapsed"], ans: 0, why: "Linear motion is motion along a straight path." },
+        { id: "PM02", topic: "Linear Motion", q: "A student walks 10 m East and then 10 m West back to the starting point. What is the displacement?", options: ["0 m", "20 m", "10 m East", "20 m West"], ans: 0, why: "Initial and final positions coincide, so net displacement is 0 m." },
+        { id: "PM03", topic: "Linear Motion", q: "Which quantity depends on the actual path length travelled and is always non-negative?", options: ["Distance", "Displacement", "Velocity", "Acceleration"], ans: 0, why: "Distance is a scalar path length and is never negative." },
+        { id: "PM04", topic: "Linear Motion", q: "When can the magnitude of displacement equal the distance travelled?", options: ["Along a straight line without reversing direction", "Around a complete circle", "When moving back and forth repeatedly", "Only when speed is zero"], ans: 0, why: "Unidirectional straight-line motion gives equal distance and displacement magnitude." },
+        { id: "PM05", topic: "Linear Motion", q: "What is the SI unit of displacement?", options: ["Metre (m)", "Second (s)", "Metre per second (m/s)", "Newton (N)"], ans: 0, why: "Displacement is a length/position shift measured in metres (m)." },
+        { id: "PM06", topic: "Speed", q: "Speed is defined as the rate of change of:", options: ["Distance with time", "Velocity with time", "Force with mass", "Momentum with time"], ans: 0, why: "Speed = distance / time." },
+        { id: "PM07", topic: "Speed", q: "What is 72 km/h expressed in m/s?", options: ["20 m/s", "72 m/s", "25.92 m/s", "14.4 m/s"], ans: 0, why: "72 × (5/18) = 20 m/s." },
+        { id: "PM08", topic: "Speed", q: "A car travels 120 km in 2 hours. What is its average speed?", options: ["60 km/h", "240 km/h", "30 km/h", "122 km/h"], ans: 0, why: "Average speed = 120 km / 2 h = 60 km/h." },
+        { id: "PM09", topic: "Speed", q: "Speed is a scalar quantity because it has:", options: ["Magnitude only, no direction", "Direction only, no magnitude", "Both magnitude and direction", "Neither magnitude nor direction"], ans: 0, why: "Scalars are specified completely by magnitude and unit." },
+        { id: "PM10", topic: "Speed", q: "If a cyclist covers equal distances in equal time intervals, the speed is:", options: ["Uniform", "Zero", "Decelerating", "Negative"], ans: 0, why: "Equal distances in equal intervals define uniform speed." },
+        { id: "PM11", topic: "Velocity", q: "Velocity differs from speed because velocity:", options: ["Includes direction (is a vector)", "Has no SI unit", "Is always smaller than distance", "Cannot be zero"], ans: 0, why: "Velocity is the vector rate of change of displacement." },
+        { id: "PM12", topic: "Velocity", q: "A car moves at a steady 15 m/s around a circular roundabout. Its velocity is:", options: ["Changing because direction changes", "Constant", "Zero", "Always negative"], ans: 0, why: "Direction changes continuously along a curve, so velocity changes." },
+        { id: "PM13", topic: "Velocity", q: "An object has a displacement of 150 m North in 30 s. What is its average velocity?", options: ["5 m/s North", "4500 m/s North", "0.2 m/s North", "5 m/s South"], ans: 0, why: "v_avg = 150 m / 30 s = 5 m/s North." },
+        { id: "PM14", topic: "Velocity", q: "For uniform velocity along a straight line, equal displacements occur in:", options: ["Equal time intervals", "Increasing time intervals", "Zero time", "Random directions"], ans: 0, why: "Constant velocity means equal displacement per unit time." },
+        { id: "PM15", topic: "Velocity", q: "What is the SI unit of velocity?", options: ["m s⁻¹ (m/s)", "m s⁻²", "m² s⁻¹", "kg m s⁻¹"], ans: 0, why: "Displacement (m) divided by time (s) has unit m s⁻¹." },
+        { id: "PM16", topic: "Acceleration", q: "Acceleration is defined as the rate of change of:", options: ["Velocity with time", "Distance with mass", "Time with displacement", "Energy with distance"], ans: 0, why: "a = (v − u) / t." },
+        { id: "PM17", topic: "Acceleration", q: "What is the SI unit of acceleration?", options: ["m s⁻²", "m s⁻¹", "m s", "s m⁻¹"], ans: 0, why: "Change in velocity (m/s) per second gives m s⁻²." },
+        { id: "PM18", topic: "Acceleration", q: "A bus changes velocity from 12 m/s to 24 m/s in 4 s. What is its acceleration?", options: ["3 m s⁻²", "9 m s⁻²", "6 m s⁻²", "0.33 m s⁻²"], ans: 0, why: "a = (24 − 12) / 4 = 3 m s⁻²." },
+        { id: "PM19", topic: "Acceleration", q: "A car slowing down from 20 m/s to 0 m/s in 5 s has a retardation of:", options: ["4 m s⁻²", "100 m s⁻²", "0.25 m s⁻²", "25 m s⁻²"], ans: 0, why: "Acceleration is −4 m s⁻², so retardation (magnitude of deceleration) is 4 m s⁻²." },
+        { id: "PM20", topic: "Acceleration", q: "If an object moves along a straight line with constant non-zero velocity, its acceleration is:", options: ["Zero", "Increasing", "Equal to speed", "Infinite"], ans: 0, why: "Velocity is constant, so Δv = 0 and a = 0." },
+        { id: "PM21", topic: "Uniform Acceleration", q: "Uniform acceleration means acceleration is:", options: ["Constant in magnitude and direction", "Increasing with time", "Zero at all times", "Equal to displacement"], ans: 0, why: "Uniform acceleration does not vary with time." },
+        { id: "PM22", topic: "Uniform Acceleration", q: "Under uniform acceleration along a straight line, velocity-time changes by:", options: ["Equal amounts in equal time intervals", "Zero per second", "Random jumps only", "Cube of time"], ans: 0, why: "Constant acceleration produces equal Δv in equal Δt." },
+        { id: "PM23", topic: "Uniform Acceleration", q: "Which condition must hold for standard SUVAT equations to apply directly?", options: ["Acceleration is uniform", "Mass is zero", "Speed is greater than light", "Time is negative"], ans: 0, why: "The kinematic equations assume constant acceleration." },
+        { id: "PM24", topic: "Uniform Acceleration", q: "A body starts from rest with uniform acceleration 2 m s⁻². After 3 s its velocity is:", options: ["6 m/s", "1.5 m/s", "9 m/s", "5 m/s"], ans: 0, why: "v = u + at = 0 + 2(3) = 6 m/s." },
+        { id: "PM25", topic: "Uniform Acceleration", q: "A particle moves with uniform acceleration 4 m s⁻² from rest. How far does it travel in 3 s?", options: ["18 m", "12 m", "6 m", "36 m"], ans: 0, why: "s = ut + ½at² = 0 + ½(4)(3²) = 18 m." },
+        { id: "PM26", topic: "SUVAT Equations", q: "Which equation relates initial velocity u, final velocity v, acceleration a, and displacement s without time t?", options: ["v² = u² + 2as", "v = u + at", "s = ut + ½at²", "s = vt"], ans: 0, why: "v² = u² + 2as eliminates time t." },
+        { id: "PM27", topic: "SUVAT Equations", q: "Which equation gives displacement s from initial velocity u, acceleration a, and time t?", options: ["s = ut + ½at²", "v = u + at", "a = v − u", "s = a/t"], ans: 0, why: "s = ut + ½at² is the standard displacement-time kinematic equation." },
+        { id: "PM28", topic: "SUVAT Equations", q: "A car starting from rest reaches 30 m/s in 6 s with uniform acceleration. What is its acceleration?", options: ["5 m s⁻²", "180 m s⁻²", "0.2 m s⁻²", "24 m s⁻²"], ans: 0, why: "a = (v − u) / t = (30 − 0) / 6 = 5 m s⁻²." },
+        { id: "PM29", topic: "SUVAT Equations", q: "A body accelerates uniformly from 10 m/s to 20 m/s over a distance of 75 m. Find its acceleration.", options: ["2 m s⁻²", "4 m s⁻²", "0.5 m s⁻²", "6 m s⁻²"], ans: 0, why: "v² = u² + 2as ⇒ 400 = 100 + 150a ⇒ a = 300/150 = 2 m s⁻²." },
+        { id: "PM30", topic: "SUVAT Equations", q: "Using s = ((u + v)/2)t, if u = 4 m/s, v = 12 m/s, and t = 5 s, then s equals:", options: ["40 m", "80 m", "20 m", "60 m"], ans: 0, why: "s = ((4 + 12)/2) × 5 = 8 × 5 = 40 m." },
+        { id: "PM31", topic: "Motion Under Gravity", q: "A stone is dropped from rest and falls freely under gravity (g = 10 m s⁻²). Its speed after 3 s is:", options: ["30 m/s", "10 m/s", "45 m/s", "3.3 m/s"], ans: 0, why: "v = gt = 10 × 3 = 30 m/s." },
+        { id: "PM32", topic: "Motion Under Gravity", q: "A ball is thrown vertically upwards with initial velocity 30 m/s (g = 10 m s⁻²). What maximum height does it reach?", options: ["45 m", "90 m", "15 m", "30 m"], ans: 0, why: "H_max = u² / (2g) = 900 / 20 = 45 m." },
+        { id: "PM33", topic: "Motion Under Gravity", q: "In the previous problem (u = 30 m/s upwards, g = 10 m s⁻²), what is the time to reach maximum height?", options: ["3 s", "6 s", "1.5 s", "10 s"], ans: 0, why: "t_up = u / g = 30 / 10 = 3 s." },
+        { id: "PM34", topic: "Motion Under Gravity", q: "At the highest point of a body thrown vertically upwards, its velocity is:", options: ["0 m/s", "Equal to initial velocity", "Maximum upward", "Infinite"], ans: 0, why: "At the peak, upward motion pauses momentarily (v = 0) before falling." },
+        { id: "PM35", topic: "Motion Under Gravity", q: "A body is dropped from a height of 20 m (g = 10 m s⁻²). How long does it take to hit the ground?", options: ["2 s", "4 s", "0.5 s", "10 s"], ans: 0, why: "h = ½gt² ⇒ 20 = 5t² ⇒ t² = 4 ⇒ t = 2 s." },
+        { id: "PM36", topic: "Distance-Time Graphs", q: "The gradient (slope) of a distance-time graph represents:", options: ["Speed", "Acceleration", "Force", "Mass"], ans: 0, why: "Slope = Δd / Δt = speed." },
+        { id: "PM37", topic: "Distance-Time Graphs", q: "A horizontal straight line on a distance-time graph indicates that the object is:", options: ["Stationary", "Accelerating uniformly", "Moving at increasing speed", "Falling freely"], ans: 0, why: "Distance does not change with time, so speed is zero." },
+        { id: "PM38", topic: "Distance-Time Graphs", q: "A straight line with a positive slope on a distance-time graph indicates:", options: ["Uniform speed", "Zero speed", "Non-uniform deceleration", "Negative mass"], ans: 0, why: "Constant slope Δd/Δt means uniform speed." },
+        { id: "PM39", topic: "Distance-Time Graphs", q: "On a distance-time graph, a steeper straight line compared to another straight line means:", options: ["Greater speed", "Smaller speed", "Zero displacement", "Negative time"], ans: 0, why: "Larger Δd in the same Δt gives higher speed." },
+        { id: "PM40", topic: "Distance-Time Graphs", q: "A curved distance-time graph whose slope becomes steeper over time shows:", options: ["Speed is increasing", "Object is completely at rest", "Speed is constant zero", "Time is going backward"], ans: 0, why: "Increasing tangent slope means speed increases with time." },
+        { id: "PM41", topic: "Velocity-Time Graphs", q: "The gradient (slope) of a velocity-time graph represents:", options: ["Acceleration", "Distance", "Time", "Density"], ans: 0, why: "Slope = Δv / Δt = acceleration." },
+        { id: "PM42", topic: "Velocity-Time Graphs", q: "The area under a velocity-time graph between two times equals:", options: ["Displacement (or distance for one-way motion)", "Acceleration", "Jerk", "Temperature"], ans: 0, why: "Integrating or summing v·dt gives displacement." },
+        { id: "PM43", topic: "Velocity-Time Graphs", q: "A horizontal line above the time axis on a velocity-time graph indicates:", options: ["Uniform velocity (zero acceleration)", "Uniform acceleration", "Stationary body", "Negative velocity"], ans: 0, why: "v is constant over time, so acceleration is zero." },
+        { id: "PM44", topic: "Velocity-Time Graphs", q: "A downward-sloping straight line on a velocity-time graph represents:", options: ["Uniform deceleration (negative acceleration)", "Increasing acceleration", "Zero velocity", "Constant distance"], ans: 0, why: "Velocity decreases uniformly with time." },
+        { id: "PM45", topic: "Velocity-Time Graphs", q: "A triangle under a v-t graph has base 6 s and height 10 m/s. What is the displacement?", options: ["30 m", "60 m", "16 m", "1.67 m"], ans: 0, why: "Area = ½ × base × height = ½ × 6 × 10 = 30 m." },
+        { id: "PM46", topic: "Instantaneous Rates", q: "Instantaneous velocity is best defined as the velocity at:", options: ["A specific instant in time", "The end of the day only", "Zero displacement only", "Maximum height only"], ans: 0, why: "It is the rate of change of position at a single instant (Δt → 0)." },
+        { id: "PM47", topic: "Instantaneous Rates", q: "On a curved displacement-time graph, instantaneous velocity at a point equals the slope of the:", options: ["Tangent at that point", "Horizontal axis", "Vertical axis", "Entire chord from start to finish"], ans: 0, why: "The tangent slope at a point gives the instantaneous rate ds/dt." },
+        { id: "PM48", topic: "Instantaneous Rates", q: "If displacement is s(t) = 4t² (in m, t in s), what is instantaneous velocity v(t)?", options: ["8t m/s", "4t m/s", "4 m/s", "16t m/s"], ans: 0, why: "v(t) = ds/dt = d(4t²)/dt = 8t m/s." },
+        { id: "PM49", topic: "Instantaneous Rates", q: "If velocity is v(t) = 5 + 6t (in m/s, t in s), what is instantaneous acceleration a(t)?", options: ["6 m s⁻²", "5 m s⁻²", "11 m s⁻²", "6t m s⁻²"], ans: 0, why: "a(t) = dv/dt = 6 m s⁻²." },
+        { id: "PM50", topic: "Instantaneous Rates", q: "Instantaneous acceleration is the limit of Δv/Δt as Δt approaches:", options: ["Zero", "Infinity", "100", "Negative infinity"], ans: 0, why: "a_inst = lim(Δt → 0) (Δv / Δt) = dv/dt." }
+      ];
+
+      const GAP_BANK = [
+        { id: "PG01", topic: "Linear Motion", q: "Motion along a straight line is called _____ motion.", answer: "linear", acceptedAnswers: ["linear", "rectilinear"], why: "Linear (or rectilinear) motion takes place along a straight line." },
+        { id: "PG02", topic: "Linear Motion", q: "The shortest straight-line distance from start to finish with direction is _____.", answer: "displacement", acceptedAnswers: ["displacement"], why: "Displacement is a vector quantity from initial to final position." },
+        { id: "PG03", topic: "Linear Motion", q: "Total length of the path travelled by a moving body is called _____.", answer: "distance", acceptedAnswers: ["distance"], why: "Distance measures total path length." },
+        { id: "PG04", topic: "Linear Motion", q: "Displacement is a _____ quantity because it has both magnitude and direction.", answer: "vector", acceptedAnswers: ["vector"], why: "Vectors possess both magnitude and direction." },
+        { id: "PG05", topic: "Linear Motion", q: "If a runner completes one full lap back to the starting line, net displacement is _____ m.", answer: "0", acceptedAnswers: ["0", "zero"], why: "Starting and ending positions are identical." },
+        { id: "PG06", topic: "Speed", q: "Speed is the rate of change of _____ with time.", answer: "distance", acceptedAnswers: ["distance"], why: "Speed = distance / time." },
+        { id: "PG07", topic: "Speed", q: "The SI unit of speed is metres per _____.", answer: "second", acceptedAnswers: ["second", "seconds"], why: "Speed has SI unit m/s (metres per second)." },
+        { id: "PG08", topic: "Speed", q: "Speed is a _____ quantity because direction is not specified.", answer: "scalar", acceptedAnswers: ["scalar"], why: "Scalar quantities have magnitude only." },
+        { id: "PG09", topic: "Speed", q: "To convert km/h to m/s, multiply by 5 and divide by _____.", answer: "18", acceptedAnswers: ["18"], why: "1000 m / 3600 s = 5/18." },
+        { id: "PG10", topic: "Speed", q: "Average speed equals total distance divided by total _____.", answer: "time", acceptedAnswers: ["time"], why: "v_avg = total distance / total time." },
+        { id: "PG11", topic: "Velocity", q: "Velocity is the rate of change of _____ with time.", answer: "displacement", acceptedAnswers: ["displacement"], why: "Velocity = Δs / Δt." },
+        { id: "PG12", topic: "Velocity", q: "Velocity is a _____ quantity and therefore requires a direction.", answer: "vector", acceptedAnswers: ["vector"], why: "Velocity has magnitude and direction." },
+        { id: "PG13", topic: "Velocity", q: "Uniform velocity requires constant speed and constant _____.", answer: "direction", acceptedAnswers: ["direction"], why: "Changing direction changes velocity even at steady speed." },
+        { id: "PG14", topic: "Velocity", q: "A car moving 90 m East in 15 s has an average velocity of _____ m/s East.", answer: "6", acceptedAnswers: ["6", "6.0"], why: "90 / 15 = 6 m/s." },
+        { id: "PG15", topic: "Velocity", q: "When an object returns to its starting point, its average velocity is _____.", answer: "0", acceptedAnswers: ["0", "zero"], why: "Net displacement is zero over the trip." },
+        { id: "PG16", topic: "Acceleration", q: "Acceleration is the rate of change of _____ with time.", answer: "velocity", acceptedAnswers: ["velocity"], why: "Acceleration = (v − u) / t." },
+        { id: "PG17", topic: "Acceleration", q: "The SI unit of acceleration is m s raised to the power _____.", answer: "-2", acceptedAnswers: ["-2", "minus 2"], why: "Acceleration is measured in m s⁻²." },
+        { id: "PG18", topic: "Acceleration", q: "A decrease in speed over time is called deceleration or _____.", answer: "retardation", acceptedAnswers: ["retardation", "deceleration"], why: "Retardation refers to slowing down." },
+        { id: "PG19", topic: "Acceleration", q: "If velocity changes from 5 m/s to 25 m/s in 4 s, acceleration is _____ m/s².", answer: "5", acceptedAnswers: ["5", "5.0"], why: "(25 − 5) / 4 = 5 m/s²." },
+        { id: "PG20", topic: "Acceleration", q: "Constant velocity along a straight line gives an acceleration of _____ m/s².", answer: "0", acceptedAnswers: ["0", "zero"], why: "No change in velocity means zero acceleration." },
+        { id: "PG21", topic: "Uniform Acceleration", q: "Acceleration that remains constant in magnitude and direction is _____ acceleration.", answer: "uniform", acceptedAnswers: ["uniform", "constant"], why: "Uniform acceleration does not change with time." },
+        { id: "PG22", topic: "Uniform Acceleration", q: "Under uniform acceleration, velocity changes by equal amounts in equal _____ intervals.", answer: "time", acceptedAnswers: ["time"], why: "Δv is proportional to Δt when a is constant." },
+        { id: "PG23", topic: "Uniform Acceleration", q: "A train starts from rest with uniform acceleration 3 m/s²; after 4 s its speed is _____ m/s.", answer: "12", acceptedAnswers: ["12", "12.0"], why: "v = 0 + 3 × 4 = 12 m/s." },
+        { id: "PG24", topic: "Uniform Acceleration", q: "Starting from rest, 'rest' means initial velocity u equals _____.", answer: "0", acceptedAnswers: ["0", "zero"], why: "At rest initially, u = 0." },
+        { id: "PG25", topic: "Uniform Acceleration", q: "When a moving car comes to a complete stop, final velocity v equals _____.", answer: "0", acceptedAnswers: ["0", "zero"], why: "Coming to rest gives v = 0." },
+        { id: "PG26", topic: "SUVAT Equations", q: "Complete the first equation of motion: v = u + _____.", answer: "at", acceptedAnswers: ["at", "a*t"], why: "v = u + at." },
+        { id: "PG27", topic: "SUVAT Equations", q: "Complete the second equation of motion: s = ut + ½_____.", answer: "at^2", acceptedAnswers: ["at^2", "at²", "a*t^2"], why: "s = ut + ½at²." },
+        { id: "PG28", topic: "SUVAT Equations", q: "Complete the third equation of motion: v² = u² + _____.", answer: "2as", acceptedAnswers: ["2as", "2*a*s"], why: "v² = u² + 2as." },
+        { id: "PG29", topic: "SUVAT Equations", q: "In s = ((u + v) / 2)t, the term (u + v) / 2 represents _____ velocity.", answer: "average", acceptedAnswers: ["average", "mean"], why: "For uniform acceleration, mean velocity is (u + v)/2." },
+        { id: "PG30", topic: "SUVAT Equations", q: "If u = 0, a = 4 m/s², and t = 5 s, displacement s = ½(4)(5²) = _____ m.", answer: "50", acceptedAnswers: ["50", "50.0"], why: "0.5 × 4 × 25 = 50 m." },
+        { id: "PG31", topic: "Motion Under Gravity", q: "Acceleration due to gravity is commonly denoted by the letter _____.", answer: "g", acceptedAnswers: ["g"], why: "Standard symbol for acceleration due to gravity is g." },
+        { id: "PG32", topic: "Motion Under Gravity", q: "At the maximum height of a vertical throw, instantaneous velocity is _____ m/s.", answer: "0", acceptedAnswers: ["0", "zero"], why: "Velocity reaches zero at the peak before descent." },
+        { id: "PG33", topic: "Motion Under Gravity", q: "For a body thrown vertically upward with speed u, maximum height is u² / (_____).", answer: "2g", acceptedAnswers: ["2g", "2*g"], why: "H_max = u² / (2g)." },
+        { id: "PG34", topic: "Motion Under Gravity", q: "Time to reach maximum height when thrown upward at speed u is u / _____.", answer: "g", acceptedAnswers: ["g"], why: "From 0 = u − gt, t = u/g." },
+        { id: "PG35", topic: "Motion Under Gravity", q: "A stone dropped from rest falls for 2 s with g = 10 m/s²; height fallen is _____ m.", answer: "20", acceptedAnswers: ["20", "20.0"], why: "h = ½gt² = 0.5 × 10 × 4 = 20 m." },
+        { id: "PG36", topic: "Distance-Time Graphs", q: "The gradient of a distance-time graph equals _____.", answer: "speed", acceptedAnswers: ["speed"], why: "Gradient = Δd / Δt = speed." },
+        { id: "PG37", topic: "Distance-Time Graphs", q: "A flat horizontal line on a distance-time graph shows the body is _____.", answer: "stationary", acceptedAnswers: ["stationary", "at rest"], why: "Zero change in distance over time." },
+        { id: "PG38", topic: "Distance-Time Graphs", q: "A straight sloping line on a distance-time graph indicates _____ speed.", answer: "uniform", acceptedAnswers: ["uniform", "constant"], why: "Constant slope means uniform speed." },
+        { id: "PG39", topic: "Distance-Time Graphs", q: "A curved distance-time graph indicates _____ speed.", answer: "non-uniform", acceptedAnswers: ["non-uniform", "non uniform", "changing", "variable"], why: "Changing slope means varying speed." },
+        { id: "PG40", topic: "Distance-Time Graphs", q: "On a distance-time graph, a steeper slope indicates a _____ speed.", answer: "higher", acceptedAnswers: ["higher", "greater", "larger"], why: "Steeper gradient means greater distance per unit time." },
+        { id: "PG41", topic: "Velocity-Time Graphs", q: "The gradient of a velocity-time graph equals _____.", answer: "acceleration", acceptedAnswers: ["acceleration"], why: "Gradient = Δv / Δt = acceleration." },
+        { id: "PG42", topic: "Velocity-Time Graphs", q: "The area under a velocity-time graph equals _____.", answer: "displacement", acceptedAnswers: ["displacement", "distance"], why: "Area under v-t graph gives displacement." },
+        { id: "PG43", topic: "Velocity-Time Graphs", q: "A horizontal line above the time axis on a v-t graph shows _____ velocity.", answer: "uniform", acceptedAnswers: ["uniform", "constant"], why: "Velocity remains constant over time." },
+        { id: "PG44", topic: "Velocity-Time Graphs", q: "A downward slope on a velocity-time graph indicates _____.", answer: "deceleration", acceptedAnswers: ["deceleration", "retardation", "negative acceleration"], why: "Velocity decreases with time." },
+        { id: "PG45", topic: "Velocity-Time Graphs", q: "A rectangular v-t graph of height 8 m/s and width 5 s has area _____ m.", answer: "40", acceptedAnswers: ["40", "40.0"], why: "8 × 5 = 40 m." },
+        { id: "PG46", topic: "Instantaneous Rates", q: "Instantaneous velocity is the rate of change of position at a single _____.", answer: "instant", acceptedAnswers: ["instant", "moment"], why: "It evaluates the rate at an exact instant." },
+        { id: "PG47", topic: "Instantaneous Rates", q: "On a displacement-time curve, instantaneous velocity equals the slope of the _____.", answer: "tangent", acceptedAnswers: ["tangent", "tangent line"], why: "The tangent at a point gives ds/dt." },
+        { id: "PG48", topic: "Instantaneous Rates", q: "In calculus notation, instantaneous velocity is ds / _____.", answer: "dt", acceptedAnswers: ["dt"], why: "v(t) = ds/dt." },
+        { id: "PG49", topic: "Instantaneous Rates", q: "In calculus notation, instantaneous acceleration is dv / _____.", answer: "dt", acceptedAnswers: ["dt"], why: "a(t) = dv/dt." },
+        { id: "PG50", topic: "Instantaneous Rates", q: "Instantaneous rate takes the limit as time interval Δt approaches _____.", answer: "zero", acceptedAnswers: ["zero", "0"], why: "Limit as Δt → 0 defines instantaneous rate." }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: shuffled.map((p) => p.text),
+            correctIndex: shuffled.findIndex((p) => p.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. SECURITY, FULLSCREEN, INCIDENT LOGGING & TRANSACTION ATTEMPT ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCheck = document.getElementById("rules-agree-checkbox");
+      const beginExamBtn = document.getElementById("confirm-start-exam-btn");
+
+      function openRulesModal() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment access is not currently approved.", "warning");
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove("hidden");
+        rulesModal.classList.add("flex");
+      }
+
+      function closeRulesModal() {
+        rulesModal.classList.add("hidden");
+        rulesModal.classList.remove("flex");
+      }
+
+      document.getElementById("open-rules-btn").addEventListener("click", openRulesModal);
+      document.getElementById("close-rules-modal-btn").addEventListener("click", closeRulesModal);
+      document.getElementById("cancel-rules-btn").addEventListener("click", closeRulesModal);
+      rulesCheck.addEventListener("change", () => {
+        beginExamBtn.disabled = !rulesCheck.checked;
+      });
+      beginExamBtn.addEventListener("click", () => {
+        if (!rulesCheck.checked) return;
+        closeRulesModal();
+        initiateExamWithTransaction();
+      });
+
+      async function requestFullscreenSafe() {
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            return true;
+          }
+          return Boolean(document.fullscreenElement);
+        } catch (err) {
+          console.warn("[PrepMode] Fullscreen request declined/unavailable:", err);
+          return false;
+        }
+      }
+
+      async function exitFullscreenSafe() {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      function recordIncident(reason) {
+        if (!state.exam.active || state.exam.submitting || state.exam.submitted) return;
+        if (!state.security.activityLogging) return;
+
+        const entry = {
+          reason,
+          section: state.exam.section,
+          questionIndex: state.exam.currentIndex,
+          timestamp: new Date().toISOString()
+        };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById("integrity-badge");
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = "px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold";
+        }
+
+        if (state.security.interruptionWarnings) {
+          showToast(`Monitoring notice: ${reason}`, "warning");
+        }
+
+        const user = (auth && auth.currentUser) || state.user;
+        if (user && firebaseReady && db) {
+          db.collection("incidents").add({
+            userId: user.uid,
+            uid: user.uid,
+            moduleId: MODULE_ID,
+            assessmentId: MODULE_ID,
+            featureKey: EXAM_FEATURE_KEY,
+            reason,
+            incidentsCount: state.exam.incidents.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+
+          if (state.exam.sessionDocId) {
+            db.collection("examSessions").doc(state.exam.sessionDocId).set({
+              incidents: state.exam.incidents,
+              incidentsCount: state.exam.incidents.length,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+
+        const threshold = Number(state.security.maxIncidentsAutoSubmit || 5);
+        if (state.security.autoSubmitOnViolation && state.exam.incidents.length >= threshold) {
+          showToast("Security violation limit reached. Submitting examination automatically.", "danger");
+          finalizeAndSubmitExam(true);
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          recordIncident("Page hidden / tab switched");
+        }
+      });
+      window.addEventListener("blur", () => {
+        if (state.exam.active && state.security.focusChange) {
+          recordIncident("Window lost focus");
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (state.exam.active && state.security.requireFullscreen && !document.fullscreenElement) {
+          recordIncident("Exited fullscreen mode");
+        }
+      });
+      ["copy", "cut", "paste", "contextmenu"].forEach((evName) => {
+        document.addEventListener(evName, (e) => {
+          if (!state.exam.active) return;
+          const block =
+            ((evName === "copy" || evName === "cut") && state.security.copyBlock) ||
+            (evName === "paste" && state.security.pasteBlock) ||
+            (evName === "contextmenu" && state.security.contextMenuBlock);
+          if (block) {
+            e.preventDefault();
+            recordIncident(`${evName} action blocked`);
+          }
+        });
+      });
+
+      /* Reserve Attempt via Firestore Transaction — Failed Reservation Never Starts Exam */
+      async function initiateExamWithTransaction() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db) {
+          showToast("Sign in and active network connection are required to start.", "warning");
+          return;
+        }
+
+        await evaluateStudentAccessAndResults(user);
+        if (!state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment start denied: eligibility or attempt allowance not met.", "warning");
+          return;
+        }
+
+        if (state.security.requireFullscreen) {
+          const fsOk = await requestFullscreenSafe();
+          if (!fsOk && state.security.fullscreenFailPolicy === "block_start") {
+            showToast("Fullscreen is required by the administrator security policy before starting.", "danger");
+            return;
+          }
+        }
+
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        const userRef = db.collection("users").doc(user.uid);
+        const sessionRef = db.collection("examSessions").doc(sessionDocId);
+
+        let reservedAttempt = 1;
+        let startedAtMs = Date.now();
+        let endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+
+        try {
+          await db.runTransaction(async (tx) => {
+            const [uSnap, sSnap] = await Promise.all([tx.get(userRef), tx.get(sessionRef)]);
+            const uData = uSnap.exists ? (uSnap.data() || {}) : {};
+
+            const suspended =
+              uData.suspended === true ||
+              uData.isSuspended === true ||
+              uData.accountStatus === "suspended" ||
+              uData.accountStatus === "restricted";
+            if (suspended) {
+              throw new Error("Student account is restricted or suspended.");
+            }
+
+            const approvedList = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+            if (!approvedList.includes(EXAM_FEATURE_KEY)) {
+              throw new Error("Assessment permission is not approved on student profile.");
+            }
+
+            const usedAttempts = Number(
+              (uData.completedAttemptsByModule && uData.completedAttemptsByModule[MODULE_ID]) ??
+              state.completedAttempts ??
+              0
+            );
+            const bonus = Number(
+              (uData.bonusAttemptsByModule && uData.bonusAttemptsByModule[MODULE_ID]) ??
+              uData.bonusAttempts ??
+              0
+            );
+            const allowedTotal = Math.max(1, Number(uData.maxAttemptsByModule?.[MODULE_ID] ?? state.maxAttemptsAllowed) + (bonus > 0 ? bonus : 0));
+
+            if (sSnap.exists && (sSnap.data() || {}).status === "active") {
+              throw new Error("An active examination session is already in progress.");
+            }
+
+            if (usedAttempts >= allowedTotal) {
+              throw new Error("Permitted examination attempts have been exhausted.");
+            }
+
+            reservedAttempt = usedAttempts + 1;
+            startedAtMs = Date.now();
+            endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+
+            tx.set(sessionRef, {
+              userId: user.uid,
+              uid: user.uid,
+              studentName: uData.fullName || uData.name || user.displayName || user.email || "Student",
+              studentEmail: user.email || "",
+              moduleId: MODULE_ID,
+              assessmentId: MODULE_ID,
+              featureKey: EXAM_FEATURE_KEY,
+              attemptNumber: reservedAttempt,
+              status: "active",
+              section: "A",
+              currentIndex: 0,
+              answeredCount: 0,
+              startedAtMs,
+              endsAtMs,
+              startedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: false });
+          });
+        } catch (txErr) {
+          console.error("[PrepMode] Attempt reservation failed:", txErr);
+          await exitFullscreenSafe();
+          showToast(`Cannot start exam: ${txErr.message || "attempt reservation failed."}`, "danger");
+          await evaluateStudentAccessAndResults(user);
+          return;
+        }
+
+        const qA = buildShuffledMcqs(state.mcqCount);
+        const qB = shuffleArray(GAP_BANK).slice(0, state.gapCount);
+
+        state.exam = {
+          examState: "active",
+          active: true,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: qA,
+          sectionBQuestions: qB,
+          answersA: {},
+          answersB: {},
+          startedAtMs,
+          endsAtMs,
+          timerId: null,
+          incidents: [],
+          sessionDocId,
+          attemptNumber: reservedAttempt
+        };
+
+        saveLocalSessionSnapshot();
+        enterExamWorkspaceUI();
+        renderQuestionUI();
+        startCountdownTimer();
+        showToast(`Examination started (Attempt ${reservedAttempt}). Good luck!`, "success");
+      }
+
+      /* Recover Legitimate Active Session After Refresh */
+      async function tryRecoverActiveSession(user) {
+        if (!user || !firebaseReady || !db) return;
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        try {
+          const sSnap = await db.collection("examSessions").doc(sessionDocId).get();
+          if (!sSnap || !sSnap.exists) return;
+          const sData = sSnap.data() || {};
+          if (sData.status !== "active") return;
+
+          const now = Date.now();
+          const endsAtMs = Number(sData.endsAtMs || 0);
+          if (!endsAtMs || now >= endsAtMs) {
+            const localSnap = readLocalSessionSnapshot();
+            state.exam = {
+              examState: "active",
+              active: true,
+              submitting: false,
+              submitted: false,
+              section: sData.section || "A",
+              currentIndex: Number(sData.currentIndex || 0),
+              sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+                ? localSnap.sectionAQuestions
+                : buildShuffledMcqs(state.mcqCount),
+              sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+                ? localSnap.sectionBQuestions
+                : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+              answersA: (localSnap && localSnap.answersA) || sData.answersA || {},
+              answersB: (localSnap && localSnap.answersB) || sData.answersB || {},
+              startedAtMs: Number(sData.startedAtMs || now),
+              endsAtMs: now,
+              timerId: null,
+              incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+              sessionDocId,
+              attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+            };
+            await finalizeAndSubmitExam(true);
+            return;
+          }
+
+          const localSnap = readLocalSessionSnapshot();
+          state.exam = {
+            examState: "active",
+            active: true,
+            submitting: false,
+            submitted: false,
+            section: (localSnap && localSnap.section) || sData.section || "A",
+            currentIndex: Number((localSnap && localSnap.currentIndex) ?? sData.currentIndex ?? 0),
+            sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+              ? localSnap.sectionAQuestions
+              : buildShuffledMcqs(state.mcqCount),
+            sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+              ? localSnap.sectionBQuestions
+              : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+            answersA: Object.assign({}, sData.answersA || {}, (localSnap && localSnap.answersA) || {}),
+            answersB: Object.assign({}, sData.answersB || {}, (localSnap && localSnap.answersB) || {}),
+            startedAtMs: Number(sData.startedAtMs || now),
+            endsAtMs,
+            timerId: null,
+            incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+            sessionDocId,
+            attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+          };
+
+          enterExamWorkspaceUI();
+          renderQuestionUI();
+          startCountdownTimer();
+          showToast("Active examination session restored.", "info");
+        } catch (err) {
+          console.warn("[PrepMode] Session recovery check error:", err);
+        }
+      }
+
+      function saveLocalSessionSnapshot() {
+        try {
+          localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            sectionAQuestions: state.exam.sectionAQuestions,
+            sectionBQuestions: state.exam.sectionBQuestions,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            startedAtMs: state.exam.startedAtMs,
+            endsAtMs: state.exam.endsAtMs,
+            attemptNumber: state.exam.attemptNumber
+          }));
+        } catch (_) {}
+      }
+
+      function readLocalSessionSnapshot() {
+        try {
+          const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearLocalSessionSnapshot() {
+        try {
+          localStorage.removeItem(LOCAL_SESSION_KEY);
+        } catch (_) {}
+      }
+
+      function countAnsweredTotal() {
+        const aCount = Object.values(state.exam.answersA || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const bCount = Object.values(state.exam.answersB || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        return { aCount, bCount, totalAnswered: aCount + bCount };
+      }
+
+      function syncSessionProgressToFirestore() {
+        saveLocalSessionSnapshot();
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db || !state.exam.sessionDocId || !state.exam.active) return;
+        const { totalAnswered } = countAnsweredTotal();
+        const remainingSeconds = Math.max(0, Math.ceil((state.exam.endsAtMs - Date.now()) / 1000));
+        db.collection("examSessions").doc(state.exam.sessionDocId).set({
+          section: state.exam.section,
+          currentIndex: state.exam.currentIndex,
+          answeredCount: totalAnswered,
+          remainingSeconds,
+          answersA: state.exam.answersA,
+          answersB: state.exam.answersB,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      }
+
+      function enterExamWorkspaceUI() {
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+      }
+
+      function exitExamWorkspaceUI() {
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved && !state.maintenanceActive) {
+          document.getElementById("notes-gated-container").classList.remove("hidden");
+        }
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+      }
+
+      function startCountdownTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        function tick() {
+          if (!state.exam.active || state.exam.submitted) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const remMs = Math.max(0, state.exam.endsAtMs - Date.now());
+          const remSec = Math.ceil(remMs / 1000);
+          const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+          const ss = String(remSec % 60).padStart(2, "0");
+          const disp = document.getElementById("exam-timer-display");
+          if (disp) disp.textContent = `${mm}:${ss}`;
+
+          if (remMs <= 0) {
+            clearInterval(state.exam.timerId);
+            showToast("Time expired. Submitting examination automatically.", "warning");
+            finalizeAndSubmitExam(true);
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A";
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex));
+        state.exam.currentIndex = idx;
+        const q = qs[idx];
+        if (!q) return;
+
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length;
+        const globalNum = offset + idx + 1;
+        const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+
+        const secBadge = document.getElementById("exam-section-badge");
+        if (secBadge) {
+          secBadge.textContent = isA
+            ? `SECTION A: MULTIPLE CHOICE (${state.exam.sectionAQuestions.length} Qs • Separate Grade • +1 / 0)`
+            : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs • Separate Grade • +1 / 0)`;
+        }
+
+        const answeredInSec = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== "").length;
+        const { totalAnswered } = countAnsweredTotal();
+        const progEl = document.getElementById("exam-progress-text");
+        if (progEl) {
+          progEl.textContent = `Section ${state.exam.section}: ${answeredInSec}/${qs.length} answered • Overall: ${totalAnswered}/${totalQs}`;
+        }
+
+        const palette = document.getElementById("question-palette");
+        palette.innerHTML = "";
+        qs.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== "";
+          btn.className = `h-7 rounded text-[11px] font-bold transition ${
+            i === idx
+              ? "bg-cyan-600 text-white ring-2 ring-cyan-300"
+              : hasAns
+              ? "bg-emerald-600 text-white"
+              : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+          }`;
+          btn.textContent = String(offset + i + 1);
+          btn.addEventListener("click", () => {
+            state.exam.currentIndex = i;
+            renderQuestionUI();
+            syncSessionProgressToFirestore();
+          });
+          palette.appendChild(btn);
+        });
+
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-cyan-700">
+            <span>Question ${globalNum} of ${totalQs} (Section ${state.exam.section}: ${idx + 1}/${qs.length})</span>
+            <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ["A", "B", "C", "D"];
+          const list = document.createElement("div");
+          list.className = "space-y-2.5";
+          q.options.forEach((optText, oIdx) => {
+            const selected = ans[q.id] === oIdx;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 transition ${
+              selected ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white hover:border-cyan-300"
+            }`;
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${letters[oIdx]}</span>
+              <span class="text-sm sm:text-base pt-0.5">${optText}</span>
+            `;
+            btn.addEventListener("click", () => {
+              state.exam.answersA[q.id] = oIdx;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600 mb-1.5">Type your answer clearly (spelling matters; +1 if correct, 0 if incorrect or blank):</label>`;
+          const inp = document.createElement("input");
+          inp.id = "gap-answer-input";
+          inp.type = "text";
+          inp.value = ans[q.id] || "";
+          inp.placeholder = "Enter answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium";
+          inp.addEventListener("input", (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            saveLocalSessionSnapshot();
+          });
+          inp.addEventListener("blur", () => {
+            syncSessionProgressToFirestore();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        const subBtn = document.getElementById("submit-section-btn");
+        if (subBtn) {
+          subBtn.textContent = isA
+            ? "Switch to Section B (Fill-in-the-Gap) →"
+            : "Submit Examination";
+        }
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => {
+        if (state.exam.currentIndex > 0) {
+          state.exam.currentIndex -= 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      document.getElementById("next-q-btn").addEventListener("click", () => {
+        const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        if (state.exam.currentIndex < qs.length - 1) {
+          state.exam.currentIndex += 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      const confirmModal = document.getElementById("confirm-submit-modal");
+      let pendingConfirmCallback = null;
+      function openConfirmDialog(title, body, cb) {
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-body").textContent = body;
+        pendingConfirmCallback = cb;
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      }
+      document.getElementById("confirm-modal-cancel").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        pendingConfirmCallback = null;
+      });
+      document.getElementById("confirm-modal-ok").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        if (pendingConfirmCallback) {
+          const fn = pendingConfirmCallback;
+          pendingConfirmCallback = null;
+          fn();
+        }
+      });
+
+      document.getElementById("submit-section-btn").addEventListener("click", () => {
+        if (state.exam.submitting || state.exam.submitted) return;
+        if (state.exam.section === "A") {
+          openConfirmDialog(
+            "Proceed to Section B?",
+            "Move to Section B (Fill-in-the-Gap questions)? Section A and Section B are graded separately, and you can submit the full examination from Section B.",
+            () => {
+              state.exam.section = "B";
+              state.exam.currentIndex = 0;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            }
+          );
+        } else {
+          const { totalAnswered } = countAnsweredTotal();
+          const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+          openConfirmDialog(
+            "Submit Examination?",
+            `You have answered ${totalAnswered} of ${totalQs} questions. Section A and Section B are graded separately (+1 for correct answers, 0 for incorrect or unanswered items, no negative marking). Submit now?`,
+            () => finalizeAndSubmitExam(false)
+          );
+        }
+      });
+
+      /* -------------------------------------------------------------------
+       * 7. SEPARATE SECTION GRADING + ZERO NEGATIVE MARKING + RESULT DISPLAY
+       * ------------------------------------------------------------------- */
+      function normalizeGapInput(val) {
+        return String(val || "")
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, " ");
+      }
+
+      function isGapCorrect(rawAnswer, gapItem) {
+        const cleaned = normalizeGapInput(rawAnswer);
+        if (!cleaned) return false;
+        const accepted = Array.isArray(gapItem.acceptedAnswers) ? gapItem.acceptedAnswers : [gapItem.answer];
+        return accepted.some((cand) => normalizeGapInput(cand) === cleaned);
+      }
+
+      async function finalizeAndSubmitExam(autoSubmitted) {
+        if (state.exam.submitting || state.exam.submitted) return;
+        state.exam.submitting = true;
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+
+        let sectionAScore = 0;
+        const sectionATotal = Math.max(1, state.exam.sectionAQuestions.length);
+        const topicBreakdown = {};
+        const letters = ["A", "B", "C", "D"];
+
+        const reviewA = state.exam.sectionAQuestions.map((q, idx) => {
+          if (!topicBreakdown[q.topic]) topicBreakdown[q.topic] = { earned: 0, total: 0 };
+          topicBreakdown[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const answered = picked !== undefined && picked !== null;
+          const correct = answered && picked === q.correctIndex;
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          sectionAScore += earned;
+          topicBreakdown[q.topic].earned += earned;
+
+          return {
+            num: idx + 1,
+            topic: q.topic,
+            q: q.q,
+            userAnswer: answered ? `${letters[picked]}. ${q.options[picked]}` : "Unanswered",
+            correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            correct,
+            earned,
+            why: q.why
+          };
+        });
+
+        let sectionBScore = 0;
+        const sectionBTotal = Math.max(1, state.exam.sectionBQuestions.length);
+
+        const reviewB = state.exam.sectionBQuestions.map((g, idx) => {
+          if (!topicBreakdown[g.topic]) topicBreakdown[g.topic] = { earned: 0, total: 0 };
+          topicBreakdown[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || "";
+          const answered = String(raw).trim().length > 0;
+          const correct = answered && isGapCorrect(raw, g);
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          sectionBScore += earned;
+          topicBreakdown[g.topic].earned += earned;
+
+          return {
+            num: state.exam.sectionAQuestions.length + idx + 1,
+            topic: g.topic,
+            q: g.q,
+            userAnswer: answered ? String(raw).trim() : "Unanswered",
+            correctAnswer: g.answer,
+            correct,
+            earned,
+            why: g.why
+          };
+        });
+
+        const sectionAPercentage = Number(((sectionAScore / sectionATotal) * 100).toFixed(2));
+        const sectionBPercentage = Number(((sectionBScore / sectionBTotal) * 100).toFixed(2));
+        const totalScore = Math.max(0, sectionAScore + sectionBScore);
+        const totalMarks = Math.max(1, sectionATotal + sectionBTotal);
+        const percentage = Number(((totalScore / totalMarks) * 100).toFixed(2));
+
+        const user = (auth && auth.currentUser) || state.user;
+        const resultPayload = {
+          userId: user ? user.uid : "guest",
+          uid: user ? user.uid : "guest",
+          studentName: (state.userData && (state.userData.fullName || state.userData.name)) || (user && (user.displayName || user.email)) || "Student",
+          studentEmail: (user && user.email) || "",
+          subject: "Physics",
+          topic: "Equations of Uniformly Accelerated Motion",
+          moduleId: MODULE_ID,
+          assessmentId: MODULE_ID,
+          featureKey: EXAM_FEATURE_KEY,
+          attemptNumber: state.exam.attemptNumber,
+          sectionAScore,
+          sectionATotal,
+          sectionAPercentage,
+          sectionBScore,
+          sectionBTotal,
+          sectionBPercentage,
+          mcqScore: sectionAScore,
+          gapScore: sectionBScore,
+          totalScore,
+          score: totalScore,
+          totalMarks,
+          percentage,
+          autoSubmitted: Boolean(autoSubmitted),
+          incidentsCount: state.exam.incidents.length,
+          status: "completed",
+          completed: true,
+          completedAtMs: Date.now(),
+          completedAt: firebaseReady && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+        };
+
+        if (user && firebaseReady && db) {
+          try {
+            const resultDocId = `${user.uid}_${MODULE_ID}_attempt_${state.exam.attemptNumber}`;
+            await db.collection("examResults").doc(resultDocId).set(resultPayload, { merge: false });
+            if (state.exam.sessionDocId) {
+              await db.collection("examSessions").doc(state.exam.sessionDocId).set({
+                status: "completed",
+                submittedAtMs: Date.now(),
+                submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            }
+            showToast("Examination submitted and recorded.", "success");
+          } catch (saveErr) {
+            console.error("[PrepMode] Failed to persist exam result:", saveErr);
+            showToast("Submitted locally; please refresh to verify server record.", "warning");
+          }
+        }
+
+        state.exam.submitted = true;
+        state.exam.active = false;
+        state.exam.submitting = false;
+        state.exam.examState = "completed";
+        clearLocalSessionSnapshot();
+        await exitFullscreenSafe();
+        exitExamWorkspaceUI();
+
+        state.latestResultDoc = Object.assign({}, resultPayload, {
+          _reviewA: reviewA,
+          _reviewB: reviewB,
+          _topicBreakdown: topicBreakdown
+        });
+
+        await evaluateStudentAccessAndResults(user);
+        renderResultPanel(state.latestResultDoc);
+      }
+
+      function renderResultPanel(resDoc) {
+        const box = document.getElementById("exam-results-workspace");
+        if (!box || !resDoc) return;
+        box.classList.remove("hidden");
+
+        const isWithheld =
+          resDoc.withheld === true ||
+          resDoc.isWithheld === true ||
+          resDoc.resultWithheld === true ||
+          state.resultsWithheld === true;
+
+        const isReleased =
+          !isWithheld &&
+          (resDoc.released === true ||
+            resDoc.resultsReleased === true ||
+            (resDoc.released === undefined && resDoc.resultsReleased === undefined && state.resultsReleased === true));
+
+        if (!isReleased) {
+          box.innerHTML = `
+            <div class="p-5 sm:p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Result Status: Withheld / Pending Release</div>
+              <h3 class="text-lg sm:text-xl font-extrabold">Your Assessment Has Been Submitted</h3>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Your submission for <strong>Equations of Uniformly Accelerated Motion</strong> is on file, and your score or corrections are currently withheld or not yet released by the administrator.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const secAScore = Number(resDoc.sectionAScore ?? resDoc.mcqScore ?? 0);
+        const secATotal = Math.max(1, Number(resDoc.sectionATotal ?? 50));
+        const secAPct = resDoc.sectionAPercentage !== undefined
+          ? Number(resDoc.sectionAPercentage)
+          : Number(((secAScore / secATotal) * 100).toFixed(2));
+
+        const secBScore = Number(resDoc.sectionBScore ?? resDoc.gapScore ?? 0);
+        const secBTotal = Math.max(1, Number(resDoc.sectionBTotal ?? 50));
+        const secBPct = resDoc.sectionBPercentage !== undefined
+          ? Number(resDoc.sectionBPercentage)
+          : Number(((secBScore / secBTotal) * 100).toFixed(2));
+
+        const obtained = Number(resDoc.totalScore ?? resDoc.score ?? (secAScore + secBScore));
+        const total = Math.max(1, Number(resDoc.totalMarks ?? (secATotal + secBTotal)));
+        const pct = resDoc.percentage !== undefined
+          ? Number(resDoc.percentage)
+          : Number(((obtained / total) * 100).toFixed(2));
+
+        let breakdownHtml = "";
+        if (resDoc._topicBreakdown) {
+          breakdownHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Mastery Breakdown (+1 per correct answer, zero negative marking)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${Object.entries(resDoc._topicBreakdown).map(([tName, st]) => {
+                  const tPct = st.total > 0 ? Math.round((st.earned / st.total) * 100) : 0;
+                  return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold text-emerald-700">${st.earned}/${st.total} (${tPct}%)</span></div>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        let correctionsHtml = "";
+        if (resDoc._reviewA && resDoc._reviewB) {
+          correctionsHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <h4 class="font-extrabold text-slate-900">Section A (MCQ) Graded Separately &amp; Corrections</h4>
+                <span class="px-2.5 py-1 rounded-md bg-cyan-100 text-cyan-900 font-mono text-xs font-bold">${secAScore} / ${secATotal} (${secAPct}%)</span>
+              </div>
+              <div class="space-y-2.5">
+                ${resDoc._reviewA.map((item) => `
+                  <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1">
+                    <div class="flex items-center justify-between gap-2 font-bold">
+                      <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                      <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                    </div>
+                    <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Correct: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                    <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 pt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <h4 class="font-extrabold text-slate-900">Section B (Fill-in-the-Gap) Graded Separately &amp; Corrections</h4>
+                <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-900 font-mono text-xs font-bold">${secBScore} / ${secBTotal} (${secBPct}%)</span>
+              </div>
+              <div class="space-y-2.5">
+                ${resDoc._reviewB.map((item) => `
+                  <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1">
+                    <div class="flex items-center justify-between gap-2 font-bold">
+                      <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                      <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                    </div>
+                    <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Accepted Answer: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                    <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Assessment Score &amp; Separate Section Grades</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">Overall: ${pct}%</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3 border border-cyan-500/30">
+                <div class="text-xs text-cyan-200 font-semibold">Section A (MCQ Grade)</div>
+                <div class="text-lg font-extrabold text-cyan-300 mt-0.5">${secAScore} / ${secATotal}</div>
+                <div class="text-xs font-mono text-cyan-100">${secAPct}%</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-indigo-400/30">
+                <div class="text-xs text-indigo-200 font-semibold">Section B (Fill-Gap Grade)</div>
+                <div class="text-lg font-extrabold text-indigo-300 mt-0.5">${secBScore} / ${secBTotal}</div>
+                <div class="text-xs font-mono text-indigo-100">${secBPct}%</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-emerald-400/40">
+                <div class="text-xs text-emerald-200 font-semibold">Combined Overall Score</div>
+                <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${obtained} / ${total}</div>
+                <div class="text-xs font-mono text-emerald-100">${pct}%</div>
+              </div>
+            </div>
+          </div>
+          ${breakdownHtml}
+          ${correctionsHtml}
+        `;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
