@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Biology | Structural, Functional &amp; Behavioural Adaptations</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind theme tokens matching PrepMode visual design system
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Biology</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="biology.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Biology</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1a" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">10 Core Topics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Connecting...</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="biology.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Biology</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1a" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Feeding</a>
+      <a href="#topic-1b" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Protection</a>
+      <a href="#topic-1c" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Movement</a>
+      <a href="#topic-1d" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Reproduction</a>
+      <a href="#topic-1e" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Obtaining Water</a>
+      <a href="#topic-1f" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Aquatic</a>
+      <a href="#topic-1g" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Terrestrial</a>
+      <a href="#topic-1h" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Structural</a>
+      <a href="#topic-1i" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Functional</a>
+      <a href="#topic-1j" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Behavioural</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Biology: Organismal Adaptations</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="biology.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Biology</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1a" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Adaptations for Feeding</a>
+      <a href="#topic-1b" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Adaptations for Protection</a>
+      <a href="#topic-1c" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Adaptations for Movement</a>
+      <a href="#topic-1d" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Adaptations for Reproduction</a>
+      <a href="#topic-1e" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Adaptations for Obtaining Water</a>
+      <a href="#topic-1f" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Adaptations to Aquatic Environments</a>
+      <a href="#topic-1g" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Adaptations to Terrestrial Environments</a>
+      <a href="#topic-1h" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">8. Structural Adaptations</a>
+      <a href="#topic-1i" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">9. Functional Adaptations</a>
+      <a href="#topic-1j" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">10. Behavioural Adaptations</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="biology.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Biology
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB Biology &bull; Ecology &amp; Evolution</span>
+          <span>&bull;</span>
+          <span>Module ID: biology_adaptation</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Structural, Functional and Behavioural Adaptations
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Comprehensive WAEC and JAMB Biology notes covering adaptations for feeding, protection, movement, reproduction, obtaining water, aquatic and terrestrial environments, and structural, functional, and behavioural categories—paired with a 100-question proctored assessment (50 MCQs + 50 Fill-in-the-Gap, zero negative marking).
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q Proctored Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">10 Core Topics</div>
+          <div class="text-slate-200">Complete WAEC/JAMB Scope</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQs + 50 Fill-Gaps</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Zero Negative Mark</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Dual Access Control</div>
+          <div class="text-slate-200">Notes Gate + Exam Gate</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Biology: Adaptations</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1a" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Adaptations for Feeding</a>
+          <a href="#topic-1b" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Adaptations for Protection</a>
+          <a href="#topic-1c" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Adaptations for Movement</a>
+          <a href="#topic-1d" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Adaptations for Reproduction</a>
+          <a href="#topic-1e" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Adaptations for Obtaining Water</a>
+          <a href="#topic-1f" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Adaptations to Aquatic Environments</a>
+          <a href="#topic-1g" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. Adaptations to Terrestrial Environments</a>
+          <a href="#topic-1h" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">8. Structural Adaptations</a>
+          <a href="#topic-1i" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">9. Functional Adaptations</a>
+          <a href="#topic-1j" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">10. Behavioural Adaptations</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="biology.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Biology
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:biology_adaptation"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Biology Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Structural, Functional and Behavioural Adaptations</strong> lecture notes requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:biology_adaptation</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- 1. ADAPTATIONS FOR FEEDING -->
+          <article id="topic-1a" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 1</span>
+              <span>Nutrition &amp; Trophic Specialization &bull; Plants, Animals &amp; Parasites</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adaptations for Feeding</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Adaptations for feeding</em> are specialized anatomical, physiological, and behavioural features that enable organisms to locate, capture, ingest, digest, or absorb nutrients efficiently within their ecological niche.
+              </p>
+              <p>
+                Different diets—such as tough fibrous leaves, fast-moving prey, nectar, sap, or decaying organic matter—demand distinct feeding organs and digestive designs. In animals, dentition, beak shapes, mouthparts, forelimbs, and gut length match the physical and chemical properties of the food. In plants, leaf arrangement, climbing stems, root symbioses, haustoria, and specialized traps maximize resource capture.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Types, Classifications &amp; Organism Examples</div>
+                <div><strong>1. Herbivorous vs. Carnivorous Mammals:</strong> Herbivores (goat, sheep, cow, rabbit) have broad flat molars/premolars for grinding cellulose, a <strong>diastema</strong> (toothless gap) between incisors and cheek teeth for manipulating food, and a long alimentary canal with a large caecum or rumen housing symbiotic microbes. Carnivores (lion, dog, cat, leopard) possess pointed canines for piercing and holding prey, carnassial shearing teeth, strong claws, and a shorter gut suited to high-protein meat.</div>
+                <div><strong>2. Bird Beaks &amp; Feeding Apparatus:</strong> Short, stout conical beaks in grain/seed-eaters (weaverbird, finch); strong hooked beaks and sharp talons in raptors (hawk, eagle, owl); long pointed spear-like bills in fish/frog hunters (kingfisher, heron); broad flat bills with marginal lamellae in filter-feeders (duck).</div>
+                <div><strong>3. Insect Mouthparts:</strong> Chewing/biting mandibles (grasshopper, locust, cockroach); piercing-and-sucking stylets/proboscis (mosquito, aphid); siphoning coiled proboscis (butterfly); sponging labella (housefly).</div>
+                <div><strong>4. Plant Feeding &amp; Nutrient-Capture Adaptations:</strong> Broad, thin leaf laminae with dense chloroplasts and stomata for photosynthesis; twining stems and tendrils (<em>Gloriosa</em>, yam, passion vine) climbing toward sunlight; parasitic <strong>haustoria</strong> in dodder (<em>Cuscuta</em>) and mistletoe; insectivorous traps (pitcher plant / <em>Nepenthes</em>, Venus flytrap, sundew) in nitrogen-poor soils; leguminous root nodules with <em>Rhizobium</em>.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Important Characteristics &amp; Comparative Contrast</div>
+                <div>&bull; <strong>Herbivore vs. Carnivore:</strong> Herbivores prioritize grinding surfaces, a diastema, and extended microbial fermentation chambers; carnivores prioritize grasping/tearing teeth, claws, and rapid protein digestion.</div>
+                <div>&bull; <strong>Autotroph vs. Parasite/Insectivore:</strong> Green leaves synthesize organic food via photosynthesis, whereas parasitic plants tap host vascular tissues and insectivorous plants supplement scarce soil nitrogen by trapping small animals.</div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Feeding Adaptations -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Specialized Feeding Structures Across Organisms</div>
+                <svg viewBox="0 0 680 185" class="w-full h-auto max-h-48 mx-auto" role="img" aria-label="Diagram comparing herbivore molars with diastema, carnivore canines, raptor hooked beak, and parasitic haustoria">
+                  <rect x="0" y="0" width="680" height="185" rx="10" fill="#060d1f" />
+                  <!-- Herbivore jaw -->
+                  <text x="20" y="24" font-size="11" font-weight="700" fill="#34d399">Herbivore Jaw</text>
+                  <rect x="20" y="34" width="145" height="42" rx="6" fill="#0b162c" stroke="#34d399" stroke-width="2" />
+                  <rect x="28" y="42" width="18" height="10" fill="#e2e8f0" />
+                  <line x1="56" y1="47" x2="92" y2="47" stroke="#fbbf24" stroke-width="2" />
+                  <rect x="102" y="42" width="22" height="12" fill="#e2e8f0" />
+                  <rect x="130" y="42" width="22" height="12" fill="#e2e8f0" />
+                  <text x="54" y="66" font-size="9" fill="#fde68a">Diastema</text>
+                  <text x="20" y="92" font-size="10" fill="#cbd5e1">Flat molars + long gut</text>
+
+                  <!-- Carnivore jaw -->
+                  <text x="195" y="24" font-size="11" font-weight="700" fill="#f87171">Carnivore Jaw</text>
+                  <rect x="195" y="34" width="145" height="42" rx="6" fill="#0b162c" stroke="#f87171" stroke-width="2" />
+                  <polygon points="210,42 218,62 226,42" fill="#f8fafc" />
+                  <rect x="255" y="42" width="20" height="12" fill="#e2e8f0" />
+                  <rect x="282" y="42" width="22" height="12" fill="#e2e8f0" />
+                  <text x="195" y="92" font-size="10" fill="#cbd5e1">Sharp canines + short gut</text>
+
+                  <!-- Raptor beak -->
+                  <text x="370" y="24" font-size="11" font-weight="700" fill="#fbbf24">Raptor Beak</text>
+                  <path d="M 375 40 L 445 40 Q 472 44 466 64 L 448 56 L 375 56 Z" fill="#0b162c" stroke="#fbbf24" stroke-width="2" />
+                  <text x="370" y="92" font-size="10" fill="#cbd5e1">Hooked bill for tearing prey</text>
+
+                  <!-- Parasitic haustorium -->
+                  <text x="500" y="24" font-size="11" font-weight="700" fill="#22d3ee">Parasitic Haustoria</text>
+                  <rect x="505" y="44" width="150" height="14" rx="4" fill="#15803d" />
+                  <text x="515" y="54" font-size="9" fill="#ffffff" font-weight="700">Host Stem (Xylem/Phloem)</text>
+                  <path d="M 545 28 Q 575 28 575 44 L 575 58 M 605 28 L 605 58" fill="none" stroke="#22d3ee" stroke-width="2.5" />
+                  <text x="505" y="92" font-size="10" fill="#cbd5e1">Penetrates host nutrients</text>
+
+                  <line x1="20" y1="112" x2="660" y2="112" stroke="#1e293b" stroke-width="1.5" />
+                  <text x="20" y="134" font-size="11" font-weight="700" fill="#22d3ee">Biological &amp; Environmental Significance:</text>
+                  <text x="20" y="154" font-size="10.5" fill="#e2e8f0">Reduces interspecific competition via resource partitioning, channels energy efficiently through food webs, and links</text>
+                  <text x="20" y="171" font-size="10.5" fill="#e2e8f0">primary producers (green plants) to herbivores, carnivores, decomposers, and parasites.</text>
+                </svg>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; The <strong>diastema</strong> in herbivores separates front biting teeth from back grinding molars, aiding food manipulation during chewing.</div>
+                <div>&bull; Herbivores have a longer alimentary canal than carnivores to allow extended digestion and microbial breakdown of cellulose.</div>
+                <div>&bull; Dodder (<em>Cuscuta</em>) uses <strong>haustoria</strong> to extract nutrients from host plants.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Carnivores have longer intestines than herbivores because meat is tough. <strong>Correction:</strong> <em>Herbivores</em> have longer digestive tracts because plant cellulose is slower and more difficult to digest than animal protein and fat.</div>
+                <div>&bull; <strong>Misconception:</strong> Insectivorous plants trap insects mainly for carbohydrates. <strong>Correction:</strong> They photosynthesize for carbohydrates and trap insects primarily as a source of <strong>nitrogen</strong> in nitrogen-poor soils.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. ADAPTATIONS FOR PROTECTION -->
+          <article id="topic-1b" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 2</span>
+              <span>Defense Against Predators &amp; Harsh Conditions &bull; Camouflage, Mimicry &amp; Armour</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adaptations for Protection</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Adaptations for protection</em> are structural, chemical, or behavioural traits that shield an organism from predators, herbivores, parasites, or damaging environmental conditions.
+              </p>
+              <p>
+                Because predation and environmental stress reduce survival, organisms evolve defenses that either prevent detection (crypsis), warn attackers of danger (aposematism), mimic harmful species, physically block or injure attackers (armour, spines, stings), or shed expendable parts (autotomy).
+              </p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Protection Type</th>
+                      <th>Mechanism &amp; Characteristics</th>
+                      <th>Organism Examples</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Cryptic Colouration (Camouflage)</strong></td>
+                      <td>Matches background colour, texture, or outline so predators/prey cannot easily spot the organism.</td>
+                      <td>Chameleon, leaf/stick insect, green tree frog, peppered moth, flatfish.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Warning (Aposematic) Colouration</strong></td>
+                      <td>Bright contrast patterns (e.g., yellow/black or red/black) advertising toxicity, sting, or foul taste.</td>
+                      <td>Poison dart frog, coral snake, monarch caterpillar, wasp/bee.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Mimicry</strong></td>
+                      <td>Harmless Batesian mimic resembles a toxic/dangerous model (or Mullerian mutual mimicry reinforces warning).</td>
+                      <td>Harmless hoverfly resembling a stinging bee/wasp; viceroy-like mimicry.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Mechanical Armour &amp; Spines</strong></td>
+                      <td>Hard shells, carapaces, spines, thorns, prickles, or stinging cells deterring attackers physically.</td>
+                      <td>Tortoise/turtle shell, snail shell, porcupine quills, cactus spines, rose prickles, <em>Hydra</em> nematocysts.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Chemical &amp; Evasive Defense</strong></td>
+                      <td>Venom, toxins, noxious secretions, ink clouds, or autotomy (shedding a body part like a tail).</td>
+                      <td>Viper/cobra venom, toad skin toxins, octopus ink sac, wall gecko tail autotomy.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Labelled SVG Diagram: Protection Mechanisms -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Defensive Adaptations (Camouflage, Armour &amp; Autotomy)</div>
+                <svg viewBox="0 0 680 175" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Diagram showing leaf camouflage, tortoise shell armour, and gecko tail autotomy">
+                  <rect x="0" y="0" width="680" height="175" rx="10" fill="#060d1f" />
+                  <!-- Leaf insect -->
+                  <text x="24" y="24" font-size="11" font-weight="700" fill="#34d399">Cryptic Camouflage</text>
+                  <ellipse cx="90" cy="64" rx="52" ry="20" fill="#16a34a" stroke="#86efac" stroke-width="1.8" />
+                  <line x1="38" y1="64" x2="142" y2="64" stroke="#dcfce7" stroke-width="1.5" />
+                  <text x="24" y="104" font-size="10" fill="#cbd5e1">Leaf-like body blends in foliage</text>
+
+                  <!-- Tortoise shell -->
+                  <text x="245" y="24" font-size="11" font-weight="700" fill="#fbbf24">Hard Shell Armour</text>
+                  <path d="M 255 76 Q 305 28 355 76 Z" fill="#92400e" stroke="#fbbf24" stroke-width="2" />
+                  <rect x="248" y="76" width="114" height="8" rx="3" fill="#d97706" />
+                  <text x="245" y="104" font-size="10" fill="#cbd5e1">Retractable head &amp; limbs</text>
+
+                  <!-- Autotomy -->
+                  <text x="455" y="24" font-size="11" font-weight="700" fill="#22d3ee">Tail Autotomy</text>
+                  <ellipse cx="515" cy="64" rx="34" ry="12" fill="#0e7490" stroke="#22d3ee" stroke-width="1.8" />
+                  <path d="M 549 64 Q 585 58 612 72" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="6 4" />
+                  <text x="455" y="104" font-size="10" fill="#cbd5e1">Detached tail distracts predator</text>
+
+                  <line x1="20" y1="118" x2="660" y2="118" stroke="#1e293b" stroke-width="1.5" />
+                  <text x="20" y="138" font-size="11" font-weight="700" fill="#22d3ee">Biological &amp; Environmental Significance:</text>
+                  <text x="20" y="156" font-size="10.5" fill="#e2e8f0">Enhances survival to reproductive age and stabilizes predator–prey and plant–herbivore balances in ecosystems.</text>
+                </svg>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; <strong>Warning colouration</strong> advertises danger using bright colours, unlike camouflage which hides the organism.</div>
+                <div>&bull; In <strong>autotomy</strong>, a lizard sheds its tail to escape a predator; the tail may later regenerate.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Camouflage and warning colouration hide organisms in the same way. <strong>Correction:</strong> Camouflage conceals the organism from view, whereas warning colouration makes a toxic/dangerous organism conspicuous so predators avoid it.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. ADAPTATIONS FOR MOVEMENT -->
+          <article id="topic-1c" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 3</span>
+              <span>Locomotion in Water, Air &amp; Land &bull; Streamlining, Wings &amp; Limbs</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adaptations for Movement</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Adaptations for movement</em> are structural and physiological features that allow organisms to move from place to place (locomotion) or orient/disperse effectively in water, air, or on land to find food, mates, or shelter and escape danger.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Classifications &amp; Examples Across Media</div>
+                <div><strong>1. Aquatic Locomotion (Fish, Dolphins, Tadpoles):</strong> Streamlined (fusiform) body reducing water drag; smooth mucus-covered overlapping scales; <strong>swim bladder</strong> in bony fish for buoyancy control; paired pectoral/pelvic fins for steering/balance; strong <strong>caudal (tail) fin</strong> for forward thrust.</div>
+                <div><strong>2. Aerial Locomotion (Birds, Bats, Flying Insects):</strong> Aerofoil-shaped wings generating lift; hollow (<strong>pneumatic</strong>) bones and reduced heavy organs in birds to lower mass; keeled sternum anchoring strong flight muscles; feathers/membranes forming smooth lifting surfaces.</div>
+                <div><strong>3. Terrestrial Locomotion (Running, Leaping &amp; Crawling):</strong> Long muscular hindlimbs in hoppers/jumpers (kangaroo, frog, grasshopper); strong limbs and hooves/digits in runners (antelope, horse, cheetah); muscular body and ventral scales/friction in snakes; cilia/flagella in unicellular protists (<em>Paramecium</em>, <em>Euglena</em>).</div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Aquatic & Aerial Locomotion -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Streamlined Bony Fish Locomotion &amp; Buoyancy</div>
+                <svg viewBox="0 0 680 165" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Streamlined bony fish showing caudal fin for thrust, pectoral fin for steering, and swim bladder for buoyancy">
+                  <rect x="0" y="0" width="680" height="165" rx="10" fill="#060d1f" />
+                  <!-- Fish body -->
+                  <path d="M 110 80 Q 250 28 450 76 L 545 42 L 525 80 L 545 118 L 450 84 Q 250 132 110 80 Z" fill="#0e7490" stroke="#22d3ee" stroke-width="2.2" />
+                  <!-- Swim bladder -->
+                  <ellipse cx="315" cy="72" rx="58" ry="12" fill="#fde68a" fill-opacity="0.85" />
+                  <text x="275" y="75" font-size="9" font-weight="700" fill="#060d1f">Swim Bladder</text>
+                  <!-- Labels -->
+                  <text x="115" y="34" font-size="10" fill="#22d3ee" font-weight="700">Streamlined body (low drag)</text>
+                  <text x="240" y="146" font-size="10" fill="#34d399" font-weight="700">Pectoral fin (steering &amp; balance)</text>
+                  <text x="495" y="142" font-size="10" fill="#fbbf24" font-weight="700">Caudal fin (thrust)</text>
+                </svg>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; The <strong>swim bladder</strong> regulates buoyancy in bony fishes; the <strong>caudal fin</strong> provides main forward thrust.</div>
+                <div>&bull; Hollow (<strong>pneumatic</strong>) bones and an enlarged sternum keel are key adaptations for flight in birds.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Fish propel themselves forward mainly using their dorsal fins. <strong>Correction:</strong> Forward propulsion comes mainly from the <strong>caudal (tail) fin</strong> and body musculature; dorsal/pectoral/pelvic fins mainly stabilize and steer.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. ADAPTATIONS FOR REPRODUCTION -->
+          <article id="topic-1d" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 4</span>
+              <span>Mate Attraction, Pollination &amp; Seed/Fruit Dispersal</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adaptations for Reproduction</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Adaptations for reproduction</em> are structures, physiological traits, and behaviours that ensure successful gamete union, embryo protection, and effective dispersal of offspring.
+              </p>
+              <p>
+                In flowering plants, pollination mechanisms and fruit/seed dispersal structures prevent self-limitation and overcrowding. In animals, courtship displays, internal fertilization, protective egg coverings or placentation, and parental care increase offspring survival.
+              </p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Feature</th>
+                      <th>Insect-Pollinated Flower</th>
+                      <th>Wind-Pollinated Flower</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Petals, Scent &amp; Nectar</strong></td>
+                      <td>Large, brightly coloured petals; often scented with nectar.</td>
+                      <td>Small, dull or absent petals; no scent or nectar.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pollen Grains</strong></td>
+                      <td>Fewer, larger, sticky or spiky to adhere to insects.</td>
+                      <td>Very numerous, small, light, smooth, easily carried by wind.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Stamens &amp; Stigma</strong></td>
+                      <td>Positioned to contact visiting insects; compact stigma.</td>
+                      <td>Long dangling filaments; large <strong>feathery stigma</strong> catching pollen.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Seed &amp; Fruit Dispersal + Animal Reproductive Traits</div>
+                <div>&bull; <strong>Wind Dispersal:</strong> Winged fruits or plumed/parachuted seeds (<em>Tridax</em>, silk cotton / <em>Ceiba</em>, dandelion).</div>
+                <div>&bull; <strong>Animal Dispersal:</strong> Fleshy, brightly coloured, sweet fruits with resistant seeds (guava, pawpaw, tomato) or hooked/burred fruits clinging to fur (<em>Bidens pilosa</em>).</div>
+                <div>&bull; <strong>Explosive / Water Dispersal:</strong> Dehiscent pods bursting open (<em>Caesalpinia</em>, balsam) or buoyant fibrous fruits (coconut).</div>
+                <div>&bull; <strong>Animal Reproduction:</strong> Courtship displays, internal fertilization, amniotic/shelled eggs, viviparity/placenta, and parental care.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Seed and fruit dispersal reduces competition among offspring and parent plants and colonizes new habitats.</div>
+                <div>&bull; Large <strong>feathery stigmas</strong> and abundant light pollen are classic wind-pollination features.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Brightly coloured petals exist to help wind blow the flower open. <strong>Correction:</strong> Bright petals and nectar attract <strong>insects/animals</strong>; wind-pollinated flowers are typically inconspicuous and lack nectar.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. ADAPTATIONS FOR OBTAINING WATER -->
+          <article id="topic-1e" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 5</span>
+              <span>Water Acquisition &amp; Conservation &bull; Roots, Xerophytes &amp; Osmoregulation</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adaptations for Obtaining Water</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Adaptations for obtaining water</em> are anatomical and physiological features that enable organisms to acquire water from soil, food, or surroundings and conserve it against evaporation and excretion losses.
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Plant Root &amp; Leaf Water Adaptations:</strong> Dense <strong>root hairs</strong> greatly increasing surface area for water absorption; deep taproots reaching deep soil moisture or wide shallow roots capturing brief rain; thick waxy cuticles, sunken stomata, rolled leaves, and reduced leaf surfaces (spines) in xerophytes to cut transpiration loss.</li>
+                <li><strong>Animal Water Acquisition &amp; Conservation:</strong> Drinking water and extracting moisture from food; producing <strong>metabolic water</strong> during cellular respiration; kidney nephrons/loops of Henle producing concentrated urine and dry faeces in arid-adapted animals (kangaroo rat, camel).</li>
+              </ul>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; <strong>Root hairs</strong> increase the surface area of roots for absorbing water and mineral salts.</div>
+                <div>&bull; Reducing water loss (transpiration or concentrated urine) is as vital as acquiring water in dry habitats.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> A camel's hump stores liquid water directly. <strong>Correction:</strong> A camel's hump stores <strong>fat</strong> (adipose tissue), which acts as an energy reserve, yields metabolic water when oxidized, and concentrates insulation rather than spreading a thick fat layer all over the body.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. ADAPTATIONS TO AQUATIC ENVIRONMENTS -->
+          <article id="topic-1f" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 6</span>
+              <span>Hydrophytes &amp; Aquatic Fauna &bull; Buoyancy, Gills &amp; Osmoregulation</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adaptations to Aquatic Environments</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Adaptations to aquatic environments</em> are specialized traits that allow organisms living in freshwater, brackish water, or marine habitats to obtain oxygen, maintain buoyancy and position, and perform <strong>osmoregulation</strong> (water and salt balance).
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Aquatic Plants (Hydrophytes — e.g., Water Lily, Water Hyacinth, <em>Elodea</em>):</strong> Extensive <strong>aerenchyma</strong> (air spaces) providing buoyancy and internal oxygen transport; thin or absent cuticle; stomata concentrated on the upper surface of floating leaves; reduced roots and minimal lignified support tissue because water supports the plant.</li>
+                <li><strong>Aquatic Animals (Fish, Tadpoles, Aquatic Invertebrates):</strong> Thin, moist, richly supplied <strong>gills</strong> for extracting dissolved oxygen; streamlined bodies and fins; <strong>lateral line</strong> system detecting water vibrations/pressure; osmoregulatory adaptations suited to freshwater (hypotonic surroundings: water tends to enter, so fish excrete dilute urine and actively take up salts) or marine environments (hypertonic surroundings: water tends to leave, so marine fish drink water and excrete excess salts).</li>
+              </ul>
+
+              <!-- Labelled SVG Diagram: Aquatic Hydrophyte vs Xerophyte -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Aquatic Hydrophyte vs. Terrestrial Xerophyte</div>
+                <svg viewBox="0 0 680 175" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Comparison between aquatic plant with aerenchyma and floating leaves versus terrestrial xerophyte with thick cuticle and spines">
+                  <rect x="0" y="0" width="680" height="175" rx="10" fill="#060d1f" />
+                  <!-- Hydrophyte -->
+                  <text x="24" y="24" font-size="11" font-weight="700" fill="#22d3ee">Aquatic Hydrophyte (e.g., Water Lily)</text>
+                  <line x1="20" y1="66" x2="320" y2="66" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3" />
+                  <ellipse cx="110" cy="64" rx="48" ry="8" fill="#22c55e" />
+                  <path d="M 110 72 Q 115 115 105 152" fill="none" stroke="#4ade80" stroke-width="4" />
+                  <text x="130" y="102" font-size="10" fill="#a7f3d0">Aerenchyma (air spaces)</text>
+                  <text x="130" y="122" font-size="10" fill="#cbd5e1">Upper-surface stomata</text>
+                  <text x="130" y="142" font-size="10" fill="#cbd5e1">Reduced supporting tissue</text>
+
+                  <line x1="340" y1="16" x2="340" y2="160" stroke="#1e293b" stroke-width="2" />
+
+                  <!-- Xerophyte -->
+                  <text x="362" y="24" font-size="11" font-weight="700" fill="#fbbf24">Terrestrial Xerophyte (e.g., Cactus)</text>
+                  <rect x="368" y="42" width="120" height="114" rx="14" fill="#15803d" stroke="#fde68a" stroke-width="2.5" />
+                  <line x1="352" y1="56" x2="368" y2="62" stroke="#fde68a" stroke-width="2.5" />
+                  <line x1="488" y1="56" x2="504" y2="62" stroke="#fde68a" stroke-width="2.5" />
+                  <text x="515" y="64" font-size="10" fill="#fde68a">Spines (reduced leaves)</text>
+                  <text x="515" y="88" font-size="10" fill="#e2e8f0">Thick waxy cuticle</text>
+                  <text x="515" y="112" font-size="10" fill="#e2e8f0">Water-storing parenchyma</text>
+                  <text x="515" y="136" font-size="10" fill="#e2e8f0">Deep/wide root network</text>
+                </svg>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; <strong>Aerenchyma</strong> in hydrophytes aids buoyancy and oxygen transport to submerged tissues.</div>
+                <div>&bull; The <strong>lateral line</strong> in fish detects vibrations and pressure changes in water.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Submerged aquatic plants have thick cuticles to stop water from entering. <strong>Correction:</strong> Submerged hydrophytes typically have thin or absent cuticles so dissolved gases and mineral ions diffuse readily across surfaces.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. ADAPTATIONS TO TERRESTRIAL ENVIRONMENTS -->
+          <article id="topic-1g" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 7</span>
+              <span>Land &amp; Dry-Habitat Survival &bull; Support, Gas Exchange &amp; Water Retention</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adaptations to Terrestrial Environments</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Adaptations to terrestrial environments</em> are features that enable organisms living on land (forests, grasslands, savannas, and deserts) to support their bodies against gravity, prevent <strong>desiccation</strong> (drying out), and exchange respiratory gases without drying their exchange membranes.
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Terrestrial Plants:</strong> <strong>Lignin</strong> in xylem and mechanical tissues providing rigid support against gravity; waxy <strong>cuticle</strong> and <strong>guard cells</strong> regulating stomata to limit water loss; root systems anchoring the plant and absorbing water/minerals.</li>
+                <li><strong>Terrestrial Animals:</strong> Internal moist respiratory surfaces (lungs, tracheae) protected from rapid evaporation; skeletons (endoskeleton or exoskeleton) supporting body weight against gravity; cornified/scaly skin, feathers, or fur reducing water loss and buffering temperature swings.</li>
+              </ul>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Key challenges on land are <strong>gravity</strong> (requiring mechanical support) and <strong>desiccation</strong> (requiring water-retaining surfaces).</div>
+                <div>&bull; <strong>Guard cells</strong> regulate stomatal opening to balance carbon dioxide entry with water vapour loss.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Stomata on land plants stay wide open at all times. <strong>Correction:</strong> Guard cells close stomata during drought or darkness to prevent excessive transpiration water loss.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. STRUCTURAL ADAPTATIONS -->
+          <article id="topic-1h" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 8</span>
+              <span>Morphological &amp; Anatomical Traits &bull; Physical Form &amp; Structure</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Structural Adaptations</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Structural (morphological or anatomical) adaptations</em> are physical body parts, shapes, tissues, or organs that help an organism survive and reproduce in its environment.
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Examples:</strong> Webbed feet in ducks for paddling; streamlined body of fish/dolphins; sharp <strong>talons</strong> and hooked beaks in raptors; broad leaf <strong>lamina</strong> for light capture; cactus spines and succulent stems; insulating <strong>blubber</strong> in whales/seals.</li>
+                <li><strong>Characteristics:</strong> Involve physical anatomy/morphology rather than an action or metabolic secretion.</li>
+              </ul>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Physical organs, limbs, teeth, shells, spines, or tissue layers are classified as <strong>structural adaptations</strong>.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Sweating or shivering is a structural adaptation. <strong>Correction:</strong> Sweating and shivering are <strong>functional (physiological) adaptations</strong>, not physical body structures.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. FUNCTIONAL ADAPTATIONS -->
+          <article id="topic-1i" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 9</span>
+              <span>Physiological &amp; Biochemical Processes &bull; Homeostasis &amp; Metabolism</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Functional Adaptations</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Functional (physiological) adaptations</em> are internal biological, biochemical, or systemic processes—such as thermoregulation, osmoregulation, enzyme action, or toxin secretion—that maintain <strong>homeostasis</strong> and survival.
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Examples:</strong> <strong>Sweating</strong> to cool the body via evaporation; <strong>vasoconstriction</strong> and <strong>vasodilation</strong> of skin blood vessels; shivering to generate heat; production of concentrated urine; venom or poison secretion.</li>
+                <li><strong>Characteristics:</strong> Operate through internal physiological mechanisms and cellular/organ regulation.</li>
+              </ul>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Internal physiological adjustments supporting <strong>homeostasis</strong> (temperature, water, and salt balance) are functional adaptations.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Moving into shade on a hot day is a functional adaptation. <strong>Correction:</strong> Seeking shade is a <strong>behavioural adaptation</strong>; sweating or panting is a <strong>functional adaptation</strong>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10. BEHAVIOURAL ADAPTATIONS -->
+          <article id="topic-1j" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 10</span>
+              <span>Actions, Migration, Dormancy &amp; Activity Rhythms</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Behavioural Adaptations</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Behavioural adaptations</em> are actions, movements, or activity patterns performed by an organism in response to internal states or environmental cues to improve survival and reproduction.
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Examples:</strong> Seasonal <strong>migration</strong> of birds or whales; <strong>hibernation</strong> (winter dormancy in cold climates); <strong>aestivation</strong> (dormancy during hot, dry conditions, e.g., lungfish, snails); <strong>nocturnal</strong> activity in desert animals to avoid daytime heat; basking by lizards to warm up; herding/schooling.</li>
+              </ul>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Core Nature</th>
+                      <th>Exam Example</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Structural</strong></td>
+                      <td>Physical body part, shape, or tissue</td>
+                      <td>Webbed duck feet; cactus spines; carnivore canines</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Functional</strong></td>
+                      <td>Internal physiological or biochemical process</td>
+                      <td>Sweating; vasoconstriction/vasodilation; venom secretion</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Behavioural</strong></td>
+                      <td>Action, movement, or dormancy state</td>
+                      <td>Bird migration; hibernation; aestivation; nocturnal habit</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; <strong>Hibernation</strong> occurs in cold winter conditions; <strong>aestivation</strong> occurs in hot, dry conditions.</div>
+                <div>&bull; <strong>Migration</strong> is seasonal movement between habitats for food, warmth, or breeding.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Hibernation and aestivation are identical terms. <strong>Correction:</strong> <em>Hibernation</em> is winter/cold dormancy, whereas <em>aestivation</em> is summer/heat-and-drought dormancy.</div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:biology_adaptation"
+             moduleId: "biology_adaptation"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; Proctored Assessment</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Biology Examination Gate &amp; 100-Question CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Questions (50 MCQ + 50 Fill) &bull; 60m &bull; +1 / 0 Marking
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Browser security note: Fullscreen, tab/visibility monitoring, and clipboard/context-menu guards are used during active examinations, while standard browser pages cannot prevent OS-level split-screen or external/second devices.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 MCQs</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base">
+                  <span id="exam-timer-display">60:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Palette -->
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+
+            <!-- Question Card -->
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <!-- Navigation & Submit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Switch to Section B
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULTS / WITHHELD WORKSPACE -->
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div><!-- /Main Content Column -->
+    </div>
+  </main>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Marking Scheme (No Negative Marking):</strong> Each correct answer awards <strong>+1 mark</strong>. Wrong answers, incorrect spelling, and unanswered questions award <strong>0 marks</strong>. Percentage is <code>(marks / total) &times; 100</code>.</li>
+        <li><strong>Attempts &amp; Session Integrity:</strong> Default allowance is 1 attempt unless additional attempts are granted by an administrator. Refreshing or opening another tab does not create extra attempts.</li>
+        <li><strong>Fullscreen &amp; Monitoring:</strong> Starting requests fullscreen and logs tab switching, visibility changes, focus loss, and blocked copy/paste/context-menu events. Web browsers cannot prevent OS split-screen or external devices.</li>
+        <li><strong>Result Release:</strong> Scores and corrections are displayed only when authorized for release and not withheld by the administrator.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Biology &bull; Structural, Functional &amp; Behavioural Adaptations</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="biology.html" class="hover:text-cyan-300 transition">Back to Biology</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. ACTUAL PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "biology_adaptation";
+      const NOTES_FEATURE_KEY = "notes:biology_adaptation";
+      const EXAM_FEATURE_KEY = "assessment:biology_adaptation";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+        firebaseReady = false;
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE (NEVER TRUST LOCALSTORAGE ALONE FOR AUTHORITY)
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null,
+        userData: null,
+        maintenanceActive: false,
+        assessmentEnabled: true,
+        isNotesApproved: false,
+        notesEligibilityState: "locked",
+        notesUnsubscribe: null,
+        isAssessmentApproved: false,
+        assessmentEligibilityState: "locked",
+        userUnsubscribe: null,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        maxAttemptsAllowed: 1,
+        durationMinutes: 60,
+        mcqCount: 50,
+        gapCount: 50,
+        resultsReleased: true,
+        resultsWithheld: false,
+        latestResultDoc: null,
+        security: {
+          level: "STANDARD",
+          requireFullscreen: true,
+          fullscreenFailPolicy: "warn_and_log", // "warn_and_log" | "block_start" | "auto_submit"
+          tabSwitch: true,
+          pageVisibility: true,
+          focusChange: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmitOnViolation: false,
+          maxIncidentsAutoSubmit: 5,
+          interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle", // "idle" | "active" | "completed"
+          active: false,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          startedAtMs: null,
+          endsAtMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null,
+          attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 350);
+        }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot");
+        const lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. READ ADMIN CONFIG FROM platformSettings/global & assessments/{MODULE_ID}
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig() {
+        if (!firebaseReady || !db) {
+          setSyncPill(false, "Offline / Unconnected");
+          return;
+        }
+
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName && typeof g.platformName === "string") {
+              document.querySelectorAll(".pm-brand-name").forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty("--pm-accent", g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) {
+              maintenance = true;
+              banners.push("Maintenance Mode is active: protected learning and assessment actions are paused.");
+            }
+            if (g.security && typeof g.security === "object") {
+              Object.assign(state.security, g.security);
+            }
+            if (g.examSecurity && typeof g.examSecurity === "object") {
+              Object.assign(state.security, g.examSecurity);
+            }
+          }
+
+          state.maintenanceActive = maintenance;
+
+          let defaultAttempts = 1;
+          let durationMins = 60;
+          let mcqCount = 50;
+          let gapCount = 50;
+          let enabled = true;
+          let resultsReleased = true;
+          let resultsWithheld = false;
+
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false || a.isOpen === false) {
+              enabled = false;
+            }
+            const rawAttempts = Number(a.maxAttempts ?? a.allowedAttempts ?? a.defaultAttempts ?? 1);
+            if (Number.isFinite(rawAttempts) && rawAttempts >= 1) {
+              defaultAttempts = Math.floor(rawAttempts);
+            }
+            const rawDuration = Number(a.durationMinutes ?? a.duration ?? 60);
+            if (Number.isFinite(rawDuration) && rawDuration > 0) {
+              durationMins = Math.floor(rawDuration);
+            }
+            const rawMcq = Number(a.mcqCount ?? 50);
+            const rawGap = Number(a.gapCount ?? a.fillGapCount ?? 50);
+            if (Number.isFinite(rawMcq) && rawMcq >= 1 && rawMcq <= MCQ_BANK.length) mcqCount = Math.floor(rawMcq);
+            if (Number.isFinite(rawGap) && rawGap >= 1 && rawGap <= GAP_BANK.length) gapCount = Math.floor(rawGap);
+
+            if (typeof a.resultsReleased === "boolean") resultsReleased = a.resultsReleased;
+            if (typeof a.releaseResults === "boolean") resultsReleased = a.releaseResults;
+            if (typeof a.resultsWithheld === "boolean") resultsWithheld = a.resultsWithheld;
+            if (typeof a.withholdResults === "boolean") resultsWithheld = a.withholdResults;
+
+            if (a.security && typeof a.security === "object") {
+              Object.assign(state.security, a.security);
+            }
+          }
+
+          state.assessmentEnabled = enabled;
+          state.durationMinutes = durationMins;
+          state.mcqCount = mcqCount;
+          state.gapCount = gapCount;
+          state.resultsReleased = resultsReleased;
+          state.resultsWithheld = resultsWithheld;
+          state.maxAttemptsAllowed = Math.max(1, defaultAttempts + state.bonusAttempts);
+
+          const totalQs = state.mcqCount + state.gapCount;
+          const metaEl = document.getElementById("assessment-meta-summary");
+          if (metaEl) {
+            metaEl.textContent = `${totalQs} Questions (${state.mcqCount} MCQ + ${state.gapCount} Fill) • ${state.durationMinutes}m • +1 / 0 Marking`;
+          }
+
+          setSyncPill(true, "Live Admin Sync");
+        } catch (err) {
+          console.error("[PrepMode] Admin config sync error:", err);
+          setSyncPill(false, "Sync Degraded");
+        }
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          if (state.notesUnsubscribe) state.notesUnsubscribe();
+          if (state.userUnsubscribe) state.userUnsubscribe();
+          if (auth) await auth.signOut();
+        } catch (err) {
+          console.error("[PrepMode] Sign out error:", err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          window.location.href = "index.html";
+        }
+      }
+      document.getElementById("sign-out-btn").addEventListener("click", handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      function openDrawer() {
+        drawer.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      }
+      function closeDrawer() {
+        drawer.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+      document.getElementById("mobile-menu-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT) EVALUATION
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text");
+        const badgeEl = document.getElementById("notes-eligibility-badge");
+        const heroEl = document.getElementById("hero-notes-status");
+        const reqBtn = document.getElementById("request-notes-btn");
+        const notesContainer = document.getElementById("notes-gated-container");
+
+        if (textEl) textEl.textContent = messageText;
+
+        if (nextState === "approved" && state.isNotesApproved === true && !state.maintenanceActive) {
+          if (badgeEl) {
+            badgeEl.textContent = "Notes Unlocked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          }
+          if (heroEl) {
+            heroEl.textContent = "Unlocked (All 10 Topics Active)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          }
+          if (notesContainer && !state.exam.active) {
+            notesContainer.classList.remove("hidden");
+          }
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) {
+            if (nextState === "pending") {
+              badgeEl.textContent = "Pending Approval";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+            } else if (nextState === "restricted") {
+              badgeEl.textContent = "Restricted / Inactive";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+            } else {
+              badgeEl.textContent = "Locked";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+            }
+          }
+          if (heroEl) {
+            heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Lecture Notes Approved"
+              : nextState === "pending"
+              ? "Notes Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Notes Request"
+              : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text");
+        const badgeEl = document.getElementById("eligibility-badge");
+        const heroEl = document.getElementById("hero-assess-status");
+        const reqBtn = document.getElementById("request-access-btn");
+        const startBtn = document.getElementById("open-rules-btn");
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === "approved") {
+            badgeEl.textContent = "Assessment Approved";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          } else if (nextState === "pending") {
+            badgeEl.textContent = "Pending Approval";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+          } else if (nextState === "exhausted") {
+            badgeEl.textContent = "Attempts Exhausted";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else if (nextState === "restricted") {
+            badgeEl.textContent = "Restricted / Closed";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else {
+            badgeEl.textContent = "Locked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+          }
+        }
+
+        if (heroEl) {
+          if (nextState === "approved") {
+            heroEl.textContent = "Approved (Ready to Begin)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          } else if (nextState === "pending") {
+            heroEl.textContent = "Pending Admin Approval";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          } else if (nextState === "exhausted") {
+            heroEl.textContent = "Attempt Limit Reached";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5";
+          } else {
+            heroEl.textContent = "Locked (Separate Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Assessment Access Approved"
+              : nextState === "pending"
+              ? "Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Status Check"
+              : "Request Assessment Access";
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+        }
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false;
+        state.isAssessmentApproved = false;
+
+        if (!user) {
+          applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked");
+          applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked");
+          return;
+        }
+
+        if (!firebaseReady || !db) {
+          applyNotesGateUI("Locked — Unable to verify access while offline. Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Locked — Unable to verify eligibility while offline. Tap Refresh Status.", "error");
+          return;
+        }
+
+        applyNotesGateUI("Checking Lecture Notes permission...", "locked");
+        applyAssessmentGateUI("Checking Assessment eligibility & attempts...", "locked");
+
+        try {
+          await syncAdminConfig();
+
+          const userSnap = await db.collection("users").doc(user.uid).get();
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+
+          const suspended =
+            uData.suspended === true ||
+            uData.isSuspended === true ||
+            uData.restricted === true ||
+            uData.accountStatus === "suspended" ||
+            uData.accountStatus === "restricted" ||
+            uData.status === "suspended";
+
+          const activeAccount = !suspended && (uData.accountStatus === "active" || uData.accountStatus === undefined);
+
+          if (!activeAccount || state.maintenanceActive) {
+            const msg = state.maintenanceActive
+              ? "Locked — Platform is currently in Maintenance Mode."
+              : "Restricted — Your student account is inactive, suspended, or restricted.";
+            applyNotesGateUI(msg, "restricted");
+            applyAssessmentGateUI(msg, "restricted");
+            return;
+          }
+
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          const hasNotesFeat = approvedFeatures.includes(NOTES_FEATURE_KEY);
+          const hasExamFeat = approvedFeatures.includes(EXAM_FEATURE_KEY);
+
+          const moduleBonus =
+            (uData.bonusAttemptsByModule && typeof uData.bonusAttemptsByModule === "object"
+              ? Number(uData.bonusAttemptsByModule[MODULE_ID] || 0)
+              : 0) || Number(uData.bonusAttempts || 0);
+          state.bonusAttempts = Number.isFinite(moduleBonus) && moduleBonus >= 0 ? Math.floor(moduleBonus) : 0;
+
+          let hasPendingNotes = false;
+          let hasApprovedNotesReq = false;
+          let hasPendingExam = false;
+          let hasApprovedExamReq = false;
+
+          try {
+            const reqSnap = await db.collection("accessRequests").where("userId", "==", user.uid).get();
+            if (reqSnap) {
+              reqSnap.forEach((doc) => {
+                const r = doc.data() || {};
+                if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedNotesReq = true;
+                  if (r.status === "pending") hasPendingNotes = true;
+                }
+                if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedExamReq = true;
+                  if (r.status === "pending") hasPendingExam = true;
+                }
+              });
+            }
+          } catch (reqErr) {
+            console.warn("[PrepMode] accessRequests query note:", reqErr);
+          }
+
+          const notesApproved = hasNotesFeat || hasApprovedNotesReq;
+          state.isNotesApproved = notesApproved;
+          if (notesApproved) {
+            applyNotesGateUI("Approved — Biology Lecture Notes (all 10 topics) are unlocked.", "approved");
+          } else if (hasPendingNotes) {
+            applyNotesGateUI("Pending Approval — Your Lecture Notes request is awaiting administrator approval.", "pending");
+          } else {
+            applyNotesGateUI("Locked — Request lecture notes access and wait for administrator approval.", "locked");
+          }
+
+          let completedCount = 0;
+          let latestResult = null;
+          let latestTs = 0;
+          try {
+            const resSnap = await db.collection("examResults").where("userId", "==", user.uid).get();
+            if (resSnap) {
+              resSnap.forEach((doc) => {
+                const d = doc.data() || {};
+                if (d.moduleId === MODULE_ID || d.assessmentId === MODULE_ID || d.featureKey === EXAM_FEATURE_KEY) {
+                  if (d.status === "completed" || d.completed === true || typeof d.score === "number" || typeof d.totalScore === "number") {
+                    completedCount += 1;
+                  }
+                  const t = d.completedAt && typeof d.completedAt.toMillis === "function"
+                    ? d.completedAt.toMillis()
+                    : Number(d.completedAtMs || 0);
+                  if (t >= latestTs) {
+                    latestTs = t;
+                    latestResult = { id: doc.id, ...d };
+                  }
+                }
+              });
+            }
+          } catch (resErr) {
+            console.warn("[PrepMode] examResults query note:", resErr);
+          }
+
+          state.completedAttempts = completedCount;
+          const baseAllowance = Math.max(1, state.maxAttemptsAllowed - state.bonusAttempts);
+          state.maxAttemptsAllowed = baseAllowance + state.bonusAttempts;
+
+          const examApproved = hasExamFeat || hasApprovedExamReq;
+
+          if (!state.assessmentEnabled) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Closed — This assessment is currently closed by the administrator.", "restricted");
+          } else if (completedCount >= state.maxAttemptsAllowed) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI(
+              `Attempt Limit Reached (${completedCount}/${state.maxAttemptsAllowed} used). Additional attempts require administrator approval.`,
+              "exhausted"
+            );
+          } else if (examApproved) {
+            state.isAssessmentApproved = true;
+            const remaining = Math.max(0, state.maxAttemptsAllowed - completedCount);
+            applyAssessmentGateUI(
+              `Approved — ${remaining} of ${state.maxAttemptsAllowed} permitted attempt(s) available (${state.durationMinutes} mins).`,
+              "approved"
+            );
+          } else if (hasPendingExam) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Pending Approval — Your Assessment access request is awaiting administrator approval.", "pending");
+          } else {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Locked — Request assessment access and wait for administrator approval.", "locked");
+          }
+
+          if (latestResult && !state.exam.active) {
+            state.latestResultDoc = latestResult;
+            renderResultPanel(latestResult);
+          }
+
+          if (!state.exam.active && state.isAssessmentApproved) {
+            await tryRecoverActiveSession(user);
+          }
+        } catch (err) {
+          console.error("[PrepMode] Access evaluation error:", err);
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          applyNotesGateUI("Unable to verify Lecture Notes status — Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Unable to verify Assessment status — Tap Refresh Status.", "error");
+        }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) {
+          showToast("Please sign in first to request access.", "warning");
+          return;
+        }
+        if (state.maintenanceActive) {
+          showToast("Platform is in Maintenance Mode.", "warning");
+          return;
+        }
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          "Student";
+
+        try {
+          const existing = await db.collection("accessRequests").where("userId", "==", user.uid).get().catch(() => null);
+          let alreadyOpen = false;
+          if (existing) {
+            existing.forEach((doc) => {
+              const d = doc.data() || {};
+              if (d.featureKey === featureKey && (d.status === "pending" || d.status === "approved")) {
+                alreadyOpen = true;
+              }
+            });
+          }
+
+          if (!alreadyOpen) {
+            await db.collection("accessRequests").add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              userName: studentName,
+              email: user.email || "",
+              userEmail: user.email || "",
+              subject: "Biology",
+              topic: "Structural, Functional and Behavioural Adaptations",
+              moduleId: MODULE_ID,
+              featureKey,
+              requestType,
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast(successMsg, "success");
+          await evaluateStudentAccessAndResults(user);
+        } catch (err) {
+          console.error("[PrepMode] Access request error:", err);
+          showToast("Could not submit access request. Please try again.", "warning");
+        }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => {
+        submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted for administrator review.");
+      });
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+      document.getElementById("request-access-btn").addEventListener("click", () => {
+        submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment access request submitted for administrator review.");
+      });
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+
+      function attachLiveListeners(user) {
+        if (state.notesUnsubscribe) { state.notesUnsubscribe(); state.notesUnsubscribe = null; }
+        if (state.userUnsubscribe) { state.userUnsubscribe(); state.userUnsubscribe = null; }
+        if (!user || !firebaseReady || !db) return;
+
+        state.notesUnsubscribe = db.collection("accessRequests")
+          .where("userId", "==", user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+
+        state.userUnsubscribe = db.collection("users")
+          .doc(user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+      }
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const nameEl = document.getElementById("user-display-name");
+          const dotEl = document.getElementById("user-status-dot");
+
+          if (!user) {
+            if (nameEl) nameEl.textContent = "Guest";
+            if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
+            if (state.notesUnsubscribe) state.notesUnsubscribe();
+            if (state.userUnsubscribe) state.userUnsubscribe();
+            await syncAdminConfig();
+            await evaluateStudentAccessAndResults(null);
+            return;
+          }
+
+          if (nameEl) nameEl.textContent = user.displayName || user.email || "Student";
+          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
+          await evaluateStudentAccessAndResults(user);
+          attachLiveListeners(user);
+        });
+      } else {
+        setSyncPill(false, "Firebase Unavailable");
+        applyNotesGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 100-QUESTION BIOLOGY BANK (50 MCQs + 50 FILL-IN-THE-GAP)
+       *    Zero negative marking: +1 right, 0 wrong/blank/misspelled
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: "BM01", topic: "Feeding", q: "Which dental feature separates the front incisors from the back molars in herbivorous mammals such as goats and rabbits?", options: ["Diastema", "Canines", "Carnassials", "Premolars"], ans: 0, why: "A diastema is the toothless gap in herbivores that aids food manipulation and chewing." },
+        { id: "BM02", topic: "Feeding", q: "Why do herbivorous mammals typically have a longer alimentary canal than carnivores of similar size?", options: ["Plant cellulose requires longer digestion time and microbial fermentation", "Plant food contains more concentrated protein than meat", "Herbivores lack stomach acid", "Carnivores absorb nutrients only in the mouth"], ans: 0, why: "Cellulose in plant cell walls is tough and requires prolonged digestion, often with symbiotic microbes." },
+        { id: "BM03", topic: "Feeding", q: "Dodder (Cuscuta) obtains nutrients from a host plant primarily using:", options: ["Haustoria", "Stomata", "Prop roots", "Lenticels"], ans: 0, why: "Parasitic plants like dodder send haustoria into host vascular tissue to draw water and nutrients." },
+        { id: "BM04", topic: "Feeding", q: "Insectivorous plants such as pitcher plants trap insects mainly to obtain:", options: ["Nitrogenous compounds in nitrogen-poor soil", "Oxygen for root respiration", "Chlorophyll pigments", "Water during droughts"], ans: 0, why: "Insectivory supplements nitrogen in nutrient-poor soils while photosynthesis supplies carbohydrates." },
+        { id: "BM05", topic: "Feeding", q: "Which beak type is best suited to a bird of prey such as a hawk?", options: ["Short, strong, hooked beak for tearing flesh", "Long thin probe for nectar", "Broad flat strainer beak", "Short conical seed cracker"], ans: 0, why: "Hooked beaks tear flesh efficiently alongside sharp talons." },
+        { id: "BM06", topic: "Protection", q: "Bright yellow-and-black banding on a wasp or poison arrow frog is an example of:", options: ["Warning (aposematic) colouration", "Cryptic camouflage", "Aestivation", "Hibernation"], ans: 0, why: "Warning colouration advertises toxicity, sting, or distastefulness to potential predators." },
+        { id: "BM07", topic: "Protection", q: "When a wall gecko detaches its wriggling tail to escape a predator, this is called:", options: ["Autotomy", "Aestivation", "Mimicry", "Transpiration"], ans: 0, why: "Autotomy is voluntary self-amputation of a body part (like a tail) to distract a predator." },
+        { id: "BM08", topic: "Protection", q: "A harmless insect resembling a stinging or toxic species to gain protection is demonstrating:", options: ["Batesian mimicry", "Photosynthesis", "Osmoregulation", "Translocation"], ans: 0, why: "Batesian mimicry occurs when a harmless mimic imitates a harmful or unpalatable model." },
+        { id: "BM09", topic: "Protection", q: "Camouflage helps an organism survive mainly by:", options: ["Blending with the background to avoid detection", "Increasing body temperature rapidly", "Eliminating the need for oxygen", "Preventing seed germination"], ans: 0, why: "Cryptic colouration matches surroundings so predators or prey are less likely to spot the organism." },
+        { id: "BM10", topic: "Protection", q: "Thorns on a plant stem and spines on a cactus primarily serve to:", options: ["Deter herbivorous browsers and reduce damage", "Increase water evaporation", "Replace root absorption", "Carry out photosynthesis"], ans: 0, why: "Sharp structural projections discourage herbivores from feeding on vulnerable tissues." },
+        { id: "BM11", topic: "Movement", q: "Which structure helps bony fish control buoyancy at different water depths?", options: ["Swim bladder", "Lateral line", "Nictitating membrane", "Spiracle"], ans: 0, why: "Adjusting gas volume in the swim bladder changes overall density for neutral buoyancy." },
+        { id: "BM12", topic: "Movement", q: "A streamlined body shape in fish and dolphins is an adaptation that:", options: ["Reduces water resistance (drag) during swimming", "Prevents gill ventilation", "Increases body weight on land", "Stops directional steering"], ans: 0, why: "Smooth tapering reduces turbulence and drag in a dense aquatic medium." },
+        { id: "BM13", topic: "Movement", q: "Which adaptation helps birds fly efficiently?", options: ["Hollow (pneumatic) bones and streamlined wings", "Heavy solid limb bones", "Thick immobile scales over wings", "Absence of flight muscles"], ans: 0, why: "Pneumatic bones lower body mass while aerofoil wings and strong breast muscles generate lift and thrust." },
+        { id: "BM14", topic: "Movement", q: "In a swimming fish, forward propulsion comes mainly from:", options: ["Caudal (tail) fin and trunk musculature", "Dorsal fin alone", "Nostrils", "Swim bladder alone"], ans: 0, why: "Side-to-side sweeping of the tail and body generates thrust while paired/median fins stabilize and steer." },
+        { id: "BM15", topic: "Movement", q: "Long, muscular hindlimbs in kangaroos, frogs, and grasshoppers are adapted for:", options: ["Leaping or hopping", "Filter feeding", "Photosynthesis", "Aestivation"], ans: 0, why: "Powerful hindlimbs store and release elastic/muscular energy for rapid jumps." },
+        { id: "BM16", topic: "Reproduction", q: "Which trait is typical of wind-pollinated flowers?", options: ["Abundant light pollen and large feathery stigmas", "Large scented petals and abundant nectar", "Sticky large pollen grains inside closed petals", "Brightly coloured petals attracting bees"], ans: 0, why: "Wind-pollinated flowers produce large quantities of light pollen and feathery stigmas to catch it from air." },
+        { id: "BM17", topic: "Reproduction", q: "Brightly coloured petals and sweet nectar in flowers are adaptations for:", options: ["Attracting animal/insect pollinators", "Increasing wind speed", "Preventing fertilization", "Anchoring roots"], ans: 0, why: "Visual and olfactory cues guide pollinators to the flower, aiding pollen transfer." },
+        { id: "BM18", topic: "Reproduction", q: "Hooked or burred fruits (such as bidens/burdock) are primarily adapted for dispersal by:", options: ["Attaching to animal fur or clothing", "Floating on ocean currents", "Explosive pod splitting alone", "Self-burying without vectors"], ans: 0, why: "Hooks snag onto passing animals and are carried away from the parent plant." },
+        { id: "BM19", topic: "Reproduction", q: "Why is seed and fruit dispersal important to plants?", options: ["Reduces competition and allows colonization of new areas", "Stops seeds from germinating", "Eliminates the need for sunlight", "Prevents genetic variation"], ans: 0, why: "Spreading offspring reduces overcrowding and competition for light, water, and nutrients." },
+        { id: "BM20", topic: "Reproduction", q: "Plumed or winged seeds (such as silk cotton or dandelion) are adapted for:", options: ["Wind dispersal", "Underwater pollination", "Chewing leaves", "Nitrogen fixation"], ans: 0, why: "Hairs or wings increase air drag and slow fall rate so wind carries seeds farther." },
+        { id: "BM21", topic: "Obtaining Water", q: "Microscopic root hairs increase water uptake in plants primarily by:", options: ["Increasing surface area for osmosis", "Pumping water with heart muscles", "Blocking mineral absorption", "Closing leaf stomata"], ans: 0, why: "Numerous fine root hairs greatly expand absorbing surface area in contact with soil water." },
+        { id: "BM22", topic: "Obtaining Water", q: "A deep taproot system in a dry-habitat plant helps it obtain water by:", options: ["Reaching deeper soil moisture layers", "Floating on pond surfaces", "Absorbing sunlight", "Releasing pollen"], ans: 0, why: "Deep taproots tap moisture below dry surface soil layers." },
+        { id: "BM23", topic: "Obtaining Water", q: "Desert mammals conserve water physiologically by:", options: ["Producing concentrated urine and dry faeces", "Sweating continuously all day", "Having thin permeable skin", "Avoiding kidney filtration"], ans: 0, why: "Reabsorbing water in the kidneys and colon minimizes water loss." },
+        { id: "BM24", topic: "Obtaining Water", q: "A thick waxy cuticle on plant leaves helps conserve water by:", options: ["Reducing cuticular water loss (transpiration)", "Increasing evaporation rate", "Preventing light entry", "Replacing xylem vessels"], ans: 0, why: "Waxy cutin is water-repellent and limits water vapour escape." },
+        { id: "BM25", topic: "Obtaining Water", q: "Oxidizing stored food in desert organisms can yield:", options: ["Metabolic water", "Chlorophyll", "Salt crystals", "Cellulose walls"], ans: 0, why: "Cellular respiration of organic molecules produces water alongside carbon dioxide and ATP." },
+        { id: "BM26", topic: "Aquatic", q: "Large air spaces (aerenchyma) in aquatic plants function mainly in:", options: ["Buoyancy and internal gas/oxygen transport", "Wood formation", "Deep soil anchoring", "Seed dispersal by wind"], ans: 0, why: "Aerenchyma keeps tissues buoyant and moves oxygen to submerged parts." },
+        { id: "BM27", topic: "Aquatic", q: "In a floating hydrophyte leaf such as a water lily, stomata are typically:", options: ["Mostly on the upper epidermis", "Absent completely", "Only on the submerged lower epidermis", "Inside root hairs"], ans: 0, why: "The upper surface faces air so stomata there can exchange gases freely." },
+        { id: "BM28", topic: "Aquatic", q: "The lateral line system in fish detects:", options: ["Water vibrations and pressure changes", "Ultraviolet light", "Atmospheric humidity", "Soil pH"], ans: 0, why: "Mechanoreceptors along the lateral line sense movement and pressure waves in water." },
+        { id: "BM29", topic: "Aquatic", q: "Gills in fish are well adapted for aquatic gas exchange because they:", options: ["Have a large surface area, thin walls, and rich blood supply", "Are dry and leathery", "Lack capillaries", "Operate only in dry air"], ans: 0, why: "Thin, highly vascularized gill filaments maximize diffusion of dissolved oxygen." },
+        { id: "BM30", topic: "Aquatic", q: "Submerged water plants usually have:", options: ["Thin or absent cuticle and reduced mechanical tissue", "Thick bark and deep taproots", "Large woody trunks", "Heavy desert spines"], ans: 0, why: "Water supports the plant mechanically and supplies dissolved substances directly." },
+        { id: "BM31", topic: "Terrestrial", q: "Which feature helps terrestrial plants stand upright against gravity?", options: ["Lignified xylem and supportive mechanical tissues", "Absence of cell walls", "Floating bladders", "Lack of vascular bundles"], ans: 0, why: "Lignin and supporting tissues provide rigidity on land where water does not buoy the plant." },
+        { id: "BM32", topic: "Terrestrial", q: "Terrestrial animals keep respiratory surfaces (such as lungs) internal mainly to:", options: ["Prevent drying out (desiccation)", "Increase body weight", "Block oxygen diffusion", "Stop blood circulation"], ans: 0, why: "Internalizing moist gas-exchange surfaces protects them from evaporating in dry air." },
+        { id: "BM33", topic: "Terrestrial", q: "Guard cells around leaf stomata help terrestrial plants by:", options: ["Regulating stomatal opening to balance CO2 uptake and water loss", "Digesting insects", "Transporting sucrose to roots", "Storing starch in seeds"], ans: 0, why: "Guard cells swell or shrink to open or close stomatal pores as conditions change." },
+        { id: "BM34", topic: "Terrestrial", q: "Scaly or cornified skin in terrestrial reptiles helps prevent:", options: ["Excessive water loss through the skin", "All movement", "Lung inflation", "Vision"], ans: 0, why: "Keratinized scales form a barrier against dehydration on land." },
+        { id: "BM35", topic: "Terrestrial", q: "Xerophytes (plants of dry habitats) commonly show:", options: ["Sunken stomata, thick cuticles, or reduced leaves", "Thin cuticles and abundant large thin leaves", "No root system", "Float bladders only"], ans: 0, why: "These features limit transpiration under hot, dry conditions." },
+        { id: "BM36", topic: "Structural", q: "Which of the following is a structural adaptation?", options: ["Webbed feet of a duck", "Shivering in cold weather", "Migrating south for winter", "Burrowing at night"], ans: 0, why: "Webbed feet are a physical anatomical structure." },
+        { id: "BM37", topic: "Structural", q: "A thick layer of blubber in marine mammals is an example of:", options: ["Structural adaptation for insulation and energy storage", "Behavioural adaptation", "Pollination mechanism", "Photosynthetic pigment"], ans: 0, why: "Blubber is a physical adipose tissue layer beneath the skin." },
+        { id: "BM38", topic: "Structural", q: "Sharp curved claws and strong jaws in a predator are:", options: ["Structural adaptations for capturing and holding prey", "Behavioural adaptations", "Osmotic pumps", "Leaf stomata"], ans: 0, why: "Claws and jaws are anatomical structures specialized for predation." },
+        { id: "BM39", topic: "Structural", q: "Broad, flat leaf blades in many forest plants primarily maximize:", options: ["Surface area for capturing sunlight", "Water loss in deserts", "Soil erosion", "Seed weight"], ans: 0, why: "A wide lamina exposes many chloroplasts to light." },
+        { id: "BM40", topic: "Structural", q: "Which pair correctly matches a structural trait with its role?", options: ["Spines on cactus — defense and reduced leaf surface", "Sweating — bone structure", "Migration — leaf cuticle", "Camouflage — kidney nephron"], ans: 0, why: "Spines are modified leaves/structures that reduce surface area and deter herbivores." },
+        { id: "BM41", topic: "Functional", q: "Sweating in mammals during hot weather is primarily a functional adaptation for:", options: ["Cooling the body via evaporative heat loss", "Absorbing soil minerals", "Attracting mates with scent", "Building bone tissue"], ans: 0, why: "Evaporation of sweat removes heat from the skin surface, helping regulate body temperature." },
+        { id: "BM42", topic: "Functional", q: "Production of venom by a snake or bee is an example of a:", options: ["Functional (physiological) adaptation", "Behavioural adaptation", "Structural skeleton", "Wind dispersal trait"], ans: 0, why: "Venom synthesis and secretion are physiological/biochemical processes." },
+        { id: "BM43", topic: "Functional", q: "Shivering when exposed to cold air helps warm the body because:", options: ["Rapid muscle contractions generate metabolic heat", "It dries out the skin", "It stops blood flow", "It lowers heart rate"], ans: 0, why: "Involuntary muscle activity increases respiration and releases heat." },
+        { id: "BM44", topic: "Functional", q: "Which process is a physiological/functional adaptation?", options: ["Blood vessel constriction/dilation in thermoregulation", "Having a shell", "Building a nest", "Flying in a V-formation"], ans: 0, why: "Vasoconstriction and vasodilation are internal physiological responses." },
+        { id: "BM45", topic: "Functional", q: "Functional adaptations differ from structural adaptations mainly because functional adaptations:", options: ["Involve internal physiological or metabolic processes", "Are always hard shells", "Never involve cells or enzymes", "Cannot help survival"], ans: 0, why: "Functional adaptations concern how body systems and biochemical pathways operate." },
+        { id: "BM46", topic: "Behavioural", q: "Seasonal movement of birds from cold regions to warmer regions is called:", options: ["Migration", "Aestivation", "Transpiration", "Phototropism"], ans: 0, why: "Migration is a behavioural movement between habitats in response to seasonal changes." },
+        { id: "BM47", topic: "Behavioural", q: "Dormancy during hot, dry summer conditions (such as in lungfish or snails) is termed:", options: ["Aestivation", "Hibernation", "Photosynthesis", "Pollination"], ans: 0, why: "Aestivation is summer/dry-season dormancy to survive heat and water shortage." },
+        { id: "BM48", topic: "Behavioural", q: "Being nocturnal (active at night) in desert animals is a behavioural adaptation that:", options: ["Avoids extreme daytime heat and water loss", "Prevents night vision", "Stops respiration", "Eliminates predation at night"], ans: 0, why: "Cooler night temperatures reduce heat stress and evaporation." },
+        { id: "BM49", topic: "Behavioural", q: "A lizard basking on a warm rock in the morning is displaying a:", options: ["Behavioural adaptation to raise body temperature", "Functional adaptation of kidneys", "Structural shell adaptation", "Seed dispersal adaptation"], ans: 0, why: "Basking is an action/behaviour used by ectotherms to absorb heat." },
+        { id: "BM50", topic: "Behavioural", q: "Which of the following is a behavioural adaptation?", options: ["Hibernation during cold winter months", "Hollow bones in birds", "Thick waxy cuticle on leaves", "Secretion of digestive enzymes"], ans: 0, why: "Hibernation is a behavioural dormancy state during winter." }
+      ];
+
+      const GAP_BANK = [
+        { id: "BG01", topic: "Feeding", q: "The toothless gap between incisors and cheek teeth in many herbivores is called a _____.", answer: "diastema", acceptedAnswers: ["diastema"], why: "A diastema allows herbivores to manipulate food toward grinding molars." },
+        { id: "BG02", topic: "Feeding", q: "Parasitic plants like dodder penetrate host tissues using specialized structures called _____.", answer: "haustoria", acceptedAnswers: ["haustoria", "haustorium"], why: "Haustoria absorb nutrients and water from the host plant." },
+        { id: "BG03", topic: "Feeding", q: "Sharp, pointed teeth in carnivores used for piercing and tearing flesh are called _____.", answer: "canines", acceptedAnswers: ["canines", "canine teeth"], why: "Canines grip and tear prey tissue." },
+        { id: "BG04", topic: "Feeding", q: "Broad, ridged back teeth in herbivores specialized for grinding plant food are _____.", answer: "molars", acceptedAnswers: ["molars", "molar teeth", "molars and premolars"], why: "Molars grind fibrous plant material." },
+        { id: "BG05", topic: "Feeding", q: "Insectivorous plants trap insects largely to supplement their supply of _____.", answer: "nitrogen", acceptedAnswers: ["nitrogen", "nitrates"], why: "They grow in nitrogen-poor soils and obtain nitrogen from prey." },
+        { id: "BG06", topic: "Protection", q: "Blending with the surrounding environment to avoid detection is called _____.", answer: "camouflage", acceptedAnswers: ["camouflage", "cryptic colouration", "cryptic coloration"], why: "Camouflage conceals an organism from predators or prey." },
+        { id: "BG07", topic: "Protection", q: "Bright colours that warn predators of toxicity or danger are _____ colouration.", answer: "warning", acceptedAnswers: ["warning", "aposematic"], why: "Warning colouration signals danger to potential predators." },
+        { id: "BG08", topic: "Protection", q: "The self-amputation of a body part such as a lizard's tail to escape predators is _____.", answer: "autotomy", acceptedAnswers: ["autotomy"], why: "Autotomy distracts the predator while the animal escapes." },
+        { id: "BG09", topic: "Protection", q: "When a harmless organism resembles a harmful or unpalatable one, it shows _____.", answer: "mimicry", acceptedAnswers: ["mimicry", "batesian mimicry"], why: "Mimicry deceives predators into avoiding the harmless organism." },
+        { id: "BG10", topic: "Protection", q: "Hard protective shells in tortoises and turtles are examples of _____ defense.", answer: "mechanical", acceptedAnswers: ["mechanical", "structural"], why: "Shells form a physical barrier against attack." },
+        { id: "BG11", topic: "Movement", q: "Bony fish regulate buoyancy at different depths using a gas-filled _____.", answer: "swim bladder", acceptedAnswers: ["swim bladder", "air bladder"], why: "Changing gas volume in the swim bladder adjusts buoyancy." },
+        { id: "BG12", topic: "Movement", q: "A smooth, tapered body shape that reduces resistance in water or air is _____.", answer: "streamlined", acceptedAnswers: ["streamlined", "fusiform"], why: "Streamlining reduces drag during locomotion." },
+        { id: "BG13", topic: "Movement", q: "The main fin at the rear of a fish that provides forward thrust is the _____ fin.", answer: "caudal", acceptedAnswers: ["caudal", "tail"], why: "The caudal fin drives forward movement." },
+        { id: "BG14", topic: "Movement", q: "Lightweight air-filled bones found in many flying birds are called _____ bones.", answer: "pneumatic", acceptedAnswers: ["pneumatic", "hollow"], why: "Pneumatic bones reduce body weight for flight." },
+        { id: "BG15", topic: "Movement", q: "Wing cross-sections shaped to generate lift in flight have an _____ profile.", answer: "aerofoil", acceptedAnswers: ["aerofoil", "airfoil"], why: "Aerofoil shape helps generate aerodynamic lift." },
+        { id: "BG16", topic: "Reproduction", q: "Transfer of pollen by insects is known as _____ pollination.", answer: "insect", acceptedAnswers: ["insect", "entomophilous"], why: "Insects carry pollen from anthers to stigmas." },
+        { id: "BG17", topic: "Reproduction", q: "Wind-pollinated flowers often have large, _____ stigmas to catch airborne pollen.", answer: "feathery", acceptedAnswers: ["feathery", "plumose"], why: "Feathery stigmas trap wind-borne pollen grains." },
+        { id: "BG18", topic: "Reproduction", q: "Sweet, brightly coloured fleshy fruits are commonly dispersed by _____.", answer: "animals", acceptedAnswers: ["animals", "birds and mammals", "vertebrates"], why: "Animals eat the fruit and disperse seeds in droppings or by dropping them." },
+        { id: "BG19", topic: "Reproduction", q: "Spreading seeds away from the parent plant reduces overcrowding and _____.", answer: "competition", acceptedAnswers: ["competition", "intraspecific competition"], why: "Dispersal lowers competition for light, water, and nutrients." },
+        { id: "BG20", topic: "Reproduction", q: "A sugary liquid produced in flowers to attract pollinators is called _____.", answer: "nectar", acceptedAnswers: ["nectar"], why: "Nectar rewards visiting pollinators." },
+        { id: "BG21", topic: "Obtaining Water", q: "Tiny outgrowths on plant roots that absorb water and mineral salts are _____.", answer: "root hairs", acceptedAnswers: ["root hairs", "root hair"], why: "Root hairs increase absorbing surface area." },
+        { id: "BG22", topic: "Obtaining Water", q: "A main vertical root growing deep into the soil is a _____ root.", answer: "tap", acceptedAnswers: ["tap", "taproot"], why: "Taproots reach deeper moisture reserves." },
+        { id: "BG23", topic: "Obtaining Water", q: "Water produced inside cells during respiration of nutrients is _____ water.", answer: "metabolic", acceptedAnswers: ["metabolic"], why: "Metabolic oxidation of food generates water." },
+        { id: "BG24", topic: "Obtaining Water", q: "Plants adapted to very dry habitats are called _____.", answer: "xerophytes", acceptedAnswers: ["xerophytes", "xerophyte"], why: "Xerophytes possess structural and physiological traits to survive aridity." },
+        { id: "BG25", topic: "Obtaining Water", q: "Loss of water vapour from aerial parts of a plant is called _____.", answer: "transpiration", acceptedAnswers: ["transpiration"], why: "Transpiration occurs mainly through stomata and cuticle." },
+        { id: "BG26", topic: "Aquatic", q: "Plants adapted to live in water or very wet habitats are called _____.", answer: "hydrophytes", acceptedAnswers: ["hydrophytes", "hydrophyte", "aquatic plants"], why: "Hydrophytes have traits suited to aquatic environments." },
+        { id: "BG27", topic: "Aquatic", q: "Spongy tissue with large air spaces in water plants that aids buoyancy is _____.", answer: "aerenchyma", acceptedAnswers: ["aerenchyma"], why: "Aerenchyma stores and transports gases and provides buoyancy." },
+        { id: "BG28", topic: "Aquatic", q: "The sensory organ along a fish's side that detects water vibrations is the _____ line.", answer: "lateral", acceptedAnswers: ["lateral", "lateral line"], why: "The lateral line senses pressure waves and movement in water." },
+        { id: "BG29", topic: "Aquatic", q: "Regulation of water and salt balance in an organism's body fluids is _____.", answer: "osmoregulation", acceptedAnswers: ["osmoregulation"], why: "Osmoregulation maintains osmotic balance across membranes." },
+        { id: "BG30", topic: "Aquatic", q: "Fish breathe dissolved oxygen from water mainly using _____.", answer: "gills", acceptedAnswers: ["gills", "gill"], why: "Gills provide a moist, vascularized surface for aquatic gas exchange." },
+        { id: "BG31", topic: "Terrestrial", q: "The toughening substance in plant cell walls that gives mechanical support on land is _____.", answer: "lignin", acceptedAnswers: ["lignin"], why: "Lignin strengthens xylem and supporting cells against gravity." },
+        { id: "BG32", topic: "Terrestrial", q: "Pairs of specialized cells that control the opening and closing of stomata are _____ cells.", answer: "guard", acceptedAnswers: ["guard", "guard cells"], why: "Guard cells regulate stomatal aperture." },
+        { id: "BG33", topic: "Terrestrial", q: "Drying out or excessive loss of water from an organism is called _____.", answer: "desiccation", acceptedAnswers: ["desiccation", "dehydration"], why: "Land organisms must resist desiccation." },
+        { id: "BG34", topic: "Terrestrial", q: "A waxy layer covering plant epidermis that reduces water loss is the _____.", answer: "cuticle", acceptedAnswers: ["cuticle", "waxy cuticle"], why: "The cuticle limits water evaporation from plant surfaces." },
+        { id: "BG35", topic: "Terrestrial", q: "Stomata sunken below the leaf surface to reduce water loss are _____ stomata.", answer: "sunken", acceptedAnswers: ["sunken"], why: "Sunken stomata trap humid air and reduce transpiration." },
+        { id: "BG36", topic: "Structural", q: "Adaptations involving physical body structures, organs, or shapes are _____ adaptations.", answer: "structural", acceptedAnswers: ["structural", "morphological", "anatomical"], why: "Structural adaptations are physical features of the body." },
+        { id: "BG37", topic: "Structural", q: "Fatty insulating tissue beneath the skin of marine mammals is called _____.", answer: "blubber", acceptedAnswers: ["blubber"], why: "Blubber insulates and stores energy." },
+        { id: "BG38", topic: "Structural", q: "Sharp curved claws on predatory birds are called _____.", answer: "talons", acceptedAnswers: ["talons", "claws"], why: "Talons grasp and hold prey." },
+        { id: "BG39", topic: "Structural", q: "The wide, flat part of a leaf specialized for light absorption is the _____.", answer: "lamina", acceptedAnswers: ["lamina", "blade", "leaf blade"], why: "A broad lamina increases light capture." },
+        { id: "BG40", topic: "Structural", q: "Maintenance of a relatively constant internal environment in an organism is _____.", answer: "homeostasis", acceptedAnswers: ["homeostasis"], why: "Homeostasis keeps internal conditions stable despite external changes." },
+        { id: "BG41", topic: "Functional", q: "Adaptations involving internal body processes and metabolism are _____ adaptations.", answer: "functional", acceptedAnswers: ["functional", "physiological"], why: "Functional adaptations operate through physiological and biochemical processes." },
+        { id: "BG42", topic: "Functional", q: "Cooling the body by releasing sweat from skin glands is called _____.", answer: "sweating", acceptedAnswers: ["sweating", "perspiration"], why: "Evaporation of sweat cools the body surface." },
+        { id: "BG43", topic: "Functional", q: "Narrowing of blood vessels near the skin to reduce heat loss is _____.", answer: "vasoconstriction", acceptedAnswers: ["vasoconstriction"], why: "Vasoconstriction reduces warm blood flow near the surface." },
+        { id: "BG44", topic: "Functional", q: "Widening of blood vessels near the skin to increase heat loss is _____.", answer: "vasodilation", acceptedAnswers: ["vasodilation"], why: "Vasodilation brings more warm blood near the surface to lose heat." },
+        { id: "BG45", topic: "Functional", q: "Biological catalysts that speed up metabolic reactions inside cells are _____.", answer: "enzymes", acceptedAnswers: ["enzymes", "enzyme"], why: "Enzymes drive cellular metabolism." },
+        { id: "BG46", topic: "Behavioural", q: "Adaptations shown through actions, movements, or habits are _____ adaptations.", answer: "behavioural", acceptedAnswers: ["behavioural", "behavioral"], why: "Behavioural adaptations are actions performed by organisms." },
+        { id: "BG47", topic: "Behavioural", q: "Seasonal travel of animals from one region to another is called _____.", answer: "migration", acceptedAnswers: ["migration"], why: "Migration helps animals find food, warmth, or breeding grounds." },
+        { id: "BG48", topic: "Behavioural", q: "A dormant state during cold winter conditions is called _____.", answer: "hibernation", acceptedAnswers: ["hibernation"], why: "Hibernation conserves energy during cold winters." },
+        { id: "BG49", topic: "Behavioural", q: "A dormant state during hot, dry conditions is called _____.", answer: "aestivation", acceptedAnswers: ["aestivation", "estivation"], why: "Aestivation helps organisms survive heat and drought." },
+        { id: "BG50", topic: "Behavioural", q: "Animals that are mainly active at night are described as _____.", answer: "nocturnal", acceptedAnswers: ["nocturnal"], why: "Nocturnal activity avoids daytime heat and some diurnal predators." }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: shuffled.map((p) => p.text),
+            correctIndex: shuffled.findIndex((p) => p.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. SECURITY, FULLSCREEN, INCIDENT LOGGING & TRANSACTION ATTEMPT ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCheck = document.getElementById("rules-agree-checkbox");
+      const beginExamBtn = document.getElementById("confirm-start-exam-btn");
+
+      function openRulesModal() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment access is not currently approved.", "warning");
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove("hidden");
+        rulesModal.classList.add("flex");
+      }
+
+      function closeRulesModal() {
+        rulesModal.classList.add("hidden");
+        rulesModal.classList.remove("flex");
+      }
+
+      document.getElementById("open-rules-btn").addEventListener("click", openRulesModal);
+      document.getElementById("close-rules-modal-btn").addEventListener("click", closeRulesModal);
+      document.getElementById("cancel-rules-btn").addEventListener("click", closeRulesModal);
+      rulesCheck.addEventListener("change", () => {
+        beginExamBtn.disabled = !rulesCheck.checked;
+      });
+      beginExamBtn.addEventListener("click", () => {
+        if (!rulesCheck.checked) return;
+        closeRulesModal();
+        initiateExamWithTransaction();
+      });
+
+      async function requestFullscreenSafe() {
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            return true;
+          }
+          return Boolean(document.fullscreenElement);
+        } catch (err) {
+          console.warn("[PrepMode] Fullscreen request declined/unavailable:", err);
+          return false;
+        }
+      }
+
+      async function exitFullscreenSafe() {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      function recordIncident(reason) {
+        if (!state.exam.active || state.exam.submitting || state.exam.submitted) return;
+        if (!state.security.activityLogging) return;
+
+        const entry = {
+          reason,
+          section: state.exam.section,
+          questionIndex: state.exam.currentIndex,
+          timestamp: new Date().toISOString()
+        };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById("integrity-badge");
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = "px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold";
+        }
+
+        if (state.security.interruptionWarnings) {
+          showToast(`Monitoring notice: ${reason}`, "warning");
+        }
+
+        const user = (auth && auth.currentUser) || state.user;
+        if (user && firebaseReady && db) {
+          db.collection("incidents").add({
+            userId: user.uid,
+            uid: user.uid,
+            moduleId: MODULE_ID,
+            assessmentId: MODULE_ID,
+            featureKey: EXAM_FEATURE_KEY,
+            reason,
+            incidentsCount: state.exam.incidents.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+
+          if (state.exam.sessionDocId) {
+            db.collection("examSessions").doc(state.exam.sessionDocId).set({
+              incidents: state.exam.incidents,
+              incidentsCount: state.exam.incidents.length,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+
+        const threshold = Number(state.security.maxIncidentsAutoSubmit || 5);
+        if (state.security.autoSubmitOnViolation && state.exam.incidents.length >= threshold) {
+          showToast("Security violation limit reached. Submitting examination automatically.", "danger");
+          finalizeAndSubmitExam(true);
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          recordIncident("Page hidden / tab switched");
+        }
+      });
+      window.addEventListener("blur", () => {
+        if (state.exam.active && state.security.focusChange) {
+          recordIncident("Window lost focus");
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (state.exam.active && state.security.requireFullscreen && !document.fullscreenElement) {
+          recordIncident("Exited fullscreen mode");
+        }
+      });
+      ["copy", "cut", "paste", "contextmenu"].forEach((evName) => {
+        document.addEventListener(evName, (e) => {
+          if (!state.exam.active) return;
+          const block =
+            ((evName === "copy" || evName === "cut") && state.security.copyBlock) ||
+            (evName === "paste" && state.security.pasteBlock) ||
+            (evName === "contextmenu" && state.security.contextMenuBlock);
+          if (block) {
+            e.preventDefault();
+            recordIncident(`${evName} action blocked`);
+          }
+        });
+      });
+
+      /* Reserve Attempt via Firestore Transaction — Failed Reservation Never Starts Exam */
+      async function initiateExamWithTransaction() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db) {
+          showToast("Sign in and active network connection are required to start.", "warning");
+          return;
+        }
+
+        await evaluateStudentAccessAndResults(user);
+        if (!state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment start denied: eligibility or attempt allowance not met.", "warning");
+          return;
+        }
+
+        if (state.security.requireFullscreen) {
+          const fsOk = await requestFullscreenSafe();
+          if (!fsOk && state.security.fullscreenFailPolicy === "block_start") {
+            showToast("Fullscreen is required by the administrator security policy before starting.", "danger");
+            return;
+          }
+        }
+
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        const userRef = db.collection("users").doc(user.uid);
+        const sessionRef = db.collection("examSessions").doc(sessionDocId);
+
+        let reservedAttempt = 1;
+        let startedAtMs = Date.now();
+        let endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+
+        try {
+          await db.runTransaction(async (tx) => {
+            const [uSnap, sSnap] = await Promise.all([tx.get(userRef), tx.get(sessionRef)]);
+            const uData = uSnap.exists ? (uSnap.data() || {}) : {};
+
+            const suspended =
+              uData.suspended === true ||
+              uData.isSuspended === true ||
+              uData.accountStatus === "suspended" ||
+              uData.accountStatus === "restricted";
+            if (suspended) {
+              throw new Error("Student account is restricted or suspended.");
+            }
+
+            const approvedList = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+            if (!approvedList.includes(EXAM_FEATURE_KEY)) {
+              throw new Error("Assessment permission is not approved on student profile.");
+            }
+
+            const usedAttempts = Number(
+              (uData.completedAttemptsByModule && uData.completedAttemptsByModule[MODULE_ID]) ??
+              state.completedAttempts ??
+              0
+            );
+            const bonus = Number(
+              (uData.bonusAttemptsByModule && uData.bonusAttemptsByModule[MODULE_ID]) ??
+              uData.bonusAttempts ??
+              0
+            );
+            const allowedTotal = Math.max(1, Number(uData.maxAttemptsByModule?.[MODULE_ID] ?? state.maxAttemptsAllowed) + (bonus > 0 ? bonus : 0));
+
+            if (sSnap.exists && (sSnap.data() || {}).status === "active") {
+              throw new Error("An active examination session is already in progress.");
+            }
+
+            if (usedAttempts >= allowedTotal) {
+              throw new Error("Permitted examination attempts have been exhausted.");
+            }
+
+            reservedAttempt = usedAttempts + 1;
+            startedAtMs = Date.now();
+            endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+
+            tx.set(sessionRef, {
+              userId: user.uid,
+              uid: user.uid,
+              studentName: uData.fullName || uData.name || user.displayName || user.email || "Student",
+              studentEmail: user.email || "",
+              moduleId: MODULE_ID,
+              assessmentId: MODULE_ID,
+              featureKey: EXAM_FEATURE_KEY,
+              attemptNumber: reservedAttempt,
+              status: "active",
+              section: "A",
+              currentIndex: 0,
+              answeredCount: 0,
+              startedAtMs,
+              endsAtMs,
+              startedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: false });
+          });
+        } catch (txErr) {
+          console.error("[PrepMode] Attempt reservation failed:", txErr);
+          await exitFullscreenSafe();
+          showToast(`Cannot start exam: ${txErr.message || "attempt reservation failed."}`, "danger");
+          await evaluateStudentAccessAndResults(user);
+          return;
+        }
+
+        const qA = buildShuffledMcqs(state.mcqCount);
+        const qB = shuffleArray(GAP_BANK).slice(0, state.gapCount);
+
+        state.exam = {
+          examState: "active",
+          active: true,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: qA,
+          sectionBQuestions: qB,
+          answersA: {},
+          answersB: {},
+          startedAtMs,
+          endsAtMs,
+          timerId: null,
+          incidents: [],
+          sessionDocId,
+          attemptNumber: reservedAttempt
+        };
+
+        saveLocalSessionSnapshot();
+        enterExamWorkspaceUI();
+        renderQuestionUI();
+        startCountdownTimer();
+        showToast(`Examination started (Attempt ${reservedAttempt}). Good luck!`, "success");
+      }
+
+      /* Recover Legitimate Active Session After Refresh */
+      async function tryRecoverActiveSession(user) {
+        if (!user || !firebaseReady || !db) return;
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        try {
+          const sSnap = await db.collection("examSessions").doc(sessionDocId).get();
+          if (!sSnap || !sSnap.exists) return;
+          const sData = sSnap.data() || {};
+          if (sData.status !== "active") return;
+
+          const now = Date.now();
+          const endsAtMs = Number(sData.endsAtMs || 0);
+          if (!endsAtMs || now >= endsAtMs) {
+            const localSnap = readLocalSessionSnapshot();
+            state.exam = {
+              examState: "active",
+              active: true,
+              submitting: false,
+              submitted: false,
+              section: sData.section || "A",
+              currentIndex: Number(sData.currentIndex || 0),
+              sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+                ? localSnap.sectionAQuestions
+                : buildShuffledMcqs(state.mcqCount),
+              sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+                ? localSnap.sectionBQuestions
+                : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+              answersA: (localSnap && localSnap.answersA) || sData.answersA || {},
+              answersB: (localSnap && localSnap.answersB) || sData.answersB || {},
+              startedAtMs: Number(sData.startedAtMs || now),
+              endsAtMs: now,
+              timerId: null,
+              incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+              sessionDocId,
+              attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+            };
+            await finalizeAndSubmitExam(true);
+            return;
+          }
+
+          const localSnap = readLocalSessionSnapshot();
+          state.exam = {
+            examState: "active",
+            active: true,
+            submitting: false,
+            submitted: false,
+            section: (localSnap && localSnap.section) || sData.section || "A",
+            currentIndex: Number((localSnap && localSnap.currentIndex) ?? sData.currentIndex ?? 0),
+            sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+              ? localSnap.sectionAQuestions
+              : buildShuffledMcqs(state.mcqCount),
+            sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+              ? localSnap.sectionBQuestions
+              : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+            answersA: Object.assign({}, sData.answersA || {}, (localSnap && localSnap.answersA) || {}),
+            answersB: Object.assign({}, sData.answersB || {}, (localSnap && localSnap.answersB) || {}),
+            startedAtMs: Number(sData.startedAtMs || now),
+            endsAtMs,
+            timerId: null,
+            incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+            sessionDocId,
+            attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+          };
+
+          enterExamWorkspaceUI();
+          renderQuestionUI();
+          startCountdownTimer();
+          showToast("Active examination session restored.", "info");
+        } catch (err) {
+          console.warn("[PrepMode] Session recovery check error:", err);
+        }
+      }
+
+      function saveLocalSessionSnapshot() {
+        try {
+          localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            sectionAQuestions: state.exam.sectionAQuestions,
+            sectionBQuestions: state.exam.sectionBQuestions,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            startedAtMs: state.exam.startedAtMs,
+            endsAtMs: state.exam.endsAtMs,
+            attemptNumber: state.exam.attemptNumber
+          }));
+        } catch (_) {}
+      }
+
+      function readLocalSessionSnapshot() {
+        try {
+          const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearLocalSessionSnapshot() {
+        try {
+          localStorage.removeItem(LOCAL_SESSION_KEY);
+        } catch (_) {}
+      }
+
+      function countAnsweredTotal() {
+        const aCount = Object.values(state.exam.answersA || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const bCount = Object.values(state.exam.answersB || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        return { aCount, bCount, totalAnswered: aCount + bCount };
+      }
+
+      function syncSessionProgressToFirestore() {
+        saveLocalSessionSnapshot();
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db || !state.exam.sessionDocId || !state.exam.active) return;
+        const { totalAnswered } = countAnsweredTotal();
+        const remainingSeconds = Math.max(0, Math.ceil((state.exam.endsAtMs - Date.now()) / 1000));
+        db.collection("examSessions").doc(state.exam.sessionDocId).set({
+          section: state.exam.section,
+          currentIndex: state.exam.currentIndex,
+          answeredCount: totalAnswered,
+          remainingSeconds,
+          answersA: state.exam.answersA,
+          answersB: state.exam.answersB,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      }
+
+      function enterExamWorkspaceUI() {
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+      }
+
+      function exitExamWorkspaceUI() {
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved && !state.maintenanceActive) {
+          document.getElementById("notes-gated-container").classList.remove("hidden");
+        }
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+      }
+
+      function startCountdownTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        function tick() {
+          if (!state.exam.active || state.exam.submitted) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const remMs = Math.max(0, state.exam.endsAtMs - Date.now());
+          const remSec = Math.ceil(remMs / 1000);
+          const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+          const ss = String(remSec % 60).padStart(2, "0");
+          const disp = document.getElementById("exam-timer-display");
+          if (disp) disp.textContent = `${mm}:${ss}`;
+
+          if (remMs <= 0) {
+            clearInterval(state.exam.timerId);
+            showToast("Time expired. Submitting examination automatically.", "warning");
+            finalizeAndSubmitExam(true);
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A";
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex));
+        state.exam.currentIndex = idx;
+        const q = qs[idx];
+        if (!q) return;
+
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length;
+        const globalNum = offset + idx + 1;
+        const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+
+        const secBadge = document.getElementById("exam-section-badge");
+        if (secBadge) {
+          secBadge.textContent = isA
+            ? `SECTION A: MULTIPLE CHOICE (${state.exam.sectionAQuestions.length} Qs • +1 / 0)`
+            : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs • +1 / 0)`;
+        }
+
+        const answeredInSec = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== "").length;
+        const { totalAnswered } = countAnsweredTotal();
+        const progEl = document.getElementById("exam-progress-text");
+        if (progEl) {
+          progEl.textContent = `Section ${state.exam.section}: ${answeredInSec}/${qs.length} answered • Overall: ${totalAnswered}/${totalQs}`;
+        }
+
+        const palette = document.getElementById("question-palette");
+        palette.innerHTML = "";
+        qs.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== "";
+          btn.className = `h-7 rounded text-[11px] font-bold transition ${
+            i === idx
+              ? "bg-cyan-600 text-white ring-2 ring-cyan-300"
+              : hasAns
+              ? "bg-emerald-600 text-white"
+              : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+          }`;
+          btn.textContent = String(offset + i + 1);
+          btn.addEventListener("click", () => {
+            state.exam.currentIndex = i;
+            renderQuestionUI();
+            syncSessionProgressToFirestore();
+          });
+          palette.appendChild(btn);
+        });
+
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-cyan-700">
+            <span>Question ${globalNum} of ${totalQs} (Section ${state.exam.section}: ${idx + 1}/${qs.length})</span>
+            <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ["A", "B", "C", "D"];
+          const list = document.createElement("div");
+          list.className = "space-y-2.5";
+          q.options.forEach((optText, oIdx) => {
+            const selected = ans[q.id] === oIdx;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 transition ${
+              selected ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white hover:border-cyan-300"
+            }`;
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${letters[oIdx]}</span>
+              <span class="text-sm sm:text-base pt-0.5">${optText}</span>
+            `;
+            btn.addEventListener("click", () => {
+              state.exam.answersA[q.id] = oIdx;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600 mb-1.5">Type your answer clearly (spelling matters; +1 if correct, 0 if incorrect or blank):</label>`;
+          const inp = document.createElement("input");
+          inp.id = "gap-answer-input";
+          inp.type = "text";
+          inp.value = ans[q.id] || "";
+          inp.placeholder = "Enter answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium";
+          inp.addEventListener("input", (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            saveLocalSessionSnapshot();
+          });
+          inp.addEventListener("blur", () => {
+            syncSessionProgressToFirestore();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        const subBtn = document.getElementById("submit-section-btn");
+        if (subBtn) {
+          subBtn.textContent = isA
+            ? "Switch to Section B (Fill-in-the-Gap) →"
+            : "Submit Examination";
+        }
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => {
+        if (state.exam.currentIndex > 0) {
+          state.exam.currentIndex -= 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      document.getElementById("next-q-btn").addEventListener("click", () => {
+        const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        if (state.exam.currentIndex < qs.length - 1) {
+          state.exam.currentIndex += 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      const confirmModal = document.getElementById("confirm-submit-modal");
+      let pendingConfirmCallback = null;
+      function openConfirmDialog(title, body, cb) {
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-body").textContent = body;
+        pendingConfirmCallback = cb;
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      }
+      document.getElementById("confirm-modal-cancel").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        pendingConfirmCallback = null;
+      });
+      document.getElementById("confirm-modal-ok").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        if (pendingConfirmCallback) {
+          const fn = pendingConfirmCallback;
+          pendingConfirmCallback = null;
+          fn();
+        }
+      });
+
+      document.getElementById("submit-section-btn").addEventListener("click", () => {
+        if (state.exam.submitting || state.exam.submitted) return;
+        if (state.exam.section === "A") {
+          openConfirmDialog(
+            "Proceed to Section B?",
+            "Move to Section B (Fill-in-the-Gap questions)? You can still submit the full examination from Section B.",
+            () => {
+              state.exam.section = "B";
+              state.exam.currentIndex = 0;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            }
+          );
+        } else {
+          const { totalAnswered } = countAnsweredTotal();
+          const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+          openConfirmDialog(
+            "Submit Examination?",
+            `You have answered ${totalAnswered} of ${totalQs} questions. Marking is +1 for correct answers and 0 for incorrect or unanswered items (no negative marking). Submit now?`,
+            () => finalizeAndSubmitExam(false)
+          );
+        }
+      });
+
+      /* -------------------------------------------------------------------
+       * 7. ZERO-NEGATIVE-MARKING GRADING & RESULT / WITHHOLDING DISPLAY
+       * ------------------------------------------------------------------- */
+      function normalizeGapInput(val) {
+        return String(val || "")
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, " ");
+      }
+
+      function isGapCorrect(rawAnswer, gapItem) {
+        const cleaned = normalizeGapInput(rawAnswer);
+        if (!cleaned) return false;
+        const accepted = Array.isArray(gapItem.acceptedAnswers) ? gapItem.acceptedAnswers : [gapItem.answer];
+        return accepted.some((cand) => normalizeGapInput(cand) === cleaned);
+      }
+
+      async function finalizeAndSubmitExam(autoSubmitted) {
+        if (state.exam.submitting || state.exam.submitted) return;
+        state.exam.submitting = true;
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+
+        let mcqMarks = 0;
+        const topicBreakdown = {};
+        const letters = ["A", "B", "C", "D"];
+
+        const reviewA = state.exam.sectionAQuestions.map((q, idx) => {
+          if (!topicBreakdown[q.topic]) topicBreakdown[q.topic] = { earned: 0, total: 0 };
+          topicBreakdown[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const answered = picked !== undefined && picked !== null;
+          const correct = answered && picked === q.correctIndex;
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          mcqMarks += earned;
+          topicBreakdown[q.topic].earned += earned;
+
+          return {
+            num: idx + 1,
+            topic: q.topic,
+            q: q.q,
+            userAnswer: answered ? `${letters[picked]}. ${q.options[picked]}` : "Unanswered",
+            correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            correct,
+            earned,
+            why: q.why
+          };
+        });
+
+        let gapMarks = 0;
+        const reviewB = state.exam.sectionBQuestions.map((g, idx) => {
+          if (!topicBreakdown[g.topic]) topicBreakdown[g.topic] = { earned: 0, total: 0 };
+          topicBreakdown[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || "";
+          const answered = String(raw).trim().length > 0;
+          const correct = answered && isGapCorrect(raw, g);
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          gapMarks += earned;
+          topicBreakdown[g.topic].earned += earned;
+
+          return {
+            num: state.exam.sectionAQuestions.length + idx + 1,
+            topic: g.topic,
+            q: g.q,
+            userAnswer: answered ? String(raw).trim() : "Unanswered",
+            correctAnswer: g.answer,
+            correct,
+            earned,
+            why: g.why
+          };
+        });
+
+        const totalMarksObtained = Math.max(0, mcqMarks + gapMarks);
+        const totalAvailableMarks = Math.max(1, state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length);
+        const percentage = Number(((totalMarksObtained / totalAvailableMarks) * 100).toFixed(2));
+
+        const user = (auth && auth.currentUser) || state.user;
+        const resultPayload = {
+          userId: user ? user.uid : "guest",
+          uid: user ? user.uid : "guest",
+          studentName: (state.userData && (state.userData.fullName || state.userData.name)) || (user && (user.displayName || user.email)) || "Student",
+          studentEmail: (user && user.email) || "",
+          subject: "Biology",
+          topic: "Structural, Functional and Behavioural Adaptations",
+          moduleId: MODULE_ID,
+          assessmentId: MODULE_ID,
+          featureKey: EXAM_FEATURE_KEY,
+          attemptNumber: state.exam.attemptNumber,
+          mcqScore: mcqMarks,
+          gapScore: gapMarks,
+          totalScore: totalMarksObtained,
+          score: totalMarksObtained,
+          totalMarks: totalAvailableMarks,
+          percentage,
+          autoSubmitted: Boolean(autoSubmitted),
+          incidentsCount: state.exam.incidents.length,
+          status: "completed",
+          completed: true,
+          completedAtMs: Date.now(),
+          completedAt: firebaseReady && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+        };
+
+        if (user && firebaseReady && db) {
+          try {
+            const resultDocId = `${user.uid}_${MODULE_ID}_attempt_${state.exam.attemptNumber}`;
+            await db.collection("examResults").doc(resultDocId).set(resultPayload, { merge: false });
+            if (state.exam.sessionDocId) {
+              await db.collection("examSessions").doc(state.exam.sessionDocId).set({
+                status: "completed",
+                submittedAtMs: Date.now(),
+                submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            }
+            showToast("Examination submitted and recorded.", "success");
+          } catch (saveErr) {
+            console.error("[PrepMode] Failed to persist exam result:", saveErr);
+            showToast("Submitted locally; please refresh to verify server record.", "warning");
+          }
+        }
+
+        state.exam.submitted = true;
+        state.exam.active = false;
+        state.exam.submitting = false;
+        state.exam.examState = "completed";
+        clearLocalSessionSnapshot();
+        await exitFullscreenSafe();
+        exitExamWorkspaceUI();
+
+        state.latestResultDoc = Object.assign({}, resultPayload, {
+          _reviewA: reviewA,
+          _reviewB: reviewB,
+          _topicBreakdown: topicBreakdown
+        });
+
+        await evaluateStudentAccessAndResults(user);
+        renderResultPanel(state.latestResultDoc);
+      }
+
+      function renderResultPanel(resDoc) {
+        const box = document.getElementById("exam-results-workspace");
+        if (!box || !resDoc) return;
+        box.classList.remove("hidden");
+
+        const isWithheld =
+          resDoc.withheld === true ||
+          resDoc.isWithheld === true ||
+          resDoc.resultWithheld === true ||
+          state.resultsWithheld === true;
+
+        const isReleased =
+          !isWithheld &&
+          (resDoc.released === true ||
+            resDoc.resultsReleased === true ||
+            (resDoc.released === undefined && resDoc.resultsReleased === undefined && state.resultsReleased === true));
+
+        if (!isReleased) {
+          box.innerHTML = `
+            <div class="p-5 sm:p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Result Status: Withheld / Pending Release</div>
+              <h3 class="text-lg sm:text-xl font-extrabold">Your Assessment Has Been Submitted</h3>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Your submission for <strong>Structural, Functional and Behavioural Adaptations</strong> is on file, and your score or corrections are currently withheld or not yet released by the administrator.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const obtained = Number(resDoc.totalScore ?? resDoc.score ?? 0);
+        const total = Number(resDoc.totalMarks ?? 100);
+        const pct = total > 0 ? Number(((obtained / total) * 100).toFixed(2)) : 0;
+
+        let breakdownHtml = "";
+        if (resDoc._topicBreakdown) {
+          breakdownHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Mastery Breakdown (+1 per correct answer)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${Object.entries(resDoc._topicBreakdown).map(([tName, st]) => {
+                  const tPct = st.total > 0 ? Math.round((st.earned / st.total) * 100) : 0;
+                  return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold text-emerald-700">${st.earned}/${st.total} (${tPct}%)</span></div>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        let correctionsHtml = "";
+        if (resDoc._reviewA && resDoc._reviewB) {
+          correctionsHtml = `
+            <div class="space-y-3">
+              <h4 class="font-extrabold text-slate-900">Section A Corrections &amp; Explanations</h4>
+              ${resDoc._reviewA.map((item) => `
+                <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-white"} text-xs sm:text-sm space-y-1">
+                  <div class="flex items-center justify-between gap-2 font-bold">
+                    <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                    <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                  </div>
+                  <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Correct: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                  <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="space-y-3 pt-2">
+              <h4 class="font-extrabold text-slate-900">Section B Corrections &amp; Explanations</h4>
+              ${resDoc._reviewB.map((item) => `
+                <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-white"} text-xs sm:text-sm space-y-1">
+                  <div class="flex items-center justify-between gap-2 font-bold">
+                    <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                    <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                  </div>
+                  <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Accepted Answer: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                  <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Assessment Score &amp; Summary</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">${pct}%</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">MCQ Score</div>
+                <div class="text-lg font-extrabold text-cyan-300">${Number(resDoc.mcqScore ?? 0)}</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Fill-in-the-Gap Score</div>
+                <div class="text-lg font-extrabold text-cyan-300">${Number(resDoc.gapScore ?? 0)}</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-slate-300">Total Score &amp; Percentage</div>
+                <div class="text-lg font-extrabold text-emerald-300">${obtained} / ${total} (${pct}%)</div>
+              </div>
+            </div>
+          </div>
+          ${breakdownHtml}
+          ${correctionsHtml}
+        `;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
