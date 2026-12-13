@@ -528,6 +528,12 @@
         <div id="sp-admin-controls" class="card-actions" style="margin-top: 0; padding-top: 0; border-top: none;"></div>
       </div>
 
+      <!-- Per-Student Approved Assessments -->
+      <div class="panel" style="background: var(--bg);">
+        <h3>Approved Assessments (Individual Access)</h3>
+        <div id="sp-assessments-chips" class="feature-chips"></div>
+      </div>
+
       <!-- Graphical Progress Over Time -->
       <div class="panel" style="background: var(--bg);">
         <h3>Performance Progress Graph</h3>
@@ -593,6 +599,55 @@
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button type="button" id="ad-confirm-btn" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Assessment Modal -->
+  <div id="edit-assessment-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="color: var(--primary);">Edit Assessment</h3>
+          <div id="ea-id-display" class="user-uid"></div>
+        </div>
+        <button type="button" id="ea-cancel-btn" class="btn btn-outline btn-sm">Cancel</button>
+      </div>
+      <input type="hidden" id="ea-id" />
+      <div class="form-grid">
+        <label class="field">Title
+          <input type="text" id="ea-title" />
+        </label>
+        <label class="field">Subject
+          <select id="ea-subject"></select>
+        </label>
+        <label class="field">Chapter / Topic (Optional)
+          <input type="text" id="ea-topic" />
+        </label>
+        <label class="field">MCQ Count
+          <input type="number" id="ea-mcq" min="0" />
+        </label>
+        <label class="field">Subjective Count
+          <input type="number" id="ea-subj" min="0" />
+        </label>
+        <label class="field">Duration (Minutes)
+          <input type="number" id="ea-duration" min="5" />
+        </label>
+        <label class="field">Negative Marking
+          <input type="number" id="ea-neg" step="0.25" min="0" />
+        </label>
+        <label class="field">Default Attempts
+          <input type="number" id="ea-attempts" min="1" />
+        </label>
+        <label class="field">Publish Status
+          <select id="ea-published">
+            <option value="false">Draft / Unpublished</option>
+            <option value="true">Published</option>
+          </select>
+        </label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+        <button type="button" id="ea-save-btn" class="btn btn-success">Save Changes</button>
       </div>
     </div>
   </div>
@@ -1389,9 +1444,26 @@
           renderNotes();
         });
 
-        bindCol("assessments", (items) => {
-          assessments = items;
+        let primaryAssessments = [];
+        let legacyAssessments = [];
+        const syncAssessmentsList = () => {
+          const map = new Map();
+          legacyAssessments.forEach((a) => map.set(a.id, { ...a, _sourceCol: "exams" }));
+          primaryAssessments.forEach((a) => map.set(a.id, { ...a, _sourceCol: "assessments" }));
+          assessments = Array.from(map.values());
           renderAssessments();
+          renderUsers();
+          if (activeProfileUid) renderStudentProfileModal(activeProfileUid);
+        };
+
+        bindCol("assessments", (items) => {
+          primaryAssessments = items;
+          syncAssessmentsList();
+        });
+
+        bindCol("exams", (items) => {
+          legacyAssessments = items;
+          syncAssessmentsList();
         });
 
         bindCol("accessRequests", (items) => {
@@ -1406,11 +1478,26 @@
           renderMonitoring();
         });
 
-        bindCol("examResults", (items) => {
-          results = items;
+        let primaryResults = [];
+        let legacyResults = [];
+        const syncResultsList = () => {
+          const map = new Map();
+          legacyResults.forEach((r) => map.set(r.id, r));
+          primaryResults.forEach((r) => map.set(r.id, r));
+          results = Array.from(map.values());
           updateOverview();
           renderResults();
           if (activeProfileUid) renderStudentProfileModal(activeProfileUid);
+        };
+
+        bindCol("examResults", (items) => {
+          primaryResults = items;
+          syncResultsList();
+        });
+
+        bindCol("results", (items) => {
+          legacyResults = items;
+          syncResultsList();
         });
 
         bindCol("notifications", (items) => {
@@ -1463,7 +1550,7 @@
 
       function populateSubjectDropdowns() {
         const opts = subjects.map((s) => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.name)}</option>`).join("");
-        ["chap-subject", "note-subject", "assess-subject"].forEach((id) => {
+        ["chap-subject", "note-subject", "assess-subject", "ea-subject"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.innerHTML = opts;
         });
@@ -1619,6 +1706,19 @@
                 <span class="features-label">Approved Subjects:</span>
                 <div class="feature-chips">${chipsHtml}</div>
               </div>
+              <div class="features-section">
+                <span class="features-label">Approved Assessments:</span>
+                <div class="feature-chips">${assessments.length ? assessments.map((a) => {
+                  const approvedAssess = Array.isArray(u.approvedAssessments) ? u.approvedAssessments : [];
+                  const hasAssess = approvedAssess.includes(a.id);
+                  return `
+                    <label class="chip ${hasAssess ? "approved" : ""}">
+                      <input type="checkbox" ${hasAssess ? "checked" : ""} onchange="toggleAssessmentAccess('${escapeHtml(u.uid)}', '${escapeHtml(a.id)}', this.checked)" />
+                      <span>${escapeHtml(a.title || a.id)}</span>
+                    </label>
+                  `;
+                }).join("") : `<span style="color: var(--muted); font-size: 0.78rem;">No assessments configured yet.</span>`}</div>
+              </div>
               <div class="card-actions">
                 <button type="button" class="btn btn-primary btn-sm" onclick="openStudentProfile('${escapeHtml(u.uid)}')">Administrative Profile &amp; Analytics</button>
                 <button type="button" class="btn btn-success btn-sm" onclick="updateAccountStatus('${escapeHtml(u.uid)}', 'active')">Approve Account</button>
@@ -1683,6 +1783,22 @@
           ${activeSess.map((s) => `<button type="button" class="btn btn-danger btn-sm" onclick="cancelExamSession('${escapeHtml(s.id)}')">Cancel Live Exam (${escapeHtml(s.assessmentTitle || s.subject || "Active")})</button>`).join("")}
           ${uid !== currentAdminUid ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteStudentAccount('${escapeHtml(uid)}')">Delete Student Account</button>` : ""}
         `;
+
+        const spAssessEl = document.getElementById("sp-assessments-chips");
+        if (spAssessEl) {
+          const approvedAssess = Array.isArray(student.approvedAssessments) ? student.approvedAssessments : [];
+          spAssessEl.innerHTML = assessments.length
+            ? assessments.map((a) => {
+                const hasAssess = approvedAssess.includes(a.id);
+                return `
+                  <label class="chip ${hasAssess ? "approved" : ""}">
+                    <input type="checkbox" ${hasAssess ? "checked" : ""} onchange="toggleAssessmentAccess('${escapeHtml(uid)}', '${escapeHtml(a.id)}', this.checked)" />
+                    <span>${escapeHtml(a.title || a.id)} (${escapeHtml(getSubjectName(a.subject))})</span>
+                  </label>
+                `;
+              }).join("")
+            : `<span style="color: var(--muted); font-size: 0.8rem;">No assessments configured yet.</span>`;
+        }
 
         // Subject-by-Subject & Topic-by-Topic aggregation
         const topicMap = new Map();
@@ -1875,6 +1991,28 @@
         }
       };
 
+      window.toggleAssessmentAccess = async (uid, assessmentId, isChecked) => {
+        const target = allUsers.find((u) => u.uid === uid);
+        const assess = assessments.find((a) => a.id === assessmentId);
+        if (!target) return;
+        const current = new Set(Array.isArray(target.approvedAssessments) ? target.approvedAssessments : []);
+        if (isChecked) current.add(assessmentId);
+        else current.delete(assessmentId);
+        const updatedArray = Array.from(current);
+        try {
+          await db.collection("users").doc(uid).update({ approvedAssessments: updatedArray });
+          await logAudit(
+            isChecked ? "Grant Assessment Access" : "Revoke Assessment Access",
+            target.email || uid,
+            !isChecked,
+            isChecked ? (assess?.title || assessmentId) : `removed ${assess?.title || assessmentId}`
+          );
+          showToast("Assessment access updated");
+        } catch (err) {
+          showToast("Error updating assessment access: " + err.message);
+        }
+      };
+
       window.toggleFeature = async (uid, featureKey, isChecked) => {
         const target = allUsers.find((u) => u.uid === uid);
         if (!target) return;
@@ -1895,7 +2033,8 @@
         const allKeys = subjects.map((f) => f.key);
         const target = allUsers.find((u) => u.uid === uid);
         try {
-          await db.collection("users").doc(uid).update({ accountStatus: "active", approvedFeatures: allKeys });
+          const allAssessIds = assessments.map((a) => a.id);
+          await db.collection("users").doc(uid).update({ accountStatus: "active", approvedFeatures: allKeys, approvedAssessments: allAssessIds });
           await logAudit("Unlock All Subjects", target?.email || uid, "partial", "all subjects active");
           showToast("All subjects unlocked");
         } catch (err) {
@@ -2128,22 +2267,88 @@
       function renderAssessments() {
         document.getElementById("assessments-tbody").innerHTML = assessments.map((a, idx) => `
           <tr>
-            <td><strong>${escapeHtml(a.title)}</strong></td>
+            <td><strong>${escapeHtml(a.title || a.id)}</strong></td>
             <td>${escapeHtml(getSubjectName(a.subject))}${a.topic ? `<div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(a.topic)}</div>` : ""}</td>
-            <td>${a.mcq} MCQ / ${a.subj} Subj</td>
-            <td>${a.duration} min</td>
+            <td>${Number(a.mcq) || 0} MCQ / ${Number(a.subj) || 0} Subj</td>
+            <td>${Number(a.duration) || 60} min</td>
             <td><span class="badge ${a.published ? "badge-active" : "badge-pending"}">${a.published ? "Published" : "Draft"}</span></td>
-            <td><button type="button" class="btn btn-outline btn-sm" onclick="toggleAssessmentPublish(${idx})">${a.published ? "Unpublish" : "Publish"}</button></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openEditAssessment(${idx})">Edit</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleAssessmentPublish(${idx})">${a.published ? "Unpublish" : "Publish"}</button>
+              </div>
+            </td>
           </tr>
         `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No assessments created yet.</td></tr>`;
       }
 
+      window.openEditAssessment = (idx) => {
+        const a = assessments[idx];
+        if (!a) return;
+        document.getElementById("ea-id").value = a.id;
+        document.getElementById("ea-id-display").textContent = `Document ID: ${a.id}`;
+        document.getElementById("ea-title").value = a.title || "";
+        document.getElementById("ea-subject").value = a.subject || (subjects[0] ? subjects[0].key : "");
+        document.getElementById("ea-topic").value = a.topic || "";
+        document.getElementById("ea-mcq").value = Number(a.mcq) || 0;
+        document.getElementById("ea-subj").value = Number(a.subj) || 0;
+        document.getElementById("ea-duration").value = Number(a.duration) || 60;
+        document.getElementById("ea-neg").value = Number(a.negMarking) || 0;
+        document.getElementById("ea-attempts").value = Number(a.defaultAttempts) || 1;
+        document.getElementById("ea-published").value = a.published ? "true" : "false";
+        document.getElementById("edit-assessment-modal").classList.remove("hidden");
+      };
+
+      document.getElementById("ea-cancel-btn").addEventListener("click", () => {
+        document.getElementById("edit-assessment-modal").classList.add("hidden");
+      });
+
+      document.getElementById("ea-save-btn").addEventListener("click", async () => {
+        const id = document.getElementById("ea-id").value;
+        const title = document.getElementById("ea-title").value.trim();
+        const subject = document.getElementById("ea-subject").value;
+        const topic = document.getElementById("ea-topic").value.trim();
+        const mcq = Number(document.getElementById("ea-mcq").value) || 0;
+        const subj = Number(document.getElementById("ea-subj").value) || 0;
+        const duration = Number(document.getElementById("ea-duration").value) || 60;
+        const negMarking = Number(document.getElementById("ea-neg").value) || 0;
+        const defaultAttempts = Number(document.getElementById("ea-attempts").value) || 1;
+        const published = document.getElementById("ea-published").value === "true";
+
+        if (!id || !title) {
+          showToast("Assessment title is required.");
+          return;
+        }
+
+        const payload = {
+          title,
+          subject,
+          topic: topic || firebase.firestore.FieldValue.delete(),
+          mcq,
+          subj,
+          duration,
+          negMarking,
+          defaultAttempts,
+          published
+        };
+
+        try {
+          await db.collection("assessments").doc(id).set(payload, { merge: true });
+          await logAudit("Edit Assessment", title, id, `${mcq} MCQ + ${subj} Subj (${duration}m)`);
+          document.getElementById("edit-assessment-modal").classList.add("hidden");
+          showToast("Assessment updated");
+        } catch (err) {
+          showToast("Error updating assessment: " + err.message);
+        }
+      });
+
       window.toggleAssessmentPublish = async (idx) => {
         const a = assessments[idx];
         if (!a || !a.id) return;
+        const targetCol = a._sourceCol || "assessments";
         try {
-          await db.collection("assessments").doc(a.id).update({ published: !a.published });
-          await logAudit("Assessment Publish Toggle", a.title, a.published, !a.published);
+          await db.collection(targetCol).doc(a.id).set({ ...a, published: !a.published }, { merge: true });
+          await logAudit("Assessment Publish Toggle", a.title || a.id, a.published, !a.published);
         } catch (err) {
           showToast("Error updating assessment: " + err.message);
         }
