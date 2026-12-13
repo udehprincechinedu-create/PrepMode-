@@ -1,630 +1,680 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PrepMode Portal | Sign In</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#312e81'
-            }
-          }
-        }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071a35" />
+    <title>PrepMode | Prepare. Practise. Excel.</title>
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <style>
+      .pm-auth-card {
+        max-width: 440px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        background: #ffffff;
+        border-left: 4px solid #1d4ed8;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #0f172a;
       }
-    };
-  </script>
-</head>
-<body class="min-h-screen bg-slate-950 text-slate-800 font-sans antialiased flex items-center justify-center p-4 sm:p-6">
-  <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-    <!-- Top Header -->
-    <header class="bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-900 px-6 py-6 sm:px-8 text-white">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 border border-white/20 text-indigo-100">
-            PrepMode Assessment Platform
-          </span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">PrepMode Portal</h1>
-          <p class="text-xs sm:text-sm text-indigo-100 mt-1">
-            Sign in with your PrepMode account to continue.
-          </p>
-        </div>
-        <span class="px-3 py-1.5 rounded-xl bg-slate-950/35 border border-white/15 text-xs font-mono text-indigo-100">
-          prepmode-8606d
-        </span>
+      .pm-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+      .pm-tab-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .pm-field {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+      }
+      .pm-input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 4px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-sizing: border-box;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 0.95rem;
+      }
+      .pm-submit-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        background: #1d4ed8;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .pm-submit-btn:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+      .pm-banner {
+        display: none;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+      }
+      .pm-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 18px;
+        background: #071a35;
+        color: #ffffff;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .pm-admin-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.88rem;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .pm-logout-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #dc2626;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+      .pm-logout-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+      .subject-card[data-href] {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- AUTH GATE (Visible when signed out) -->
+    <section id="auth-section" class="pm-auth-card">
+      <div class="pm-tabs">
+        <button type="button" id="tab-login" class="pm-tab-btn">Sign In</button>
+        <button type="button" id="tab-signup" class="pm-tab-btn">Create Account</button>
       </div>
-    </header>
 
-    <main class="p-6 sm:p-8 space-y-6">
-      <!-- Session Status Banner -->
-      <section id="sessionBanner" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span id="sessionDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-            <h2 id="sessionTitle" class="text-sm font-bold text-slate-900">Not Signed In</h2>
-          </div>
-          <p id="sessionMessage" class="text-xs text-slate-600">
-            Sign in with Email/Password or Google to access your PrepMode account.
-          </p>
+      <div id="auth-message" class="pm-banner" role="alert"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="login-form" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">PrepMode Student Login</h2>
+        <label class="pm-field">
+          Email
+          <input
+            type="email"
+            id="login-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <label class="pm-field">
+          Password
+          <input
+            type="password"
+            id="login-password"
+            class="pm-input"
+            placeholder="Enter password"
+            autocomplete="current-password"
+          />
+        </label>
+        <div style="text-align: right; margin-bottom: 14px;">
+          <a
+            href="#reset"
+            id="show-reset-link"
+            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
+          >
+            Forgot Password?
+          </a>
         </div>
-        <button
-          id="signOutBtn"
-          type="button"
-          onclick="handleSignOut()"
-          class="hidden px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors shrink-0">
-          Sign Out
+        <button type="submit" id="login-submit-btn" class="pm-submit-btn">Sign In</button>
+      </form>
+
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="signup-form" style="display: none;" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">Student Registration</h2>
+        <label class="pm-field">
+          First Name *
+          <input type="text" id="signup-first-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Middle Name (Optional)
+          <input type="text" id="signup-middle-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Last Name (Surname) *
+          <input type="text" id="signup-last-name" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          Date of Birth *
+          <input type="date" id="signup-dob" class="pm-input" />
+        </label>
+        <label class="pm-field">
+          State of Origin *
+          <select id="signup-state" class="pm-input">
+            <option value="">-- Select State --</option>
+            <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option>
+            <option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option>
+            <option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option>
+            <option>Ekiti</option><option>Enugu</option><option>FCT - Abuja</option><option>Gombe</option>
+            <option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option>
+            <option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+            <option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option>
+            <option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option>
+            <option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+            <option>Zamfara</option>
+          </select>
+        </label>
+        <label class="pm-field">
+          Email *
+          <input
+            type="email"
+            id="signup-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <label class="pm-field">
+          Password (min. 6 characters) *
+          <input
+            type="password"
+            id="signup-password"
+            class="pm-input"
+            placeholder="At least 6 characters"
+            autocomplete="new-password"
+          />
+        </label>
+        <button type="submit" id="signup-submit-btn" class="pm-submit-btn">
+          Register Account
         </button>
-      </section>
+      </form>
 
-      <!-- Feedback / Error Message Box -->
-      <div id="feedbackBox" class="hidden p-3.5 rounded-2xl border text-xs font-medium"></div>
-
-      <!-- Standard Login Form (Shown When Signed Out) -->
-      <section id="loginSection" class="space-y-4">
-        <form id="loginForm" onsubmit="handleEmailLogin(event)" class="space-y-4">
-          <div>
-            <label for="emailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Email Address
-            </label>
-            <input
-              id="emailInput"
-              type="email"
-              required
-              autocomplete="email"
-              placeholder="you@example.com"
-              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500"
-            />
-          </div>
-
-          <div>
-            <label for="passwordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Password
-            </label>
-            <input
-              id="passwordInput"
-              type="password"
-              required
-              autocomplete="current-password"
-              placeholder="Enter your password"
-              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500"
-            />
-          </div>
-
-          <button
-            id="emailLoginBtn"
-            type="submit"
-            class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors">
-            Sign In with Email &amp; Password
-          </button>
-        </form>
-
-        <div class="relative flex py-1 items-center">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">or</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
-        <button
-          id="googleLoginBtn"
-          type="button"
-          onclick="handleGoogleLogin()"
-          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition-colors flex items-center justify-center gap-2.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 8.9 0 10.9 0 13s.6 4.1 1.6 6l3.7-2.8z"/>
-            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
-          </svg>
-          <span>Sign In with Google</span>
+      <!-- FORGOTTEN PASSWORD FORM -->
+      <form id="reset-form" style="display: none;" novalidate>
+        <h2 style="margin-top: 0; color: #071a35;">Reset Password</h2>
+        <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
+          Enter your registered email address to receive a password reset link.
+        </p>
+        <label class="pm-field">
+          Email
+          <input
+            type="email"
+            id="reset-email"
+            class="pm-input"
+            placeholder="student@example.com"
+            autocomplete="email"
+          />
+        </label>
+        <button type="submit" id="reset-submit-btn" class="pm-submit-btn">
+          Send Reset Link
         </button>
-      </section>
+        <div style="text-align: center; margin-top: 12px;">
+          <a
+            href="#login"
+            id="back-to-login"
+            style="font-size: 0.85rem; color: #1d4ed8; text-decoration: none;"
+          >
+            Back to Sign In
+          </a>
+        </div>
+      </form>
+    </section>
 
-      <!-- Standard Signed-In User / Student View (Never exposes admin controls to non-admins) -->
-      <section id="standardUserSection" class="hidden space-y-4">
-        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900">Student / User Account</h3>
-            <span id="userRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">
-              STUDENT
-            </span>
-          </div>
-          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-            <div class="p-3 rounded-xl bg-white border border-slate-200/80">
-              <dt class="text-slate-500">Signed-In Email</dt>
-              <dd id="userEmailDisplay" class="font-semibold text-slate-900 mt-0.5 break-all">-</dd>
-            </div>
-            <div class="p-3 rounded-xl bg-white border border-slate-200/80">
-              <dt class="text-slate-500">Account Status</dt>
-              <dd id="userStatusDisplay" class="font-semibold text-slate-900 mt-0.5">-</dd>
-            </div>
-          </dl>
-          <p class="text-xs text-slate-600">
-            Your PrepMode session is active. Please proceed with your assigned assessments and coursework.
+    <!-- PROTECTED DASHBOARD (Visible only when signed in) -->
+    <div id="app-dashboard" style="display: none;">
+      <div class="pm-topbar">
+        <div>
+          <strong>PrepMode</strong>
+          <span
+            id="student-greeting"
+            style="margin-left: 10px; font-size: 0.88rem; color: #93c5fd;"
+          ></span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <a
+            id="admin-link"
+            href="admin.html"
+            class="pm-admin-btn"
+            style="display: none;"
+          >
+            Admin Control Center
+          </a>
+          <button type="button" id="logout-btn" class="pm-logout-btn">Sign Out</button>
+        </div>
+      </div>
+
+      <header class="navbar">
+        <a href="index.html" class="logo">PrepMode</a>
+        <nav>
+          <a href="#home">Home</a>
+          <a href="#subjects">Subjects</a>
+          <a href="#about">About</a>
+        </nav>
+        <a href="#subjects" class="nav-button">Start Learning</a>
+      </header>
+
+      <main>
+        <section class="hero" id="home">
+          <p class="eyebrow">YOUR WAEC & JAMB SUCCESS PARTNER</p>
+          <h1>Prepare smarter.<br /><span>Perform better.</span></h1>
+          <p class="hero-text">
+            Learn important concepts, practise examination questions and build the
+            confidence to excel.
           </p>
-        </div>
+          <a href="#subjects" class="primary-button">Explore Subjects →</a>
+          <p class="hero-note">Select a subject below to begin exploring topics.</p>
+        </section>
 
-        <!-- Strictly Rendered ONLY When Dual Admin Verification Succeeds -->
-        <div id="verifiedAdminContainer" class="hidden"></div>
-      </section>
+        <section class="subjects" id="subjects">
+          <p class="eyebrow">YOUR LEARNING JOURNEY</p>
+          <h2>Explore Your Subjects</h2>
+          <p class="section-description">
+            Choose a subject to open its topics, lessons, and practice questions.
+          </p>
 
-      <!-- Preview / Test Controls for Canvas Verification -->
-      <footer class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <span>Preview Session Tester:</span>
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onclick="previewAsVerifiedAdmin()"
-            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors">
-            Preview Verified Admin
-          </button>
-          <button
-            type="button"
-            onclick="previewAsStudent()"
-            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors">
-            Preview Standard Student
-          </button>
-          <button
-            type="button"
-            onclick="handleSignOut()"
-            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition-colors">
-            Reset Session
-          </button>
-        </div>
+          <div id="feature-notice" class="pm-banner"></div>
+
+          <div class="subject-grid">
+            <article class="subject-card" data-subject="english" data-label="Use of English" data-href="english.html">
+              <span>📖</span>
+              <h3>Use of English</h3>
+              <p>Grammar, comprehension and vocabulary.</p>
+            </article>
+
+            <article class="subject-card" data-subject="biology" data-label="Biology" data-href="biology.html">
+              <span>🧬</span>
+              <h3>Biology</h3>
+              <p>Explore life, organisms and biological systems.</p>
+            </article>
+
+            <article class="subject-card" data-subject="chemistry" data-label="Chemistry" data-href="chemistry.html">
+              <span>⚗️</span>
+              <h3>Chemistry</h3>
+              <p>Understand matter, reactions and calculations.</p>
+            </article>
+
+            <article class="subject-card" data-subject="physics" data-label="Physics" data-href="physics.html">
+              <span>⚡</span>
+              <h3>Physics</h3>
+              <p>Explore forces, energy and physical principles.</p>
+            </article>
+
+            <article class="subject-card" data-subject="mathematics" data-label="Mathematics" data-href="mathematics.html">
+              <span>📐</span>
+              <h3>Mathematics</h3>
+              <p>Develop your reasoning and problem-solving skills.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about" id="about">
+          <h2>Welcome to PrepMode</h2>
+          <p>
+            A learning platform designed to help students prepare effectively for
+            WAEC and JAMB examinations.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        <a href="#home" class="logo">PrepMode</a>
+        <p>Prepare. Practise. Excel.</p>
+        <p>© 2026 PrepMode. All rights reserved.</p>
       </footer>
-    </main>
-  </div>
+    </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      GoogleAuthProvider,
-      signInWithPopup,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-    // Firebase v10 configuration for prepmode-8606d
-    const firebaseConfig = {
-      apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
-      authDomain: "prepmode-8606d.firebaseapp.com",
-      projectId: "prepmode-8606d",
-      storageBucket: "prepmode-8606d.firebasestorage.app",
-      messagingSenderId: "368292500686",
-      appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
-      measurementId: "G-ZZ3V5C9KX7"
-    };
-
-    const ADMIN_UID = "vqT0lonDrRVAYglCQbeO4AXtTyr2";
-    const ADMIN_EMAIL = "udehp091@gmail.com";
-    const REQUIRED_GATE_USERNAME = "prince_u";
-    const REQUIRED_GATE_PASSKEY = "prince7515udeh$";
-
-    let app = null;
-    let auth = null;
-    let db = null;
-    let googleProvider = null;
-
-    let isDualVerifiedAdmin = false;
-    let isAdminGateUnlocked = false;
-    let activeUser = null;
-    let activeProfile = null;
-
-    try {
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-      googleProvider = new GoogleAuthProvider();
-    } catch (err) {
-      showFeedback("error", `Firebase initialization notice: ${err.message}`);
-    }
-
-    function showFeedback(tone, text) {
-      const box = document.getElementById("feedbackBox");
-      if (!text) {
-        box.className = "hidden p-3.5 rounded-2xl border text-xs font-medium";
-        box.textContent = "";
-        return;
-      }
-      const styles = {
-        error: "bg-rose-50 border-rose-200 text-rose-800",
-        warning: "bg-amber-50 border-amber-200 text-amber-800",
-        success: "bg-emerald-50 border-emerald-200 text-emerald-800",
-        info: "bg-blue-50 border-blue-200 text-blue-800"
-      };
-      box.className = `p-3.5 rounded-2xl border text-xs font-medium ${styles[tone] || styles.info}`;
-      box.textContent = text;
-    }
-
-    /**
-     * Strictly verifies BOTH:
-     * 1) Firebase Auth identity (uid === ADMIN_UID OR email === ADMIN_EMAIL)
-     * 2) Firestore users/<uid> document having role === 'admin', accountStatus === 'active',
-     *    and isAdmin === true (if the isAdmin field is present).
-     */
-    async function verifyDualAdminStatus(authUser) {
-      if (!authUser || !authUser.uid) {
-        return { verified: false, profile: null, reason: "No authenticated user." };
-      }
-
-      const uidMatches = authUser.uid === ADMIN_UID;
-      const emailMatches = (authUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-
-      if (!uidMatches && !emailMatches) {
-        return { verified: false, profile: null, reason: "Account does not match verified admin identity." };
-      }
-
-      if (!db) {
-        return { verified: false, profile: null, reason: "Firestore unavailable." };
-      }
-
-      try {
-        const userDocRef = doc(db, "users", authUser.uid);
-        const snap = await getDoc(userDocRef);
-
-        if (!snap.exists()) {
-          return {
-            verified: false,
-            profile: null,
-            reason: `Firestore document users/${authUser.uid} was not found.`
-          };
-        }
-
-        const data = snap.data() || {};
-        const roleValid = data.role === "admin";
-        const statusValid = data.accountStatus === "active";
-        const isAdminValid = Object.prototype.hasOwnProperty.call(data, "isAdmin")
-          ? data.isAdmin === true
-          : true;
-
-        if (!roleValid || !statusValid || !isAdminValid) {
-          return {
-            verified: false,
-            profile: data,
-            reason: "Firestore user document does not meet active admin requirements."
-          };
-        }
-
-        return {
-          verified: true,
-          profile: data,
-          reason: "Verified via Firebase Auth identity and active Firestore admin record."
-        };
-      } catch (err) {
-        return {
-          verified: false,
-          profile: null,
-          reason: `Could not verify Firestore admin record (${err.message}).`
-        };
-      }
-    }
-
-    /**
-     * Clears any admin UI and prevents non-admins from seeing any admin section or link.
-     */
-    function clearAdminSection() {
-      isDualVerifiedAdmin = false;
-      isAdminGateUnlocked = false;
-      const container = document.getElementById("verifiedAdminContainer");
-      container.innerHTML = "";
-      container.classList.add("hidden");
-    }
-
-    /**
-     * Renders the gated Admin Unlock panel ONLY after dual verification passes.
-     */
-    function renderVerifiedAdminSection() {
-      const container = document.getElementById("verifiedAdminContainer");
-      if (!isDualVerifiedAdmin) {
-        clearAdminSection();
-        return;
-      }
-
-      container.classList.remove("hidden");
-
-      if (!isAdminGateUnlocked) {
-        container.innerHTML = `
-          <div id="adminLockPanel" class="p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-lg space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                  Admin Security Gate • Locked
-                </span>
-                <h3 class="text-base font-bold mt-2">Unlock Admin Access</h3>
-                <p class="text-xs text-slate-300 mt-0.5">
-                  Enter your admin security username and passkey to reveal the dashboard link.
-                </p>
-              </div>
-            </div>
-
-            <div id="gateErrorText" class="hidden p-3 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs font-medium text-rose-200"></div>
-
-            <form id="adminGateForm" onsubmit="handleAdminGateUnlock(event)" class="space-y-3">
-              <div>
-                <label for="gateUsernameInput" class="block text-xs font-semibold text-slate-300 mb-1">
-                  Admin Username
-                </label>
-                <input
-                  id="gateUsernameInput"
-                  type="text"
-                  required
-                  autocomplete="off"
-                  placeholder="Enter admin username"
-                  class="w-full px-3.5 py-2 text-sm bg-slate-800 text-white border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label for="gatePasskeyInput" class="block text-xs font-semibold text-slate-300 mb-1">
-                  Admin Passkey
-                </label>
-                <input
-                  id="gatePasskeyInput"
-                  type="password"
-                  required
-                  autocomplete="off"
-                  placeholder="Enter admin passkey"
-                  class="w-full px-3.5 py-2 text-sm bg-slate-800 text-white border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <button
-                type="submit"
-                class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
-                Verify &amp; Unlock Admin Dashboard Link
-              </button>
-            </form>
-          </div>
-        `;
-      } else {
-        container.innerHTML = `
-          <div id="adminUnlockedPanel" class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="space-y-1">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white">
-                  Admin Gate Unlocked
-                </span>
-                <h3 class="text-base font-bold text-slate-900">Admin Dashboard Ready</h3>
-                <p class="text-xs text-slate-700">
-                  Both identity checks and the admin passkey gate succeeded.
-                </p>
-              </div>
-              <a
-                href="./admin.html"
-                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md transition-colors shrink-0">
-                <span>Open Admin Dashboard</span>
-                <span aria-hidden="true">-&gt;</span>
-              </a>
-            </div>
-
-            <div class="pt-3 border-t border-emerald-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <a href="./admin.html" class="font-semibold text-brand-700 hover:text-brand-800 underline">
-                Direct Link: ./admin.html
-              </a>
-              <div class="flex items-center gap-3">
-                <button
-                  type="button"
-                  onclick="lockAdminGateAgain()"
-                  class="font-semibold text-slate-700 hover:text-slate-900 underline">
-                  Lock Admin Gate
-                </button>
-                <button
-                  type="button"
-                  onclick="handleSignOut()"
-                  class="font-semibold text-rose-700 hover:text-rose-800 underline">
-                  Sign Out
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    window.handleAdminGateUnlock = function (event) {
-      event.preventDefault();
-      if (!isDualVerifiedAdmin) {
-        clearAdminSection();
-        return;
-      }
-
-      const username = document.getElementById("gateUsernameInput").value.trim();
-      const passkey = document.getElementById("gatePasskeyInput").value;
-      const errEl = document.getElementById("gateErrorText");
-
-      if (username === REQUIRED_GATE_USERNAME && passkey === REQUIRED_GATE_PASSKEY) {
-        isAdminGateUnlocked = true;
-        showFeedback("success", "Admin security gate unlocked. You can now open ./admin.html.");
-        renderVerifiedAdminSection();
-      } else {
-        isAdminGateUnlocked = false;
-        errEl.textContent = "Invalid admin username or passkey. Access to ./admin.html remains locked.";
-        errEl.classList.remove("hidden");
-      }
-    };
-
-    window.lockAdminGateAgain = function () {
-      if (!isDualVerifiedAdmin) {
-        clearAdminSection();
-        return;
-      }
-      isAdminGateUnlocked = false;
-      showFeedback("info", "Admin security gate locked again.");
-      renderVerifiedAdminSection();
-    };
-
-    function applySessionUI(user, adminResult) {
-      const loginSection = document.getElementById("loginSection");
-      const standardUserSection = document.getElementById("standardUserSection");
-      const signOutBtn = document.getElementById("signOutBtn");
-      const sessionDot = document.getElementById("sessionDot");
-      const sessionTitle = document.getElementById("sessionTitle");
-      const sessionMessage = document.getElementById("sessionMessage");
-
-      if (!user) {
-        activeUser = null;
-        activeProfile = null;
-        clearAdminSection();
-        loginSection.classList.remove("hidden");
-        standardUserSection.classList.add("hidden");
-        signOutBtn.classList.add("hidden");
-        sessionDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
-        sessionTitle.textContent = "Not Signed In";
-        sessionMessage.textContent = "Sign in with Email/Password or Google to access your PrepMode account.";
-        return;
-      }
-
-      activeUser = user;
-      activeProfile = adminResult.profile || {};
-      isDualVerifiedAdmin = Boolean(adminResult.verified);
-      if (!isDualVerifiedAdmin) {
-        isAdminGateUnlocked = false;
-      }
-
-      loginSection.classList.add("hidden");
-      standardUserSection.classList.remove("hidden");
-      signOutBtn.classList.remove("hidden");
-
-      const roleLabel = isDualVerifiedAdmin ? "ADMIN (GATE LOCKED)" : (activeProfile.role || "STUDENT");
-      const badgeEl = document.getElementById("userRoleBadge");
-      badgeEl.textContent = String(roleLabel).toUpperCase();
-      badgeEl.className = isDualVerifiedAdmin
-        ? "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800"
-        : "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800";
-
-      document.getElementById("userEmailDisplay").textContent = user.email || activeProfile.email || user.uid;
-      document.getElementById("userStatusDisplay").textContent = activeProfile.accountStatus || "active";
-
-      sessionDot.className = isDualVerifiedAdmin
-        ? "w-2.5 h-2.5 rounded-full bg-indigo-600"
-        : "w-2.5 h-2.5 rounded-full bg-emerald-500";
-      sessionTitle.textContent = isDualVerifiedAdmin
-        ? "Verified Admin Account"
-        : "Signed In";
-      sessionMessage.textContent = isDualVerifiedAdmin
-        ? "Dual admin verification succeeded. Complete the locked gate below to reveal ./admin.html."
-        : "Signed in to PrepMode. Standard user view active.";
-
-      renderVerifiedAdminSection();
-    }
-
-    if (auth) {
-      onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-          applySessionUI(null, { verified: false, profile: null });
+    <script>
+      (function () {
+        if (typeof firebase === "undefined") {
+          const msg = document.getElementById("auth-message");
+          if (msg) {
+            msg.style.display = "block";
+            msg.style.background = "#fee2e2";
+            msg.style.color = "#991b1b";
+            msg.textContent = "Firebase SDK failed to load. Check your internet connection or ad blocker.";
+          }
           return;
         }
-        const adminResult = await verifyDualAdminStatus(user);
-        applySessionUI(user, adminResult);
-      });
-    }
 
-    window.handleEmailLogin = async function (event) {
-      event.preventDefault();
-      showFeedback("", "");
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      const btn = document.getElementById("emailLoginBtn");
+        const firebaseConfig = {
+          apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+          authDomain: "prepmode-8606d.firebaseapp.com",
+          projectId: "prepmode-8606d",
+          storageBucket: "prepmode-8606d.firebasestorage.app",
+          messagingSenderId: "368292500686",
+          appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+          measurementId: "G-ZZ3V5C9KX7"
+        };
 
-      if (!auth) {
-        showFeedback("warning", "Firebase Auth is not connected in this preview frame. Use the Preview Session Tester buttons below to test states.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.classList.add("opacity-70");
-
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        const adminResult = await verifyDualAdminStatus(cred.user);
-        applySessionUI(cred.user, adminResult);
-      } catch (err) {
-        showFeedback("error", `Sign-in failed (${err.code || "auth/error"}): ${err.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove("opacity-70");
-      }
-    };
-
-    window.handleGoogleLogin = async function () {
-      showFeedback("", "");
-      if (!auth || !googleProvider) {
-        showFeedback("warning", "Google Sign-In requires an active Firebase Auth browser context. Use the Preview Session Tester buttons below to test states.");
-        return;
-      }
-
-      try {
-        const cred = await signInWithPopup(auth, googleProvider);
-        const adminResult = await verifyDualAdminStatus(cred.user);
-        applySessionUI(cred.user, adminResult);
-      } catch (err) {
-        showFeedback("error", `Google sign-in failed (${err.code || "auth/error"}): ${err.message}`);
-      }
-    };
-
-    window.handleSignOut = async function () {
-      showFeedback("", "");
-      clearAdminSection();
-      if (auth && auth.currentUser) {
-        try {
-          await signOut(auth);
-        } catch (_) {}
-      }
-      applySessionUI(null, { verified: false, profile: null });
-    };
-
-    // Preview helpers for testing both locked admin gate and standard student view
-    window.previewAsVerifiedAdmin = function () {
-      showFeedback("info", "Previewing verified admin account (udehp091@gmail.com). Enter username and passkey to unlock ./admin.html.");
-      isAdminGateUnlocked = false;
-      applySessionUI(
-        { uid: ADMIN_UID, email: ADMIN_EMAIL },
-        {
-          verified: true,
-          profile: {
-            email: ADMIN_EMAIL,
-            role: "admin",
-            accountStatus: "active",
-            isAdmin: true
-          }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
         }
-      );
-    };
 
-    window.previewAsStudent = function () {
-      showFeedback("info", "Previewing standard student account. No admin unlock panel or ./admin.html link is shown.");
-      applySessionUI(
-        { uid: "student_sample_101", email: "student@prepmode.edu" },
-        {
-          verified: false,
-          profile: {
-            email: "student@prepmode.edu",
-            role: "student",
-            accountStatus: "active",
-            isAdmin: false
-          }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const authSection = document.getElementById("auth-section");
+        const appDashboard = document.getElementById("app-dashboard");
+        const studentGreeting = document.getElementById("student-greeting");
+        const authMessage = document.getElementById("auth-message");
+        const featureNotice = document.getElementById("feature-notice");
+        const adminLink = document.getElementById("admin-link");
+
+        const tabLogin = document.getElementById("tab-login");
+        const tabSignup = document.getElementById("tab-signup");
+        const loginForm = document.getElementById("login-form");
+        const signupForm = document.getElementById("signup-form");
+        const resetForm = document.getElementById("reset-form");
+        const showResetLink = document.getElementById("show-reset-link");
+        const backToLoginLink = document.getElementById("back-to-login");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        const loginBtn = document.getElementById("login-submit-btn");
+        const signupBtn = document.getElementById("signup-submit-btn");
+        const resetBtn = document.getElementById("reset-submit-btn");
+
+        function showAuthBanner(text, isError = false) {
+          authMessage.textContent = text;
+          authMessage.style.display = "block";
+          authMessage.style.background = isError ? "#fee2e2" : "#dcfce7";
+          authMessage.style.color = isError ? "#991b1b" : "#166534";
         }
-      );
-    };
-  </script>
-</body>
+
+        function hideAuthBanner() {
+          authMessage.style.display = "none";
+          authMessage.textContent = "";
+        }
+
+        function showFeatureBanner(text, isError = false) {
+          featureNotice.textContent = text;
+          featureNotice.style.display = "block";
+          featureNotice.style.background = isError ? "#fee2e2" : "#dbeafe";
+          featureNotice.style.color = isError ? "#991b1b" : "#1e3a8a";
+        }
+
+        function hideFeatureBanner() {
+          featureNotice.style.display = "none";
+          featureNotice.textContent = "";
+        }
+
+        function clearFirebaseStorage() {
+          try {
+            Object.keys(localStorage).forEach((key) => {
+              if (key.startsWith("firebase:")) {
+                localStorage.removeItem(key);
+              }
+            });
+            Object.keys(sessionStorage).forEach((key) => {
+              if (key.startsWith("firebase:")) {
+                sessionStorage.removeItem(key);
+              }
+            });
+          } catch (_) {}
+        }
+
+        function showSignedOutUI() {
+          if (adminLink) adminLink.style.display = "none";
+          if (studentGreeting) studentGreeting.textContent = "";
+          hideFeatureBanner();
+          appDashboard.style.display = "none";
+          authSection.style.display = "block";
+          setTab("login");
+        }
+
+        function setTab(mode) {
+          hideAuthBanner();
+          loginForm.style.display = mode === "login" ? "block" : "none";
+          signupForm.style.display = mode === "signup" ? "block" : "none";
+          resetForm.style.display = mode === "reset" ? "block" : "none";
+
+          tabLogin.style.background = mode === "login" ? "#071a35" : "#e2e8f0";
+          tabLogin.style.color = mode === "login" ? "#ffffff" : "#0f172a";
+
+          tabSignup.style.background = mode === "signup" ? "#071a35" : "#e2e8f0";
+          tabSignup.style.color = mode === "signup" ? "#ffffff" : "#0f172a";
+        }
+
+        tabLogin.addEventListener("click", () => setTab("login"));
+        tabSignup.addEventListener("click", () => setTab("signup"));
+        showResetLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          setTab("reset");
+        });
+        backToLoginLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          setTab("login");
+        });
+
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const email = document.getElementById("login-email").value.trim();
+          const password = document.getElementById("login-password").value;
+
+          if (!email || !password) {
+            showAuthBanner("Please enter both email and password.", true);
+            return;
+          }
+
+          loginBtn.disabled = true;
+          loginBtn.textContent = "Signing in...";
+
+          try {
+            await auth.signInWithEmailAndPassword(email, password);
+          } catch (err) {
+            showAuthBanner(err.message || "Sign in failed.", true);
+          } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Sign In";
+          }
+        });
+
+        signupForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const firstName = document.getElementById("signup-first-name").value.trim();
+          const middleName = document.getElementById("signup-middle-name").value.trim();
+          const lastName = document.getElementById("signup-last-name").value.trim();
+          const dob = document.getElementById("signup-dob").value;
+          const stateOfOrigin = document.getElementById("signup-state").value;
+          const email = document.getElementById("signup-email").value.trim();
+          const password = document.getElementById("signup-password").value;
+
+          if (!firstName || !lastName || !dob || !stateOfOrigin || !email || !password) {
+            showAuthBanner("Please fill in all required fields marked with *.", true);
+            return;
+          }
+
+          if (password.length < 6) {
+            showAuthBanner("Password must be at least 6 characters.", true);
+            return;
+          }
+
+          const fullName = [firstName, middleName, lastName].filter(Boolean).join(" ");
+
+          signupBtn.disabled = true;
+          signupBtn.textContent = "Creating account...";
+
+          try {
+            const cred = await auth.createUserWithEmailAndPassword(email, password);
+            const uid = cred.user.uid;
+
+            try {
+              await cred.user.updateProfile({ displayName: fullName });
+            } catch (_) {}
+
+            await db.collection("users").doc(uid).set({
+              email,
+              fullName,
+              firstName,
+              middleName,
+              lastName,
+              dob,
+              stateOfOrigin,
+              role: "student",
+              accountStatus: "pending",
+              approvedFeatures: [],
+              requestedFeatures: [],
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          } catch (err) {
+            showAuthBanner(err.message || "Account creation failed.", true);
+          } finally {
+            signupBtn.disabled = false;
+            signupBtn.textContent = "Register Account";
+          }
+        });
+
+        resetForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAuthBanner();
+
+          const email = document.getElementById("reset-email").value.trim();
+          if (!email) {
+            showAuthBanner("Please enter your email address.", true);
+            return;
+          }
+
+          resetBtn.disabled = true;
+          resetBtn.textContent = "Sending link...";
+
+          try {
+            await auth.sendPasswordResetEmail(email);
+            showAuthBanner("Password reset link sent. Check your email inbox or spam folder.");
+          } catch (err) {
+            showAuthBanner(err.message || "Could not send reset link.", true);
+          } finally {
+            resetBtn.disabled = false;
+            resetBtn.textContent = "Send Reset Link";
+          }
+        });
+
+        logoutBtn.addEventListener("click", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          logoutBtn.disabled = true;
+          logoutBtn.textContent = "Signing out...";
+
+          try {
+            await auth.signOut();
+          } catch (err) {
+            console.warn("Firebase signOut warning:", err);
+          }
+
+          clearFirebaseStorage();
+          showSignedOutUI();
+          logoutBtn.disabled = false;
+          logoutBtn.textContent = "Sign Out";
+        });
+
+        auth.onAuthStateChanged(async (user) => {
+          if (!user) {
+            showSignedOutUI();
+            return;
+          }
+
+          authSection.style.display = "none";
+          appDashboard.style.display = "block";
+          hideFeatureBanner();
+
+          let profile = null;
+          try {
+            const snap = await db.collection("users").doc(user.uid).get();
+            if (snap.exists) {
+              profile = snap.data() || {};
+            }
+          } catch (_) {}
+
+          const displayLabel = profile?.firstName
+            ? `${profile.firstName} (${user.email})`
+            : user.displayName || user.email;
+
+          studentGreeting.textContent = `Welcome, ${displayLabel}`;
+
+          const isAdmin = profile?.role === "admin";
+          const isActive = isAdmin || profile?.accountStatus === "active";
+          const approved = Array.isArray(profile?.approvedFeatures)
+            ? profile.approvedFeatures
+            : [];
+
+          if (adminLink) {
+            adminLink.style.display = isAdmin ? "inline-block" : "none";
+          }
+
+          if (!isAdmin && profile?.accountStatus !== "active") {
+            showFeatureBanner(
+              "Your account is pending approval. Contact an admin to activate access to subjects.",
+              true
+            );
+          }
+
+          document.querySelectorAll(".subject-card[data-href]").forEach((card) => {
+            const subject = card.getAttribute("data-subject");
+            const label = card.getAttribute("data-label") || subject;
+            const targetUrl = card.getAttribute("data-href");
+            const featureKey = `subject:${subject}`;
+            const hasAccess = isActive && (isAdmin || approved.includes(featureKey));
+
+            card.style.opacity = hasAccess ? "1" : "0.6";
+            card.onclick = () => {
+              if (!isActive) {
+                showFeatureBanner(
+                  `Your account status is "${profile?.accountStatus || "pending"}". An admin must activate your account first.`,
+                  true
+                );
+                return;
+              }
+              if (!hasAccess) {
+                showFeatureBanner(
+                  `${label} is locked for your account. Request access for "${featureKey}" or ask an admin to approve it.`,
+                  true
+                );
+                return;
+              }
+              if (targetUrl) {
+                window.location.href = targetUrl;
+              }
+            };
+          });
+        });
+      })();
+    </script>
+  </body>
 </html>
