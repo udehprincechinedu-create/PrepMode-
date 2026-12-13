@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamGuard Pro | Verified Admin Proctoring &amp; Assessment Dashboard</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js for Graphical Student Progress -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .pulse-dot {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- =====================================================================
+         STAGE 1: FIREBASE / ACCOUNT SIGN-IN & ACCESS VERIFICATION GATE
+    ====================================================================== -->
+    <div id="authGate" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-800 p-7 text-white relative">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg shrink-0">
+                            <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold tracking-tight">ExamGuard Pro</h1>
+                            <p class="text-xs text-brand-100 mt-0.5">Step 1: Account Verification &amp; Admin Gate</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openFirebaseConfigModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-colors flex items-center gap-1.5">
+                        <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                        Firebase Setup
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5">
+                <!-- Denied / Error Banner -->
+                <div id="authErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 space-y-2">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="shield-x" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                        <span id="authErrorText">Access denied.</span>
+                    </div>
+                    <div id="authSignOutBlockedWrap" class="hidden pt-1">
+                        <button type="button" onclick="signOutBlockedSession()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors">
+                            Sign Out Non-Admin Account
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode Indicator -->
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700">Data &amp; Auth Mode:</span>
+                    <span id="authModePill" class="px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">
+                        Preview / Test Mode (Firestore Ready)
+                    </span>
+                </div>
+
+                <form id="firebaseSignInForm" onsubmit="handleAccountSignIn(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Account Email</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="loginEmail" required value="udehp091@gmail.com" placeholder="udehp091@gmail.com" class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+                            <div class="relative">
+                                <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="password" id="loginPassword" required value="AdminPass@2026" placeholder="••••••••••••" class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Firebase UID</label>
+                            <div class="relative">
+                                <i data-lucide="fingerprint" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="loginUid" required value="vqT0lonDrRVAYglCQbeO4AXtTyr2" class="w-full pl-10 pr-3 py-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Firestore role</label>
+                            <select id="loginRole" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800">
+                                <option value="admin" selected>admin</option>
+                                <option value="student">student (Blocked)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Firestore accountStatus</label>
+                            <select id="loginAccountStatus" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800">
+                                <option value="active" selected>active</option>
+                                <option value="suspended">suspended (Blocked)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-brand-600/20 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                        Continue to Admin Dashboard Gate
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>Verified UID: <code class="font-mono text-slate-700">vqT0lonDrRVAYglCQbeO4AXtTyr2</code></span>
+                    <button type="button" onclick="fillVerifiedAdminPreset()" class="font-semibold text-brand-600 hover:text-brand-700">
+                        Reset Verified Admin Fields
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         STAGE 2: EXTRA ADMIN SECURITY GATE (ONLY WHEN OPENING ADMIN DASHBOARD)
+    ====================================================================== -->
+    <div id="extraAdminSecurityGate" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 px-6 py-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold">Extra Admin Security Gate</h2>
+                        <p class="text-[11px] text-slate-300">Required to open Admin Dashboard</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cancelExtraAdminGate()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="verifyExtraAdminGate(event)" class="p-6 space-y-4">
+                <div class="p-3 rounded-xl bg-brand-50/70 border border-brand-100 text-xs text-brand-900">
+                    Verified Firebase Admin: <strong id="gateVerifiedEmail">udehp091@gmail.com</strong>
+                </div>
+
+                <div id="extraGateError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
+                    Invalid Admin Security Username or Passkey.
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Security Username</label>
+                    <input type="text" id="extraGateUsername" required value="prince_u" placeholder="Enter admin security username" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Security Passkey</label>
+                    <input type="password" id="extraGatePasskey" required value="prince7515udeh$" placeholder="Enter admin security passkey" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="cancelExtraAdminGate()" class="px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-colors flex items-center gap-1.5">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        Open Admin Dashboard
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         FIREBASE CONFIGURATION MODAL
+    ====================================================================== -->
+    <div id="firebaseConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full my-8 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="database" class="w-5 h-5 text-brand-400"></i>
+                    <h3 class="font-bold text-base">Firebase &amp; Firestore Connection</h3>
+                </div>
+                <button type="button" onclick="closeFirebaseConfigModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Paste your Firebase Web SDK <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">firebaseConfig</code> JSON below to connect live Firestore collections (<code class="font-mono">users</code>, <code class="font-mono">examSessions</code>, <code class="font-mono">incidents</code>, <code class="font-mono">examResults</code>, <code class="font-mono">accessRequests</code>, <code class="font-mono">notifications</code>, <code class="font-mono">platformSettings</code>).
+                </p>
+                <textarea id="firebaseConfigJsonInput" rows="8" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl p-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button type="button" onclick="usePreviewTestStore()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">
+                        Use Preview Test Store
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeFirebaseConfigModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">
+                            Close
+                        </button>
+                        <button type="button" onclick="applyFirebaseConfig()" class="px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">
+                            Connect Live Firebase
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         TOAST NOTIFICATIONS & CONFIRMATION MODAL
+    ====================================================================== -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
+            <div class="flex items-start gap-4">
+                <div class="p-3 rounded-xl bg-amber-100 text-amber-600 shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 id="confirmTitle" class="text-lg font-semibold text-slate-900">Confirm Action</h3>
+                    <p id="confirmMessage" class="mt-1 text-sm text-slate-600 leading-relaxed">Are you sure?</p>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button id="confirmCancelBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Cancel</button>
+                <button id="confirmProceedBtn" type="button" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         INDIVIDUAL STUDENT CONTROL MODAL
+    ====================================================================== -->
+    <div id="studentControlModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full my-8 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="ctrlAvatar" class="w-11 h-11 rounded-xl bg-brand-600 flex items-center justify-center font-bold text-base">ST</div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 id="ctrlStudentName" class="font-bold text-lg leading-tight">Student Name</h3>
+                            <span id="ctrlAssessmentBadge" class="text-[11px] font-mono bg-slate-800 text-brand-200 px-2 py-0.5 rounded-md border border-slate-700">Assessment</span>
+                        </div>
+                        <p id="ctrlStudentMeta" class="text-xs text-slate-300 mt-0.5">UID • Email</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openStudentReportFromControl()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5">
+                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                        Report &amp; Graph
+                    </button>
+                    <button type="button" onclick="closeStudentControlModal()" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+                <!-- Auto-Withhold Alert Banner (> 3 incidents) -->
+                <div id="ctrlWithholdBanner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-rose-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="text-sm font-bold text-rose-900">Results Withheld (isResultWithheld = true, Incidents &gt; 3)</h4>
+                            <p class="text-xs text-rose-700 mt-0.5">Candidate exceeded 3 recorded incidents. Assessment results stay withheld pending manual release by an admin.</p>
+                        </div>
+                    </div>
+                    <button id="ctrlReleaseBtn" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors shrink-0 flex items-center gap-1.5">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        Release Results
+                    </button>
+                </div>
+
+                <!-- Live Session Telemetry -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-xs font-medium text-slate-500 block">Started At</span>
+                        <span id="ctrlStartTime" class="text-sm font-bold text-slate-900 mt-1 block">--:--</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-xs font-medium text-slate-500 block">Time Left</span>
+                        <span id="ctrlTimeLeft" class="text-sm font-bold text-brand-600 mt-1 block font-mono">--:--</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-xs font-medium text-slate-500 block">Answered / Remaining</span>
+                        <span id="ctrlProgressText" class="text-sm font-bold text-slate-900 mt-1 block">0 / 0</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-xs font-medium text-slate-500 block">Session Status</span>
+                        <div id="ctrlStatusBadge" class="mt-1"></div>
+                    </div>
+                </div>
+
+                <!-- Individual Controls -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="sliders" class="w-4 h-4 text-brand-600"></i>
+                            Individual Student Controls
+                        </h4>
+                        <span id="ctrlCurrentSection" class="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-100">Section</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <button type="button" onclick="controlStudentTime(5)" class="px-3 py-2 bg-white hover:bg-brand-50 text-slate-800 hover:text-brand-700 border border-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600"></i> +5 Mins
+                        </button>
+                        <button type="button" onclick="controlStudentTime(15)" class="px-3 py-2 bg-white hover:bg-brand-50 text-slate-800 hover:text-brand-700 border border-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-brand-600"></i> +15 Mins
+                        </button>
+                        <button id="ctrlPauseResumeBtn" type="button" onclick="toggleStudentPause()" class="px-3 py-2 bg-white hover:bg-amber-50 text-slate-800 hover:text-amber-700 border border-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="pause-circle" class="w-3.5 h-3.5 text-amber-600"></i> Pause Exam
+                        </button>
+                        <button type="button" onclick="forceSubmitStudent()" class="px-3 py-2 bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-700 border border-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-600"></i> Force Submit
+                        </button>
+                        <button type="button" onclick="resetStudentSession()" class="px-3 py-2 bg-white hover:bg-rose-50 text-slate-800 hover:text-rose-700 border border-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-600"></i> Reset Session
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="ctrlDirectWarningInput" placeholder="Send direct warning to student..." class="flex-1 text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="button" onclick="sendDirectStudentWarning()" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl transition-colors shrink-0 flex items-center gap-1">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i> Warn
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <select id="ctrlPenaltySelect" class="flex-1 text-xs font-medium bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="None">Penalty: None</option>
+                                <option value="Withhold Results">Withhold Results</option>
+                                <option value="Cancel Assessment">Cancel Assessment</option>
+                                <option value="Suspend Student">Suspend Student</option>
+                            </select>
+                            <button id="ctrlApplyPenaltyBtn" type="button" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors shrink-0">
+                                Apply Penalty
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recorded Incidents for Student -->
+                <div>
+                    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="flag" class="w-4 h-4 text-rose-500"></i>
+                            Recorded Incidents (<span id="ctrlIncidentCount">0</span>)
+                        </h4>
+                        <button id="ctrlSimulateIncidentBtn" type="button" class="text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                            Simulate Incident Trigger
+                        </button>
+                    </div>
+                    <div id="ctrlIncidentsList" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MAIN ADMIN APPLICATION SHELL
+    ====================================================================== -->
+    <div id="appShell" class="hidden min-h-screen flex flex-col">
+
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 gap-3">
+                    <!-- Brand -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">ExamGuard Pro</span>
+                                <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>
+                                    Verified Admin
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 hidden sm:block font-mono">
+                                udehp091@gmail.com • vqT0lonDrRVAYglCQbeO4AXtTyr2
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right Toolbar: Auto Sign-Out Timer, Firebase Config, Notifications, Sign Out -->
+                    <div class="flex items-center gap-2 sm:gap-2.5">
+                        <!-- 10-Minute Inactivity Countdown Pill -->
+                        <div id="inactivityTimerPill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200" title="Auto sign-out after 10 minutes of inactivity">
+                            <i data-lucide="timer" class="w-3.5 h-3.5 text-brand-600"></i>
+                            <span id="inactivityCountdownText">10:00</span>
+                        </div>
+
+                        <button type="button" onclick="simulateIncidentTrigger()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-colors" title="Simulate a live proctoring trigger">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i>
+                            <span class="hidden lg:inline">Simulate Trigger</span>
+                        </button>
+
+                        <button type="button" onclick="openFirebaseConfigModal()" class="p-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors" title="Firebase Configuration">
+                            <i data-lucide="database" class="w-4 h-4"></i>
+                        </button>
+
+                        <!-- Notifications Bell -->
+                        <div class="relative">
+                            <button type="button" onclick="toggleNotificationDropdown()" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors relative" title="Notifications & Announcements">
+                                <i data-lucide="bell" class="w-4 h-4"></i>
+                                <span id="notifUnreadDot" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                            </button>
+
+                            <div id="notificationDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-40 overflow-hidden">
+                                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">Notifications</span>
+                                    <button type="button" onclick="markAllNotificationsRead()" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Mark all read</button>
+                                </div>
+                                <div id="notificationList" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+                            </div>
+                        </div>
+
+                        <div class="h-6 w-px bg-slate-200"></div>
+
+                        <button type="button" onclick="signOutAdmin('manual')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-rose-700 bg-slate-100 hover:bg-rose-50 rounded-xl transition-colors" title="Sign Out">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Sign Out</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+            <!-- KPI Summary Strip -->
+            <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 no-print">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Live Sessions</span>
+                        <i data-lucide="monitor" class="w-4 h-4 text-brand-600"></i>
+                    </div>
+                    <p id="kpiLiveSessions" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                    <p class="text-[11px] text-emerald-600 font-medium mt-0.5">examSessions telemetry</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Access Requests</span>
+                        <i data-lucide="user-plus" class="w-4 h-4 text-indigo-600"></i>
+                    </div>
+                    <p id="kpiAccessRequests" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Pending approval</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Incidents</span>
+                        <i data-lucide="alert-octagon" class="w-4 h-4 text-amber-600"></i>
+                    </div>
+                    <p id="kpiTotalIncidents" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                    <p id="kpiUnclassifiedCount" class="text-[11px] text-amber-600 font-medium mt-0.5">0 unclassified</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Results Withheld</span>
+                        <i data-lucide="lock" class="w-4 h-4 text-rose-600"></i>
+                    </div>
+                    <p id="kpiWithheldResults" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">&gt; 3 incidents lock</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs col-span-2 lg:col-span-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">AI / Split / Copy</span>
+                        <i data-lucide="cpu" class="w-4 h-4 text-purple-600"></i>
+                    </div>
+                    <p id="kpiKeyTriggers" class="text-2xl font-bold text-purple-600 mt-1">0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Gemini, Siri, Assistant, Split</p>
+                </div>
+            </section>
+
+            <!-- Navigation Tabs -->
+            <div class="border-b border-slate-200 overflow-x-auto no-print">
+                <nav class="flex space-x-1 sm:space-x-2 min-w-max" aria-label="Tabs">
+                    <button type="button" onclick="switchTab('monitoring')" id="tab-monitoring" class="tab-btn px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-brand-600 text-brand-600 flex items-center gap-2 transition-colors">
+                        <i data-lucide="monitor" class="w-4 h-4"></i>
+                        Live Monitoring &amp; Control
+                    </button>
+                    <button type="button" onclick="switchTab('requests')" id="tab-requests" class="tab-btn px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                        Access Requests
+                        <span id="badgeRequestsTab" class="px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
+                    </button>
+                    <button type="button" onclick="switchTab('incidents')" id="tab-incidents" class="tab-btn px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        Incidents &amp; Penalties
+                        <span id="badgeIncidentTab" class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold">0</span>
+                    </button>
+                    <button type="button" onclick="switchTab('reports')" id="tab-reports" class="tab-btn px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        Results &amp; Progress
+                    </button>
+                    <button type="button" onclick="switchTab('announcements')" id="tab-announcements" class="tab-btn px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+                        <i data-lucide="megaphone" class="w-4 h-4"></i>
+                        Announcements &amp; Alerts
+                    </button>
+                    <button type="button" onclick="switchTab('audit')" id="tab-audit" class="tab-btn px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                        Audit Log
+                        <span id="badgeAuditTab" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- =================================================================
+                 TAB 1: LIVE STUDENT MONITORING & INDIVIDUAL CONTROL
+            ================================================================== -->
+            <section id="view-monitoring" class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="relative flex-1 max-w-md">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="studentSearchInput" oninput="renderSessionsTable()" placeholder="Search student name, UID, assessment, or section..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <select id="sessionStatusFilter" onchange="renderSessionsTable()" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-700 font-medium">
+                        <option value="ALL">All Session Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="paused">Paused</option>
+                        <option value="withheld">Withheld (&gt; 3 Incidents)</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="suspended">Suspended</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3.5 px-5">Student &amp; Assessment</th>
+                                    <th class="py-3.5 px-4">Started &amp; Time Left</th>
+                                    <th class="py-3.5 px-4">Current Section</th>
+                                    <th class="py-3.5 px-4">Answered / Remaining</th>
+                                    <th class="py-3.5 px-4">Incidents</th>
+                                    <th class="py-3.5 px-4">Status</th>
+                                    <th class="py-3.5 px-5 text-right">Controls</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 TAB 2: ACCESS REQUESTS (APPROVE, REJECT, DELETE)
+            ================================================================== -->
+            <section id="view-requests" class="hidden space-y-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Student Access Requests (accessRequests)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Approve, reject, or delete student requests to enter or re-enter assessments.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="requestStatusFilter" onchange="renderAccessRequests()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
+                            <option value="ALL">All Requests</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <button type="button" onclick="simulateAccessRequest()" class="px-3 py-2 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-xl transition-colors flex items-center gap-1.5">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                            Simulate Request
+                        </button>
+                    </div>
+                </div>
+
+                <div id="accessRequestsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- =================================================================
+                 TAB 3: INCIDENTS, TRIGGERS, CLASSIFICATION & PENALTIES
+            ================================================================== -->
+            <section id="view-incidents" class="hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="incidentTriggerFilter" onchange="renderIncidentsList()" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-700 font-medium">
+                            <option value="ALL">All Incident Triggers</option>
+                            <option value="AI Detected: Gemini">AI Detected: Gemini</option>
+                            <option value="AI Detected: Siri">AI Detected: Siri</option>
+                            <option value="AI Detected: Google Assistant">AI Detected: Google Assistant</option>
+                            <option value="Split Screen">Split Screen</option>
+                            <option value="Attempted Copy">Attempted Copy</option>
+                            <option value="Tab Switch">Tab Switch</option>
+                            <option value="DevTools / Shortcut">DevTools / Shortcut</option>
+                        </select>
+
+                        <select id="incidentClassFilter" onchange="renderIncidentsList()" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-700 font-medium">
+                            <option value="ALL">All Classifications</option>
+                            <option value="Unclassified">Unclassified</option>
+                            <option value="Severe Malpractice">Severe Malpractice</option>
+                            <option value="Moderate Violation">Moderate Violation</option>
+                            <option value="Minor Warning">Minor Warning</option>
+                            <option value="Dismissed / False Positive">Dismissed / False Positive</option>
+                        </select>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        Auto-Withhold: <strong class="text-rose-600">&gt; 3 Incidents</strong> sets <code class="font-mono">isResultWithheld = true</code>
+                    </div>
+                </div>
+
+                <div id="incidentsContainer" class="space-y-3"></div>
+            </section>
+
+            <!-- =================================================================
+                 TAB 4: INDIVIDUAL STUDENT RESULTS & GRAPHICAL PROGRESS
+            ================================================================== -->
+            <section id="view-reports" class="hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                        <label for="reportStudentSelect" class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">Candidate:</label>
+                        <select id="reportStudentSelect" onchange="renderStudentReportView()" class="max-w-md w-full text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900"></select>
+                    </div>
+                    <button type="button" onclick="window.print()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5 no-print">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        Print Report
+                    </button>
+                </div>
+
+                <div id="studentReportContent" class="space-y-5"></div>
+            </section>
+
+            <!-- =================================================================
+                 TAB 5: WEBPAGE ANNOUNCEMENTS & NOTIFICATIONS
+            ================================================================== -->
+            <section id="view-announcements" class="hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Publish Webpage Announcement</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Updates student banner &amp; notifications collection.</p>
+                        </div>
+
+                        <form onsubmit="publishAnnouncement(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Title</label>
+                                <input type="text" id="annTitle" required placeholder="e.g., 10 Minutes Remaining Notice" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
+                                    <select id="annType" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800">
+                                        <option value="info">Info</option>
+                                        <option value="warning">Warning</option>
+                                        <option value="urgent">Urgent</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target</label>
+                                    <select id="annTarget" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800">
+                                        <option value="All Candidates">All Candidates</option>
+                                        <option value="Active Exam Sessions">Active Exam Sessions</option>
+                                        <option value="Flagged Candidates">Flagged Candidates</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Announcement Message</label>
+                                <textarea id="annMessage" rows="3" required placeholder="Enter message to broadcast on the exam webpage..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                Broadcast Announcement
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-white space-y-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-300 flex items-center gap-1.5">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                Active Webpage Announcement Banner (platformSettings)
+                            </span>
+                            <div id="liveBannerPreview" class="p-3.5 rounded-xl bg-brand-600/20 border border-brand-400/40 text-xs"></div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+                            <h3 class="text-sm font-bold text-slate-900">Published Notifications &amp; Announcements</h3>
+                            <div id="announcementsFeedContainer" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 TAB 6: ADMINISTRATIVE AUDIT LOG
+            ================================================================== -->
+            <section id="view-audit" class="hidden space-y-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Administrative Audit Log</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Tracks admin authentication, inactivity auto-sign-outs, controls, penalties, and result releases.</p>
+                        </div>
+                        <button type="button" onclick="confirmClearAuditLog()" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Clear Audit Log
+                        </button>
+                    </div>
+                    <div id="auditLogContainer" class="mt-4 divide-y divide-slate-100"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         APPLICATION LOGIC (Strict Admin Auth, 10-Min Auto Sign-Out,
+         Auto-Withhold > 3 Incidents, Live Telemetry & Firestore Bridge)
+    ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ---------------------------------------------------------------------
+        // CONSTANTS & STRICT ADMIN IDENTITY
+        // ---------------------------------------------------------------------
+        const VERIFIED_ADMIN_UID = "vqT0lonDrRVAYglCQbeO4AXtTyr2";
+        const VERIFIED_ADMIN_EMAIL = "udehp091@gmail.com";
+        const EXTRA_GATE_USERNAME = "prince_u";
+        const EXTRA_GATE_PASSKEY = "prince7515udeh$";
+        const INACTIVITY_LIMIT_SECONDS = 600; // 10 minutes (10:00)
+
+        const TRIGGER_META = {
+            "AI Detected: Gemini": {
+                icon: "sparkles",
+                badge: "bg-purple-100 text-purple-800 border-purple-200",
+                detail: "Detected AI assistant / Gemini panel or prompt signature",
+                isKey: true
+            },
+            "AI Detected: Siri": {
+                icon: "mic",
+                badge: "bg-purple-100 text-purple-800 border-purple-200",
+                detail: "Detected Apple Siri voice assistant activation during exam",
+                isKey: true
+            },
+            "AI Detected: Google Assistant": {
+                icon: "bot",
+                badge: "bg-purple-100 text-purple-800 border-purple-200",
+                detail: "Detected Google Assistant invocation on device/browser",
+                isKey: true
+            },
+            "Split Screen": {
+                icon: "columns",
+                badge: "bg-amber-100 text-amber-800 border-amber-200",
+                detail: "Window resized / split-screen layout detected during assessment",
+                isKey: true
+            },
+            "Attempted Copy": {
+                icon: "copy",
+                badge: "bg-rose-100 text-rose-800 border-rose-200",
+                detail: "Candidate attempted copying assessment question text",
+                isKey: true
+            },
+            "Tab Switch": {
+                icon: "external-link",
+                badge: "bg-orange-100 text-orange-800 border-orange-200",
+                detail: "Browser tab lost focus or switched away from exam window",
+                isKey: false
+            },
+            "DevTools / Shortcut": {
+                icon: "terminal",
+                badge: "bg-slate-200 text-slate-800 border-slate-300",
+                detail: "Blocked developer tools or restricted keyboard shortcut",
+                isKey: false
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // FIREBASE RUNTIME HANDLE (Optional Live Mode; Preview Mode by default)
+        // ---------------------------------------------------------------------
+        let liveFirebase = {
+            enabled: false,
+            app: null,
+            auth: null,
+            db: null
+        };
+
+        let progressChart = null;
+        let pendingStageOneUser = null;
+        let inactivityRemaining = INACTIVITY_LIMIT_SECONDS;
+
+        // ---------------------------------------------------------------------
+        // STATE ALIGNED WITH EXACT FIRESTORE COLLECTIONS & FIELDS
+        // ---------------------------------------------------------------------
+        const state = {
+            stageOneVerified: false,
+            dashboardUnlocked: false,
+            activeControlSessionId: null,
+            selectedReportUserId: "stu_uid_001",
+
+            // users: role, accountStatus, name, email, uid/userId
+            users: [
+                {
+                    uid: VERIFIED_ADMIN_UID,
+                    userId: VERIFIED_ADMIN_UID,
+                    name: "Prince Udeh (Admin)",
+                    email: VERIFIED_ADMIN_EMAIL,
+                    role: "admin",
+                    accountStatus: "active"
+                },
+                {
+                    uid: "stu_uid_001",
+                    userId: "stu_uid_001",
+                    name: "Amina Yusuf",
+                    email: "amina.yusuf@university.edu",
+                    role: "student",
+                    accountStatus: "active"
+                },
+                {
+                    uid: "stu_uid_002",
+                    userId: "stu_uid_002",
+                    name: "Chinedu Okafor",
+                    email: "chinedu.okafor@university.edu",
+                    role: "student",
+                    accountStatus: "active"
+                },
+                {
+                    uid: "stu_uid_003",
+                    userId: "stu_uid_003",
+                    name: "Zainab Bello",
+                    email: "zainab.bello@university.edu",
+                    role: "student",
+                    accountStatus: "active"
+                }
+            ],
+
+            // examSessions: live telemetry
+            examSessions: [
+                {
+                    id: "sess_001",
+                    userId: "stu_uid_001",
+                    uid: "stu_uid_001",
+                    studentName: "Amina Yusuf",
+                    assessmentTitle: "CSC 401 Final Assessment",
+                    currentSection: "Section C: Machine Learning",
+                    timeLeftSeconds: 2580,
+                    startedAt: "09:15 AM",
+                    answeredCount: 34,
+                    totalQuestions: 50,
+                    status: "withheld",
+                    penalty: "Withhold Results",
+                    manualReleaseApproved: false
+                },
+                {
+                    id: "sess_002",
+                    userId: "stu_uid_002",
+                    uid: "stu_uid_002",
+                    studentName: "Chinedu Okafor",
+                    assessmentTitle: "CSC 401 Final Assessment",
+                    currentSection: "Section D: Neural Systems",
+                    timeLeftSeconds: 2240,
+                    startedAt: "09:10 AM",
+                    answeredCount: 39,
+                    totalQuestions: 50,
+                    status: "active",
+                    penalty: "None",
+                    manualReleaseApproved: false
+                },
+                {
+                    id: "sess_003",
+                    userId: "stu_uid_003",
+                    uid: "stu_uid_003",
+                    studentName: "Zainab Bello",
+                    assessmentTitle: "MTH 302 Applied Calculus",
+                    currentSection: "Section B: Differential Equations",
+                    timeLeftSeconds: 3090,
+                    startedAt: "09:20 AM",
+                    answeredCount: 22,
+                    totalQuestions: 40,
+                    status: "active",
+                    penalty: "None",
+                    manualReleaseApproved: false
+                }
+            ],
+
+            // incidents: proctoring flags
+            incidents: [
+                { id: "inc_101", userId: "stu_uid_001", uid: "stu_uid_001", studentName: "Amina Yusuf", triggerType: "AI Detected: Gemini", classification: "Severe Malpractice", penalty: "Withhold Results", timestamp: "09:28:11 AM", resolved: false },
+                { id: "inc_102", userId: "stu_uid_001", uid: "stu_uid_001", studentName: "Amina Yusuf", triggerType: "Split Screen", classification: "Moderate Violation", penalty: "None", timestamp: "09:34:05 AM", resolved: false },
+                { id: "inc_103", userId: "stu_uid_001", uid: "stu_uid_001", studentName: "Amina Yusuf", triggerType: "Attempted Copy", classification: "Severe Malpractice", penalty: "None", timestamp: "09:41:29 AM", resolved: false },
+                { id: "inc_104", userId: "stu_uid_001", uid: "stu_uid_001", studentName: "Amina Yusuf", triggerType: "AI Detected: Google Assistant", classification: "Unclassified", penalty: "Withhold Results", timestamp: "09:48:52 AM", resolved: false },
+                { id: "inc_105", userId: "stu_uid_002", uid: "stu_uid_002", studentName: "Chinedu Okafor", triggerType: "Split Screen", classification: "Unclassified", penalty: "None", timestamp: "09:26:40 AM", resolved: false },
+                { id: "inc_106", userId: "stu_uid_002", uid: "stu_uid_002", studentName: "Chinedu Okafor", triggerType: "Attempted Copy", classification: "Unclassified", penalty: "None", timestamp: "09:43:18 AM", resolved: false },
+                { id: "inc_107", userId: "stu_uid_002", uid: "stu_uid_002", studentName: "Chinedu Okafor", triggerType: "AI Detected: Siri", classification: "Unclassified", penalty: "None", timestamp: "09:52:09 AM", resolved: false }
+            ],
+
+            // examResults: results with isResultWithheld & retained historical scores
+            examResults: [
+                {
+                    id: "res_001",
+                    userId: "stu_uid_001",
+                    uid: "stu_uid_001",
+                    studentName: "Amina Yusuf",
+                    assessmentTitle: "CSC 401 Final Assessment",
+                    score: 76,
+                    isResultWithheld: true,
+                    history: [
+                        { label: "Quiz 1", date: "Oct 12, 2026", score: 81, classAvg: 74, withheld: false },
+                        { label: "Midterm", date: "Nov 04, 2026", score: 78, classAvg: 71, withheld: false },
+                        { label: "Lab 2", date: "Nov 22, 2026", score: 84, classAvg: 76, withheld: false },
+                        { label: "CSC 401 Final", date: "Dec 13, 2026", score: 76, classAvg: 73, withheld: true }
+                    ]
+                },
+                {
+                    id: "res_002",
+                    userId: "stu_uid_002",
+                    uid: "stu_uid_002",
+                    studentName: "Chinedu Okafor",
+                    assessmentTitle: "CSC 401 Final Assessment",
+                    score: 84,
+                    isResultWithheld: false,
+                    history: [
+                        { label: "Quiz 1", date: "Oct 12, 2026", score: 70, classAvg: 74, withheld: false },
+                        { label: "Midterm", date: "Nov 04, 2026", score: 76, classAvg: 71, withheld: false },
+                        { label: "Lab 2", date: "Nov 22, 2026", score: 81, classAvg: 76, withheld: false },
+                        { label: "CSC 401 Final", date: "Dec 13, 2026", score: 84, classAvg: 73, withheld: false }
+                    ]
+                },
+                {
+                    id: "res_003",
+                    userId: "stu_uid_003",
+                    uid: "stu_uid_003",
+                    studentName: "Zainab Bello",
+                    assessmentTitle: "MTH 302 Applied Calculus",
+                    score: 89,
+                    isResultWithheld: false,
+                    history: [
+                        { label: "Quiz 1", date: "Oct 14, 2026", score: 87, classAvg: 72, withheld: false },
+                        { label: "Midterm", date: "Nov 06, 2026", score: 91, classAvg: 70, withheld: false },
+                        { label: "Lab 2", date: "Nov 25, 2026", score: 86, classAvg: 74, withheld: false },
+                        { label: "MTH 302 Final", date: "Dec 13, 2026", score: 89, classAvg: 74, withheld: false }
+                    ]
+                }
+            ],
+
+            // accessRequests: student access requests
+            accessRequests: [
+                {
+                    id: "req_201",
+                    userId: "stu_uid_004",
+                    uid: "stu_uid_004",
+                    studentName: "Emeka Nwosu",
+                    email: "emeka.nwosu@university.edu",
+                    assessmentTitle: "CSC 401 Final Assessment",
+                    reason: "Requesting browser re-entry after brief internet drop.",
+                    status: "pending",
+                    createdAt: "10:15 AM"
+                },
+                {
+                    id: "req_202",
+                    userId: "stu_uid_005",
+                    uid: "stu_uid_005",
+                    studentName: "Fatima Abdullahi",
+                    email: "fatima.abdullahi@university.edu",
+                    assessmentTitle: "MTH 302 Applied Calculus",
+                    reason: "Approved late entry request for session start.",
+                    status: "pending",
+                    createdAt: "10:19 AM"
+                }
+            ],
+
+            // notifications & platformSettings
+            notifications: [
+                { id: "notif_1", title: "Auto-Withhold Active", message: "Amina Yusuf has 4 incidents (> 3). isResultWithheld = true.", type: "warning", target: "All Candidates", time: "09:49 AM", unread: true },
+                { id: "notif_2", title: "Access Request Received", message: "Emeka Nwosu requested access to CSC 401 Final Assessment.", type: "info", target: "Active Exam Sessions", time: "10:15 AM", unread: true }
+            ],
+            platformSettings: {
+                activeAnnouncement: {
+                    title: "Proctoring & AI Detection Active",
+                    type: "warning",
+                    target: "All Candidates",
+                    message: "Split screen, copying text, and AI tools (Gemini, Siri, Google Assistant) are monitored. More than 3 incidents withholds results pending admin release.",
+                    updatedAt: "09:10 AM"
+                }
+            },
+
+            // auditLogs
+            auditLogs: [
+                { id: "aud_1", timestamp: "09:49:00 AM", actor: "System Auto-Rule", action: "AUTO_WITHHOLD", details: "Set isResultWithheld = true for Amina Yusuf (stu_uid_001) after exceeding 3 incidents." }
+            ]
+        };
+
+        // ---------------------------------------------------------------------
+        // 1. STRICT ADMIN VERIFICATION & TWO-STAGE SIGN-IN
+        // ---------------------------------------------------------------------
+        window.fillVerifiedAdminPreset = function () {
+            document.getElementById("loginEmail").value = VERIFIED_ADMIN_EMAIL;
+            document.getElementById("loginUid").value = VERIFIED_ADMIN_UID;
+            document.getElementById("loginRole").value = "admin";
+            document.getElementById("loginAccountStatus").value = "active";
+            hideAuthError();
+        };
+
+        function showAuthError(msg, showSignOutBtn = false) {
+            const box = document.getElementById("authErrorBox");
+            document.getElementById("authErrorText").textContent = msg;
+            document.getElementById("authSignOutBlockedWrap").classList.toggle("hidden", !showSignOutBtn);
+            box.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function hideAuthError() {
+            document.getElementById("authErrorBox").classList.add("hidden");
+        }
+
+        window.signOutBlockedSession = async function () {
+            if (liveFirebase.enabled && liveFirebase.auth) {
+                try { await signOut(liveFirebase.auth); } catch (_) {}
+            }
+            pendingStageOneUser = null;
+            state.stageOneVerified = false;
+            state.dashboardUnlocked = false;
+            hideAuthError();
+            showToast("Signed out non-admin account.", "info");
+        };
+
+        window.handleAccountSignIn = async function (event) {
+            event.preventDefault();
+            hideAuthError();
+
+            const emailInput = document.getElementById("loginEmail").value.trim();
+            const passwordInput = document.getElementById("loginPassword").value;
+            const uidInput = document.getElementById("loginUid").value.trim();
+            const selectedRole = document.getElementById("loginRole").value;
+            const selectedStatus = document.getElementById("loginAccountStatus").value;
+
+            if (!emailInput || !passwordInput) {
+                showAuthError("Email and password are required.");
+                return;
+            }
+
+            let authedUid = uidInput;
+            let authedEmail = emailInput;
+            let userDocData = {
+                uid: uidInput,
+                userId: uidInput,
+                email: emailInput,
+                role: selectedRole,
+                accountStatus: selectedStatus
+            };
+
+            // If live Firebase is connected, authenticate via Firebase Auth & read Firestore users/{uid}
+            if (liveFirebase.enabled && liveFirebase.auth && liveFirebase.db) {
+                try {
+                    const cred = await signInWithEmailAndPassword(liveFirebase.auth, emailInput, passwordInput);
+                    authedUid = cred.user.uid;
+                    authedEmail = cred.user.email || emailInput;
+
+                    const userSnap = await getDoc(doc(liveFirebase.db, "users", authedUid));
+                    if (!userSnap.exists()) {
+                        showAuthError(`Access Denied: No Firestore user profile found at users/${authedUid}.`, true);
+                        return;
+                    }
+                    userDocData = userSnap.data();
+                } catch (err) {
+                    showAuthError(`Firebase Auth failed: ${err.message}`);
+                    return;
+                }
+            }
+
+            // Strict Admin Verification Checks:
+            // UID === vqT0lonDrRVAYglCQbeO4AXtTyr2, email === udehp091@gmail.com,
+            // Firestore role === "admin" and accountStatus === "active"
+            const uidMatches = authedUid === VERIFIED_ADMIN_UID;
+            const emailMatches = authedEmail.toLowerCase() === VERIFIED_ADMIN_EMAIL.toLowerCase();
+            const roleMatches = userDocData.role === "admin";
+            const statusMatches = userDocData.accountStatus === "active";
+
+            if (!uidMatches || !emailMatches || !roleMatches || !statusMatches) {
+                showAuthError(
+                    `Access Denied: Admin Dashboard requires verified UID (${VERIFIED_ADMIN_UID}), email (${VERIFIED_ADMIN_EMAIL}), Firestore role="admin", and accountStatus="active".`,
+                    true
+                );
+                return;
+            }
+
+            pendingStageOneUser = {
+                uid: authedUid,
+                email: authedEmail,
+                role: userDocData.role,
+                accountStatus: userDocData.accountStatus
+            };
+            state.stageOneVerified = true;
+
+            // Open Extra Admin Security Gate ONLY when opening Admin Dashboard
+            document.getElementById("gateVerifiedEmail").textContent = authedEmail;
+            document.getElementById("extraGateUsername").value = "";
+            document.getElementById("extraGatePasskey").value = "";
+            document.getElementById("extraGateError").classList.add("hidden");
+
+            const gate = document.getElementById("extraAdminSecurityGate");
+            gate.classList.remove("hidden");
+            gate.classList.add("flex");
+            lucide.createIcons();
+        };
+
+        window.cancelExtraAdminGate = function () {
+            state.stageOneVerified = false;
+            pendingStageOneUser = null;
+            const gate = document.getElementById("extraAdminSecurityGate");
+            gate.classList.add("hidden");
+            gate.classList.remove("flex");
+        };
+
+        window.verifyExtraAdminGate = async function (event) {
+            event.preventDefault();
+            const u = document.getElementById("extraGateUsername").value.trim();
+            const p = document.getElementById("extraGatePasskey").value;
+
+            if (!state.stageOneVerified || !pendingStageOneUser) {
+                cancelExtraAdminGate();
+                showAuthError("Complete Stage 1 verified admin sign-in first.");
+                return;
+            }
+
+            if (u !== EXTRA_GATE_USERNAME || p !== EXTRA_GATE_PASSKEY) {
+                document.getElementById("extraGateError").classList.remove("hidden");
+                return;
+            }
+
+            // Re-assert strict admin identity before unlocking dashboard
+            if (
+                pendingStageOneUser.uid !== VERIFIED_ADMIN_UID ||
+                pendingStageOneUser.email.toLowerCase() !== VERIFIED_ADMIN_EMAIL.toLowerCase() ||
+                pendingStageOneUser.role !== "admin" ||
+                pendingStageOneUser.accountStatus !== "active"
+            ) {
+                cancelExtraAdminGate();
+                showAuthError("Access Denied: Account is not an active verified admin.", true);
+                return;
+            }
+
+            document.getElementById("extraAdminSecurityGate").classList.add("hidden");
+            document.getElementById("extraAdminSecurityGate").classList.remove("flex");
+            document.getElementById("authGate").classList.add("hidden");
+            document.getElementById("appShell").classList.remove("hidden");
+
+            state.dashboardUnlocked = true;
+            inactivityRemaining = INACTIVITY_LIMIT_SECONDS;
+            updateInactivityBadge();
+
+            if (liveFirebase.enabled && liveFirebase.db) {
+                await syncFromFirestore();
+            }
+
+            addAuditLog("ADMIN_UNLOCK", `Verified admin (${VERIFIED_ADMIN_EMAIL}) passed Extra Admin Security Gate and opened dashboard.`);
+            showToast("Admin Dashboard unlocked. Auto sign-out set to 10 minutes of inactivity.", "success");
+            renderAll();
+        };
+
+        window.signOutAdmin = async function (reason = "manual") {
+            const wasUnlocked = state.dashboardUnlocked;
+            state.dashboardUnlocked = false;
+            state.stageOneVerified = false;
+            pendingStageOneUser = null;
+            closeStudentControlModal();
+
+            if (wasUnlocked) {
+                addAuditLog(
+                    reason === "inactivity" ? "AUTO_SIGNOUT_INACTIVITY" : "ADMIN_SIGNOUT",
+                    reason === "inactivity"
+                        ? "Automatically signed out after 10 minutes (600s) of inactivity."
+                        : "Admin signed out manually."
+                );
+            }
+
+            if (liveFirebase.enabled && liveFirebase.auth) {
+                try { await signOut(liveFirebase.auth); } catch (_) {}
+            }
+
+            document.getElementById("appShell").classList.add("hidden");
+            document.getElementById("extraAdminSecurityGate").classList.add("hidden");
+            document.getElementById("extraAdminSecurityGate").classList.remove("flex");
+            document.getElementById("authGate").classList.remove("hidden");
+
+            if (reason === "inactivity") {
+                showAuthError("Session signed out automatically after 10 minutes of inactivity. Sign in again to access the dashboard.");
+                showToast("Signed out due to 10 minutes of inactivity.", "warning");
+            } else {
+                showToast("Signed out of Admin Dashboard.", "info");
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 2. AUTO SIGN-OUT AFTER 10 MINUTES OF INACTIVITY
+        // ---------------------------------------------------------------------
+        function resetInactivityTimer() {
+            inactivityRemaining = INACTIVITY_LIMIT_SECONDS;
+            if (state.dashboardUnlocked) {
+                updateInactivityBadge();
+            }
+        }
+
+        function updateInactivityBadge() {
+            const mins = Math.floor(inactivityRemaining / 60);
+            const secs = inactivityRemaining % 60;
+            const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            const el = document.getElementById("inactivityCountdownText");
+            const pill = document.getElementById("inactivityTimerPill");
+            if (el) el.textContent = formatted;
+            if (pill) {
+                if (inactivityRemaining <= 60) {
+                    pill.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-rose-100 text-rose-800 border border-rose-300";
+                } else {
+                    pill.className = "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200";
+                }
+            }
+        }
+
+        ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"].forEach((evt) => {
+            window.addEventListener(evt, resetInactivityTimer, { passive: true });
+        });
+
+        setInterval(() => {
+            // Exam session countdowns
+            if (state.dashboardUnlocked) {
+                let sessionsChanged = false;
+                state.examSessions.forEach((sess) => {
+                    if ((sess.status === "active" || sess.status === "withheld") && sess.timeLeftSeconds > 0) {
+                        sess.timeLeftSeconds -= 1;
+                        sessionsChanged = true;
+                    }
+                });
+                if (sessionsChanged) {
+                    renderSessionsTable();
+                    if (state.activeControlSessionId) {
+                        const activeSess = state.examSessions.find((s) => s.id === state.activeControlSessionId);
+                        if (activeSess) {
+                            document.getElementById("ctrlTimeLeft").textContent = formatDuration(activeSess.timeLeftSeconds);
+                        }
+                    }
+                }
+
+                // 10-minute inactivity countdown
+                inactivityRemaining -= 1;
+                updateInactivityBadge();
+                if (inactivityRemaining <= 0) {
+                    signOutAdmin("inactivity");
+                }
+            }
+        }, 1000);
+
+        // ---------------------------------------------------------------------
+        // 3. AUTO-WITHHOLD RULE WHEN INCIDENTS > 3
+        // ---------------------------------------------------------------------
+        function enforceIncidentWithholdRule(userId) {
+            const count = state.incidents.filter((inc) => (inc.userId || inc.uid) === userId).length;
+            const session = state.examSessions.find((s) => (s.userId || s.uid) === userId);
+            const resultDoc = state.examResults.find((r) => (r.userId || r.uid) === userId);
+
+            if (count > 3) {
+                if (session && !session.manualReleaseApproved && session.status !== "cancelled" && session.status !== "suspended") {
+                    session.status = "withheld";
+                    session.penalty = "Withhold Results";
+                }
+                if (resultDoc && !session?.manualReleaseApproved) {
+                    resultDoc.isResultWithheld = true;
+                    if (resultDoc.history?.length) {
+                        resultDoc.history[resultDoc.history.length - 1].withheld = true;
+                    }
+                }
+                if (session && !session.manualReleaseApproved) {
+                    addAuditLog("AUTO_WITHHOLD", `Incident count for ${session.studentName} (${userId}) is ${count} (> 3). isResultWithheld = true.`);
+                }
+            } else {
+                // If count drops to <= 3 and no explicit Withhold Results penalty remains
+                if (resultDoc && session?.penalty !== "Withhold Results") {
+                    resultDoc.isResultWithheld = false;
+                    if (resultDoc.history?.length) {
+                        resultDoc.history[resultDoc.history.length - 1].withheld = false;
+                    }
+                }
+                if (session && session.status === "withheld" && session.penalty !== "Withhold Results") {
+                    session.status = session.timeLeftSeconds > 0 ? "active" : "completed";
+                }
+            }
+
+            if (liveFirebase.enabled && liveFirebase.db) {
+                persistStudentStateToFirestore(userId);
+            }
+        }
+
+        window.releaseWithheldResult = function (userId) {
+            const session = state.examSessions.find((s) => (s.userId || s.uid) === userId);
+            const resultDoc = state.examResults.find((r) => (r.userId || r.uid) === userId);
+
+            if (session) {
+                session.manualReleaseApproved = true;
+                if (session.penalty === "Withhold Results") session.penalty = "None";
+                if (session.status === "withheld") {
+                    session.status = session.timeLeftSeconds > 0 ? "active" : "completed";
+                }
+            }
+            if (resultDoc) {
+                resultDoc.isResultWithheld = false;
+                if (resultDoc.history?.length) {
+                    resultDoc.history[resultDoc.history.length - 1].withheld = false;
+                }
+            }
+
+            addAuditLog("RELEASE_RESULTS", `Admin released withheld results (isResultWithheld = false) for user ${userId}.`);
+            showToast("Withheld results released by admin.", "success");
+
+            if (liveFirebase.enabled && liveFirebase.db) {
+                persistStudentStateToFirestore(userId);
+            }
+            renderAll();
+        };
+
+        // ---------------------------------------------------------------------
+        // 4. INDIVIDUAL STUDENT CONTROLS (examSessions + examResults)
+        // ---------------------------------------------------------------------
+        window.openStudentControlModal = function (sessionId) {
+            state.activeControlSessionId = sessionId;
+            const modal = document.getElementById("studentControlModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            renderStudentControlModal();
+        };
+
+        window.closeStudentControlModal = function () {
+            state.activeControlSessionId = null;
+            const modal = document.getElementById("studentControlModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        window.openStudentReportFromControl = function () {
+            const sess = state.examSessions.find((s) => s.id === state.activeControlSessionId);
+            closeStudentControlModal();
+            if (sess) {
+                state.selectedReportUserId = sess.userId || sess.uid;
+                switchTab("reports");
+                renderStudentReportView();
+            }
+        };
+
+        function getActiveSession() {
+            return state.examSessions.find((s) => s.id === state.activeControlSessionId) || null;
+        }
+
+        window.controlStudentTime = function (minutes) {
+            const sess = getActiveSession();
+            if (!sess) return;
+            sess.timeLeftSeconds += minutes * 60;
+            if (sess.status === "completed") sess.status = "active";
+            addAuditLog("EXTEND_TIME", `Added +${minutes} minutes to ${sess.studentName} (${sess.id}).`);
+            showToast(`Added +${minutes} mins to ${sess.studentName}`, "success");
+            if (liveFirebase.enabled && liveFirebase.db) persistStudentStateToFirestore(sess.userId);
+            renderAll();
+        };
+
+        window.toggleStudentPause = function () {
+            const sess = getActiveSession();
+            if (!sess) return;
+            sess.status = sess.status === "paused" ? "active" : "paused";
+            addAuditLog("TOGGLE_PAUSE", `Set session ${sess.id} (${sess.studentName}) status to "${sess.status}".`);
+            showToast(`Session ${sess.status} for ${sess.studentName}`, "info");
+            if (liveFirebase.enabled && liveFirebase.db) persistStudentStateToFirestore(sess.userId);
+            renderAll();
+        };
+
+        window.forceSubmitStudent = function () {
+            const sess = getActiveSession();
+            if (!sess) return;
+            openConfirmModal(
+                "Force Submit Assessment",
+                `Force submit ${sess.studentName}'s assessment now?`,
+                () => {
+                    const uid = sess.userId || sess.uid;
+                    const incCount = state.incidents.filter((i) => (i.userId || i.uid) === uid).length;
+                    sess.timeLeftSeconds = 0;
+                    sess.currentSection = "Submitted (Force Submitted)";
+                    sess.status = (incCount > 3 && !sess.manualReleaseApproved) ? "withheld" : "completed";
+                    addAuditLog("FORCE_SUBMIT", `Force submitted assessment for ${sess.studentName} (${uid}).`);
+                    showToast(`Submitted assessment for ${sess.studentName}`, "success");
+                    if (liveFirebase.enabled && liveFirebase.db) persistStudentStateToFirestore(uid);
+                    renderAll();
+                }
+            );
+        };
+
+        window.resetStudentSession = function () {
+            const sess = getActiveSession();
+            if (!sess) return;
+            openConfirmModal(
+                "Reset Student Session",
+                `Reset ${sess.studentName}'s live exam session to 0 answered questions and 60:00 timer?`,
+                () => {
+                    const uid = sess.userId || sess.uid;
+                    sess.answeredCount = 0;
+                    sess.timeLeftSeconds = 3600;
+                    sess.status = "active";
+                    sess.penalty = "None";
+                    sess.currentSection = "Section A: Introduction";
+                    addAuditLog("RESET_SESSION", `Reset exam session for ${sess.studentName} (${uid}).`);
+                    showToast(`Session reset for ${sess.studentName}`, "warning");
+                    if (liveFirebase.enabled && liveFirebase.db) persistStudentStateToFirestore(uid);
+                    renderAll();
+                }
+            );
+        };
+
+        window.sendDirectStudentWarning = async function () {
+            const sess = getActiveSession();
+            const input = document.getElementById("ctrlDirectWarningInput");
+            const msg = input.value.trim();
+            if (!sess || !msg) {
+                showToast("Enter a warning message first.", "warning");
+                return;
+            }
+            const uid = sess.userId || sess.uid;
+            input.value = "";
+            state.notifications.unshift({
+                id: "notif_" + Date.now(),
+                title: `Direct Warning -> ${sess.studentName}`,
+                message: msg,
+                type: "warning",
+                target: uid,
+                time: nowTime(),
+                unread: true
+            });
+            addAuditLog("DIRECT_WARNING", `Sent warning to ${sess.studentName} (${uid}): "${msg}"`);
+            showToast(`Warning sent to ${sess.studentName}`, "success");
+            if (liveFirebase.enabled && liveFirebase.db) {
+                try {
+                    await addDoc(collection(liveFirebase.db, "notifications"), {
+                        userId: uid,
+                        uid,
+                        title: `Proctor Warning for ${sess.studentName}`,
+                        message: msg,
+                        type: "warning",
+                        createdAt: new Date().toISOString()
+                    });
+                } catch (_) {}
+            }
+            renderAll();
+        };
+
+        // ---------------------------------------------------------------------
+        // 5. INCIDENTS, TRIGGERS, CLASSIFICATION, PENALTIES & DELETION
+        // ---------------------------------------------------------------------
+        window.classifyIncident = async function (incidentId, classification) {
+            const inc = state.incidents.find((i) => i.id === incidentId);
+            if (!inc) return;
+            inc.classification = classification;
+            addAuditLog("CLASSIFY_INCIDENT", `Classified incident ${inc.id} (${inc.triggerType}) for ${inc.studentName} as "${classification}".`);
+            showToast(`Classified as ${classification}`, "success");
+            if (liveFirebase.enabled && liveFirebase.db) {
+                try { await updateDoc(doc(liveFirebase.db, "incidents", inc.id), { classification }); } catch (_) {}
+            }
+            renderAll();
+        };
+
+        window.applyPenalty = async function (userId, penalty, incidentId = null) {
+            const sess = state.examSessions.find((s) => (s.userId || s.uid) === userId);
+            const resultDoc = state.examResults.find((r) => (r.userId || r.uid) === userId);
+
+            if (sess) {
+                sess.penalty = penalty;
+                if (penalty === "Withhold Results") {
+                    sess.status = "withheld";
+                    sess.manualReleaseApproved = false;
+                    if (resultDoc) resultDoc.isResultWithheld = true;
+                } else if (penalty === "Cancel Assessment") {
+                    sess.status = "cancelled";
+                    sess.timeLeftSeconds = 0;
+                } else if (penalty === "Suspend Student") {
+                    sess.status = "suspended";
+                    sess.timeLeftSeconds = 0;
+                } else if (penalty === "None") {
+                    const count = state.incidents.filter((i) => (i.userId || i.uid) === userId).length;
+                    if (count <= 3) {
+                        if (resultDoc) resultDoc.isResultWithheld = false;
+                        if (sess.status === "withheld") sess.status = sess.timeLeftSeconds > 0 ? "active" : "completed";
+                    }
+                }
+            }
+
+            if (incidentId) {
+                const inc = state.incidents.find((i) => i.id === incidentId);
+                if (inc) {
+                    inc.penalty = penalty;
+                    inc.resolved = penalty !== "None";
+                }
+            }
+
+            addAuditLog("APPLY_PENALTY", `Applied penalty "${penalty}" to user ${userId}.`);
+            showToast(`Penalty "${penalty}" applied`, "warning");
+            if (liveFirebase.enabled && liveFirebase.db) persistStudentStateToFirestore(userId);
+            renderAll();
+        };
+
+        window.confirmDeleteIncident = function (incidentId) {
+            openConfirmModal(
+                "Delete Recorded Incident",
+                `Delete incident ${incidentId}? If total incidents for the student drop to 3 or fewer, automatic result withholding may be lifted.`,
+                () => deleteIncident(incidentId)
+            );
+        };
+
+        async function deleteIncident(incidentId) {
+            const idx = state.incidents.findIndex((i) => i.id === incidentId);
+            if (idx === -1) return;
+            const removed = state.incidents[idx];
+            state.incidents.splice(idx, 1);
+
+            if (liveFirebase.enabled && liveFirebase.db) {
+                try { await deleteDoc(doc(liveFirebase.db, "incidents", incidentId)); } catch (_) {}
+            }
+
+            const uid = removed.userId || removed.uid;
+            enforceIncidentWithholdRule(uid);
+            addAuditLog("DELETE_INCIDENT", `Deleted incident ${removed.id} (${removed.triggerType}) for ${removed.studentName}.`);
+            showToast(`Deleted incident ${removed.id}`, "info");
+            renderAll();
+        }
+
+        window.simulateIncidentTrigger = async function (targetUserId = null) {
+            const targetSess = targetUserId
+                ? state.examSessions.find((s) => (s.userId || s.uid) === targetUserId)
+                : state.examSessions.find((s) => (s.userId || s.uid) === "stu_uid_002") || state.examSessions[0];
+
+            if (!targetSess) return;
+            const uid = targetSess.userId || targetSess.uid;
+            const triggers = Object.keys(TRIGGER_META);
+            const triggerType = triggers[Math.floor(Math.random() * triggers.length)];
+
+            const newIncident = {
+                id: "inc_" + Math.floor(200 + Math.random() * 799),
+                userId: uid,
+                uid,
+                studentName: targetSess.studentName,
+                triggerType,
+                classification: "Unclassified",
+                penalty: "None",
+                timestamp: nowTimeSec(),
+                resolved: false
+            };
+
+            targetSess.manualReleaseApproved = false;
+            state.incidents.unshift(newIncident);
+
+            state.notifications.unshift({
+                id: "notif_" + Date.now(),
+                title: `Trigger: ${triggerType}`,
+                message: `${targetSess.studentName} triggered "${triggerType}" during ${targetSess.assessmentTitle}.`,
+                type: "warning",
+                target: "Active Exam Sessions",
+                time: nowTime(),
+                unread: true
+            });
+
+            if (liveFirebase.enabled && liveFirebase.db) {
+                try { await setDoc(doc(liveFirebase.db, "incidents", newIncident.id), newIncident); } catch (_) {}
+            }
+
+            enforceIncidentWithholdRule(uid);
+            showToast(`Triggered "${triggerType}" on ${targetSess.studentName}`, "warning");
+            renderAll();
+        };
+
+        // ---------------------------------------------------------------------
+        // 6. ACCESS REQUESTS (APPROVE, REJECT, DELETE)
+        // ---------------------------------------------------------------------
+        window.handleAccessRequestAction = async function (requestId, decision) {
+            const idx = state.accessRequests.findIndex((r) => r.id === requestId);
+            if (idx === -1) return;
+            const req = state.accessRequests[idx];
+
+            if (decision === "delete") {
+                state.accessRequests.splice(idx, 1);
+                if (liveFirebase.enabled && liveFirebase.db) {
+                    try { await deleteDoc(doc(liveFirebase.db, "accessRequests", requestId)); } catch (_) {}
+                }
+                addAuditLog("DELETE_ACCESS_REQUEST", `Deleted access request ${req.id} from ${req.studentName}.`);
+                showToast("Access request deleted.", "info");
+                renderAll();
+                return;
+            }
+
+            req.status = decision === "approve" ? "approved" : "rejected";
+
+            if (decision === "approve") {
+                const uid = req.userId || req.uid;
+                let sess = state.examSessions.find((s) => (s.userId || s.uid) === uid);
+                if (sess) {
+                    sess.status = "active";
+                    if (sess.timeLeftSeconds <= 0) sess.timeLeftSeconds = 2700;
+                } else {
+                    state.examSessions.unshift({
+                        id: "sess_" + Math.floor(100 + Math.random() * 899),
+                        userId: uid,
+                        uid,
+                        studentName: req.studentName,
+                        assessmentTitle: req.assessmentTitle,
+                        currentSection: "Section A: Approved Entry",
+                        timeLeftSeconds: 3600,
+                        startedAt: nowTime(),
+                        answeredCount: 0,
+                        totalQuestions: 50,
+                        status: "active",
+                        penalty: "None",
+                        manualReleaseApproved: false
+                    });
+                }
+                if (!state.examResults.some((r) => (r.userId || r.uid) === uid)) {
+                    state.examResults.push({
+                        id: "res_" + Math.floor(100 + Math.random() * 899),
+                        userId: uid,
+                        uid,
+                        studentName: req.studentName,
+                        assessmentTitle: req.assessmentTitle,
+                        score: 75,
+                        isResultWithheld: false,
+                        history: [
+                            { label: "Prior Quiz", date: "Nov 10, 2026", score: 74, classAvg: 72, withheld: false },
+                            { label: req.assessmentTitle, date: "Dec 13, 2026", score: 75, classAvg: 73, withheld: false }
+                        ]
+                    });
+                }
+            }
+
+            if (liveFirebase.enabled && liveFirebase.db) {
+                try { await updateDoc(doc(liveFirebase.db, "accessRequests", requestId), { status: req.status }); } catch (_) {}
+            }
+
+            addAuditLog(
+                decision === "approve" ? "APPROVE_ACCESS_REQUEST" : "REJECT_ACCESS_REQUEST",
+                `${decision === "approve" ? "Approved" : "Rejected"} access request ${req.id} for ${req.studentName}.`
+            );
+            showToast(`Request ${req.status} for ${req.studentName}`, decision === "approve" ? "success" : "warning");
+            renderAll();
+        };
+
+        window.simulateAccessRequest = function () {
+            const sample = {
+                id: "req_" + Math.floor(300 + Math.random() * 699),
+                userId: "stu_uid_" + Math.floor(10 + Math.random() * 89),
+                uid: "stu_uid_" + Math.floor(10 + Math.random() * 89),
+                studentName: "Tunde Bakare",
+                email: "tunde.bakare@university.edu",
+                assessmentTitle: "CSC 401 Final Assessment",
+                reason: "Requesting proctor approval to resume assessment after device check.",
+                status: "pending",
+                createdAt: nowTime()
+            };
+            sample.uid = sample.userId;
+            state.accessRequests.unshift(sample);
+            addAuditLog("ACCESS_REQUEST_RECEIVED", `New access request from ${sample.studentName} (${sample.id}).`);
+            showToast(`New access request from ${sample.studentName}`, "info");
+            renderAll();
+        };
+
+        // ---------------------------------------------------------------------
+        // 7. ANNOUNCEMENTS & NOTIFICATIONS
+        // ---------------------------------------------------------------------
+        window.publishAnnouncement = async function (event) {
+            event.preventDefault();
+            const title = document.getElementById("annTitle").value.trim();
+            const type = document.getElementById("annType").value;
+            const target = document.getElementById("annTarget").value;
+            const message = document.getElementById("annMessage").value.trim();
+            if (!title || !message) return;
+
+            const timestamp = nowTime();
+            state.platformSettings.activeAnnouncement = { title, type, target, message, updatedAt: timestamp };
+            state.notifications.unshift({
+                id: "notif_" + Date.now(),
+                title,
+                message,
+                type,
+                target,
+                time: timestamp,
+                unread: true
+            });
+
+            document.getElementById("annTitle").value = "";
+            document.getElementById("annMessage").value = "";
+
+            if (liveFirebase.enabled && liveFirebase.db) {
+                try {
+                    await setDoc(doc(liveFirebase.db, "platformSettings", "announcementBanner"), state.platformSettings.activeAnnouncement);
+                    await addDoc(collection(liveFirebase.db, "notifications"), { title, type, target, message, createdAt: new Date().toISOString() });
+                } catch (_) {}
+            }
+
+            addAuditLog("PUBLISH_ANNOUNCEMENT", `Published announcement "${title}" (${type}) to ${target}.`);
+            showToast("Webpage announcement published!", "success");
+            renderAll();
+        };
+
+        window.toggleNotificationDropdown = function () {
+            document.getElementById("notificationDropdown").classList.toggle("hidden");
+        };
+
+        window.markAllNotificationsRead = function () {
+            state.notifications.forEach((n) => { n.unread = false; });
+            renderNotifications();
+        };
+
+        // ---------------------------------------------------------------------
+        // 8. AUDIT LOG & CLEAR ACTION
+        // ---------------------------------------------------------------------
+        function addAuditLog(action, details) {
+            state.auditLogs.unshift({
+                id: "aud_" + Math.floor(100 + Math.random() * 899),
+                timestamp: nowTimeSec(),
+                actor: VERIFIED_ADMIN_EMAIL,
+                action,
+                details
+            });
+        }
+
+        window.confirmClearAuditLog = function () {
+            openConfirmModal(
+                "Clear Administrative Audit Log",
+                "Clear all recorded entries in the administrative audit log?",
+                () => {
+                    state.auditLogs = [];
+                    addAuditLog("CLEAR_AUDIT_LOG", "Administrative audit log cleared by verified admin.");
+                    showToast("Administrative audit log cleared.", "success");
+                    renderAll();
+                }
+            );
+        };
+
+        // ---------------------------------------------------------------------
+        // 9. FIREBASE CONFIG MODAL & FIRESTORE SYNC
+        // ---------------------------------------------------------------------
+        window.openFirebaseConfigModal = function () {
+            const m = document.getElementById("firebaseConfigModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+            lucide.createIcons();
+        };
+
+        window.closeFirebaseConfigModal = function () {
+            const m = document.getElementById("firebaseConfigModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        };
+
+        window.applyFirebaseConfig = async function () {
+            const raw = document.getElementById("firebaseConfigJsonInput").value.trim();
+            if (!raw) {
+                showToast("Paste a valid firebaseConfig JSON object.", "warning");
+                return;
+            }
+            try {
+                const cfg = JSON.parse(raw);
+                const app = initializeApp(cfg, "examguard_live_" + Date.now());
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+                liveFirebase = { enabled: true, app, auth, db };
+                document.getElementById("authModePill").textContent = `Live Firebase (${cfg.projectId || "Connected"})`;
+                document.getElementById("authModePill").className = "px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800";
+                closeFirebaseConfigModal();
+                showToast("Connected to live Firebase project.", "success");
+                if (state.dashboardUnlocked) await syncFromFirestore();
+            } catch (err) {
+                showToast(`Invalid Firebase config: ${err.message}`, "error");
+            }
+        };
+
+        window.usePreviewTestStore = function () {
+            liveFirebase = { enabled: false, app: null, auth: null, db: null };
+            document.getElementById("authModePill").textContent = "Preview / Test Mode (Firestore Ready)";
+            document.getElementById("authModePill").className = "px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800";
+            closeFirebaseConfigModal();
+            showToast("Using preview test store.", "info");
+        };
+
+        async function syncFromFirestore() {
+            if (!liveFirebase.enabled || !liveFirebase.db) return;
+            try {
+                const [usersSnap, sessSnap, incSnap, resSnap, reqSnap, notifSnap, bannerSnap] = await Promise.all([
+                    getDocs(collection(liveFirebase.db, "users")),
+                    getDocs(collection(liveFirebase.db, "examSessions")),
+                    getDocs(collection(liveFirebase.db, "incidents")),
+                    getDocs(collection(liveFirebase.db, "examResults")),
+                    getDocs(collection(liveFirebase.db, "accessRequests")),
+                    getDocs(collection(liveFirebase.db, "notifications")),
+                    getDoc(doc(liveFirebase.db, "platformSettings", "announcementBanner"))
+                ]);
+
+                if (!usersSnap.empty) state.users = usersSnap.docs.map((d) => ({ uid: d.id, userId: d.id, ...d.data() }));
+                if (!sessSnap.empty) state.examSessions = sessSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!incSnap.empty) state.incidents = incSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!resSnap.empty) state.examResults = resSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!reqSnap.empty) state.accessRequests = reqSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!notifSnap.empty) {
+                    state.notifications = notifSnap.docs.map((d) => ({
+                        id: d.id,
+                        title: d.data().title || "Notification",
+                        message: d.data().message || "",
+                        type: d.data().type || "info",
+                        target: d.data().target || "All Candidates",
+                        time: d.data().time || nowTime(),
+                        unread: false
+                    }));
+                }
+                if (bannerSnap.exists()) {
+                    state.platformSettings.activeAnnouncement = bannerSnap.data();
+                }
+
+                // Re-run > 3 incident auto-withhold rule across sessions
+                const uniqueUids = [...new Set(state.examSessions.map((s) => s.userId || s.uid))];
+                uniqueUids.forEach((uid) => enforceIncidentWithholdRule(uid));
+                renderAll();
+            } catch (err) {
+                showToast(`Firestore sync notice: ${err.message}`, "warning");
+            }
+        }
+
+        async function persistStudentStateToFirestore(userId) {
+            if (!liveFirebase.enabled || !liveFirebase.db) return;
+            const sess = state.examSessions.find((s) => (s.userId || s.uid) === userId);
+            const res = state.examResults.find((r) => (r.userId || r.uid) === userId);
+            try {
+                if (sess) await setDoc(doc(liveFirebase.db, "examSessions", sess.id), sess, { merge: true });
+                if (res) await setDoc(doc(liveFirebase.db, "examResults", res.id), res, { merge: true });
+            } catch (_) {}
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. RENDERING UI & CHART.JS GRAPHICAL PROGRESS
+        // ---------------------------------------------------------------------
+        function formatDuration(sec) {
+            if (!sec || sec <= 0) return "00:00";
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function nowTime() {
+            return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function nowTimeSec() {
+            return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        }
+
+        function statusBadge(status) {
+            const styles = {
+                active: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                paused: "bg-amber-50 text-amber-800 border-amber-200",
+                withheld: "bg-rose-100 text-rose-800 border-rose-300",
+                cancelled: "bg-slate-800 text-white border-slate-900",
+                suspended: "bg-amber-100 text-amber-900 border-amber-300",
+                completed: "bg-blue-50 text-blue-700 border-blue-200"
+            };
+            const label = status === "withheld" ? "WITHHELD" : status.toUpperCase();
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${styles[status] || "bg-slate-100 text-slate-700 border-slate-200"}">${label}</span>`;
+        }
+
+        function renderKPIs() {
+            const liveCount = state.examSessions.filter((s) => ["active", "paused", "withheld"].includes(s.status)).length;
+            const pendingReqs = state.accessRequests.filter((r) => r.status === "pending").length;
+            const unclassified = state.incidents.filter((i) => i.classification === "Unclassified").length;
+            const withheldCount = state.examResults.filter((r) => r.isResultWithheld === true).length ||
+                state.examSessions.filter((s) => s.status === "withheld").length;
+            const keyTriggers = state.incidents.filter((i) => TRIGGER_META[i.triggerType]?.isKey).length;
+
+            document.getElementById("kpiLiveSessions").textContent = liveCount;
+            document.getElementById("kpiAccessRequests").textContent = pendingReqs;
+            document.getElementById("kpiTotalIncidents").textContent = state.incidents.length;
+            document.getElementById("kpiUnclassifiedCount").textContent = `${unclassified} unclassified`;
+            document.getElementById("kpiWithheldResults").textContent = withheldCount;
+            document.getElementById("kpiKeyTriggers").textContent = keyTriggers;
+
+            document.getElementById("badgeRequestsTab").textContent = pendingReqs;
+            document.getElementById("badgeIncidentTab").textContent = state.incidents.length;
+            document.getElementById("badgeAuditTab").textContent = state.auditLogs.length;
+        }
+
+        function renderSessionsTable() {
+            const tbody = document.getElementById("sessionsTableBody");
+            const q = document.getElementById("studentSearchInput").value.toLowerCase();
+            const filter = document.getElementById("sessionStatusFilter").value;
+
+            const rows = state.examSessions.filter((s) => {
+                const uid = s.userId || s.uid || "";
+                const matchText =
+                    (s.studentName || "").toLowerCase().includes(q) ||
+                    uid.toLowerCase().includes(q) ||
+                    (s.assessmentTitle || "").toLowerCase().includes(q) ||
+                    (s.currentSection || "").toLowerCase().includes(q);
+                const matchStatus = filter === "ALL" || s.status === filter;
+                return matchText && matchStatus;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-500 text-sm">No examSessions records found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((sess) => {
+                const uid = sess.userId || sess.uid;
+                const incCount = state.incidents.filter((i) => (i.userId || i.uid) === uid).length;
+                const remainingQ = Math.max(0, (sess.totalQuestions || 0) - (sess.answeredCount || 0));
+                const pct = sess.totalQuestions ? Math.round((sess.answeredCount / sess.totalQuestions) * 100) : 0;
+                const resDoc = state.examResults.find((r) => (r.userId || r.uid) === uid);
+                const isWithheld = sess.status === "withheld" || resDoc?.isResultWithheld === true;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors ${isWithheld ? "bg-rose-50/30" : ""}">
+                        <td class="py-3.5 px-5">
+                            <div class="font-semibold text-slate-900">${sess.studentName}</div>
+                            <div class="text-xs text-slate-500 font-mono">${uid} • <span class="text-brand-600 font-sans font-medium">${sess.assessmentTitle}</span></div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="text-xs text-slate-500">Started: <strong class="text-slate-700">${sess.startedAt}</strong></div>
+                            <div class="text-sm font-mono font-bold text-slate-900 mt-0.5">${formatDuration(sess.timeLeftSeconds)} left</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-block max-w-[190px] truncate text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">${sess.currentSection}</span>
+                        </td>
+                        <td class="py-3.5 px-4 min-w-[165px]">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-semibold text-slate-800">${sess.answeredCount} answered</span>
+                                <span class="text-slate-500">${remainingQ} left</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${incCount > 3 ? "bg-rose-100 text-rose-800 border border-rose-200" : "bg-slate-100 text-slate-700"}">
+                                <i data-lucide="flag" class="w-3 h-3"></i> ${incCount}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex flex-col items-start gap-1">
+                                ${statusBadge(sess.status)}
+                                ${sess.penalty && sess.penalty !== "None" ? `<span class="text-[11px] font-medium text-rose-700">${sess.penalty}</span>` : ""}
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-5 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                ${isWithheld ? `
+                                    <button type="button" onclick="releaseWithheldResult('${uid}')" class="px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors">
+                                        Release
+                                    </button>
+                                ` : ""}
+                                <button type="button" onclick="viewStudentReport('${uid}')" class="p-1.5 text-slate-600 hover:text-brand-600 bg-white hover:bg-brand-50 border border-slate-200 rounded-xl transition-colors" title="Student Report & Progress Graph">
+                                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="openStudentControlModal('${sess.id}')" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors inline-flex items-center gap-1">
+                                    <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Control
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function renderStudentControlModal() {
+            const sess = getActiveSession();
+            if (!sess) return;
+            const uid = sess.userId || sess.uid;
+            const userDoc = state.users.find((u) => (u.userId || u.uid) === uid);
+            const stIncidents = state.incidents.filter((i) => (i.userId || i.uid) === uid);
+            const resDoc = state.examResults.find((r) => (r.userId || r.uid) === uid);
+            const remainingQ = Math.max(0, (sess.totalQuestions || 0) - (sess.answeredCount || 0));
+
+            document.getElementById("ctrlAvatar").textContent = (sess.studentName || "ST").split(" ").map((n) => n[0]).join("");
+            document.getElementById("ctrlStudentName").textContent = sess.studentName;
+            document.getElementById("ctrlAssessmentBadge").textContent = sess.assessmentTitle;
+            document.getElementById("ctrlStudentMeta").textContent = `${uid} • ${userDoc?.email || "student@university.edu"}`;
+            document.getElementById("ctrlStartTime").textContent = sess.startedAt;
+            document.getElementById("ctrlTimeLeft").textContent = formatDuration(sess.timeLeftSeconds);
+            document.getElementById("ctrlProgressText").textContent = `${sess.answeredCount} / ${remainingQ} left`;
+            document.getElementById("ctrlStatusBadge").innerHTML = statusBadge(sess.status);
+            document.getElementById("ctrlCurrentSection").textContent = sess.currentSection;
+            document.getElementById("ctrlIncidentCount").textContent = stIncidents.length;
+
+            document.getElementById("ctrlPauseResumeBtn").innerHTML = sess.status === "paused"
+                ? `<i data-lucide="play-circle" class="w-3.5 h-3.5 text-emerald-600"></i> Resume Exam`
+                : `<i data-lucide="pause-circle" class="w-3.5 h-3.5 text-amber-600"></i> Pause Exam`;
+
+            const banner = document.getElementById("ctrlWithholdBanner");
+            if (sess.status === "withheld" || resDoc?.isResultWithheld === true || stIncidents.length > 3) {
+                banner.classList.remove("hidden");
+                document.getElementById("ctrlReleaseBtn").onclick = () => releaseWithheldResult(uid);
+            } else {
+                banner.classList.add("hidden");
+            }
+
+            const penSelect = document.getElementById("ctrlPenaltySelect");
+            penSelect.value = sess.penalty || "None";
+            document.getElementById("ctrlApplyPenaltyBtn").onclick = () => applyPenalty(uid, penSelect.value);
+            document.getElementById("ctrlSimulateIncidentBtn").onclick = () => simulateIncidentTrigger(uid);
+
+            const list = document.getElementById("ctrlIncidentsList");
+            if (stIncidents.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center bg-slate-50 rounded-xl">No incidents recorded for this student.</p>`;
+            } else {
+                list.innerHTML = stIncidents.map((inc) => {
+                    const meta = TRIGGER_META[inc.triggerType] || { icon: "alert-triangle", badge: "bg-amber-100 text-amber-800 border-amber-200", detail: inc.triggerType };
+                    return `
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold border ${meta.badge}">
+                                        <i data-lucide="${meta.icon}" class="w-3 h-3"></i> ${inc.triggerType}
+                                    </span>
+                                    <span class="text-xs font-mono text-slate-400">${inc.timestamp}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1">${meta.detail}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <select onchange="classifyIncident('${inc.id}', this.value)" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                                    <option value="Unclassified" ${inc.classification === "Unclassified" ? "selected" : ""}>Unclassified</option>
+                                    <option value="Severe Malpractice" ${inc.classification === "Severe Malpractice" ? "selected" : ""}>Severe Malpractice</option>
+                                    <option value="Moderate Violation" ${inc.classification === "Moderate Violation" ? "selected" : ""}>Moderate Violation</option>
+                                    <option value="Minor Warning" ${inc.classification === "Minor Warning" ? "selected" : ""}>Minor Warning</option>
+                                    <option value="Dismissed / False Positive" ${inc.classification === "Dismissed / False Positive" ? "selected" : ""}>Dismissed / False Positive</option>
+                                </select>
+                                <button type="button" onclick="confirmDeleteIncident('${inc.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50" title="Delete Incident">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderAccessRequests() {
+            const container = document.getElementById("accessRequestsContainer");
+            const filter = document.getElementById("requestStatusFilter").value;
+            const list = state.accessRequests.filter((r) => filter === "ALL" || r.status === filter);
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">No access requests found.</div>`;
+                return;
+            }
+
+            const badgeMap = {
+                pending: "bg-amber-50 text-amber-800 border-amber-200",
+                approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                rejected: "bg-rose-50 text-rose-700 border-rose-200"
+            };
+
+            container.innerHTML = list.map((req) => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">${req.studentName}</h3>
+                                <p class="text-xs text-slate-500 font-mono">${req.userId || req.uid} • ${req.email}</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border uppercase ${badgeMap[req.status] || ""}">${req.status}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-brand-700">${req.assessmentTitle}</p>
+                        <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">${req.reason}</p>
+                        <p class="text-[11px] text-slate-400">Requested at ${req.createdAt}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                        ${req.status === "pending" ? `
+                            <button type="button" onclick="handleAccessRequestAction('${req.id}', 'approve')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-colors flex items-center gap-1">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i> Approve
+                            </button>
+                            <button type="button" onclick="handleAccessRequestAction('${req.id}', 'reject')" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i> Reject
+                            </button>
+                        ` : ""}
+                        <button type="button" onclick="handleAccessRequestAction('${req.id}', 'delete')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-xl transition-colors" title="Delete Request">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+
+            lucide.createIcons();
+        }
+
+        function renderIncidentsList() {
+            const container = document.getElementById("incidentsContainer");
+            const trigFilter = document.getElementById("incidentTriggerFilter").value;
+            const classFilter = document.getElementById("incidentClassFilter").value;
+
+            const filtered = state.incidents.filter((inc) => {
+                return (trigFilter === "ALL" || inc.triggerType === trigFilter) &&
+                       (classFilter === "ALL" || inc.classification === classFilter);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">No incidents match the filter.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((inc) => {
+                const uid = inc.userId || inc.uid;
+                const meta = TRIGGER_META[inc.triggerType] || { icon: "alert-triangle", badge: "bg-amber-100 text-amber-800 border-amber-200", detail: inc.triggerType };
+                const userIncCount = state.incidents.filter((i) => (i.userId || i.uid) === uid).length;
+                const sess = state.examSessions.find((s) => (s.userId || s.uid) === uid);
+
+                return `
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${meta.badge}">
+                                    <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i> ${inc.triggerType}
+                                </span>
+                                <span class="text-xs font-mono text-slate-400">${inc.id} • ${inc.timestamp}</span>
+                                ${userIncCount > 3 ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-600 text-white">&gt; 3 Incidents (Withheld)</span>` : ""}
+                            </div>
+                            <p class="text-sm font-semibold text-slate-900">${inc.studentName} <span class="text-xs font-mono font-normal text-slate-500">(${uid})</span></p>
+                            <p class="text-xs text-slate-500">${meta.detail}</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-0.5">Classification</label>
+                                <select onchange="classifyIncident('${inc.id}', this.value)" class="text-xs font-semibold rounded-xl px-3 py-2 border bg-slate-50 border-slate-200">
+                                    <option value="Unclassified" ${inc.classification === "Unclassified" ? "selected" : ""}>Unclassified</option>
+                                    <option value="Severe Malpractice" ${inc.classification === "Severe Malpractice" ? "selected" : ""}>Severe Malpractice</option>
+                                    <option value="Moderate Violation" ${inc.classification === "Moderate Violation" ? "selected" : ""}>Moderate Violation</option>
+                                    <option value="Minor Warning" ${inc.classification === "Minor Warning" ? "selected" : ""}>Minor Warning</option>
+                                    <option value="Dismissed / False Positive" ${inc.classification === "Dismissed / False Positive" ? "selected" : ""}>Dismissed / False Positive</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-0.5">Penalty</label>
+                                <select onchange="applyPenalty('${uid}', this.value, '${inc.id}')" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                                    <option value="None" ${sess?.penalty === "None" ? "selected" : ""}>No Penalty</option>
+                                    <option value="Withhold Results" ${sess?.penalty === "Withhold Results" ? "selected" : ""}>Withhold Results</option>
+                                    <option value="Cancel Assessment" ${sess?.penalty === "Cancel Assessment" ? "selected" : ""}>Cancel Assessment</option>
+                                    <option value="Suspend Student" ${sess?.penalty === "Suspend Student" ? "selected" : ""}>Suspend Student</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase text-transparent mb-0.5 select-none">Del</label>
+                                <button type="button" onclick="confirmDeleteIncident('${inc.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-xl transition-colors" title="Delete Incident">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        window.viewStudentReport = function (userId) {
+            state.selectedReportUserId = userId;
+            switchTab("reports");
+            renderStudentReportView();
+        };
+
+        function renderStudentReportView() {
+            const select = document.getElementById("reportStudentSelect");
+            select.innerHTML = state.examResults.map((r) => {
+                const uid = r.userId || r.uid;
+                return `<option value="${uid}" ${uid === state.selectedReportUserId ? "selected" : ""}>${r.studentName} (${uid}) — ${r.assessmentTitle}</option>`;
+            }).join("");
+
+            if (select.value) state.selectedReportUserId = select.value;
+            const res = state.examResults.find((r) => (r.userId || r.uid) === state.selectedReportUserId) || state.examResults[0];
+            if (!res) return;
+
+            const uid = res.userId || res.uid;
+            const incCount = state.incidents.filter((i) => (i.userId || i.uid) === uid).length;
+            const history = res.history || [];
+            const avgScore = history.length ? Math.round(history.reduce((a, b) => a + b.score, 0) / history.length) : res.score;
+
+            document.getElementById("studentReportContent").innerHTML = `
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                    <div class="md:col-span-2">
+                        <h3 class="text-lg font-bold text-slate-900">${res.studentName}</h3>
+                        <p class="text-xs text-slate-500 font-mono">${uid} • ${res.assessmentTitle}</p>
+                        <div class="mt-2 flex items-center gap-2 flex-wrap">
+                            ${res.isResultWithheld
+                                ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">isResultWithheld = true (WITHHELD)</span>`
+                                : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Released / Available</span>`}
+                            <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-lg">${incCount} Incidents</span>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <span class="text-xs text-slate-500 block">Retained Average</span>
+                        <span class="text-2xl font-bold text-brand-600">${avgScore}%</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <span class="text-xs text-slate-500 block">Latest Score</span>
+                        <span class="text-2xl font-bold text-slate-900">${res.isResultWithheld ? "WITHHELD" : res.score + "%"}</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Student Assessment Progress Graph</h4>
+                            <p class="text-xs text-slate-500">Retains all historical assessment scores alongside class average</p>
+                        </div>
+                        ${res.isResultWithheld ? `
+                            <button type="button" onclick="releaseWithheldResult('${uid}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-colors no-print">
+                                Release Withheld Results
+                            </button>
+                        ` : ""}
+                    </div>
+                    <div class="h-64 w-full">
+                        <canvas id="progressChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-slate-100 text-sm font-bold text-slate-900">
+                        Retained Assessment History (${history.length} records)
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                    <th class="py-3 px-5">Assessment</th>
+                                    <th class="py-3 px-4">Date</th>
+                                    <th class="py-3 px-4">Score</th>
+                                    <th class="py-3 px-4">Class Avg</th>
+                                    <th class="py-3 px-5 text-right">Result State</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${history.map((h) => `
+                                    <tr>
+                                        <td class="py-3 px-5 font-semibold text-slate-800">${h.label}</td>
+                                        <td class="py-3 px-4 text-xs text-slate-500">${h.date}</td>
+                                        <td class="py-3 px-4 font-bold ${h.withheld ? "text-rose-600" : "text-slate-900"}">${h.withheld ? `${h.score}% (Withheld)` : `${h.score}%`}</td>
+                                        <td class="py-3 px-4 text-xs text-slate-600">${h.classAvg}%</td>
+                                        <td class="py-3 px-5 text-right">
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${h.withheld ? "bg-rose-100 text-rose-800" : "bg-emerald-50 text-emerald-700"}">
+                                                ${h.withheld ? "Withheld" : "Released"}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            const ctx = document.getElementById("progressChartCanvas");
+            if (ctx) {
+                if (progressChart) progressChart.destroy();
+                progressChart = new Chart(ctx, {
+                    type: "line",
+                    data: {
+                        labels: history.map((h) => h.label),
+                        datasets: [
+                            {
+                                label: `${res.studentName} Score (%)`,
+                                data: history.map((h) => h.score),
+                                borderColor: "#4f46e5",
+                                backgroundColor: "rgba(79, 70, 229, 0.12)",
+                                borderWidth: 3,
+                                tension: 0.35,
+                                fill: true,
+                                pointRadius: 5
+                            },
+                            {
+                                label: "Class Average (%)",
+                                data: history.map((h) => h.classAvg),
+                                borderColor: "#94a3b8",
+                                borderDash: [5, 5],
+                                borderWidth: 2,
+                                tension: 0.35,
+                                fill: false,
+                                pointRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { min: 0, max: 100 } }
+                    }
+                });
+            }
+        }
+
+        function renderAnnouncementsAndNotifications() {
+            const ann = state.platformSettings.activeAnnouncement;
+            document.getElementById("liveBannerPreview").innerHTML = ann
+                ? `<div class="font-bold text-white">${ann.title} <span class="text-[10px] font-normal text-brand-200">(${ann.target} • ${ann.updatedAt})</span></div><p class="text-slate-200 mt-1">${ann.message}</p>`
+                : `<span class="text-slate-400">No active announcement banner.</span>`;
+
+            document.getElementById("announcementsFeedContainer").innerHTML = state.notifications.map((n) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-slate-900">${n.title}</span>
+                        <span class="text-[11px] text-slate-400">${n.target} • ${n.time}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">${n.message}</p>
+                </div>
+            `).join("");
+        }
+
+        function renderNotifications() {
+            const unread = state.notifications.filter((n) => n.unread).length;
+            const dot = document.getElementById("notifUnreadDot");
+            dot.textContent = unread;
+            dot.classList.toggle("hidden", unread === 0);
+
+            document.getElementById("notificationList").innerHTML = state.notifications.map((n) => `
+                <div class="p-3.5 ${n.unread ? "bg-brand-50/40" : "bg-white"}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-900">${n.title}</span>
+                        <span class="text-[10px] text-slate-400">${n.time}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-0.5">${n.message}</p>
+                </div>
+            `).join("");
+        }
+
+        function renderAuditLog() {
+            const container = document.getElementById("auditLogContainer");
+            if (state.auditLogs.length === 0) {
+                container.innerHTML = `<p class="py-8 text-center text-xs text-slate-500">Audit log is empty.</p>`;
+                return;
+            }
+            container.innerHTML = state.auditLogs.map((log) => `
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-start gap-3">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 text-slate-700 shrink-0 mt-0.5">${log.action}</span>
+                        <div>
+                            <p class="text-xs sm:text-sm text-slate-800">${log.details}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Actor: <strong class="text-slate-600">${log.actor}</strong> • ${log.timestamp}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400">${log.id}</span>
+                </div>
+            `).join("");
+        }
+
+        function renderAll() {
+            renderKPIs();
+            renderSessionsTable();
+            renderAccessRequests();
+            renderIncidentsList();
+            renderAnnouncementsAndNotifications();
+            renderNotifications();
+            renderAuditLog();
+            if (state.activeControlSessionId) renderStudentControlModal();
+            if (!document.getElementById("view-reports").classList.contains("hidden")) renderStudentReportView();
+        }
+
+        // ---------------------------------------------------------------------
+        // 11. TAB SWITCHING, CONFIRMATION MODAL & TOASTS
+        // ---------------------------------------------------------------------
+        window.switchTab = function (tabName) {
+            ["monitoring", "requests", "incidents", "reports", "announcements", "audit"].forEach((t) => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    view.classList.remove("hidden");
+                    btn.classList.remove("border-transparent", "text-slate-500");
+                    btn.classList.add("border-brand-600", "text-brand-600", "font-semibold");
+                } else {
+                    view.classList.add("hidden");
+                    btn.classList.add("border-transparent", "text-slate-500");
+                    btn.classList.remove("border-brand-600", "text-brand-600", "font-semibold");
+                }
+            });
+            if (tabName === "reports") renderStudentReportView();
+        };
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById("confirmModal");
+            document.getElementById("confirmTitle").textContent = title;
+            document.getElementById("confirmMessage").textContent = message;
+            const close = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            };
+            document.getElementById("confirmProceedBtn").onclick = () => { close(); onConfirm(); };
+            document.getElementById("confirmCancelBtn").onclick = close;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const tones = {
+                success: "bg-slate-900 text-white border-emerald-500",
+                error: "bg-rose-900 text-white border-rose-400",
+                warning: "bg-amber-900 text-white border-amber-400",
+                info: "bg-slate-800 text-white border-brand-400"
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-medium transition-opacity duration-300 ${tones[type] || tones.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            renderNotifications();
+        });
+    </script>
+</body>
+</html>
