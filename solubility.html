@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Chemistry | Solubility</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- MathJax v3 Configuration for Clean Formula & Calculation Rendering -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind theme tokens matching PrepMode visual design system
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* Clean chemical & mathematical fraction/equation helpers */
+    .chem-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      line-height: 1.1;
+      font-size: 0.88em;
+    }
+    .chem-frac-num {
+      padding: 0 0.25em 0.1em 0.25em;
+      border-bottom: 1.5px solid currentColor;
+    }
+    .chem-frac-den {
+      padding: 0.1em 0.25em 0 0.25em;
+    }
+    .chem-eq {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92em;
+      background: rgba(15, 23, 42, 0.05);
+      padding: 0.12em 0.4em;
+      border-radius: 0.35rem;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict text selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Chemistry</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="chemistry.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Chemistry</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">10 Topics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Connecting...</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="chemistry.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Chemistry</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">1. Meaning</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">2. Solute &amp; Solvent</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">3. Saturated</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">4. Unsaturated</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">5. Supersaturated</a>
+      <a href="#topic-6" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">6. Solubility Curves</a>
+      <a href="#topic-7" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">7. mol/dm&sup3;</a>
+      <a href="#topic-8" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">8. Solvents &amp; Stains</a>
+      <a href="#topic-9" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">9. True Solutions</a>
+      <a href="#topic-10" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">10. Suspensions &amp; Colloids</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Chemistry: Solubility</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="chemistry.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Chemistry</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Meaning of Solubility</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Solute and Solvent</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Saturated Solutions</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Unsaturated Solutions</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Supersaturated Solutions</a>
+      <a href="#topic-6" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Solubility Curves</a>
+      <a href="#topic-7" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Solubility in mol/dm&sup3;</a>
+      <a href="#topic-8" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">8. Solvents for Fats, Oils, Perspiration &amp; Paints</a>
+      <a href="#topic-9" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">9. True Solutions</a>
+      <a href="#topic-10" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">10. Suspensions and Colloids</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="chemistry.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Chemistry
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB Chemistry &bull; Solutions, Solubility Curves, Molarity &amp; Colloids</span>
+          <span>&bull;</span>
+          <span>Module ID: chemistry_solubility</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Solubility
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete WAEC and JAMB Chemistry lecture notes covering the meaning of solubility, solute and solvent interactions, saturated, unsaturated, and supersaturated solutions, solubility curves, solubility in mol/dm&sup3;, solvents for fats, oils, perspiration and paints, true solutions, and suspensions and colloids&mdash;paired with a 100-question proctored CBT (50 analytical MCQs + 50 Fill-in-the-Gap, graded separately with zero negative marking).
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q Proctored Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">10 Study Sections</div>
+          <div class="text-slate-200">Full WAEC/JAMB Scope</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQ + 50 Fill-Gap</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Separate Grading</div>
+          <div class="text-slate-200">Sec A &amp; Sec B + Overall</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Zero Negative Mark</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Chemistry: Solubility</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Meaning of Solubility</a>
+          <a href="#topic-2" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Solute and Solvent</a>
+          <a href="#topic-3" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Saturated Solutions</a>
+          <a href="#topic-4" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Unsaturated Solutions</a>
+          <a href="#topic-5" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Supersaturated Solutions</a>
+          <a href="#topic-6" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Solubility Curves</a>
+          <a href="#topic-7" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. Solubility in mol/dm&sup3;</a>
+          <a href="#topic-8" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">8. Solvents for Fats, Oils, Perspiration &amp; Paints</a>
+          <a href="#topic-9" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">9. True Solutions</a>
+          <a href="#topic-10" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">10. Suspensions and Colloids</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="chemistry.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Chemistry
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:chemistry_solubility"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Chemistry Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Solubility</strong> lecture notes requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:chemistry_solubility</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- 1. MEANING OF SOLUBILITY -->
+          <article id="topic-1" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 1</span>
+              <span>Definition &bull; Molar &amp; Mass Solubility &bull; Enthalpy of Solution</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Meaning of Solubility</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Solubility</em> is the maximum amount of a solute that can dissolve in a given quantity of a specific solvent at a specified temperature to form a saturated solution. Because saturation depends on temperature and solvent identity, every solubility value must state the <strong>temperature</strong> and the <strong>solvent</strong>.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Expressing Solubility &amp; Energetics of Dissolution</div>
+                <div><strong>Molar Solubility (<span class="font-mono">mol/dm&sup3;</span> or <span class="font-mono">mol dm<sup>&minus;3</sup></span>):</strong> Moles of solute dissolved per <span class="font-mono">1 dm&sup3;</span> (<span class="font-mono">1000 cm&sup3;</span>) of saturated solution at a given temperature.</div>
+                <div><strong>Mass Solubility (<span class="font-mono">g/dm&sup3;</span> or <span class="font-mono">g per 100 g solvent</span>):</strong> Mass of solute (in grams) needed to saturate <span class="font-mono">1 dm&sup3;</span> of solution or <span class="font-mono">100 g</span> of solvent at a specified temperature.</div>
+                <div><strong>Endothermic vs. Exothermic Dissolution:</strong> Dissolving involves breaking solute-solute and solvent-solvent attractions and forming solute-solvent attractions. If overall heat is absorbed (<span class="font-mono">&Delta;H<sub>sol</sub> &gt; 0</span>), dissolution is <strong>endothermic</strong> (higher temperature usually increases solid solubility). If heat is released (<span class="font-mono">&Delta;H<sub>sol</sub> &lt; 0</span>), dissolution is <strong>exothermic</strong> (higher temperature lowers gas solubility and some solids).</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Solubility Statement Interpretation</div>
+                <div>If the solubility of <span class="font-mono">KNO<sub>3</sub></span> in water at <span class="font-mono">25 &deg;C</span> is <span class="font-mono">38 g per 100 g H<sub>2</sub>O</span>, then at <span class="font-mono">25 &deg;C</span>, <span class="font-mono">100 g</span> of water holds at most <span class="font-mono">38 g</span> of <span class="font-mono">KNO<sub>3</sub></span> at equilibrium; any extra <span class="font-mono">KNO<sub>3</sub></span> added remains undissolved.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points &amp; Practical Significance</div>
+                <div>&bull; Always check units: <span class="font-mono">g per 100 g solvent</span> vs. <span class="font-mono">g/dm&sup3;</span> vs. <span class="font-mono">mol/dm&sup3;</span>.</div>
+                <div>&bull; <strong>Significance:</strong> Governs drug formulation, water purification, mineral crystallization, and industrial chemical separation.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Solubility is a fixed number regardless of temperature. <strong>Correction:</strong> Solubility changes with temperature; a value without a temperature is incomplete.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. SOLUTE AND SOLVENT -->
+          <article id="topic-2" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 2</span>
+              <span>"Like Dissolves Like" &bull; Polar vs. Non-Polar &bull; Solvation &amp; Electrolytes</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Solute and Solvent</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definitions:</strong> A <em>solute</em> is the substance dissolved (usually present in smaller amount), and a <em>solvent</em> is the medium that dissolves the solute (usually present in larger amount). Together they form a solution (<em>aqueous</em> when water is the solvent).
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">"Like Dissolves Like", Solvation &amp; Electrolytes</div>
+                <div><strong>"Like Dissolves Like":</strong> Polar or ionic solutes dissolve best in <strong>polar solvents</strong> (such as water or ethanol) because ion-dipole or dipole-dipole attractions overcome lattice/intermolecular forces. Non-polar solutes (such as oils, fats, iodine, and paraffin wax) dissolve best in <strong>non-polar solvents</strong> (such as hexane, benzene, carbon tetrachloride, or turpentine).</div>
+                <div><strong>Solvation &amp; Hydration:</strong> Surrounding solute particles with solvent molecules is called <em>solvation</em> (or <em>hydration</em> when water is the solvent).</div>
+                <div><strong>Electrolytes vs. Non-Electrolytes:</strong> Solutes that dissociate into mobile ions in solution (such as <span class="font-mono">NaCl</span>, <span class="font-mono">HCl</span>, <span class="font-mono">NaOH</span>) are <em>electrolytes</em> and conduct electricity; solutes that dissolve as neutral molecules without forming ions (such as glucose, sucrose, ethanol) are <em>non-electrolytes</em>.</div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Hydration of Ions in Polar Water vs Non-Polar Solvent -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Polar Hydration vs. Non-Polar Interaction</div>
+                <svg viewBox="0 0 680 165" class="w-full h-auto max-h-40 mx-auto" role="img" aria-label="Left shows positive cation surrounded by negative oxygen ends of water dipoles; right shows non-polar solute in non-polar solvent">
+                  <rect x="0" y="0" width="680" height="165" rx="10" fill="#060d1f" />
+                  <rect x="18" y="16" width="312" height="133" rx="8" fill="#0b162c" stroke="#0e7490" stroke-width="1.5" />
+                  <text x="174" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#22d3ee">Polar Solvent (Water): Ion Hydration</text>
+                  <circle cx="115" cy="86" r="20" fill="#ef4444" fill-opacity="0.35" stroke="#f87171" stroke-width="2" />
+                  <text x="115" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fee2e2">Na⁺</text>
+                  <text x="115" y="58" text-anchor="middle" font-size="9.5" fill="#bae6fd">δ⁻ O–H δ⁺</text>
+                  <text x="155" y="90" font-size="9.5" fill="#bae6fd">δ⁻ O–H δ⁺</text>
+                  <text x="235" y="76" font-size="10" font-weight="700" fill="#34d399">Strong ion-dipole</text>
+                  <text x="235" y="93" font-size="10" font-weight="700" fill="#34d399">attraction dissolves</text>
+                  <text x="235" y="110" font-size="10" font-weight="700" fill="#34d399">ionic solids</text>
+
+                  <rect x="350" y="16" width="312" height="133" rx="8" fill="#0b162c" stroke="#0e7490" stroke-width="1.5" />
+                  <text x="506" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#34d399">Non-Polar Solvent ("Like Dissolves Like")</text>
+                  <circle cx="430" cy="86" r="22" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2" />
+                  <text x="430" y="90" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e0f2fe">Fat / I₂</text>
+                  <text x="550" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Dispersion forces match</text>
+                  <text x="550" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#bae6fd">Hexane / CCl₄ / Turpentine</text>
+                  <text x="550" y="112" text-anchor="middle" font-size="9.5" fill="#fca5a5">Poorly soluble in water</text>
+                </svg>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Solvent Choice Example</div>
+                <div>Iodine (<span class="font-mono">I<sub>2</sub></span>) is non-polar and dissolves sparingly in polar water, but dissolves readily in non-polar hexane or organic solvents because similar intermolecular forces favour mixing.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Polar/ionic solutes &rarr; polar solvents (water); non-polar solutes &rarr; non-polar solvents (hexane, ether, turpentine).</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> All substances that dissolve in water form conducting solutions. <strong>Correction:</strong> Sugar and ethanol dissolve in water as neutral molecules (non-electrolytes) and do not conduct electricity like <span class="font-mono">NaCl</span>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. SATURATED SOLUTIONS -->
+          <article id="topic-3" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 3</span>
+              <span>Saturation Point &bull; Dynamic Dissolution-Crystallisation Equilibrium</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Saturated Solutions</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A <em>saturated solution</em> is a solution containing the maximum amount of solute that can dissolve in a given quantity of solvent at a specified temperature, in the presence of excess undissolved solute.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Dynamic Equilibrium in a Saturated Solution</div>
+                <div>At saturation, dissolution and crystallisation (precipitation) occur at <strong>equal rates</strong> (<span class="font-mono">rate of dissolution = rate of crystallisation</span>). Macroscopic concentration stays constant even though particles continuously move between the solid phase and solution.</div>
+                <div><strong>Effect of Temperature:</strong> Changing temperature shifts the saturation limit; warming a solution whose dissolution is endothermic allows it to dissolve additional solute before reaching saturation at the higher temperature.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Saturation Check</div>
+                <div>At <span class="font-mono">20 &deg;C</span>, up to <span class="font-mono">36 g</span> of <span class="font-mono">NaCl</span> dissolves in <span class="font-mono">100 g</span> of water. Adding <span class="font-mono">40 g</span> of <span class="font-mono">NaCl</span> to <span class="font-mono">100 g</span> of water at <span class="font-mono">20 &deg;C</span> yields a saturated solution with <span class="font-mono">4 g</span> of undissolved <span class="font-mono">NaCl</span> at the bottom.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Dynamic equilibrium at saturation means equal rates of dissolving and crystallising at constant temperature.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> All particle movement stops once a solution becomes saturated. <strong>Correction:</strong> Particles continue dissolving and crystallising at equal rates (dynamic equilibrium).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. UNSATURATED SOLUTIONS -->
+          <article id="topic-4" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 4</span>
+              <span>Below-Saturation Concentration &bull; Dissolution Capacity &amp; Dilution</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Unsaturated Solutions</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> An <em>unsaturated solution</em> is a solution in which less solute is dissolved than the maximum amount that can dissolve in that quantity of solvent at the given temperature.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Characteristics &amp; Path to Saturation</div>
+                <div><strong>Dissolution Capacity:</strong> If more solute is added to an unsaturated solution at constant temperature, the added solute dissolves completely until the saturation limit is reached.</div>
+                <div><strong>Dilution vs. Concentration:</strong> Adding more solvent to any solution increases total volume and lowers concentration (<span class="font-mono">C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></span>), while evaporating solvent or adding solute increases concentration toward saturation.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Unsaturated Solution Example</div>
+                <div>If <span class="font-mono">100 g</span> of water at <span class="font-mono">20 &deg;C</span> can dissolve up to <span class="font-mono">36 g</span> of <span class="font-mono">NaCl</span>, a solution containing <span class="font-mono">20 g</span> of <span class="font-mono">NaCl</span> in <span class="font-mono">100 g</span> of water at <span class="font-mono">20 &deg;C</span> is unsaturated and can dissolve up to <span class="font-mono">16 g</span> more <span class="font-mono">NaCl</span>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; An unsaturated solution has dissolved mass below the saturation limit at that temperature and leaves no undissolved solute behind when a small extra portion dissolves.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> "Dilute" always means "unsaturated". <strong>Correction:</strong> A sparingly soluble substance (like <span class="font-mono">AgCl</span> or <span class="font-mono">BaSO<sub>4</sub></span>) can form a <em>dilute</em> yet <em>saturated</em> solution because its maximum solubility is very small.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. SUPERSATURATED SOLUTIONS -->
+          <article id="topic-5" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 5</span>
+              <span>Metastable Excess Solute &bull; Seeding &amp; Crystallisation</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Supersaturated Solutions</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A <em>supersaturated solution</em> is an unstable (metastable) solution that contains <strong>more dissolved solute</strong> than a normal saturated solution can hold at that same temperature.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Preparation, Instability &amp; Crystallisation</div>
+                <div><strong>Preparation:</strong> Typically prepared by dissolving excess solute in a hot solvent (where solubility is higher) to form a saturated hot solution, filtering off any undissolved solid, and cooling carefully without disturbance.</div>
+                <div><strong>Seeding &amp; Recrystallisation:</strong> Because the state is metastable, adding a tiny "seed" crystal, scratching the glass wall, or jarring the container triggers rapid crystallisation of the excess solute until normal saturation is restored.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Supersaturation Example</div>
+                <div>Sodium thiosulfate (<span class="font-mono">Na<sub>2</sub>S<sub>2</sub>O<sub>3</sub>&middot;5H<sub>2</sub>O</span>) or sodium acetate readily forms a supersaturated aqueous solution on careful cooling; dropping a single crystal initiates rapid crystallisation of excess solid.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Adding a seed crystal to a supersaturated solution causes excess dissolved solute to crystallise out.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> A supersaturated solution is permanently stable. <strong>Correction:</strong> It is thermodynamically unstable (metastable) and readily releases excess solute as crystals upon seeding or agitation.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. SOLUBILITY CURVES -->
+          <article id="topic-6" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 6</span>
+              <span>Solubility vs. Temperature Graphs &bull; Fractional Crystallisation</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Solubility Curves</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A <em>solubility curve</em> is a graph showing how the solubility of a substance (usually in <span class="font-mono">g per 100 g</span> of solvent or <span class="font-mono">mol/dm&sup3;</span>) varies with <strong>temperature</strong>. Each point directly on the curve represents a saturated solution at that temperature.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Curve Shapes &amp; Fractional Crystallisation</div>
+                <div><strong>Steeply Rising Curves (<span class="font-mono">KNO<sub>3</sub></span>, <span class="font-mono">CuSO<sub>4</sub></span>):</strong> Solubility increases markedly as temperature rises (endothermic dissolution).</div>
+                <div><strong>Nearly Flat Curves (<span class="font-mono">NaCl</span>):</strong> Solubility changes only slightly with temperature.</div>
+                <div><strong>Downward / Falling Curves (<span class="font-mono">CaSO<sub>4</sub></span>, gases in liquids):</strong> Solubility decreases as temperature increases (gases escape more readily when heated).</div>
+                <div><strong>Crystallisation on Cooling:</strong> Cooling a saturated solution from <span class="font-mono">T<sub>1</sub></span> to <span class="font-mono">T<sub>2</sub></span> (where solubility drops from <span class="font-mono">S<sub>1</sub></span> to <span class="font-mono">S<sub>2</sub></span>) deposits approximately <span class="font-mono">S<sub>1</sub> &minus; S<sub>2</sub></span> grams of crystals per <span class="font-mono">100 g</span> of solvent (basis of <em>fractional crystallisation</em>).</div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Solubility Curves -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Representative Solubility Curves vs. Temperature</div>
+                <svg viewBox="0 0 680 180" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Graph comparing steep upward curve for KNO3, nearly flat curve for NaCl, and downward curve for gas or CaSO4 with temperature">
+                  <rect x="0" y="0" width="680" height="180" rx="10" fill="#060d1f" />
+                  <line x1="95" y1="22" x2="95" y2="148" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="95" y1="148" x2="625" y2="148" stroke="#94a3b8" stroke-width="2" />
+                  <text x="86" y="34" text-anchor="end" font-size="9.5" fill="#cbd5e1">High</text>
+                  <text x="86" y="144" text-anchor="end" font-size="9.5" fill="#cbd5e1">0</text>
+                  <text x="360" y="168" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e2e8f0">Temperature (&deg;C) &rarr;</text>
+
+                  <!-- Steep upward: KNO3 -->
+                  <path d="M 110 132 Q 320 112 560 32" fill="none" stroke="#22d3ee" stroke-width="2.8" />
+                  <text x="568" y="36" font-size="10.5" font-weight="800" fill="#22d3ee">KNO₃ (steep rise)</text>
+
+                  <!-- Flat: NaCl -->
+                  <line x1="110" y1="104" x2="560" y2="96" stroke="#34d399" stroke-width="2.5" />
+                  <text x="568" y="100" font-size="10.5" font-weight="800" fill="#34d399">NaCl (nearly flat)</text>
+
+                  <!-- Downward: Gas / CaSO4 -->
+                  <path d="M 110 52 Q 310 85 560 128" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6,3" />
+                  <text x="568" y="132" font-size="10" font-weight="800" fill="#fbbf24">Gas / CaSO₄ (falls)</text>
+                </svg>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Cooling Crystallisation Calculation</div>
+                <div>At <span class="font-mono">70 &deg;C</span>, <span class="font-mono">100 g</span> of water holds <span class="font-mono">130 g</span> of <span class="font-mono">KNO<sub>3</sub></span>; at <span class="font-mono">20 &deg;C</span>, it holds <span class="font-mono">32 g</span>. Cooling a saturated solution from <span class="font-mono">70 &deg;C</span> to <span class="font-mono">20 &deg;C</span> crystallises out <span class="font-mono">130 &minus; 32 = 98 g</span> of <span class="font-mono">KNO<sub>3</sub></span>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Points <em>on</em> the curve = saturated; points <em>below</em> = unsaturated; points <em>above</em> (after cooling) = supersaturated or crystallised excess.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> All solids become much more soluble as temperature increases. <strong>Correction:</strong> Some solids (such as <span class="font-mono">NaCl</span>) change little, and a few (such as <span class="font-mono">CaSO<sub>4</sub></span>) decrease in solubility on heating.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. SOLUBILITY IN MOL/DM³ -->
+          <article id="topic-7" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 7</span>
+              <span>Molar Solubility (mol/dm&sup3;) &bull; Mass &amp; Moles Conversions &bull; WAEC/JAMB Calculations</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Solubility in mol/dm&sup3;</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Core Relationship:</strong> Solubility in <span class="font-mono">mol/dm&sup3;</span> is the number of moles of solute per <span class="font-mono">1 dm&sup3;</span> (<span class="font-mono">1000 cm&sup3;</span>) of saturated solution at a given temperature.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-2 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Essential Molar Solubility Formulas</div>
+                <div>
+                  1. <strong>From concentration in <span class="font-mono">g/dm&sup3;</span> and molar mass (<span class="font-mono">M</span> in <span class="font-mono">g/mol</span>):</strong><br />
+                  <span class="chem-eq">Solubility (mol/dm&sup3;) = <span class="chem-frac"><span class="chem-frac-num">Concentration (g/dm&sup3;)</span><span class="chem-frac-den">Molar mass (g/mol)</span></span></span>
+                </div>
+                <div>
+                  2. <strong>From mass (<span class="font-mono">m</span> in g) and volume (<span class="font-mono">V</span> in cm&sup3;):</strong><br />
+                  <span class="chem-eq">Concentration (g/dm&sup3;) = <span class="chem-frac"><span class="chem-frac-num">m (g) &times; 1000</span><span class="chem-frac-den">V (cm&sup3;)</span></span></span> &nbsp;and&nbsp;
+                  <span class="chem-eq">Moles (n) = <span class="chem-frac"><span class="chem-frac-num">m (g)</span><span class="chem-frac-den">M (g/mol)</span></span></span>
+                </div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-2">
+                <div class="font-bold text-cyan-950">Worked WAEC / JAMB Calculations</div>
+                <div>
+                  <strong>Example 1:</strong> <span class="font-mono">5.3 g</span> of anhydrous <span class="font-mono">Na<sub>2</sub>CO<sub>3</sub></span> (<span class="font-mono">M = 106 g/mol</span>) saturates <span class="font-mono">250 cm&sup3;</span> of solution at <span class="font-mono">25 &deg;C</span>. Find solubility in <span class="font-mono">mol/dm&sup3;</span>.<br />
+                  &bull; Mass in <span class="font-mono">1000 cm&sup3;</span> (<span class="font-mono">1 dm&sup3;</span>) = <span class="font-mono">5.3 &times; (1000 / 250) = 21.2 g/dm&sup3;</span>.<br />
+                  &bull; Solubility (<span class="font-mono">mol/dm&sup3;</span>) = <span class="font-mono">21.2 / 106 = 0.20 mol/dm&sup3;</span>.
+                </div>
+                <div>
+                  <strong>Example 2:</strong> Solubility of <span class="font-mono">KNO<sub>3</sub></span> (<span class="font-mono">M = 101 g/mol</span>) at <span class="font-mono">40 &deg;C</span> is <span class="font-mono">0.60 mol/dm&sup3;</span>. What mass is present in <span class="font-mono">500 cm&sup3;</span> (<span class="font-mono">0.50 dm&sup3;</span>) of saturated solution?<br />
+                  &bull; Moles in <span class="font-mono">0.50 dm&sup3;</span> = <span class="font-mono">0.60 &times; 0.50 = 0.30 mol</span>.<br />
+                  &bull; Mass = <span class="font-mono">0.30 &times; 101 = 30.3 g</span>.
+                </div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Always convert <span class="font-mono">cm&sup3;</span> to <span class="font-mono">dm&sup3;</span> by dividing by <span class="font-mono">1000</span> (<span class="font-mono">1 dm&sup3; = 1000 cm&sup3;</span>).</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Multiplying by <span class="font-mono">1000</span> is done when converting <span class="font-mono">cm&sup3;</span> into <span class="font-mono">dm&sup3;</span>. <strong>Correction:</strong> <span class="font-mono">250 cm&sup3; = 250 / 1000 = 0.25 dm&sup3;</span>; multiplying by <span class="font-mono">1000</span> is only used to scale <span class="font-mono">cm&sup3;</span> up to <span class="font-mono">1000 cm&sup3;</span> (<span class="font-mono">1 dm&sup3;</span>) in a ratio.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. SOLVENTS FOR FATS, OILS, PERSPIRATION AND PAINTS -->
+          <article id="topic-8" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 8</span>
+              <span>Organic Solvents &bull; Water &amp; Alcohol &bull; Emulsification &amp; Stain Removal</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Solvents for Fats, Oils, Perspiration and Paints</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Practical Chemistry Application:</strong> Choosing the right cleaning agent or solvent depends on whether a stain or coating is <strong>non-polar</strong> (fats, oils, oil-based paints) or <strong>polar / ionic</strong> (perspiration salts, urea, water-soluble residues).
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Matching Solvents to Fats, Oils, Perspiration &amp; Paints</div>
+                <div><strong>Fats &amp; Oils:</strong> Non-polar triglycerides insoluble in water; dissolved by <strong>non-polar organic solvents</strong> (hexane, petroleum ether, tetrachloromethane) or dispersed into water by <strong>soaps and detergents</strong>, whose hydrophobic tails enter oil droplets and hydrophilic heads face water (<em>emulsification</em>).</div>
+                <div><strong>Perspiration (Sweat):</strong> Contains water along with <strong>polar/ionic substances</strong> such as sodium chloride, lactate, and urea; readily dissolved by <strong>water</strong> (and mild soap/detergent removes any accompanying skin oils).</div>
+                <div><strong>Paints:</strong> Oil-based / resin paints dissolve in <strong>organic solvents</strong> such as <strong>turpentine</strong> or mineral spirits/thinners, whereas water-based emulsion paints clean up with <strong>water</strong> before drying.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Stain &amp; Paint Removal Choice</div>
+                <div>To remove an oil-based paint or grease mark, water alone is ineffective because oil is non-polar; turpentine or a non-polar solvent dissolves the oil/resin directly, while detergent emulsifies grease in wash water.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; <strong>Turpentine</strong> dissolves oil-based paints; <strong>water</strong> dissolves sweat salts; <strong>soaps/detergents</strong> emulsify fats and oils in water.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Plain water removes grease and oil-based paint easily. <strong>Correction:</strong> Oils and oil-based resins are non-polar and immiscible with water.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. TRUE SOLUTIONS -->
+          <article id="topic-9" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 9</span>
+              <span>Homogeneous Single Phase &bull; Particle Size &lt; 1 nm &bull; Optical &amp; Filtration Behavior</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">True Solutions</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A <em>true solution</em> is a <strong>homogeneous</strong> single-phase mixture of two or more substances in which solute particles are dispersed as individual molecules or ions with diameters <strong>less than 1 nm</strong>.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Characteristics of True Solutions</div>
+                <div><strong>Homogeneity &amp; Stability:</strong> Uniform composition throughout; solute particles do not settle out on standing.</div>
+                <div><strong>Filtration &amp; Membrane Passage:</strong> Solute particles pass freely through ordinary filter paper and semi-permeable membranes.</div>
+                <div><strong>Optical Clarity (No Tyndall Effect):</strong> Because dispersed particles are smaller than the wavelength of visible light, a beam of light passes through a clear true solution without visible scattering (no <em>Tyndall effect</em>).</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked True Solution Identification</div>
+                <div>Aqueous sodium chloride (<span class="font-mono">NaCl(aq)</span>) or glucose solution is transparent, does not settle on standing, passes through filter paper unchanged, and does not scatter a light beam visibly&mdash;hallmarks of a true solution.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; True solution particle size: <span class="font-mono">&lt; 1 nm</span>; homogeneous; does not settle or show Tyndall scattering.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> A true solution must always be colourless. <strong>Correction:</strong> Coloured solutions like copper(II) sulfate (<span class="font-mono">CuSO<sub>4</sub>(aq)</span>) are true solutions as long as they are homogeneous and clear.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10. SUSPENSIONS AND COLLOIDS -->
+          <article id="topic-10" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 10</span>
+              <span>Suspensions (&gt; 100 nm) &bull; Colloids (1&ndash;100 nm) &bull; Tyndall &amp; Brownian Motion</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Suspensions and Colloids</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definitions:</strong> A <em>suspension</em> is a heterogeneous mixture in which relatively large solid particles (<strong>greater than 100 nm</strong>) are dispersed in a fluid and settle out on standing. A <em>colloid</em> (colloidal dispersion) has dispersed particles of intermediate size (<strong>1 nm to 100 nm</strong>) distributed through a dispersion medium.
+              </p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Feature</th>
+                      <th>True Solution</th>
+                      <th>Colloid (Colloidal Dispersion)</th>
+                      <th>Suspension</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Particle Size</strong></td>
+                      <td><span class="font-mono">&lt; 1 nm</span></td>
+                      <td><span class="font-mono">1 nm &ndash; 100 nm</span></td>
+                      <td><span class="font-mono">&gt; 100 nm</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Settling on Standing</strong></td>
+                      <td>Does not settle</td>
+                      <td>Does not settle easily</td>
+                      <td>Settles out on standing</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Ordinary Filter Paper</strong></td>
+                      <td>Passes through</td>
+                      <td>Passes through</td>
+                      <td>Retained on filter paper</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tyndall Effect (Light Beam)</strong></td>
+                      <td>No visible scattering</td>
+                      <td><strong>Exhibits Tyndall effect</strong></td>
+                      <td>Scatters / blocks light</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Examples</strong></td>
+                      <td>Salt water, sugar solution</td>
+                      <td>Milk, fog, starch sol, jelly, foam</td>
+                      <td>Chalk/mud in water, sand in water</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Labelled SVG Diagram: Tyndall Effect & Particle Size Comparison -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: True Solution vs. Colloid (Tyndall Effect) vs. Suspension</div>
+                <svg viewBox="0 0 680 165" class="w-full h-auto max-h-40 mx-auto" role="img" aria-label="Comparison showing light beam passing invisibly through true solution, scattering visibly in colloid as Tyndall effect, and settling in suspension">
+                  <rect x="0" y="0" width="680" height="165" rx="10" fill="#060d1f" />
+                  <rect x="16" y="16" width="206" height="133" rx="8" fill="#0b162c" stroke="#0e7490" stroke-width="1.5" />
+                  <text x="119" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#38bdf8">True Solution (&lt; 1 nm)</text>
+                  <line x1="35" y1="82" x2="203" y2="82" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" />
+                  <text x="119" y="114" text-anchor="middle" font-size="9.5" fill="#cbd5e1">No Tyndall scattering</text>
+                  <text x="119" y="132" text-anchor="middle" font-size="9.5" fill="#bae6fd">Passes filter paper</text>
+
+                  <rect x="237" y="16" width="206" height="133" rx="8" fill="#0b162c" stroke="#22d3ee" stroke-width="1.5" />
+                  <text x="340" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#22d3ee">Colloid (1&ndash;100 nm)</text>
+                  <polygon points="255,76 425,64 425,100 255,88" fill="#22d3ee" fill-opacity="0.22" />
+                  <line x1="255" y1="82" x2="425" y2="82" stroke="#22d3ee" stroke-width="2" />
+                  <text x="340" y="114" text-anchor="middle" font-size="9.5" font-weight="700" fill="#a5f3fc">Tyndall effect &amp; Brownian motion</text>
+                  <text x="340" y="132" text-anchor="middle" font-size="9.5" fill="#bae6fd">Does not settle easily</text>
+
+                  <rect x="458" y="16" width="206" height="133" rx="8" fill="#0b162c" stroke="#fbbf24" stroke-width="1.5" />
+                  <text x="561" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fbbf24">Suspension (&gt; 100 nm)</text>
+                  <rect x="485" y="54" width="152" height="62" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                  <circle cx="520" cy="108" r="5" fill="#fbbf24" />
+                  <circle cx="560" cy="109" r="5" fill="#fbbf24" />
+                  <circle cx="600" cy="108" r="5" fill="#fbbf24" />
+                  <text x="561" y="134" text-anchor="middle" font-size="9.5" fill="#fde68a">Settles; filtered by paper</text>
+                </svg>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Colloid &amp; Suspension Classification</div>
+                <div>Muddy river water with coarse sand that settles quickly is a <strong>suspension</strong>; milk or mist/fog that scatters a beam of light (Tyndall effect) and shows zig-zag <strong>Brownian motion</strong> under a microscope is a <strong>colloid</strong>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Points</div>
+                <div>&bull; Colloids show the <strong>Tyndall effect</strong> (light scattering) and <strong>Brownian motion</strong> (zig-zag movement from unequal molecular collisions).</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Ordinary filter paper separates colloids from water. <strong>Correction:</strong> Colloidal particles (<span class="font-mono">1&ndash;100 nm</span>) pass through ordinary filter paper; suspended particles (<span class="font-mono">&gt; 100 nm</span>) are trapped.</div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:chemistry_solubility"
+             moduleId: "chemistry_solubility"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; Proctored Assessment</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Chemistry Examination Gate &amp; 100-Question CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Questions (50 MCQ + 50 Fill) &bull; 60m &bull; Separate Grading &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Browser security note: Fullscreen, tab/visibility monitoring, and clipboard/context-menu guards are used during active examinations, while standard browser pages cannot prevent OS-level split-screen or external/second devices.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 MCQs</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base">
+                  <span id="exam-timer-display">60:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Palette -->
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+
+            <!-- Question Card -->
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <!-- Navigation & Submit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Switch to Section B
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULTS / WITHHELD WORKSPACE -->
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div><!-- /Main Content Column -->
+    </div>
+  </main>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Separate Section Grading &amp; Zero Negative Marking:</strong> Section A (MCQ) and Section B (Fill-in-the-Gap) are graded independently with their own marks and percentages, alongside the combined overall score. Each correct answer awards <strong>+1 mark</strong>; wrong answers, incorrect spelling, and unanswered items award <strong>0 marks</strong>.</li>
+        <li><strong>Attempts &amp; Session Integrity:</strong> Default allowance is 1 attempt unless additional attempts are granted by an administrator. Refreshing or opening another tab does not create extra attempts.</li>
+        <li><strong>Fullscreen &amp; Monitoring:</strong> Starting requests fullscreen and logs tab switching, visibility changes, focus loss, and blocked copy/paste/context-menu events. Web browsers cannot prevent OS split-screen or external devices.</li>
+        <li><strong>Result Release:</strong> Scores and corrections are displayed only when authorized for release and not withheld by the administrator.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Chemistry &bull; Solubility</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="chemistry.html" class="hover:text-cyan-300 transition">Back to Chemistry</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. ACTUAL PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "chemistry_solubility";
+      const NOTES_FEATURE_KEY = "notes:chemistry_solubility";
+      const EXAM_FEATURE_KEY = "assessment:chemistry_solubility";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+        firebaseReady = false;
+      }
+
+      /* Dynamic MathJax v3 re-typeset helper for revealed notes, questions & review panels */
+      function typesetMath(targetEl) {
+        try {
+          if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+            const targets = targetEl ? [targetEl] : undefined;
+            window.MathJax.typesetPromise(targets).catch((e) => console.warn("[MathJax] typesetPromise:", e));
+          }
+        } catch (err) {
+          console.warn("[MathJax] typeset guard:", err);
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE (NEVER TRUST LOCALSTORAGE ALONE FOR AUTHORITY)
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null,
+        userData: null,
+        maintenanceActive: false,
+        assessmentEnabled: true,
+        isNotesApproved: false,
+        notesEligibilityState: "locked",
+        notesUnsubscribe: null,
+        isAssessmentApproved: false,
+        assessmentEligibilityState: "locked",
+        userUnsubscribe: null,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        maxAttemptsAllowed: 1,
+        durationMinutes: 60,
+        mcqCount: 50,
+        gapCount: 50,
+        resultsReleased: true,
+        resultsWithheld: false,
+        latestResultDoc: null,
+        security: {
+          level: "STANDARD",
+          requireFullscreen: true,
+          fullscreenFailPolicy: "warn_and_log",
+          tabSwitch: true,
+          pageVisibility: true,
+          focusChange: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmitOnViolation: false,
+          maxIncidentsAutoSubmit: 5,
+          interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle",
+          active: false,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          startedAtMs: null,
+          endsAtMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null,
+          attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 350);
+        }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot");
+        const lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. READ ADMIN CONFIG FROM platformSettings/global & assessments/{MODULE_ID}
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig() {
+        if (!firebaseReady || !db) {
+          setSyncPill(false, "Offline / Unconnected");
+          return;
+        }
+
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName && typeof g.platformName === "string") {
+              document.querySelectorAll(".pm-brand-name").forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty("--pm-accent", g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) {
+              maintenance = true;
+              banners.push("Maintenance Mode is active: protected learning and assessment actions are paused.");
+            }
+            if (g.security && typeof g.security === "object") {
+              Object.assign(state.security, g.security);
+            }
+            if (g.examSecurity && typeof g.examSecurity === "object") {
+              Object.assign(state.security, g.examSecurity);
+            }
+          }
+
+          state.maintenanceActive = maintenance;
+
+          let defaultAttempts = 1;
+          let durationMins = 60;
+          let mcqCount = 50;
+          let gapCount = 50;
+          let enabled = true;
+          let resultsReleased = true;
+          let resultsWithheld = false;
+
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false || a.isOpen === false) {
+              enabled = false;
+            }
+            const rawAttempts = Number(a.maxAttempts ?? a.allowedAttempts ?? a.defaultAttempts ?? 1);
+            if (Number.isFinite(rawAttempts) && rawAttempts >= 1) {
+              defaultAttempts = Math.floor(rawAttempts);
+            }
+            const rawDuration = Number(a.durationMinutes ?? a.duration ?? 60);
+            if (Number.isFinite(rawDuration) && rawDuration > 0) {
+              durationMins = Math.floor(rawDuration);
+            }
+            const rawMcq = Number(a.mcqCount ?? 50);
+            const rawGap = Number(a.gapCount ?? a.fillGapCount ?? 50);
+            if (Number.isFinite(rawMcq) && rawMcq >= 1 && rawMcq <= MCQ_BANK.length) mcqCount = Math.floor(rawMcq);
+            if (Number.isFinite(rawGap) && rawGap >= 1 && rawGap <= GAP_BANK.length) gapCount = Math.floor(rawGap);
+
+            if (typeof a.resultsReleased === "boolean") resultsReleased = a.resultsReleased;
+            if (typeof a.releaseResults === "boolean") resultsReleased = a.releaseResults;
+            if (typeof a.resultsWithheld === "boolean") resultsWithheld = a.resultsWithheld;
+            if (typeof a.withholdResults === "boolean") resultsWithheld = a.withholdResults;
+
+            if (a.security && typeof a.security === "object") {
+              Object.assign(state.security, a.security);
+            }
+          }
+
+          state.assessmentEnabled = enabled;
+          state.durationMinutes = durationMins;
+          state.mcqCount = mcqCount;
+          state.gapCount = gapCount;
+          state.resultsReleased = resultsReleased;
+          state.resultsWithheld = resultsWithheld;
+          state.maxAttemptsAllowed = Math.max(1, defaultAttempts + state.bonusAttempts);
+
+          const totalQs = state.mcqCount + state.gapCount;
+          const metaEl = document.getElementById("assessment-meta-summary");
+          if (metaEl) {
+            metaEl.textContent = `${totalQs} Questions (${state.mcqCount} MCQ + ${state.gapCount} Fill) • ${state.durationMinutes}m • Separate Grading • +1 / 0`;
+          }
+
+          setSyncPill(true, "Live Admin Sync");
+        } catch (err) {
+          console.error("[PrepMode] Admin config sync error:", err);
+          setSyncPill(false, "Sync Degraded");
+        }
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out */
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          if (state.notesUnsubscribe) state.notesUnsubscribe();
+          if (state.userUnsubscribe) state.userUnsubscribe();
+          if (auth) await auth.signOut();
+        } catch (err) {
+          console.error("[PrepMode] Sign out error:", err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          window.location.href = "index.html";
+        }
+      }
+      document.getElementById("sign-out-btn").addEventListener("click", handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      function openDrawer() {
+        drawer.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      }
+      function closeDrawer() {
+        drawer.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+      document.getElementById("mobile-menu-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT) EVALUATION
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text");
+        const badgeEl = document.getElementById("notes-eligibility-badge");
+        const heroEl = document.getElementById("hero-notes-status");
+        const reqBtn = document.getElementById("request-notes-btn");
+        const notesContainer = document.getElementById("notes-gated-container");
+
+        if (textEl) textEl.textContent = messageText;
+
+        if (nextState === "approved" && state.isNotesApproved === true && !state.maintenanceActive) {
+          if (badgeEl) {
+            badgeEl.textContent = "Notes Unlocked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          }
+          if (heroEl) {
+            heroEl.textContent = "Unlocked (All 10 Sections Active)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          }
+          if (notesContainer && !state.exam.active) {
+            notesContainer.classList.remove("hidden");
+            typesetMath(notesContainer);
+          }
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) {
+            if (nextState === "pending") {
+              badgeEl.textContent = "Pending Approval";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+            } else if (nextState === "restricted") {
+              badgeEl.textContent = "Restricted / Inactive";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+            } else {
+              badgeEl.textContent = "Locked";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+            }
+          }
+          if (heroEl) {
+            heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Lecture Notes Approved"
+              : nextState === "pending"
+              ? "Notes Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Notes Request"
+              : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text");
+        const badgeEl = document.getElementById("eligibility-badge");
+        const heroEl = document.getElementById("hero-assess-status");
+        const reqBtn = document.getElementById("request-access-btn");
+        const startBtn = document.getElementById("open-rules-btn");
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === "approved") {
+            badgeEl.textContent = "Assessment Approved";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          } else if (nextState === "pending") {
+            badgeEl.textContent = "Pending Approval";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+          } else if (nextState === "exhausted") {
+            badgeEl.textContent = "Attempts Exhausted";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else if (nextState === "restricted") {
+            badgeEl.textContent = "Restricted / Closed";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else {
+            badgeEl.textContent = "Locked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+          }
+        }
+
+        if (heroEl) {
+          if (nextState === "approved") {
+            heroEl.textContent = "Approved (Ready to Begin)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          } else if (nextState === "pending") {
+            heroEl.textContent = "Pending Admin Approval";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          } else if (nextState === "exhausted") {
+            heroEl.textContent = "Attempt Limit Reached";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5";
+          } else {
+            heroEl.textContent = "Locked (Separate Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Assessment Access Approved"
+              : nextState === "pending"
+              ? "Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Status Check"
+              : "Request Assessment Access";
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+        }
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false;
+        state.isAssessmentApproved = false;
+
+        if (!user) {
+          applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked");
+          applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked");
+          return;
+        }
+
+        if (!firebaseReady || !db) {
+          applyNotesGateUI("Locked — Unable to verify access while offline. Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Locked — Unable to verify eligibility while offline. Tap Refresh Status.", "error");
+          return;
+        }
+
+        applyNotesGateUI("Checking Lecture Notes permission...", "locked");
+        applyAssessmentGateUI("Checking Assessment eligibility & attempts...", "locked");
+
+        try {
+          await syncAdminConfig();
+
+          const userSnap = await db.collection("users").doc(user.uid).get();
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+
+          const suspended =
+            uData.suspended === true ||
+            uData.isSuspended === true ||
+            uData.restricted === true ||
+            uData.accountStatus === "suspended" ||
+            uData.accountStatus === "restricted" ||
+            uData.status === "suspended";
+
+          const activeAccount = !suspended && (uData.accountStatus === "active" || uData.accountStatus === undefined);
+
+          if (!activeAccount || state.maintenanceActive) {
+            const msg = state.maintenanceActive
+              ? "Locked — Platform is currently in Maintenance Mode."
+              : "Restricted — Your student account is inactive, suspended, or restricted.";
+            applyNotesGateUI(msg, "restricted");
+            applyAssessmentGateUI(msg, "restricted");
+            return;
+          }
+
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          const hasNotesFeat = approvedFeatures.includes(NOTES_FEATURE_KEY);
+          const hasExamFeat = approvedFeatures.includes(EXAM_FEATURE_KEY);
+
+          const moduleBonus =
+            (uData.bonusAttemptsByModule && typeof uData.bonusAttemptsByModule === "object"
+              ? Number(uData.bonusAttemptsByModule[MODULE_ID] || 0)
+              : 0) || Number(uData.bonusAttempts || 0);
+          state.bonusAttempts = Number.isFinite(moduleBonus) && moduleBonus >= 0 ? Math.floor(moduleBonus) : 0;
+
+          let hasPendingNotes = false;
+          let hasApprovedNotesReq = false;
+          let hasPendingExam = false;
+          let hasApprovedExamReq = false;
+
+          try {
+            const reqSnap = await db.collection("accessRequests").where("userId", "==", user.uid).get();
+            if (reqSnap) {
+              reqSnap.forEach((doc) => {
+                const r = doc.data() || {};
+                if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedNotesReq = true;
+                  if (r.status === "pending") hasPendingNotes = true;
+                }
+                if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedExamReq = true;
+                  if (r.status === "pending") hasPendingExam = true;
+                }
+              });
+            }
+          } catch (reqErr) {
+            console.warn("[PrepMode] accessRequests query note:", reqErr);
+          }
+
+          const notesApproved = hasNotesFeat || hasApprovedNotesReq;
+          state.isNotesApproved = notesApproved;
+          if (notesApproved) {
+            applyNotesGateUI("Approved — Chemistry Solubility Lecture Notes (all 10 sections) are unlocked.", "approved");
+          } else if (hasPendingNotes) {
+            applyNotesGateUI("Pending Approval — Your Lecture Notes request is awaiting administrator approval.", "pending");
+          } else {
+            applyNotesGateUI("Locked — Request lecture notes access and wait for administrator approval.", "locked");
+          }
+
+          let completedCount = 0;
+          let latestResult = null;
+          let latestTs = 0;
+          try {
+            const resSnap = await db.collection("examResults").where("userId", "==", user.uid).get();
+            if (resSnap) {
+              resSnap.forEach((doc) => {
+                const d = doc.data() || {};
+                if (d.moduleId === MODULE_ID || d.assessmentId === MODULE_ID || d.featureKey === EXAM_FEATURE_KEY) {
+                  if (d.status === "completed" || d.completed === true || typeof d.score === "number" || typeof d.totalScore === "number") {
+                    completedCount += 1;
+                  }
+                  const t = d.completedAt && typeof d.completedAt.toMillis === "function"
+                    ? d.completedAt.toMillis()
+                    : Number(d.completedAtMs || 0);
+                  if (t >= latestTs) {
+                    latestTs = t;
+                    latestResult = { id: doc.id, ...d };
+                  }
+                }
+              });
+            }
+          } catch (resErr) {
+            console.warn("[PrepMode] examResults query note:", resErr);
+          }
+
+          state.completedAttempts = completedCount;
+          const baseAllowance = Math.max(1, state.maxAttemptsAllowed - state.bonusAttempts);
+          state.maxAttemptsAllowed = baseAllowance + state.bonusAttempts;
+
+          const examApproved = hasExamFeat || hasApprovedExamReq;
+
+          if (!state.assessmentEnabled) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Closed — This assessment is currently closed by the administrator.", "restricted");
+          } else if (completedCount >= state.maxAttemptsAllowed) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI(
+              `Attempt Limit Reached (${completedCount}/${state.maxAttemptsAllowed} used). Additional attempts require administrator approval.`,
+              "exhausted"
+            );
+          } else if (examApproved) {
+            state.isAssessmentApproved = true;
+            const remaining = Math.max(0, state.maxAttemptsAllowed - completedCount);
+            applyAssessmentGateUI(
+              `Approved — ${remaining} of ${state.maxAttemptsAllowed} permitted attempt(s) available (${state.durationMinutes} mins).`,
+              "approved"
+            );
+          } else if (hasPendingExam) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Pending Approval — Your Assessment access request is awaiting administrator approval.", "pending");
+          } else {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Locked — Request assessment access and wait for administrator approval.", "locked");
+          }
+
+          if (latestResult && !state.exam.active) {
+            state.latestResultDoc = latestResult;
+            renderResultPanel(latestResult);
+          }
+
+          if (!state.exam.active && state.isAssessmentApproved) {
+            await tryRecoverActiveSession(user);
+          }
+        } catch (err) {
+          console.error("[PrepMode] Access evaluation error:", err);
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          applyNotesGateUI("Unable to verify Lecture Notes status — Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Unable to verify Assessment status — Tap Refresh Status.", "error");
+        }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) {
+          showToast("Please sign in first to request access.", "warning");
+          return;
+        }
+        if (state.maintenanceActive) {
+          showToast("Platform is in Maintenance Mode.", "warning");
+          return;
+        }
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          "Student";
+
+        try {
+          const existing = await db.collection("accessRequests").where("userId", "==", user.uid).get().catch(() => null);
+          let alreadyOpen = false;
+          if (existing) {
+            existing.forEach((doc) => {
+              const d = doc.data() || {};
+              if (d.featureKey === featureKey && (d.status === "pending" || d.status === "approved")) {
+                alreadyOpen = true;
+              }
+            });
+          }
+
+          if (!alreadyOpen) {
+            await db.collection("accessRequests").add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              userName: studentName,
+              email: user.email || "",
+              userEmail: user.email || "",
+              subject: "Chemistry",
+              topic: "Solubility",
+              moduleId: MODULE_ID,
+              featureKey,
+              requestType,
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast(successMsg, "success");
+          await evaluateStudentAccessAndResults(user);
+        } catch (err) {
+          console.error("[PrepMode] Access request error:", err);
+          showToast("Could not submit access request. Please try again.", "warning");
+        }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => {
+        submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted for administrator review.");
+      });
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+      document.getElementById("request-access-btn").addEventListener("click", () => {
+        submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment access request submitted for administrator review.");
+      });
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+
+      function attachLiveListeners(user) {
+        if (state.notesUnsubscribe) { state.notesUnsubscribe(); state.notesUnsubscribe = null; }
+        if (state.userUnsubscribe) { state.userUnsubscribe(); state.userUnsubscribe = null; }
+        if (!user || !firebaseReady || !db) return;
+
+        state.notesUnsubscribe = db.collection("accessRequests")
+          .where("userId", "==", user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+
+        state.userUnsubscribe = db.collection("users")
+          .doc(user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+      }
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const nameEl = document.getElementById("user-display-name");
+          const dotEl = document.getElementById("user-status-dot");
+
+          if (!user) {
+            if (nameEl) nameEl.textContent = "Guest";
+            if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
+            if (state.notesUnsubscribe) state.notesUnsubscribe();
+            if (state.userUnsubscribe) state.userUnsubscribe();
+            await syncAdminConfig();
+            await evaluateStudentAccessAndResults(null);
+            return;
+          }
+
+          if (nameEl) nameEl.textContent = user.displayName || user.email || "Student";
+          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
+          await evaluateStudentAccessAndResults(user);
+          attachLiveListeners(user);
+        });
+      } else {
+        setSyncPill(false, "Firebase Unavailable");
+        applyNotesGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 100-QUESTION SOLUBILITY BANK (50 ANALYTICAL MCQs + 50 FILL-GAP)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        // 1. Meaning of solubility (5)
+        {
+          id: "SLM01", topic: "Meaning of Solubility",
+          q: "Why must any stated solubility value specify both the temperature and the solvent?",
+          options: ["Solute capacity depends on solvent nature and temperature, so a value without them is incomplete", "Solutes dissolve identically in all liquids at any temperature", "Temperature only changes the color of the solvent, never its dissolving limit", "Solubility only applies to gases in vacuum"],
+          ans: 0, why: "Solubility is defined for a particular solvent at a given temperature because temperature and solvent-solute interactions control saturation."
+        },
+        {
+          id: "SLM02", topic: "Meaning of Solubility",
+          q: "If dissolving a solid in water absorbs heat (endothermic dissolution), what usually happens to its solubility when temperature increases?",
+          options: ["Solubility increases because added heat favours endothermic dissolution", "Solubility drops to zero immediately", "The solid turns into a gas", "The solvent stops evaporating"],
+          ans: 0, why: "Endothermic dissolution absorbs heat, so raising temperature generally increases solubility of such solids."
+        },
+        {
+          id: "SLM03", topic: "Meaning of Solubility",
+          q: "What is the distinction between molar solubility and mass solubility?",
+          options: ["Molar solubility is expressed in mol/dm³ whereas mass solubility is in g/dm³ or g per 100 g solvent", "Molar solubility ignores molar mass while mass solubility requires Avogadro's law", "Mass solubility applies only to gases", "There is no difference between them"],
+          ans: 0, why: "Molar solubility gives moles per dm³ of saturated solution; mass solubility gives mass in grams per unit volume or per 100 g solvent."
+        },
+        {
+          id: "SLM04", topic: "Meaning of Solubility",
+          q: "Why does the solubility of a gas in a liquid typically decrease as temperature rises?",
+          options: ["Warmer gas molecules have higher kinetic energy and escape the liquid more readily", "Liquids become denser when heated and push gases out", "Gases react chemically to form solids on heating", "Heating increases gas pressure inside an open beaker"],
+          ans: 0, why: "Dissolving gases in liquids is usually exothermic, and higher thermal motion helps dissolved gas molecules escape."
+        },
+        {
+          id: "SLM05", topic: "Meaning of Solubility",
+          q: "Which unit pair is valid for expressing solubility?",
+          options: ["mol/dm³ and g per 100 g water", "°C and atm", "J/mol and K", "ohm and ampere"],
+          ans: 0, why: "Solubility is expressed in mol/dm³, g/dm³, or mass of solute per 100 g of solvent at a stated temperature."
+        },
+
+        // 2. Solute and solvent (5)
+        {
+          id: "SLM06", topic: "Solute & Solvent",
+          q: "According to the principle 'like dissolves like', which solute dissolves best in non-polar hexane?",
+          options: ["Naphthalene or iodine (non-polar covalent substances)", "Sodium chloride (ionic solid)", "Potassium nitrate (ionic solid)", "Anhydrous copper(II) sulfate"],
+          ans: 0, why: "Non-polar solutes such as iodine and naphthalene interact favourably with non-polar hexane via dispersion forces."
+        },
+        {
+          id: "SLM07", topic: "Solute & Solvent",
+          q: "Why does water dissolve many ionic salts such as NaCl effectively?",
+          options: ["Polar water molecules attract and hydrate Na⁺ and Cl⁻ ions strongly enough to overcome lattice forces", "Water has zero dipole moment and neutralizes all charges", "NaCl molecules are non-polar covalent", "Ionic solids melt at 0 °C in water"],
+          ans: 0, why: "Ion-dipole attractions between polar water molecules and separated ions stabilize the ions in solution (hydration)."
+        },
+        {
+          id: "SLM08", topic: "Solute & Solvent",
+          q: "What is hydration in aqueous solutions?",
+          options: ["Solvation in which water molecules surround dissolved ions or solute molecules", "Removal of water from a hydrated crystal by heating", "Reaction of an acid with a metal to give hydrogen", "Boiling water at 100 °C"],
+          ans: 0, why: "Hydration specifically refers to water molecules solvating/surrounding solute particles."
+        },
+        {
+          id: "SLM09", topic: "Solute & Solvent",
+          q: "Glucose (C₆H₁₂O₆) dissolves readily in water, yet an aqueous glucose solution does not conduct electricity well because:",
+          options: ["Glucose dissolves as neutral molecules rather than dissociating into mobile ions", "Water molecules block electric current in sugary liquids", "Glucose reacts with water to form an insoluble precipitate", "Glucose has a negative molar mass"],
+          ans: 0, why: "Glucose is a non-electrolyte: hydrogen bonding aids dissolution, but no free ions are produced."
+        },
+        {
+          id: "SLM10", topic: "Solute & Solvent",
+          q: "In a solution made by dissolving 10 g of ethanol in 90 g of water, what is the usual classification of the components?",
+          options: ["Ethanol is the solute and water is the solvent", "Water is the solute and ethanol is the solvent", "Both are solutes with no solvent", "Neither is a solute or solvent"],
+          ans: 0, why: "The minor component (10 g ethanol) is the solute and the major medium (90 g water) is the solvent."
+        },
+
+        // 3. Saturated solutions (5)
+        {
+          id: "SLM11", topic: "Saturated Solutions",
+          q: "What defines a saturated solution at a given temperature?",
+          options: ["It holds the maximum amount of solute that can dissolve in that solvent at that temperature", "It contains zero dissolved solute", "It can still dissolve unlimited amounts of extra solute at the same temperature", "It is boiling at room temperature"],
+          ans: 0, why: "Saturation means the maximum equilibrium solubility at that temperature and solvent volume has been reached."
+        },
+        {
+          id: "SLM12", topic: "Saturated Solutions",
+          q: "In a saturated solution in contact with excess solid solute at constant temperature, what is true about dynamic equilibrium?",
+          options: ["The rate at which solute dissolves equals the rate at which dissolved solute crystallises", "All solid solute has vanished completely", "Dissolution occurs but crystallisation never happens", "Temperature increases spontaneously"],
+          ans: 0, why: "Dynamic equilibrium at saturation means equal rates of forward dissolution and reverse crystallisation."
+        },
+        {
+          id: "SLM13", topic: "Saturated Solutions",
+          q: "If a saturated aqueous solution of KNO₃ at 30 °C is warmed to 60 °C (with KNO₃ solubility rising with temperature), the solution becomes:",
+          options: ["Unsaturated at 60 °C and able to dissolve more KNO₃", "Supersaturated immediately without adding solute", "A solid block of ice", "Free of water"],
+          ans: 0, why: "Because solubility increases at 60 °C, the existing concentration is now below the new saturation limit (unsaturated)."
+        },
+        {
+          id: "SLM14", topic: "Saturated Solutions",
+          q: "Suppose 50 g of a salt is the maximum that dissolves in 100 g of water at 25 °C. What happens if 55 g is stirred into 100 g of water at 25 °C?",
+          options: ["50 g dissolves to give a saturated solution and 5 g remains undissolved", "All 55 g dissolves permanently", "Only 5 g dissolves and 50 g remains", "No salt dissolves at all"],
+          ans: 0, why: "At most 50 g dissolves at 25 °C; the remaining 5 g stays undissolved at equilibrium."
+        },
+        {
+          id: "SLM15", topic: "Saturated Solutions",
+          q: "Which statement correctly describes a saturated solution of a sparingly soluble salt like silver chloride (AgCl)?",
+          options: ["Even a very small dissolved concentration can saturate water if it matches AgCl's low solubility limit", "A saturated solution must always be concentrated in mass", "AgCl cannot form a saturated solution", "Saturation means the solution is cloudy with gas bubbles"],
+          ans: 0, why: "Saturation depends on reaching the substance's maximum solubility limit, even if that limit is small."
+        },
+
+        // 4. Unsaturated solutions (5)
+        {
+          id: "SLM16", topic: "Unsaturated Solutions",
+          q: "What happens when a small crystal of solute is added to an unsaturated solution at constant temperature?",
+          options: ["The crystal dissolves because the solution has not yet reached its saturation limit", "The entire solution solidifies instantly", "The crystal grows larger by taking solute out of solution", "The solvent boils"],
+          ans: 0, why: "An unsaturated solution has capacity to dissolve additional solute at that temperature."
+        },
+        {
+          id: "SLM17", topic: "Unsaturated Solutions",
+          q: "If 20 g of water is added to an unsaturated salt solution at constant temperature, what happens to the solution?",
+          options: ["It remains unsaturated and its concentration decreases", "It automatically becomes supersaturated", "Its dissolved mass of salt increases", "It becomes a suspension of salt"],
+          ans: 0, why: "Adding solvent dilutes the solution (lowering concentration) while leaving it unsaturated."
+        },
+        {
+          id: "SLM18", topic: "Unsaturated Solutions",
+          q: "Why is 'dilute' not identical in meaning to 'unsaturated'?",
+          options: ["A sparingly soluble substance can be both dilute and saturated at its low solubility limit", "Dilute solutions always contain undissolved crystals", "Unsaturated solutions never contain water", "Dilute means saturated at 100 °C only"],
+          ans: 0, why: "Dilute describes low concentration, whereas saturated describes reaching the maximum solubility limit."
+        },
+        {
+          id: "SLM19", topic: "Unsaturated Solutions",
+          q: "At 20 °C, 100 g of water dissolves up to 36 g of NaCl. A beaker has 25 g of NaCl in 100 g of water at 20 °C. How much more NaCl can dissolve at 20 °C?",
+          options: ["Up to 11 g", "Up to 25 g", "Up to 36 g", "0 g"],
+          ans: 0, why: "36 g − 25 g = 11 g of NaCl can still dissolve at 20 °C."
+        },
+        {
+          id: "SLM20", topic: "Unsaturated Solutions",
+          q: "How can an unsaturated solution at fixed temperature be converted into a saturated solution?",
+          options: ["By adding more solute until no more dissolves, or by evaporating some solvent", "By adding more solvent while keeping solute mass fixed", "By lowering solute mass to zero", "By filtering it through paper"],
+          ans: 0, why: "Increasing solute-to-solvent ratio (adding solute or evaporating solvent) raises concentration up to saturation."
+        },
+
+        // 5. Supersaturated solutions (5)
+        {
+          id: "SLM21", topic: "Supersaturated Solutions",
+          q: "What is a supersaturated solution?",
+          options: ["A metastable solution holding more dissolved solute than normal saturation at that temperature", "A solution containing no solute at all", "A mixture of oil and water", "A solution that cannot crystallise even when seeded"],
+          ans: 0, why: "Supersaturated solutions temporarily hold excess dissolved solute above normal saturation."
+        },
+        {
+          id: "SLM22", topic: "Supersaturated Solutions",
+          q: "How is a supersaturated solution of a soluble solid typically prepared in the laboratory?",
+          options: ["Dissolving excess solute in hot solvent, removing undissolved solid, and cooling carefully without disturbance", "Adding ice to an empty beaker", "Mixing two insoluble gases at room pressure", "Diluting a saturated solution tenfold"],
+          ans: 0, why: "Cooling a hot-saturated solution carefully allows excess solute to remain temporarily dissolved."
+        },
+        {
+          id: "SLM23", topic: "Supersaturated Solutions",
+          q: "What is typically observed when a tiny 'seed' crystal is dropped into a supersaturated solution?",
+          options: ["Excess dissolved solute rapidly crystallises out until normal saturation is reached", "The seed crystal dissolves without any further change", "The temperature drops to −273 °C", "The solution turns into a gas"],
+          ans: 0, why: "The seed crystal provides a nucleation site that triggers rapid crystallisation of the excess solute."
+        },
+        {
+          id: "SLM24", topic: "Supersaturated Solutions",
+          q: "Why is a supersaturated solution described as metastable?",
+          options: ["It can persist temporarily if undisturbed, but a small disturbance or seed crystal triggers crystallisation", "It is permanently stable under any shock", "It is more dilute than pure water", "It has zero dissolved particles"],
+          ans: 0, why: "Metastable means temporarily persistent yet prone to crystallise when disturbed or seeded."
+        },
+        {
+          id: "SLM25", topic: "Supersaturated Solutions",
+          q: "Which compound is classic in school chemistry demonstrations of supersaturation and rapid crystallisation on seeding?",
+          options: ["Sodium thiosulfate (Na₂S₂O₃) or sodium acetate", "Barium sulfate (BaSO₄)", "Pure silica (SiO₂)", "Calcium carbonate (CaCO₃)"],
+          ans: 0, why: "Sodium thiosulfate and sodium acetate readily form supersaturated solutions that crystallise rapidly on seeding."
+        },
+
+        // 6. Solubility curves (5)
+        {
+          id: "SLM26", topic: "Solubility Curves",
+          q: "On a solubility curve (solubility vs. temperature), what does a point lying directly ON the curve represent?",
+          options: ["A saturated solution at that specific temperature", "An unsaturated solution", "A pure dry solid with no solvent", "A boiling point elevation only"],
+          ans: 0, why: "The curve itself plots saturation solubility at each temperature."
+        },
+        {
+          id: "SLM27", topic: "Solubility Curves",
+          q: "Which curve shape is characteristic of potassium nitrate (KNO₃) in water as temperature increases?",
+          options: ["A steeply rising curve showing marked increase in solubility with temperature", "A steeply falling curve toward zero", "A flat horizontal line with zero change", "A vertical line at 0 °C"],
+          ans: 0, why: "KNO₃ solubility increases sharply with rising temperature."
+        },
+        {
+          id: "SLM28", topic: "Solubility Curves",
+          q: "If solubility in 100 g of water is 120 g at 80 °C and 25 g at 20 °C, what mass of crystals separates when a saturated solution is cooled from 80 °C to 20 °C?",
+          options: ["95 g", "145 g", "25 g", "120 g"],
+          ans: 0, why: "Mass crystallised = 120 g − 25 g = 95 g per 100 g of water."
+        },
+        {
+          id: "SLM29", topic: "Solubility Curves",
+          q: "How does fractional crystallisation separate two solutes with different solubility curves?",
+          options: ["By cooling a hot mixture so the less soluble substance crystallises first while the more soluble one stays dissolved", "By boiling away all water and burning the mixture", "By passing the mixture through a magnet", "By freezing it into a single mixed block"],
+          ans: 0, why: "Differences in solubility change with temperature allow selective crystallisation upon cooling."
+        },
+        {
+          id: "SLM30", topic: "Solubility Curves",
+          q: "What does a point plotted BELOW a solubility curve indicate at that temperature?",
+          options: ["An unsaturated solution (more solute can dissolve at that temperature)", "A supersaturated solution", "Excess undissolved solid present", "The boiling point of water"],
+          ans: 0, why: "Concentrations below the saturation curve are unsaturated at that temperature."
+        },
+
+        // 7. Solubility in mol/dm³ (5)
+        {
+          id: "SLM31", topic: "Solubility in mol/dm³",
+          q: "A saturated solution contains 4.0 g of NaOH (M = 40 g/mol) in 500 cm³ of solution. What is its solubility in mol/dm³?",
+          options: ["0.20 mol/dm³", "0.10 mol/dm³", "0.40 mol/dm³", "2.00 mol/dm³"],
+          ans: 0, why: "Moles of NaOH = 4.0 / 40 = 0.10 mol in 0.50 dm³ (500 cm³), so solubility = 0.10 / 0.50 = 0.20 mol/dm³."
+        },
+        {
+          id: "SLM32", topic: "Solubility in mol/dm³",
+          q: "What is the correct formula relating solubility in mol/dm³, concentration in g/dm³, and molar mass (M in g/mol)?",
+          options: ["Solubility (mol/dm³) = Concentration (g/dm³) / Molar mass (g/mol)", "Solubility (mol/dm³) = Molar mass (g/mol) / Concentration (g/dm³)", "Solubility (mol/dm³) = Concentration (g/dm³) × Molar mass (g/mol)", "Solubility (mol/dm³) = 1000 / Molar mass (g/mol)"],
+          ans: 0, why: "Moles per dm³ = (grams per dm³) ÷ (grams per mol)."
+        },
+        {
+          id: "SLM33", topic: "Solubility in mol/dm³",
+          q: "If the solubility of KCl (M = 74.5 g/mol) is 0.40 mol/dm³, what is its solubility in g/dm³?",
+          options: ["29.8 g/dm³", "74.5 g/dm³", "186.25 g/dm³", "0.40 g/dm³"],
+          ans: 0, why: "Concentration (g/dm³) = 0.40 mol/dm³ × 74.5 g/mol = 29.8 g/dm³."
+        },
+        {
+          id: "SLM34", topic: "Solubility in mol/dm³",
+          q: "How many cm³ are equal to 0.25 dm³ of solution?",
+          options: ["250 cm³", "25 cm³", "2500 cm³", "0.00025 cm³"],
+          ans: 0, why: "1 dm³ = 1000 cm³, so 0.25 dm³ = 0.25 × 1000 = 250 cm³."
+        },
+        {
+          id: "SLM35", topic: "Solubility in mol/dm³",
+          q: "If 10.6 g of Na₂CO₃ (M = 106 g/mol) is dissolved in enough water to make 1.0 dm³ of saturated solution, what is the molar solubility?",
+          options: ["0.10 mol/dm³", "1.00 mol/dm³", "10.6 mol/dm³", "0.01 mol/dm³"],
+          ans: 0, why: "n = 10.6 / 106 = 0.10 mol in 1.0 dm³ → 0.10 mol/dm³."
+        },
+
+        // 8. Solvents for fats, oils, perspiration and paints (5)
+        {
+          id: "SLM36", topic: "Solvents & Stains",
+          q: "Which solvent is most appropriate for dissolving or thinning an oil-based paint?",
+          options: ["Turpentine (or non-polar organic paint thinner)", "Cold distilled water", "Table salt solution", "Liquid nitrogen"],
+          ans: 0, why: "Oil-based paints contain non-polar oils/resins that dissolve in organic solvents like turpentine."
+        },
+        {
+          id: "SLM37", topic: "Solvents & Stains",
+          q: "Why does water alone fail to wash away greasy oil stains effectively?",
+          options: ["Oils and fats are non-polar while water is strongly polar, so they do not mix well", "Oil is denser than lead", "Water evaporates before touching grease", "Grease reacts with water to form diamond"],
+          ans: 0, why: "Non-polar oil/grease is immiscible with polar water unless a solvent or emulsifying soap/detergent is used."
+        },
+        {
+          id: "SLM38", topic: "Solvents & Stains",
+          q: "How do soaps and detergents help remove oily dirt in water?",
+          options: ["Their non-polar tails dissolve in oil while polar/ionic heads interact with water, dispersing oil droplets (emulsification)", "They convert all oil into carbon dioxide gas", "They make water non-polar", "They increase the atomic number of oil"],
+          ans: 0, why: "Surfactant tails associate with oil and heads interact with water, allowing oil droplets to be suspended and washed away."
+        },
+        {
+          id: "SLM39", topic: "Solvents & Stains",
+          q: "Perspiration contains water along with polar/ionic solutes such as sodium chloride and urea. Which solvent readily dissolves these sweat salts?",
+          options: ["Water", "Dry hexane", "Paraffin oil", "Pure benzene"],
+          ans: 0, why: "Ionic and polar solutes in sweat (like NaCl and urea) dissolve readily in polar water."
+        },
+        {
+          id: "SLM40", topic: "Solvents & Stains",
+          q: "Which solvent would you choose in a laboratory to extract non-polar fats or lipids from a sample?",
+          options: ["Hexane or diethyl ether (non-polar organic solvent)", "Concentrated aqueous sodium chloride", "Pure water at 0 °C", "Liquid mercury"],
+          ans: 0, why: "Non-polar organic solvents like hexane or ether dissolve non-polar fats and oils."
+        },
+
+        // 9. True solutions (5)
+        {
+          id: "SLM41", topic: "True Solutions",
+          q: "What is the typical particle size of solute in a true solution?",
+          options: ["Less than 1 nm", "Between 500 nm and 5000 nm", "Greater than 1 mm", "10,000 nm"],
+          ans: 0, why: "True solutions contain molecules or ions smaller than 1 nm."
+        },
+        {
+          id: "SLM42", topic: "True Solutions",
+          q: "Which observation is characteristic of a true solution?",
+          options: ["It is homogeneous and passes unchanged through ordinary filter paper", "It separates into two distinct layers on standing", "It leaves solid residue on filter paper", "It scatters a beam of light strongly like fog"],
+          ans: 0, why: "True solutions are single-phase, homogeneous mixtures whose tiny particles pass through filter paper."
+        },
+        {
+          id: "SLM43", topic: "True Solutions",
+          q: "Why does a clear true solution not show a visible Tyndall beam when a light ray passes through it?",
+          options: ["Its solute particles (< 1 nm) are too small to scatter visible light noticeably", "Light cannot travel through liquids", "True solutions absorb 100% of visible light", "Solute particles are larger than dust"],
+          ans: 0, why: "Particles much smaller than visible light wavelengths do not produce visible Tyndall scattering."
+        },
+        {
+          id: "SLM44", topic: "True Solutions",
+          q: "Which mixture is a true solution?",
+          options: ["Sucrose (table sugar) completely dissolved in water", "Chalk powder stirred in water", "Muddy water from a rain puddle", "Oil droplets shaken in water"],
+          ans: 0, why: "Dissolved sucrose in water forms a homogeneous true solution."
+        },
+        {
+          id: "SLM45", topic: "True Solutions",
+          q: "If a true solution of copper(II) sulfate is left undisturbed for several hours, what happens?",
+          options: ["It remains uniform throughout with no settling of Cu²⁺ or SO₄²⁻ ions", "Blue crystals settle at the bottom automatically", "Water floats on top of copper sulfate", "It turns colourless"],
+          ans: 0, why: "True solutions are stable homogeneous mixtures and do not settle on standing."
+        },
+
+        // 10. Suspensions and colloids (5)
+        {
+          id: "SLM46", topic: "Suspensions & Colloids",
+          q: "What is the particle size range of a colloidal dispersion?",
+          options: ["1 nm to 100 nm", "Less than 0.01 nm", "Greater than 10,000 nm", "Exactly 1 metre"],
+          ans: 0, why: "Colloidal dispersed particles range from about 1 nm to 100 nm."
+        },
+        {
+          id: "SLM47", topic: "Suspensions & Colloids",
+          q: "How can you distinguish a suspension from a colloid in the laboratory?",
+          options: ["A suspension's larger particles (> 100 nm) settle out on standing and can be trapped by ordinary filter paper", "A suspension is always a single gas", "A colloid never scatters light", "A suspension has smaller particles than ions"],
+          ans: 0, why: "Suspensions have larger particles (> 100 nm) that settle on standing and are retained on ordinary filter paper."
+        },
+        {
+          id: "SLM48", topic: "Suspensions & Colloids",
+          q: "What is the Tyndall effect?",
+          options: ["Scattering of a beam of light by colloidal particles, making the beam's path visible", "Boiling of a liquid at reduced pressure", "Dissolving of salt in cold water", "Neutralisation of an acid by a base"],
+          ans: 0, why: "The Tyndall effect is visible light scattering by colloidal dispersions."
+        },
+        {
+          id: "SLM49", topic: "Suspensions & Colloids",
+          q: "What causes Brownian motion observed in colloidal particles?",
+          options: ["Unequal bombardment of colloidal particles by fast-moving molecules of the dispersion medium", "Magnetic attraction to the Earth's poles", "Evaporation of the beaker", "Chemical reaction between particles"],
+          ans: 0, why: "Random unbalanced collisions from surrounding solvent/medium molecules cause zig-zag motion."
+        },
+        {
+          id: "SLM50", topic: "Suspensions & Colloids",
+          q: "Which of the following is a colloidal system?",
+          options: ["Milk or fog", "Chalk shaken in water (left to settle)", "Pure distilled water", "Dry sand"],
+          ans: 0, why: "Milk and fog are classic colloidal dispersions."
+        }
+      ];
+
+      const GAP_BANK = [
+        // 1. Meaning of solubility (5)
+        { id: "SLG01", topic: "Meaning of Solubility", q: "Solubility is the maximum amount of solute that dissolves in a given quantity of solvent at a specified _____.", answer: "temperature", acceptedAnswers: ["temperature"], why: "Solubility depends on temperature." },
+        { id: "SLG02", topic: "Meaning of Solubility", q: "Molar solubility is commonly expressed in units of moles per _____.", answer: "dm³", acceptedAnswers: ["dm³", "dm^3", "cubic decimetre", "cubic decimeter", "liter", "litre"], why: "Molar solubility is mol/dm³." },
+        { id: "SLG03", topic: "Meaning of Solubility", q: "Dissolving a solid that absorbs heat from the surroundings is called an _____ process.", answer: "endothermic", acceptedAnswers: ["endothermic"], why: "Heat absorbed = endothermic." },
+        { id: "SLG04", topic: "Meaning of Solubility", q: "Dissolving a substance that releases heat is called an _____ process.", answer: "exothermic", acceptedAnswers: ["exothermic"], why: "Heat released = exothermic." },
+        { id: "SLG05", topic: "Meaning of Solubility", q: "Increasing temperature generally _____ the solubility of a gas dissolved in a liquid.", answer: "decreases", acceptedAnswers: ["decreases", "lowers", "reduces"], why: "Gas solubility usually decreases as temperature rises." },
+
+        // 2. Solute and solvent (5)
+        { id: "SLG06", topic: "Solute & Solvent", q: "The substance that dissolves in a solvent is called the _____.", answer: "solute", acceptedAnswers: ["solute"], why: "Solute is dissolved in the solvent." },
+        { id: "SLG07", topic: "Solute & Solvent", q: "The dissolving medium present in larger amount is called the _____.", answer: "solvent", acceptedAnswers: ["solvent"], why: "Solvent dissolves the solute." },
+        { id: "SLG08", topic: "Solute & Solvent", q: "The solubility rule stating that polar solutes dissolve in polar solvents is summarized as 'like dissolves _____'.", answer: "like", acceptedAnswers: ["like"], why: "'Like dissolves like'." },
+        { id: "SLG09", topic: "Solute & Solvent", q: "Surrounding solute ions or molecules with water molecules is called _____.", answer: "hydration", acceptedAnswers: ["hydration"], why: "Solvation by water is hydration." },
+        { id: "SLG10", topic: "Solute & Solvent", q: "A solute that produces mobile ions in solution and conducts electricity is called an _____.", answer: "electrolyte", acceptedAnswers: ["electrolyte"], why: "Electrolytes yield ions in solution." },
+
+        // 3. Saturated solutions (5)
+        { id: "SLG11", topic: "Saturated Solutions", q: "A solution holding the maximum amount of solute possible at a given temperature is _____.", answer: "saturated", acceptedAnswers: ["saturated"], why: "Definition of a saturated solution." },
+        { id: "SLG12", topic: "Saturated Solutions", q: "At saturation in the presence of excess solute, the rate of dissolution equals the rate of _____.", answer: "crystallisation", acceptedAnswers: ["crystallisation", "crystallization", "precipitation"], why: "Dynamic equilibrium between dissolution and crystallisation." },
+        { id: "SLG13", topic: "Saturated Solutions", q: "Equilibrium between opposite processes occurring at equal rates is called _____ equilibrium.", answer: "dynamic", acceptedAnswers: ["dynamic"], why: "Dynamic equilibrium." },
+        { id: "SLG14", topic: "Saturated Solutions", q: "A solution in which water is the solvent is called an _____ solution.", answer: "aqueous", acceptedAnswers: ["aqueous"], why: "Aqueous means water-based." },
+        { id: "SLG15", topic: "Saturated Solutions", q: "If 100 g of water dissolves at most 36 g of NaCl at 20 °C, adding 40 g leaves _____ g undissolved at equilibrium.", answer: "4", acceptedAnswers: ["4", "four", "4 g"], why: "40 − 36 = 4 g undissolved." },
+
+        // 4. Unsaturated solutions (5)
+        { id: "SLG16", topic: "Unsaturated Solutions", q: "A solution that can still dissolve more solute at a given temperature is _____.", answer: "unsaturated", acceptedAnswers: ["unsaturated"], why: "Definition of an unsaturated solution." },
+        { id: "SLG17", topic: "Unsaturated Solutions", q: "Adding more solvent to a solution lowers its concentration; this process is called _____.", answer: "dilution", acceptedAnswers: ["dilution"], why: "Adding solvent dilutes the solution." },
+        { id: "SLG18", topic: "Unsaturated Solutions", q: "If 100 g of water at 20 °C dissolves up to 36 g of NaCl, a solution with 20 g of NaCl in 100 g of water at 20 °C is _____.", answer: "unsaturated", acceptedAnswers: ["unsaturated"], why: "20 g is below the 36 g saturation limit." },
+        { id: "SLG19", topic: "Unsaturated Solutions", q: "In that 20 g NaCl solution (limit 36 g), up to _____ g more NaCl can dissolve at 20 °C.", answer: "16", acceptedAnswers: ["16", "sixteen", "16 g"], why: "36 − 20 = 16 g." },
+        { id: "SLG20", topic: "Unsaturated Solutions", q: "Evaporating some solvent from an unsaturated solution increases its _____.", answer: "concentration", acceptedAnswers: ["concentration"], why: "Less solvent for the same solute raises concentration." },
+
+        // 5. Supersaturated solutions (5)
+        { id: "SLG21", topic: "Supersaturated Solutions", q: "A solution containing more dissolved solute than normal saturation at that temperature is _____.", answer: "supersaturated", acceptedAnswers: ["supersaturated"], why: "Definition of supersaturated solution." },
+        { id: "SLG22", topic: "Supersaturated Solutions", q: "A supersaturated solution is thermodynamically unstable or _____.", answer: "metastable", acceptedAnswers: ["metastable"], why: "Metastable state." },
+        { id: "SLG23", topic: "Supersaturated Solutions", q: "Adding a tiny _____ crystal to a supersaturated solution triggers crystallisation of excess solute.", answer: "seed", acceptedAnswers: ["seed"], why: "Seeding initiates crystallisation." },
+        { id: "SLG24", topic: "Supersaturated Solutions", q: "Supersaturated solutions are commonly formed by cooling a _____ saturated solution carefully.", answer: "hot", acceptedAnswers: ["hot", "warm"], why: "Cooling a hot saturated solution carefully." },
+        { id: "SLG25", topic: "Supersaturated Solutions", q: "When excess solute leaves a supersaturated solution as solid crystals, the process is called _____.", answer: "crystallisation", acceptedAnswers: ["crystallisation", "crystallization"], why: "Crystallisation." },
+
+        // 6. Solubility curves (5)
+        { id: "SLG26", topic: "Solubility Curves", q: "A graph of solubility against temperature is called a solubility _____.", answer: "curve", acceptedAnswers: ["curve"], why: "Solubility curve." },
+        { id: "SLG27", topic: "Solubility Curves", q: "Separating solutes by cooling based on differences in solubility at different temperatures is fractional _____.", answer: "crystallisation", acceptedAnswers: ["crystallisation", "crystallization"], why: "Fractional crystallisation." },
+        { id: "SLG28", topic: "Solubility Curves", q: "If solubility is 90 g per 100 g water at 60 °C and 30 g per 100 g water at 20 °C, cooling gives _____ g of crystals.", answer: "60", acceptedAnswers: ["60", "sixty", "60 g"], why: "90 − 30 = 60 g." },
+        { id: "SLG29", topic: "Solubility Curves", q: "The solubility curve of potassium nitrate (KNO₃) in water rises _____ as temperature increases.", answer: "steeply", acceptedAnswers: ["steeply", "upward"], why: "KNO₃ has a steeply rising solubility curve." },
+        { id: "SLG30", topic: "Solubility Curves", q: "A point plotted below a solubility curve represents an _____ solution.", answer: "unsaturated", acceptedAnswers: ["unsaturated"], why: "Below the saturation line is unsaturated." },
+
+        // 7. Solubility in mol/dm³ (5)
+        { id: "SLG31", topic: "Solubility in mol/dm³", q: "1 dm³ is equal to _____ cm³.", answer: "1000", acceptedAnswers: ["1000", "one thousand"], why: "1 dm³ = 1000 cm³." },
+        { id: "SLG32", topic: "Solubility in mol/dm³", q: "Solubility in mol/dm³ equals concentration in g/dm³ divided by _____ mass in g/mol.", answer: "molar", acceptedAnswers: ["molar"], why: "Dividing g/dm³ by molar mass (g/mol) gives mol/dm³." },
+        { id: "SLG33", topic: "Solubility in mol/dm³", q: "If 8.0 g of NaOH (M = 40 g/mol) is in 1.0 dm³ of solution, molar solubility is _____ mol/dm³.", answer: "0.2", acceptedAnswers: ["0.2", "0.20"], why: "8.0 / 40 = 0.20 mol/dm³." },
+        { id: "SLG34", topic: "Solubility in mol/dm³", q: "250 cm³ is equal to _____ dm³.", answer: "0.25", acceptedAnswers: ["0.25", "1/4", "quarter"], why: "250 / 1000 = 0.25 dm³." },
+        { id: "SLG35", topic: "Solubility in mol/dm³", q: "If solubility is 0.50 mol/dm³ and molar mass is 100 g/mol, solubility in g/dm³ is _____ g/dm³.", answer: "50", acceptedAnswers: ["50", "50.0", "fifty"], why: "0.50 × 100 = 50 g/dm³." },
+
+        // 8. Solvents for fats, oils, perspiration and paints (5)
+        { id: "SLG36", topic: "Solvents & Stains", q: "Oil-based paints are commonly dissolved or thinned using _____.", answer: "turpentine", acceptedAnswers: ["turpentine", "thinner", "thinners"], why: "Turpentine dissolves oil-based paint components." },
+        { id: "SLG37", topic: "Solvents & Stains", q: "Fats and oils are generally _____ in polar water.", answer: "insoluble", acceptedAnswers: ["insoluble", "immiscible"], why: "Fats and oils are non-polar and insoluble in water." },
+        { id: "SLG38", topic: "Solvents & Stains", q: "Dispersion of tiny oil droplets in water using soap or detergent is called _____.", answer: "emulsification", acceptedAnswers: ["emulsification"], why: "Emulsification suspends oil droplets in water." },
+        { id: "SLG39", topic: "Solvents & Stains", q: "Perspiration salts such as sodium chloride dissolve readily in _____.", answer: "water", acceptedAnswers: ["water"], why: "Water is a polar solvent for ionic/polar sweat salts." },
+        { id: "SLG40", topic: "Solvents & Stains", q: "Hexane is a _____ organic solvent suitable for dissolving non-polar fats and oils.", answer: "non-polar", acceptedAnswers: ["non-polar", "nonpolar"], why: "Hexane is non-polar." },
+
+        // 9. True solutions (5)
+        { id: "SLG41", topic: "True Solutions", q: "A true solution is a _____ single-phase mixture.", answer: "homogeneous", acceptedAnswers: ["homogeneous"], why: "True solutions are homogeneous." },
+        { id: "SLG42", topic: "True Solutions", q: "Solute particles in a true solution have diameters smaller than _____ nm.", answer: "1", acceptedAnswers: ["1", "one", "1 nm"], why: "Particle size < 1 nm." },
+        { id: "SLG43", topic: "True Solutions", q: "A true solution passes unchanged through ordinary filter _____.", answer: "paper", acceptedAnswers: ["paper"], why: "Filter paper does not trap tiny solute particles in a true solution." },
+        { id: "SLG44", topic: "True Solutions", q: "A clear true solution does not show visible light scattering known as the _____ effect.", answer: "tyndall", acceptedAnswers: ["tyndall"], why: "Tyndall effect." },
+        { id: "SLG45", topic: "True Solutions", q: "Unlike a suspension, solute particles in a true solution do not _____ out on standing.", answer: "settle", acceptedAnswers: ["settle"], why: "No settling on standing." },
+
+        // 10. Suspensions and colloids (5)
+        { id: "SLG46", topic: "Suspensions & Colloids", q: "Colloidal dispersed particles typically range in size from 1 nm to _____ nm.", answer: "100", acceptedAnswers: ["100", "one hundred", "100 nm"], why: "Colloid particle size is 1–100 nm." },
+        { id: "SLG47", topic: "Suspensions & Colloids", q: "Suspended particles in a suspension are larger than _____ nm.", answer: "100", acceptedAnswers: ["100", "one hundred", "100 nm"], why: "Suspension particles exceed 100 nm." },
+        { id: "SLG48", topic: "Suspensions & Colloids", q: "Scattering of a light beam by colloidal particles is called the _____ effect.", answer: "tyndall", acceptedAnswers: ["tyndall"], why: "Tyndall effect." },
+        { id: "SLG49", topic: "Suspensions & Colloids", q: "Continuous zig-zag movement of colloidal particles due to molecular collisions is _____ motion.", answer: "brownian", acceptedAnswers: ["brownian"], why: "Brownian motion." },
+        { id: "SLG50", topic: "Suspensions & Colloids", q: "A suspension is a _____ mixture whose solid particles settle out on standing.", answer: "heterogeneous", acceptedAnswers: ["heterogeneous"], why: "Suspensions are heterogeneous." }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: shuffled.map((p) => p.text),
+            correctIndex: shuffled.findIndex((p) => p.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. SECURITY, FULLSCREEN, INCIDENT LOGGING & TRANSACTION ATTEMPT ENGINE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCheck = document.getElementById("rules-agree-checkbox");
+      const beginExamBtn = document.getElementById("confirm-start-exam-btn");
+
+      function openRulesModal() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment access is not currently approved.", "warning");
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove("hidden");
+        rulesModal.classList.add("flex");
+      }
+
+      function closeRulesModal() {
+        rulesModal.classList.add("hidden");
+        rulesModal.classList.remove("flex");
+      }
+
+      document.getElementById("open-rules-btn").addEventListener("click", openRulesModal);
+      document.getElementById("close-rules-modal-btn").addEventListener("click", closeRulesModal);
+      document.getElementById("cancel-rules-btn").addEventListener("click", closeRulesModal);
+      rulesCheck.addEventListener("change", () => {
+        beginExamBtn.disabled = !rulesCheck.checked;
+      });
+      beginExamBtn.addEventListener("click", () => {
+        if (!rulesCheck.checked) return;
+        closeRulesModal();
+        initiateExamWithTransaction();
+      });
+
+      async function requestFullscreenSafe() {
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            return true;
+          }
+          return Boolean(document.fullscreenElement);
+        } catch (err) {
+          console.warn("[PrepMode] Fullscreen request declined/unavailable:", err);
+          return false;
+        }
+      }
+
+      async function exitFullscreenSafe() {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      function recordIncident(reason) {
+        if (!state.exam.active || state.exam.submitting || state.exam.submitted) return;
+        if (!state.security.activityLogging) return;
+
+        const entry = {
+          reason,
+          section: state.exam.section,
+          questionIndex: state.exam.currentIndex,
+          timestamp: new Date().toISOString()
+        };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById("integrity-badge");
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = "px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold";
+        }
+
+        if (state.security.interruptionWarnings) {
+          showToast(`Monitoring notice: ${reason}`, "warning");
+        }
+
+        const user = (auth && auth.currentUser) || state.user;
+        if (user && firebaseReady && db) {
+          db.collection("incidents").add({
+            userId: user.uid,
+            uid: user.uid,
+            moduleId: MODULE_ID,
+            assessmentId: MODULE_ID,
+            featureKey: EXAM_FEATURE_KEY,
+            reason,
+            incidentsCount: state.exam.incidents.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+
+          if (state.exam.sessionDocId) {
+            db.collection("examSessions").doc(state.exam.sessionDocId).set({
+              incidents: state.exam.incidents,
+              incidentsCount: state.exam.incidents.length,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+
+        const threshold = Number(state.security.maxIncidentsAutoSubmit || 5);
+        if (state.security.autoSubmitOnViolation && state.exam.incidents.length >= threshold) {
+          showToast("Security violation limit reached. Submitting examination automatically.", "danger");
+          finalizeAndSubmitExam(true);
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          recordIncident("Page hidden / tab switched");
+        }
+      });
+      window.addEventListener("blur", () => {
+        if (state.exam.active && state.security.focusChange) {
+          recordIncident("Window lost focus");
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (state.exam.active && state.security.requireFullscreen && !document.fullscreenElement) {
+          recordIncident("Exited fullscreen mode");
+        }
+      });
+      ["copy", "cut", "paste", "contextmenu"].forEach((evName) => {
+        document.addEventListener(evName, (e) => {
+          if (!state.exam.active) return;
+          const block =
+            ((evName === "copy" || evName === "cut") && state.security.copyBlock) ||
+            (evName === "paste" && state.security.pasteBlock) ||
+            (evName === "contextmenu" && state.security.contextMenuBlock);
+          if (block) {
+            e.preventDefault();
+            recordIncident(`${evName} action blocked`);
+          }
+        });
+      });
+
+      /* Reserve Attempt via Firestore Transaction — Failed Reservation Never Starts Exam */
+      async function initiateExamWithTransaction() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db) {
+          showToast("Sign in and active network connection are required to start.", "warning");
+          return;
+        }
+
+        await evaluateStudentAccessAndResults(user);
+        if (!state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment start denied: eligibility or attempt allowance not met.", "warning");
+          return;
+        }
+
+        if (state.security.requireFullscreen) {
+          const fsOk = await requestFullscreenSafe();
+          if (!fsOk && state.security.fullscreenFailPolicy === "block_start") {
+            showToast("Fullscreen is required by the administrator security policy before starting.", "danger");
+            return;
+          }
+        }
+
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        const userRef = db.collection("users").doc(user.uid);
+        const sessionRef = db.collection("examSessions").doc(sessionDocId);
+
+        let reservedAttempt = 1;
+        let startedAtMs = Date.now();
+        let endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+
+        try {
+          await db.runTransaction(async (tx) => {
+            const [uSnap, sSnap] = await Promise.all([tx.get(userRef), tx.get(sessionRef)]);
+            const uData = uSnap.exists ? (uSnap.data() || {}) : {};
+
+            const suspended =
+              uData.suspended === true ||
+              uData.isSuspended === true ||
+              uData.accountStatus === "suspended" ||
+              uData.accountStatus === "restricted";
+            if (suspended) {
+              throw new Error("Student account is restricted or suspended.");
+            }
+
+            const approvedList = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+            if (!approvedList.includes(EXAM_FEATURE_KEY)) {
+              throw new Error("Assessment permission is not approved on student profile.");
+            }
+
+            const usedAttempts = Number(
+              (uData.completedAttemptsByModule && uData.completedAttemptsByModule[MODULE_ID]) ??
+              state.completedAttempts ??
+              0
+            );
+            const bonus = Number(
+              (uData.bonusAttemptsByModule && uData.bonusAttemptsByModule[MODULE_ID]) ??
+              uData.bonusAttempts ??
+              0
+            );
+            const allowedTotal = Math.max(1, Number(uData.maxAttemptsByModule?.[MODULE_ID] ?? state.maxAttemptsAllowed) + (bonus > 0 ? bonus : 0));
+
+            if (sSnap.exists && (sSnap.data() || {}).status === "active") {
+              throw new Error("An active examination session is already in progress.");
+            }
+
+            if (usedAttempts >= allowedTotal) {
+              throw new Error("Permitted examination attempts have been exhausted.");
+            }
+
+            reservedAttempt = usedAttempts + 1;
+            startedAtMs = Date.now();
+            endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+
+            tx.set(sessionRef, {
+              userId: user.uid,
+              uid: user.uid,
+              studentName: uData.fullName || uData.name || user.displayName || user.email || "Student",
+              studentEmail: user.email || "",
+              moduleId: MODULE_ID,
+              assessmentId: MODULE_ID,
+              featureKey: EXAM_FEATURE_KEY,
+              attemptNumber: reservedAttempt,
+              status: "active",
+              section: "A",
+              currentIndex: 0,
+              answeredCount: 0,
+              startedAtMs,
+              endsAtMs,
+              startedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: false });
+          });
+        } catch (txErr) {
+          console.error("[PrepMode] Attempt reservation failed:", txErr);
+          await exitFullscreenSafe();
+          showToast(`Cannot start exam: ${txErr.message || "attempt reservation failed."}`, "danger");
+          await evaluateStudentAccessAndResults(user);
+          return;
+        }
+
+        const qA = buildShuffledMcqs(state.mcqCount);
+        const qB = shuffleArray(GAP_BANK).slice(0, state.gapCount);
+
+        state.exam = {
+          examState: "active",
+          active: true,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: qA,
+          sectionBQuestions: qB,
+          answersA: {},
+          answersB: {},
+          startedAtMs,
+          endsAtMs,
+          timerId: null,
+          incidents: [],
+          sessionDocId,
+          attemptNumber: reservedAttempt
+        };
+
+        saveLocalSessionSnapshot();
+        enterExamWorkspaceUI();
+        renderQuestionUI();
+        startCountdownTimer();
+        showToast(`Examination started (Attempt ${reservedAttempt}). Good luck!`, "success");
+      }
+
+      /* Recover Legitimate Active Session After Refresh */
+      async function tryRecoverActiveSession(user) {
+        if (!user || !firebaseReady || !db) return;
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        try {
+          const sSnap = await db.collection("examSessions").doc(sessionDocId).get();
+          if (!sSnap || !sSnap.exists) return;
+          const sData = sSnap.data() || {};
+          if (sData.status !== "active") return;
+
+          const now = Date.now();
+          const endsAtMs = Number(sData.endsAtMs || 0);
+          if (!endsAtMs || now >= endsAtMs) {
+            const localSnap = readLocalSessionSnapshot();
+            state.exam = {
+              examState: "active",
+              active: true,
+              submitting: false,
+              submitted: false,
+              section: sData.section || "A",
+              currentIndex: Number(sData.currentIndex || 0),
+              sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+                ? localSnap.sectionAQuestions
+                : buildShuffledMcqs(state.mcqCount),
+              sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+                ? localSnap.sectionBQuestions
+                : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+              answersA: (localSnap && localSnap.answersA) || sData.answersA || {},
+              answersB: (localSnap && localSnap.answersB) || sData.answersB || {},
+              startedAtMs: Number(sData.startedAtMs || now),
+              endsAtMs: now,
+              timerId: null,
+              incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+              sessionDocId,
+              attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+            };
+            await finalizeAndSubmitExam(true);
+            return;
+          }
+
+          const localSnap = readLocalSessionSnapshot();
+          state.exam = {
+            examState: "active",
+            active: true,
+            submitting: false,
+            submitted: false,
+            section: (localSnap && localSnap.section) || sData.section || "A",
+            currentIndex: Number((localSnap && localSnap.currentIndex) ?? sData.currentIndex ?? 0),
+            sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+              ? localSnap.sectionAQuestions
+              : buildShuffledMcqs(state.mcqCount),
+            sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+              ? localSnap.sectionBQuestions
+              : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+            answersA: Object.assign({}, sData.answersA || {}, (localSnap && localSnap.answersA) || {}),
+            answersB: Object.assign({}, sData.answersB || {}, (localSnap && localSnap.answersB) || {}),
+            startedAtMs: Number(sData.startedAtMs || now),
+            endsAtMs,
+            timerId: null,
+            incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+            sessionDocId,
+            attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+          };
+
+          enterExamWorkspaceUI();
+          renderQuestionUI();
+          startCountdownTimer();
+          showToast("Active examination session restored.", "info");
+        } catch (err) {
+          console.warn("[PrepMode] Session recovery check error:", err);
+        }
+      }
+
+      function saveLocalSessionSnapshot() {
+        try {
+          localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            sectionAQuestions: state.exam.sectionAQuestions,
+            sectionBQuestions: state.exam.sectionBQuestions,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            startedAtMs: state.exam.startedAtMs,
+            endsAtMs: state.exam.endsAtMs,
+            attemptNumber: state.exam.attemptNumber
+          }));
+        } catch (_) {}
+      }
+
+      function readLocalSessionSnapshot() {
+        try {
+          const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearLocalSessionSnapshot() {
+        try {
+          localStorage.removeItem(LOCAL_SESSION_KEY);
+        } catch (_) {}
+      }
+
+      function countAnsweredTotal() {
+        const aCount = Object.values(state.exam.answersA || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const bCount = Object.values(state.exam.answersB || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        return { aCount, bCount, totalAnswered: aCount + bCount };
+      }
+
+      function syncSessionProgressToFirestore() {
+        saveLocalSessionSnapshot();
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db || !state.exam.sessionDocId || !state.exam.active) return;
+        const { totalAnswered } = countAnsweredTotal();
+        const remainingSeconds = Math.max(0, Math.ceil((state.exam.endsAtMs - Date.now()) / 1000));
+        db.collection("examSessions").doc(state.exam.sessionDocId).set({
+          section: state.exam.section,
+          currentIndex: state.exam.currentIndex,
+          answeredCount: totalAnswered,
+          remainingSeconds,
+          answersA: state.exam.answersA,
+          answersB: state.exam.answersB,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      }
+
+      function enterExamWorkspaceUI() {
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+      }
+
+      function exitExamWorkspaceUI() {
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved && !state.maintenanceActive) {
+          const nc = document.getElementById("notes-gated-container");
+          nc.classList.remove("hidden");
+          typesetMath(nc);
+        }
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+      }
+
+      function startCountdownTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        function tick() {
+          if (!state.exam.active || state.exam.submitted) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const remMs = Math.max(0, state.exam.endsAtMs - Date.now());
+          const remSec = Math.ceil(remMs / 1000);
+          const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+          const ss = String(remSec % 60).padStart(2, "0");
+          const disp = document.getElementById("exam-timer-display");
+          if (disp) disp.textContent = `${mm}:${ss}`;
+
+          if (remMs <= 0) {
+            clearInterval(state.exam.timerId);
+            showToast("Time expired. Submitting examination automatically.", "warning");
+            finalizeAndSubmitExam(true);
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A";
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex));
+        state.exam.currentIndex = idx;
+        const q = qs[idx];
+        if (!q) return;
+
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length;
+        const globalNum = offset + idx + 1;
+        const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+
+        const secBadge = document.getElementById("exam-section-badge");
+        if (secBadge) {
+          secBadge.textContent = isA
+            ? `SECTION A: MULTIPLE CHOICE (${state.exam.sectionAQuestions.length} Qs • Separate Grade • +1 / 0)`
+            : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs • Separate Grade • +1 / 0)`;
+        }
+
+        const answeredInSec = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== "").length;
+        const { totalAnswered } = countAnsweredTotal();
+        const progEl = document.getElementById("exam-progress-text");
+        if (progEl) {
+          progEl.textContent = `Section ${state.exam.section}: ${answeredInSec}/${qs.length} answered • Overall: ${totalAnswered}/${totalQs}`;
+        }
+
+        const palette = document.getElementById("question-palette");
+        palette.innerHTML = "";
+        qs.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== "";
+          btn.className = `h-7 rounded text-[11px] font-bold transition ${
+            i === idx
+              ? "bg-cyan-600 text-white ring-2 ring-cyan-300"
+              : hasAns
+              ? "bg-emerald-600 text-white"
+              : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+          }`;
+          btn.textContent = String(offset + i + 1);
+          btn.addEventListener("click", () => {
+            state.exam.currentIndex = i;
+            renderQuestionUI();
+            syncSessionProgressToFirestore();
+          });
+          palette.appendChild(btn);
+        });
+
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-cyan-700">
+            <span>Question ${globalNum} of ${totalQs} (Section ${state.exam.section}: ${idx + 1}/${qs.length})</span>
+            <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ["A", "B", "C", "D"];
+          const list = document.createElement("div");
+          list.className = "space-y-2.5";
+          q.options.forEach((optText, oIdx) => {
+            const selected = ans[q.id] === oIdx;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 transition ${
+              selected ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white hover:border-cyan-300"
+            }`;
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${letters[oIdx]}</span>
+              <span class="text-sm sm:text-base pt-0.5">${optText}</span>
+            `;
+            btn.addEventListener("click", () => {
+              state.exam.answersA[q.id] = oIdx;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600 mb-1.5">Type your answer clearly (spelling matters; +1 if correct, 0 if incorrect or blank):</label>`;
+          const inp = document.createElement("input");
+          inp.id = "gap-answer-input";
+          inp.type = "text";
+          inp.value = ans[q.id] || "";
+          inp.placeholder = "Enter answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium";
+          inp.addEventListener("input", (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            saveLocalSessionSnapshot();
+          });
+          inp.addEventListener("blur", () => {
+            syncSessionProgressToFirestore();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        const subBtn = document.getElementById("submit-section-btn");
+        if (subBtn) {
+          subBtn.textContent = isA
+            ? "Switch to Section B (Fill-in-the-Gap) →"
+            : "Submit Examination";
+        }
+        typesetMath(area);
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => {
+        if (state.exam.currentIndex > 0) {
+          state.exam.currentIndex -= 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      document.getElementById("next-q-btn").addEventListener("click", () => {
+        const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        if (state.exam.currentIndex < qs.length - 1) {
+          state.exam.currentIndex += 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      const confirmModal = document.getElementById("confirm-submit-modal");
+      let pendingConfirmCallback = null;
+      function openConfirmDialog(title, body, cb) {
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-body").textContent = body;
+        pendingConfirmCallback = cb;
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      }
+      document.getElementById("confirm-modal-cancel").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        pendingConfirmCallback = null;
+      });
+      document.getElementById("confirm-modal-ok").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        if (pendingConfirmCallback) {
+          const fn = pendingConfirmCallback;
+          pendingConfirmCallback = null;
+          fn();
+        }
+      });
+
+      document.getElementById("submit-section-btn").addEventListener("click", () => {
+        if (state.exam.submitting || state.exam.submitted) return;
+        if (state.exam.section === "A") {
+          openConfirmDialog(
+            "Proceed to Section B?",
+            "Move to Section B (Fill-in-the-Gap questions)? Section A and Section B are graded separately, and you can submit the full examination from Section B.",
+            () => {
+              state.exam.section = "B";
+              state.exam.currentIndex = 0;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            }
+          );
+        } else {
+          const { totalAnswered } = countAnsweredTotal();
+          const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+          openConfirmDialog(
+            "Submit Examination?",
+            `You have answered ${totalAnswered} of ${totalQs} questions. Section A and Section B are graded separately (+1 for correct answers, 0 for incorrect or unanswered items, no negative marking). Submit now?`,
+            () => finalizeAndSubmitExam(false)
+          );
+        }
+      });
+
+      /* -------------------------------------------------------------------
+       * 7. SEPARATE SECTION GRADING + ZERO NEGATIVE MARKING + RESULT DISPLAY
+       * ------------------------------------------------------------------- */
+      function normalizeGapInput(val) {
+        return String(val || "")
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, " ");
+      }
+
+      function isGapCorrect(rawAnswer, gapItem) {
+        const cleaned = normalizeGapInput(rawAnswer);
+        if (!cleaned) return false;
+        const accepted = Array.isArray(gapItem.acceptedAnswers) ? gapItem.acceptedAnswers : [gapItem.answer];
+        return accepted.some((cand) => normalizeGapInput(cand) === cleaned);
+      }
+
+      async function finalizeAndSubmitExam(autoSubmitted) {
+        if (state.exam.submitting || state.exam.submitted) return;
+        state.exam.submitting = true;
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+
+        let sectionAScore = 0;
+        const sectionATotal = Math.max(1, state.exam.sectionAQuestions.length);
+        const topicBreakdown = {};
+        const letters = ["A", "B", "C", "D"];
+
+        const reviewA = state.exam.sectionAQuestions.map((q, idx) => {
+          if (!topicBreakdown[q.topic]) topicBreakdown[q.topic] = { earned: 0, total: 0 };
+          topicBreakdown[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const answered = picked !== undefined && picked !== null;
+          const correct = answered && picked === q.correctIndex;
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          sectionAScore += earned;
+          topicBreakdown[q.topic].earned += earned;
+
+          return {
+            num: idx + 1,
+            topic: q.topic,
+            q: q.q,
+            userAnswer: answered ? `${letters[picked]}. ${q.options[picked]}` : "Unanswered",
+            correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            correct,
+            earned,
+            why: q.why
+          };
+        });
+
+        let sectionBScore = 0;
+        const sectionBTotal = Math.max(1, state.exam.sectionBQuestions.length);
+
+        const reviewB = state.exam.sectionBQuestions.map((g, idx) => {
+          if (!topicBreakdown[g.topic]) topicBreakdown[g.topic] = { earned: 0, total: 0 };
+          topicBreakdown[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || "";
+          const answered = String(raw).trim().length > 0;
+          const correct = answered && isGapCorrect(raw, g);
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          sectionBScore += earned;
+          topicBreakdown[g.topic].earned += earned;
+
+          return {
+            num: state.exam.sectionAQuestions.length + idx + 1,
+            topic: g.topic,
+            q: g.q,
+            userAnswer: answered ? String(raw).trim() : "Unanswered",
+            correctAnswer: g.answer,
+            correct,
+            earned,
+            why: g.why
+          };
+        });
+
+        const sectionAPercentage = Number(((sectionAScore / sectionATotal) * 100).toFixed(2));
+        const sectionBPercentage = Number(((sectionBScore / sectionBTotal) * 100).toFixed(2));
+        const totalScore = Math.max(0, sectionAScore + sectionBScore);
+        const totalMarks = Math.max(1, sectionATotal + sectionBTotal);
+        const percentage = Number(((totalScore / totalMarks) * 100).toFixed(2));
+
+        const user = (auth && auth.currentUser) || state.user;
+        const resultPayload = {
+          userId: user ? user.uid : "guest",
+          uid: user ? user.uid : "guest",
+          studentName: (state.userData && (state.userData.fullName || state.userData.name)) || (user && (user.displayName || user.email)) || "Student",
+          studentEmail: (user && user.email) || "",
+          subject: "Chemistry",
+          topic: "Solubility",
+          moduleId: MODULE_ID,
+          assessmentId: MODULE_ID,
+          featureKey: EXAM_FEATURE_KEY,
+          attemptNumber: state.exam.attemptNumber,
+          sectionAScore,
+          sectionATotal,
+          sectionAPercentage,
+          sectionBScore,
+          sectionBTotal,
+          sectionBPercentage,
+          mcqScore: sectionAScore,
+          gapScore: sectionBScore,
+          totalScore,
+          score: totalScore,
+          totalMarks,
+          percentage,
+          autoSubmitted: Boolean(autoSubmitted),
+          incidentsCount: state.exam.incidents.length,
+          status: "completed",
+          completed: true,
+          completedAtMs: Date.now(),
+          completedAt: firebaseReady && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+        };
+
+        if (user && firebaseReady && db) {
+          try {
+            const resultDocId = `${user.uid}_${MODULE_ID}_attempt_${state.exam.attemptNumber}`;
+            await db.collection("examResults").doc(resultDocId).set(resultPayload, { merge: false });
+            if (state.exam.sessionDocId) {
+              await db.collection("examSessions").doc(state.exam.sessionDocId).set({
+                status: "completed",
+                submittedAtMs: Date.now(),
+                submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            }
+            showToast("Examination submitted and recorded.", "success");
+          } catch (saveErr) {
+            console.error("[PrepMode] Failed to persist exam result:", saveErr);
+            showToast("Submitted locally; please refresh to verify server record.", "warning");
+          }
+        }
+
+        state.exam.submitted = true;
+        state.exam.active = false;
+        state.exam.submitting = false;
+        state.exam.examState = "completed";
+        clearLocalSessionSnapshot();
+        await exitFullscreenSafe();
+        exitExamWorkspaceUI();
+
+        state.latestResultDoc = Object.assign({}, resultPayload, {
+          _reviewA: reviewA,
+          _reviewB: reviewB,
+          _topicBreakdown: topicBreakdown
+        });
+
+        await evaluateStudentAccessAndResults(user);
+        renderResultPanel(state.latestResultDoc);
+      }
+
+      function renderResultPanel(resDoc) {
+        const box = document.getElementById("exam-results-workspace");
+        if (!box || !resDoc) return;
+        box.classList.remove("hidden");
+
+        const isWithheld =
+          resDoc.withheld === true ||
+          resDoc.isWithheld === true ||
+          resDoc.resultWithheld === true ||
+          state.resultsWithheld === true;
+
+        const isReleased =
+          !isWithheld &&
+          (resDoc.released === true ||
+            resDoc.resultsReleased === true ||
+            (resDoc.released === undefined && resDoc.resultsReleased === undefined && state.resultsReleased === true));
+
+        if (!isReleased) {
+          box.innerHTML = `
+            <div class="p-5 sm:p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Result Status: Withheld / Pending Release</div>
+              <h3 class="text-lg sm:text-xl font-extrabold">Your Assessment Has Been Submitted</h3>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Your submission for <strong>Solubility</strong> is on file, and your score or corrections are currently withheld or not yet released by the administrator.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const secAScore = Number(resDoc.sectionAScore ?? resDoc.mcqScore ?? 0);
+        const secATotal = Math.max(1, Number(resDoc.sectionATotal ?? 50));
+        const secAPct = resDoc.sectionAPercentage !== undefined
+          ? Number(resDoc.sectionAPercentage)
+          : Number(((secAScore / secATotal) * 100).toFixed(2));
+
+        const secBScore = Number(resDoc.sectionBScore ?? resDoc.gapScore ?? 0);
+        const secBTotal = Math.max(1, Number(resDoc.sectionBTotal ?? 50));
+        const secBPct = resDoc.sectionBPercentage !== undefined
+          ? Number(resDoc.sectionBPercentage)
+          : Number(((secBScore / secBTotal) * 100).toFixed(2));
+
+        const obtained = Number(resDoc.totalScore ?? resDoc.score ?? (secAScore + secBScore));
+        const total = Math.max(1, Number(resDoc.totalMarks ?? (secATotal + secBTotal)));
+        const pct = resDoc.percentage !== undefined
+          ? Number(resDoc.percentage)
+          : Number(((obtained / total) * 100).toFixed(2));
+
+        let breakdownHtml = "";
+        if (resDoc._topicBreakdown) {
+          breakdownHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Mastery Breakdown (+1 per correct answer, zero negative marking)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${Object.entries(resDoc._topicBreakdown).map(([tName, st]) => {
+                  const tPct = st.total > 0 ? Math.round((st.earned / st.total) * 100) : 0;
+                  return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold text-emerald-700">${st.earned}/${st.total} (${tPct}%)</span></div>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        let correctionsHtml = "";
+        if (resDoc._reviewA && resDoc._reviewB) {
+          correctionsHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <h4 class="font-extrabold text-slate-900">Section A (MCQ) Graded Separately &amp; Corrections</h4>
+                <span class="px-2.5 py-1 rounded-md bg-cyan-100 text-cyan-900 font-mono text-xs font-bold">${secAScore} / ${secATotal} (${secAPct}%)</span>
+              </div>
+              <div class="space-y-2.5">
+                ${resDoc._reviewA.map((item) => `
+                  <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1">
+                    <div class="flex items-center justify-between gap-2 font-bold">
+                      <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                      <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                    </div>
+                    <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Correct: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                    <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 pt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <h4 class="font-extrabold text-slate-900">Section B (Fill-in-the-Gap) Graded Separately &amp; Corrections</h4>
+                <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-900 font-mono text-xs font-bold">${secBScore} / ${secBTotal} (${secBPct}%)</span>
+              </div>
+              <div class="space-y-2.5">
+                ${resDoc._reviewB.map((item) => `
+                  <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1">
+                    <div class="flex items-center justify-between gap-2 font-bold">
+                      <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                      <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                    </div>
+                    <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Accepted Answer: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                    <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Assessment Score &amp; Separate Section Grades</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">Overall: ${pct}%</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3 border border-cyan-500/30">
+                <div class="text-xs text-cyan-200 font-semibold">Section A (MCQ Grade)</div>
+                <div class="text-lg font-extrabold text-cyan-300 mt-0.5">${secAScore} / ${secATotal}</div>
+                <div class="text-xs font-mono text-cyan-100">${secAPct}%</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-indigo-400/30">
+                <div class="text-xs text-indigo-200 font-semibold">Section B (Fill-Gap Grade)</div>
+                <div class="text-lg font-extrabold text-indigo-300 mt-0.5">${secBScore} / ${secBTotal}</div>
+                <div class="text-xs font-mono text-indigo-100">${secBPct}%</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-emerald-400/40">
+                <div class="text-xs text-emerald-200 font-semibold">Combined Overall Score</div>
+                <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${obtained} / ${total}</div>
+                <div class="text-xs font-mono text-emerald-100">${pct}%</div>
+              </div>
+            </div>
+          </div>
+          ${breakdownHtml}
+          ${correctionsHtml}
+        `;
+
+        typesetMath(box);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
