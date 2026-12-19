@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PrepMode — 180-Question Integrated CBT Examination Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #e0f2fe;
+      --surface: #ffffff;
+      --navy: #0a2240;
+      --navy-mid: #0f2f57;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --sky-border: #7dd3fc;
+      --sky-soft: #f0f9ff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --success-border: #86efac;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --warning-border: #fcd34d;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --danger-border: #fca5a5;
+      --review-bg: #ede9fe;
+      --review-text: #6d28d9;
+      --review-border: #c4b5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Security restriction when exam active */
+    body.exam-active {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Outer Light Blue Frame matching screenshot reference */
+    .portal-shell {
+      width: 100%;
+      max-width: 960px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--surface);
+      border-left: 5px solid var(--sky-border);
+      border-right: 5px solid var(--sky-border);
+      box-shadow: 0 12px 35px rgba(10, 34, 64, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 600px) {
+      .portal-shell {
+        border-left-width: 4px;
+        border-right-width: 4px;
+      }
+    }
+
+    .portal-inner {
+      padding: 18px 16px 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Branding matching screenshot */
+    .exam-eyebrow {
+      display: inline-block;
+      background: var(--navy);
+      color: #f8fafc;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .prepmode-cursive {
+      font-family: 'Great Vibes', 'Brush Script MT', cursive;
+      font-size: 2.35rem;
+      font-weight: 400;
+      color: #0e7490;
+      line-height: 1;
+    }
+
+    .prepmode-cursive.on-dark {
+      font-size: 1.75rem;
+      color: #7dd3fc;
+    }
+
+    .exam-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.approved {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .status-pill.pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: var(--warning-border);
+    }
+
+    .status-pill.blocked {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .intro-copy {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+
+    /* Card Containers */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Info Grid on Gate / Lobby */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 640px) {
+      .meta-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .meta-tile {
+      background: var(--sky-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .meta-tile span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .meta-tile strong {
+      font-size: 1rem;
+      color: var(--navy);
+    }
+
+    /* Dark Navy Telemetry Bar matching screenshot */
+    .navy-hud {
+      background: linear-gradient(135deg, #071930 0%, var(--navy) 60%, var(--navy-mid) 100%);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(10, 34, 64, 0.22);
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hud-brand-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hud-subject-pill {
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-stats-line {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .hud-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-calc-pill {
+      background: #0ea5e9;
+      color: #082f49;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-calc-pill:hover { background: #38bdf8; }
+
+    .incident-pill {
+      background: #134e4a;
+      color: #ccfbf1;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .incident-pill.warn {
+      background: #78350f;
+      color: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .incident-pill.danger {
+      background: #7f1d1d;
+      color: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .timer-box {
+      background: rgba(2, 12, 27, 0.55);
+      border: 1.5px solid rgba(125, 211, 252, 0.45);
+      border-radius: 10px;
+      padding: 6px 14px;
+      text-align: center;
+      min-width: 112px;
+    }
+
+    .timer-box .timer-label {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+
+    .timer-box .timer-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fde047;
+      letter-spacing: 0.04em;
+    }
+
+    .timer-box.warning-15 .timer-value { color: #fb923c; }
+    .timer-box.warning-5 {
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.65);
+    }
+    .timer-box.warning-5 .timer-value { color: #fecaca; }
+
+    /* Subject Navigation Tabs */
+    .subject-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .subject-tab {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subject-tab .tab-name {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .subject-tab .tab-count {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .subject-tab.active {
+      background: var(--navy);
+      border-color: var(--navy);
+    }
+
+    .subject-tab.active .tab-name { color: #fff; }
+    .subject-tab.active .tab-count { color: #7dd3fc; }
+
+    /* Question Card matching screenshot */
+    .question-card {
+      background: #fff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-number {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .q-topic-badge {
+      background: var(--sky-soft);
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .q-instruction {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 6px 10px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 10px;
+    }
+
+    .q-stem {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .q-stem sup, .option-text sup {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: super;
+      font-weight: 700;
+    }
+
+    .q-stem sub, .option-text sub {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: sub;
+      font-weight: 600;
+    }
+
+    .math-expr {
+      font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .option-card:hover {
+      border-color: var(--sky-border);
+      background: var(--sky-soft);
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: #e0f2fe;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-card.selected .option-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .option-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.45;
+      padding-top: 2px;
+    }
+
+    /* Navigation Action Bar */
+    .q-nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn-review-toggle {
+      background: #f8fafc;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-review-toggle.active {
+      background: var(--review-bg);
+      color: var(--review-text);
+      border-color: var(--review-border);
+    }
+
+    /* Question Grid Panel */
+    .q-grid-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .q-grid-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .q-grid-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 6px;
+    }
+
+    .q-grid-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-grid-btn.answered {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .q-grid-btn.review {
+      background: var(--review-bg);
+      border-color: #7c3aed;
+      color: var(--review-text);
+    }
+
+    .q-grid-btn.current {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #fff;
+    }
+
+    /* Alert Banners */
+    .alert-box {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    .alert-info { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
+    .alert-warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-text); }
+    .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .alert-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+
+    /* Terms & Conditions Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 200;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .modal-foot {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-light);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .terms-scroll-box {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    .terms-scroll-box ol {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .terms-scroll-box li {
+      margin-bottom: 6px;
+    }
+
+    /* Floating Basic Arithmetic Calculator (Strictly NO scientific/trig/log/exp) */
+    #calc-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      width: 264px;
+      max-width: calc(100vw - 24px);
+      background: var(--navy);
+      border: 2px solid var(--sky-border);
+      border-radius: 14px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
+      z-index: 150;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #calc-header {
+      background: #071930;
+      color: #e0f2fe;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: move;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    #calc-close {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #calc-display {
+      width: 100%;
+      background: #0f172a;
+      color: #fde047;
+      border: none;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: right;
+      border-bottom: 1px solid #334155;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px;
+    }
+
+    .calc-btn {
+      padding: 12px 0;
+      border-radius: 8px;
+      border: none;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .calc-btn:active { opacity: 0.75; }
+    .calc-btn.op { background: #0284c7; color: #fff; }
+    .calc-btn.clear { background: #dc2626; color: #fff; }
+    .calc-btn.eq { background: #16a34a; color: #fff; grid-column: span 2; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--sky-border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 300;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="hidden"></div>
+
+  <div class="portal-shell">
+    <div class="portal-inner">
+      <!-- Top Brand Header (matches screenshot) -->
+      <header>
+        <div class="exam-eyebrow">180-QUESTION INTEGRATED CBT EXAMINATION</div>
+        <div class="brand-title-row">
+          <span class="prepmode-cursive">PrepMode</span>
+          <span class="exam-heading">SSCE &amp; UTME Integrated Mock</span>
+        </div>
+        <div id="global-status-pill" class="status-pill pending">Checking access...</div>
+        <p class="intro-copy">
+          <strong>90 Minutes Continuous Timer:</strong> Use of English (60 Qs), Biology (40 Qs), Physics (40 Qs), and Chemistry (40 Qs). Total = 180 Questions / 400 Marks (rounded to whole number). Administrator approval required before starting.
+        </p>
+      </header>
+
+      <!-- Network Offline Banner -->
+      <div id="offline-banner" class="alert-box alert-danger hidden">
+        Internet connection lost. Your saved answers are preserved and the 90-minute deadline continues running. Reconnecting...
+      </div>
+
+      <!-- VIEW 1: Auth Login -->
+      <section id="view-login" class="card hidden">
+        <h2 style="font-size: 1.08rem; color: var(--navy); margin-bottom: 6px;">Student Sign In</h2>
+        <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 14px;">
+          Sign in with your registered PrepMode student account to verify examination approval.
+        </p>
+        <div id="login-error" class="alert-box alert-danger hidden" style="margin-bottom: 12px;"></div>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="student@example.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+          </div>
+          <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width: 100%;">Sign In to PrepMode</button>
+        </form>
+      </section>
+
+      <!-- VIEW 2: Approval & Readiness Lobby -->
+      <section id="view-lobby" class="card hidden">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 id="lobby-student-name" style="font-size: 1.08rem; color: var(--navy);">Student</h2>
+            <div id="lobby-student-meta" style="font-size: 0.78rem; color: var(--muted);"></div>
+          </div>
+          <button type="button" id="lobby-signout-btn" class="btn btn-outline btn-sm">Sign Out</button>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-tile"><span>Total Questions</span><strong>180</strong></div>
+          <div class="meta-tile"><span>Duration</span><strong>90 Mins</strong></div>
+          <div class="meta-tile"><span>Aggregate</span><strong>/ 400</strong></div>
+          <div class="meta-tile"><span>Attempts Allowed</span><strong id="lobby-attempt-limit">1</strong></div>
+        </div>
+
+        <div id="lobby-status-box" class="alert-box alert-info" style="margin-bottom: 12px;"></div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btn-request-access" class="btn btn-primary hidden">Request Examination Access</button>
+          <button type="button" id="btn-open-terms" class="btn btn-success hidden">Start Examination</button>
+          <button type="button" id="btn-refresh-status" class="btn btn-outline">Refresh Status</button>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Active Examination Workspace -->
+      <section id="view-exam" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Dark Navy HUD matching screenshot -->
+        <div class="navy-hud">
+          <div class="hud-top-row">
+            <div class="hud-brand-group">
+              <span class="prepmode-cursive on-dark">PrepMode</span>
+              <span id="hud-subject-badge" class="hud-subject-pill">ENGLISH: 60 Qs</span>
+            </div>
+            <div id="hud-answered-line" class="hud-stats-line">Total Answered: 0 / 180</div>
+          </div>
+          <div class="hud-bottom-row">
+            <div class="hud-controls">
+              <button type="button" id="btn-toggle-calc" class="btn-calc-pill">Calculator</button>
+              <span id="hud-incident-pill" class="incident-pill">Incidents: 0</span>
+            </div>
+            <div id="hud-timer-box" class="timer-box">
+              <span class="timer-label">TIME LEFT</span>
+              <span id="hud-timer-value" class="timer-value">90:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning Banners -->
+        <div id="time-warning-banner" class="alert-box alert-warn hidden"></div>
+        <div id="save-status-line" style="font-size: 0.74rem; color: var(--muted); text-align: right;">Auto-save ready</div>
+
+        <!-- 4 Subject Tabs -->
+        <div class="subject-tabs" id="subject-tabs">
+          <button type="button" class="subject-tab active" data-subject="english">
+            <span class="tab-name">ENGLISH</span>
+            <span class="tab-count" id="tab-count-english">0 / 60</span>
+          </button>
+          <button type="button" class="subject-tab" data-subject="biology">
+            <span class="tab-name">BIOLOGY</span>
+            <span class="tab-count" id="tab-count-biology">0 / 40</span>
+          </button>
+          <button type="button" class="subject-tab" data-subject="physics">
+            <span class="tab-name">PHYSICS</span>
+            <span class="tab-count" id="tab-count-physics">0 / 40</span>
+          </button>
+          <button type="button" class="subject-tab" data-subject="chemistry">
+            <span class="tab-name">CHEMISTRY</span>
+            <span class="tab-count" id="tab-count-chemistry">0 / 40</span>
+          </button>
+        </div>
+
+        <!-- Active Question Card -->
+        <div class="question-card">
+          <div class="q-header">
+            <span id="q-counter" class="q-number">Question 1 of 60</span>
+            <span id="q-topic" class="q-topic-badge">Section</span>
+          </div>
+          <div id="q-instruction" class="q-instruction hidden"></div>
+          <div id="q-stem" class="q-stem"></div>
+          <div id="q-options" class="options-list"></div>
+
+          <div class="q-nav-actions">
+            <button type="button" id="btn-prev" class="btn btn-outline btn-sm">&larr; Previous</button>
+            <button type="button" id="btn-mark-review" class="btn btn-review-toggle btn-sm">Mark for Review</button>
+            <button type="button" id="btn-next" class="btn btn-primary btn-sm">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Question Grid Navigation Panel -->
+        <div class="q-grid-card">
+          <div class="q-grid-header">
+            <strong id="grid-title" style="font-size: 0.82rem; color: var(--navy);">English Question Palette</strong>
+            <div class="q-grid-legend">
+              <span><i class="legend-dot" style="background: var(--navy);"></i>Current</span>
+              <span><i class="legend-dot" style="background: #22c55e;"></i>Answered</span>
+              <span><i class="legend-dot" style="background: #7c3aed;"></i>Review</span>
+              <span><i class="legend-dot" style="background: #fff; border: 1px solid #cbd5e1;"></i>Unanswered</span>
+            </div>
+          </div>
+          <div id="q-grid" class="q-grid"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+          <button type="button" id="btn-open-submit" class="btn btn-navy">Submit Examination</button>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Submission Confirmation (NO scores/corrections revealed) -->
+      <section id="view-submitted" class="card hidden" style="text-align: center; padding: 28px 18px;">
+        <div class="status-pill approved" style="margin-bottom: 10px;">Submission Recorded</div>
+        <h2 style="font-size: 1.25rem; color: var(--navy); margin-bottom: 8px;">Examination Submitted Successfully</h2>
+        <p id="submitted-reason" style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px;"></p>
+        <div class="meta-grid" style="max-width: 520px; margin: 0 auto 18px;">
+          <div class="meta-tile"><span>Total Qs</span><strong>180</strong></div>
+          <div class="meta-tile"><span>Answered</span><strong id="sub-answered">0</strong></div>
+          <div class="meta-tile"><span>Unanswered</span><strong id="sub-unanswered">180</strong></div>
+          <div class="meta-tile"><span>Status</span><strong>Submitted</strong></div>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--muted); max-width: 460px; margin: 0 auto 18px;">
+          Your answers have been securely recorded for administrative review. Scores, marking schemes, and performance reports are restricted to PrepMode administrators.
+        </p>
+        <button type="button" id="btn-submitted-signout" class="btn btn-outline">Sign Out</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- Mandatory Terms & Conditions Modal (Part 10) -->
+  <div id="terms-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong style="font-size: 0.96rem;">Examination Terms &amp; Conditions</strong>
+        <button type="button" id="terms-close-btn" class="btn btn-outline btn-sm" style="color: #fff; border-color: #64748b; background: transparent;">Cancel</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 8px;">
+          Please scroll to the bottom of the rules below before ticking the acceptance checkbox.
+        </p>
+        <div id="terms-scroll-box" class="terms-scroll-box">
+          <strong>PrepMode 180-Question Integrated CBT Examination Rules (Version 1.0)</strong>
+          <ol>
+            <li>Students must complete the examination independently.</li>
+            <li>Students must not seek assistance from other people or external AI tools.</li>
+            <li>Students must not open other browser tabs or applications during the examination.</li>
+            <li>Students must not copy, photograph, distribute or share examination questions.</li>
+            <li>Students must not attempt to manipulate the examination timer.</li>
+            <li>Students must not attempt to access the examination using multiple devices.</li>
+            <li>Students must not share their login credentials.</li>
+            <li>Students must not attempt to bypass examination security.</li>
+            <li>Students must ensure their device has sufficient battery power and a stable internet connection.</li>
+            <li>Students must submit their examination before the deadline.</li>
+            <li>Students must understand that exceeding five recorded incidents results in automatic submission (6th incident).</li>
+            <li>Students must understand that failure to answer any question within the first 15 minutes results in automatic submission.</li>
+            <li>Students must understand that the examination allows only one attempt.</li>
+            <li>Students must understand that the administrator reserves the right to investigate suspicious examination activity.</li>
+          </ol>
+          <p style="margin-top: 10px; font-weight: 700; color: var(--navy);">
+            End of rules — you may now accept and proceed.
+          </p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+          <input type="checkbox" id="terms-checkbox" disabled style="margin-top: 3px;" />
+          <span>I have read, understood, and agree to abide by all PrepMode examination rules.</span>
+        </label>
+        <button type="button" id="terms-proceed-btn" class="btn btn-success" disabled>I AGREE AND PROCEED</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submission Confirmation Modal (NO scores revealed) -->
+  <div id="submit-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-head">
+        <strong style="font-size: 0.96rem;">Confirm Examination Submission</strong>
+        <button type="button" id="submit-cancel-btn" class="btn btn-outline btn-sm" style="color: #fff; border-color: #64748b; background: transparent;">Return</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 12px;">
+          Once submitted, you cannot reopen or change your answers. Review your completion count below:
+        </p>
+        <div class="meta-grid" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="meta-tile"><span>Answered</span><strong id="modal-sub-answered">0</strong></div>
+          <div class="meta-tile"><span>Unanswered</span><strong id="modal-sub-unanswered">180</strong></div>
+        </div>
+        <div id="modal-sub-breakdown" style="font-size: 0.8rem; color: var(--muted); margin-top: 8px;"></div>
+      </div>
+      <div class="modal-foot" style="flex-direction: row; justify-content: flex-end;">
+        <button type="button" id="submit-cancel-btn-2" class="btn btn-outline">Keep Working</button>
+        <button type="button" id="submit-confirm-btn" class="btn btn-danger">Submit Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Basic Arithmetic Calculator (Part 6) -->
+  <div id="calc-widget" class="hidden">
+    <div id="calc-header">
+      <span>Basic Calculator</span>
+      <button type="button" id="calc-close">Close</button>
+    </div>
+    <input type="text" id="calc-display" value="0" readonly aria-label="Calculator display" />
+    <div class="calc-grid">
+      <button type="button" class="calc-btn clear" data-calc="C">C</button>
+      <button type="button" class="calc-btn" data-calc="CE">CE</button>
+      <button type="button" class="calc-btn op" data-calc="%">%</button>
+      <button type="button" class="calc-btn op" data-calc="/">÷</button>
+
+      <button type="button" class="calc-btn" data-calc="7">7</button>
+      <button type="button" class="calc-btn" data-calc="8">8</button>
+      <button type="button" class="calc-btn" data-calc="9">9</button>
+      <button type="button" class="calc-btn op" data-calc="*">×</button>
+
+      <button type="button" class="calc-btn" data-calc="4">4</button>
+      <button type="button" class="calc-btn" data-calc="5">5</button>
+      <button type="button" class="calc-btn" data-calc="6">6</button>
+      <button type="button" class="calc-btn op" data-calc="-">−</button>
+
+      <button type="button" class="calc-btn" data-calc="1">1</button>
+      <button type="button" class="calc-btn" data-calc="2">2</button>
+      <button type="button" class="calc-btn" data-calc="3">3</button>
+      <button type="button" class="calc-btn op" data-calc="+">+</button>
+
+      <button type="button" class="calc-btn" data-calc="0">0</button>
+      <button type="button" class="calc-btn" data-calc=".">.</button>
+      <button type="button" class="calc-btn eq" data-calc="=">=</button>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK v10.12.2 (matches admin.html) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const EXAM_FEATURE_KEY = "assessment:integrated_180_mock";
+      const ASSESSMENT_ID = "integrated_180_mock";
+      const ASSESSMENT_TITLE = "PrepMode 180-Question Integrated Mock";
+      const TERMS_VERSION = "v1.0";
+      const DURATION_MS = 90 * 60 * 1000;
+      const FIRST_ANSWER_TIMEOUT_MS = 15 * 60 * 1000;
+      const MAX_INCIDENTS_BEFORE_AUTOSUBMIT = 5; // 6th incident auto-submits
+
+      const SUBJECT_QUOTAS = {
+        english: 60,
+        biology: 40,
+        physics: 40,
+        chemistry: 40
+      };
+
+      const SUBJECT_LABELS = {
+        english: "Use of English",
+        biology: "Biology",
+        physics: "Physics",
+        chemistry: "Chemistry"
+      };
+
+      // Note: Per Parts 1, 7, 14, and 15, answer keys are NEVER included in exam.html.
+      // Grading happens server-side (or via admin backend) using the exact formula:
+      //   English: correct * (100 / 60)
+      //   Biology: correct * (100 / 40)
+      //   Physics: correct * (100 / 40)
+      //   Chemistry: correct * (100 / 40)
+      //   Aggregate = Math.round(eng + bio + phy + chm)  // Integer /400
+      const CLEANED_QUESTION_BANK = {"english": [{"id": "ENG-A01", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "What bothered me about the lecture was that the speaker ____ too many irrelevant works.", "options": ["slighted", "sighted", "sited", "cited"]}, {"id": "ENG-A02", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The students were suspended because they were ____.", "options": ["indisciplined", "undisciplined", "undisciples", "disciplinary"]}, {"id": "ENG-A03", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The hunter brought home ____ antelope.", "options": ["alive", "a life", "a live", "a living"]}, {"id": "ENG-A04", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "He brought a ____ against his neighbour.", "options": ["complaint", "complains", "complain", "complaining"]}, {"id": "ENG-A05", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "Our teacher defined ____ in his introductory lesson.", "options": ["onomatopoeia", "onomatopela", "onomntopion", "onomatopaeia"]}, {"id": "ENG-A06", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The students had a ____ on Independence Day.", "options": ["march pass", "match past", "march past", "match pass"]}, {"id": "ENG-A07", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "Local governments are authorised to pass ____.", "options": ["bye-laws", "byes'-laws", "bye's-law", "bye-law"]}, {"id": "ENG-A08", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "We should try to help ____.", "options": ["the less fortunates", "less fortunates", "the less fortunate", "this less fortunate"]}, {"id": "ENG-A09", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "He started his career as an ____ teacher.", "options": ["auxiliary", "auxilliary", "auxilary", "auxilay"]}, {"id": "ENG-A10", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "____, a good leader must have two characteristics.", "options": ["First and formost", "First and formust", "First and farmost", "First and foremost"]}, {"id": "ENG-A11", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "This professor of ____ medicine has ____ the mystery of bird flu.", "options": ["vetinary / unraveled", "vertrinary / unravelled", "veterinary / unraveled", "veterinary / unravelled"]}, {"id": "ENG-A12", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "It is important that you clear the refuse in front of your house every ____.", "options": ["fourtnight", "fortnight", "fourthnight", "forthnight"]}, {"id": "ENG-A13", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The policemen became suspicious as the hoodlums ____ in their office.", "options": ["ferreted", "ferretted", "fereted about", "ferretted about"]}, {"id": "ENG-A14", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "Unoka ____ the whole house to find his missing wristwatch.", "options": ["scourged", "scoured", "scored", "scouted"]}, {"id": "ENG-A15", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "There are many ways to kill a rat, so we should be ____ in our approach to the task ahead.", "options": ["ecletic", "eclectic", "eclektic", "eclectik"]}, {"id": "ENG-A16", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "Here is Mr Odumusu, who teaches English ____ in our school.", "options": ["pronuntiation", "pronunciation", "pronounciation", "pronountiation"]}, {"id": "ENG-A17", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "Please sit on the ____.", "options": ["carier", "career", "carrier", "carrear"]}, {"id": "ENG-A18", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "I want to ____ this chance to acquaint you with the latest development.", "options": ["size", "seize", "sieze", "cease"]}, {"id": "ENG-A19", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "When we looked up, we ____ the plane some miles away.", "options": ["site", "cited", "sited", "sighted"]}, {"id": "ENG-A20", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The ____ part of a new book is often written by a more experienced writer than the author.", "options": ["foreward", "foreword", "forward", "forword"]}, {"id": "ENG-A21", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "You must practise in order to ____ perfection.", "options": ["obtain", "have", "get", "achieve"]}, {"id": "ENG-A22", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The condition of the room was so ____ that I went outside.", "options": ["intolerant", "intolerable", "inconstant", "invariable"]}, {"id": "ENG-A23", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "No teacher of honour would subject a student to any form of ____.", "options": ["harassement", "harassment", "harrasment", "harrassment"]}, {"id": "ENG-A24", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The chairman refused to shake ____ with the secretary.", "options": ["hand", "his hand", "hands", "his hands"]}, {"id": "ENG-A25", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The army officer said that more ____ would be needed to prosecute the war.", "options": ["guerrilas", "guerrillas", "geurrilas", "geurrillas"]}, {"id": "ENG-A26", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "These ____ must have ____ the World Bank officials.", "options": ["analyses / attract", "analyses / attracted", "analysis / attract", "analysis / attracted"]}, {"id": "ENG-A27", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "To check desertification in arid zones, ____ trees should be planted.", "options": ["drought-proof", "drought-resisting", "drought-effective", "drought-resistant"]}, {"id": "ENG-A28", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The old man's speech has become completely ____.", "options": ["uncomprehensible", "uncomprehensive", "incomprehensive", "incomprehensible"]}, {"id": "ENG-A29", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "By midnight, we will be ____ en route for Britain.", "options": ["airbourned", "airborne", "air borned", "airburne"]}, {"id": "ENG-A30", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "They were all behaving like a bunch of ____ children.", "options": ["querulous", "querrulous", "querrullous", "quarrelus"]}, {"id": "ENG-A31", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The adventurers ran into many ____ in the forest.", "options": ["dear", "dears", "deers", "deer"]}, {"id": "ENG-A32", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The argument between the two neighbours degenerated into ____.", "options": ["a free-for-all", "a free fight", "a flee for all", "a free-for-all fight"]}, {"id": "ENG-A33", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "There are ____ on spelling and pronunciation at the end of the book.", "options": ["appendexes", "appendix", "appendices", "appendixes"]}, {"id": "ENG-A34", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "She usually works hard, but ____ she could be very lazy.", "options": ["at times", "atimes", "attimes", "at time"]}, {"id": "ENG-A35", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The exercise will be easily accomplished by the team if the members ____ their resources together.", "options": ["pull", "pool", "pull up", "pool up"]}, {"id": "ENG-A36", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "They spent the last holiday with their ____.", "options": ["sister-in-laws", "sisters-in-law", "sisters-in-laws", "sisters-inlaws"]}, {"id": "ENG-A37", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "Do you think all ____ is not enough to help the investigators?", "options": ["these informations are", "this informations are", "this information is", "these information are"]}, {"id": "ENG-A38", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The army ran short of ____.", "options": ["arm and ammunitions", "arms and ammunitions", "arms and ammunition", "arm and ammunition"]}, {"id": "ENG-A39", "section": "Section A: Spelling & Usage", "instruction": "Choose the option that correctly completes the sentence.", "q": "The carpenter asked for ten packets of ____ nails.", "options": ["fifteen-centimetre", "fifteen centimetres", "fifteen-centimetres", "fifteen-centimetres'"]}, {"id": "ENG-B01", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The Governor parried all the questions put to him by the journalist.", "options": ["The Governor answered all the questions.", "The Governor evaded all the questions.", "The Governor failed all the questions.", "The Governor mastered all the questions."]}, {"id": "ENG-B02", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The man puts his foot down whenever he is convinced that his action is right.", "options": ["He desires to assert himself.", "He makes his mark wherever he goes.", "His attitude demonstrates courage.", "He demonstrates firmness of character."]}, {"id": "ENG-B03", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "Everyone was ready to play the devil's advocate in the impeachment controversy.", "options": ["Everyone was willing to speak against the impeachment.", "Everyone was willing to encourage discussion on it.", "Everyone was willing to defend an unpopular point of view concerning the impeachment.", "Everyone was willing to be an advocate in the impeachment controversy."]}, {"id": "ENG-B04", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "Adamu's father is a key figure in that ministry.", "options": ["Adamu's father is a central and important person in the ministry.", "Adamu's father is a figurehead in the ministry.", "Adamu's father holds an unimportant position.", "Adamu's father is the ministry's only employee."]}, {"id": "ENG-B05", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "In many countries, democracy is ostensibly being practised.", "options": ["Democracy is genuinely being practised in many countries.", "Many countries have effective democracy in practice.", "Democracy apparently seems to be practised in many countries.", "Democracy has been abolished in many countries."]}, {"id": "ENG-B06", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The investigators stated clearly that they had reached a dead end in their scrutiny of suspects in the murder case.", "options": ["The investigators had completed the trial.", "The investigators had no further progress in the investigation.", "The investigators had sentenced the suspects.", "The investigators had abandoned the country."]}, {"id": "ENG-B07", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The manager paid us in hard currency.", "options": ["We were paid in dollars and pounds sterling.", "We were paid in new notes.", "We were paid in foreign currency.", "We were paid with coins."]}, {"id": "ENG-B08", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The elders rebuked Olu for taking issue with his principal.", "options": ["Olu was praised for agreeing with his principal.", "Olu was scolded for arguing with his principal.", "Olu was ignored by his principal.", "Olu was appointed by his principal."]}, {"id": "ENG-B09", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "In spite of his humble beginning, Audu now throws his weight around.", "options": ["Despite his poor background, Audu is now arrogant or domineering.", "Audu has become a wealthy man.", "Audu has returned to his village.", "Audu is now physically stronger."]}, {"id": "ENG-B10", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The organization is constantly in a state of flux.", "options": ["There are continual changes in the organization.", "The organization is experiencing only good times.", "The organization has closed down.", "The organization is completely stable."]}, {"id": "ENG-B11", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "His meteoric rise to fame was only temporary.", "options": ["His rise to fame was very rapid.", "His rise to fame was slow.", "He never became famous.", "He inherited his fame."]}, {"id": "ENG-B12", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The politician was pilloried by the press for his inflammatory remarks.", "options": ["The politician was snubbed by the press.", "The politician was criticised or ridiculed by the press.", "The politician was praised by the press.", "The politician was ignored by the press."]}, {"id": "ENG-B13", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "After the successful operation, he recovered by leaps and bounds.", "options": ["He got well very rapidly.", "He recovered very slowly.", "He needed another operation.", "He refused medical attention."]}, {"id": "ENG-B14", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "Audu was taken bad in the middle of the night.", "options": ["He was caught.", "He was robbed.", "He became ill.", "He was drunk."]}, {"id": "ENG-B15", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "Oche's chief idiosyncrasy is a passion for pounded yam.", "options": ["Oche's chief hates pounded yam.", "Oche has a strong liking for pounded yam.", "Oche dislikes traditional food.", "Oche's chief is a cook."]}, {"id": "ENG-B16", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The man reasoned that there ought to be a limit to sycophancy.", "options": ["There can be no favour beyond a reasonable point.", "People should know when flattery becomes excessive.", "Sycophants should never speak.", "People should always flatter their leaders."]}, {"id": "ENG-B17", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "Adawo behaves queerly.", "options": ["Adawo behaves decently.", "Adawo behaves strangely.", "Adawo behaves politely.", "Adawo behaves confidently."]}, {"id": "ENG-B18", "section": "Section B: Nearest in Meaning", "instruction": "Choose the option closest in meaning to the sentence.", "q": "The solution lies in choosing between various negative alternatives.", "options": ["The solution can be found by choosing one of the unfavourable options.", "The solution lies in choosing a positive alternative.", "There are no alternatives.", "The solution is already known."]}, {"id": "ENG-C01", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "The POLICE arrested the suspect.", "options": ["Did the police arrest the suspect?", "Who arrested the suspect?", "Did the police release the suspect?", "Where did the police arrest the suspect?"]}, {"id": "ENG-C02", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "Maiduguri is the CAPITAL of Borno State.", "options": ["Is Maiduguri a town in Borno State?", "Is Maiduguri the capital of Borno State?", "What is the capital of Borno State?", "Where is Borno State located?"]}, {"id": "ENG-C03", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "The traditional chief NARRATED the story to the children.", "options": ["What did the traditional chief do?", "Who narrated the story to the children?", "Did the chief hide the story?", "To whom was the story narrated?"]}, {"id": "ENG-C04", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "The ACCOUNTANT paid the workers' July salary in September.", "options": ["When were the workers' salaries paid?", "Who paid the workers' July salary in September?", "Was the salary paid in July?", "Whose salary was paid?"]}, {"id": "ENG-C05", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "The cat DEVOURED the rat.", "options": ["Did the cat devour the rat?", "What did the cat devour?", "Did the rat devour the cat?", "Where was the cat?"]}, {"id": "ENG-C06", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "Adamu is leaving a CAR behind.", "options": ["Is Adamu driving a car?", "Is Adamu leaving a car behind?", "Who is leaving a car behind?", "What is Adamu leaving behind?"]}, {"id": "ENG-C07", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "Lambusa TOOK OFF the wig.", "options": ["What did Lambusa do?", "Did Lambusa take off a wig?", "Who took off the wig?", "What did Lambusa put on?"]}, {"id": "ENG-C08", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "The bed IS IN the room.", "options": ["Was the bed in the room?", "Where is the bed?", "Is the bed in the room?", "Who is in the room?"]}, {"id": "ENG-C09", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "My mother bought a BICYCLE yesterday.", "options": ["Whose mother bought a bicycle?", "Did my mother buy a bicycle yesterday?", "When did my mother buy a bicycle?", "What did my mother buy yesterday?"]}, {"id": "ENG-C10", "section": "Section C: Emphatic Stress", "instruction": "Choose the question correctly answered by the sentence with the capitalised word stressed.", "q": "AMINA went to Abuja by air.", "options": ["Did Amina go to Abuja by air?", "Did Amina go to Abuja by road?", "Who went to Abuja by air?", "Where did Amina go by air?"]}], "biology": [{"id": "BIO-O13", "section": "Organisation of Life", "q": "The structure similarities in paramecium and Euglena are in the", "options": ["shape of locomotory organs.", "blunt anterior and pointed posterior.", "Presence of micro and mega nuclei in both.", "Presence of anterior and posterior contractile vacuoles."]}, {"id": "BIO-O14", "section": "Organisation of Life", "q": "Which of the following organisms cannot exist freely on its own?", "options": ["Chlamydomonas.", "Amoeba.", "Paramecium.", "Plasmodium."]}, {"id": "BIO-O15", "section": "Organisation of Life", "q": "Spirogyra is regarded as a multicellular plant because", "options": ["its cylindrical cells are linked end to end.", "its cells are linked together by cytoplasmic strands.", "its cells are large.", "it is an algae containing a large vacuole."]}, {"id": "BIO-O16", "section": "Organisation of Life", "q": "The epidermis of a leaf is considered an example of a tissue because the cells", "options": ["allow sunlight to pass through.", "are covered by a waxy cuticle.", "all possess a similar structure and function.", "allow water to enter them by osmosis."]}, {"id": "BIO-O17", "section": "Organisation of Life", "q": "Which of the following levels of organisation in living things is in the correct sequence, starting from the most complex to the simplest?", "options": ["Tissue → cell → organ → System.", "System → organ → tissue → cell.", "Cell → tissue → system → organ.", "Cell → tissue → organ → system."]}, {"id": "BIO-O18", "section": "Organisation of Life", "q": "Which of the following best describes a colony of volvox?", "options": ["Asexually reproduced cells held together in a mass, but independent of each other.", "Sexually reproduced cells held together in a mass, and dependent on each other.", "Single free-living acellular units irrespective of their parental origin.", "Several units of cells, held together by cytoplasmic strands and dependent on each other."]}, {"id": "BIO-O19", "section": "Organisation of Life", "q": "Which of these has the most complex level of organization?", "options": ["Euglena.", "Hydra.", "Heart.", "Virus."]}, {"id": "BIO-O21", "section": "Organisation of Life", "q": "The main similarity between unicellular and multicellular organisms is that both", "options": ["perform all life activities.", "exist as filaments.", "are plants.", "exist as colonies."]}, {"id": "BIO-O22", "section": "Organisation of Life", "q": "A serious disadvantage of complexity in higher organisms is", "options": ["a high demand for food and energy.", "ability to function in many specialized roles.", "Little amount of energy dissipated in functioning.", "specialization of parts of the body."]}, {"id": "BIO-O23", "section": "Organisation of Life", "q": "Which of the following pairs of organisms exist as colonies?", "options": ["Obelia and Euglena.", "Eudorina and Volvox.", "Chlamydomonas and Amoeba.", "Hydra and Spirogyra."]}, {"id": "BIO-O26", "section": "Organisation of Life", "q": "Which of the following organelles is used for locomotion in Paramecium?", "options": ["Pseudopodium.", "Trichocyst.", "Cilium.", "Pellicle."]}, {"id": "BIO-O27", "section": "Organisation of Life", "q": "Which of the following organisms exists as a filament?", "options": ["Euglena.", "Amoeba.", "Volvox.", "Spirogyra."]}, {"id": "BIO-O28", "section": "Organisation of Life", "q": "Which of the following is a tissue?", "options": ["Volvox.", "Chlamydomonas.", "Epidermis.", "Paramecium."]}, {"id": "BIO-O29", "section": "Organisation of Life", "q": "Which of the following statements is correct about organs?", "options": ["They are composed of specialized cells.", "They perform a certain overall function.", "They are not found in plants.", "Unicellular animals have few organs."]}, {"id": "BIO-O30", "section": "Organisation of Life", "q": "Which of the following is not an organ?", "options": ["Hair.", "Tongue.", "Rhizome.", "Corn."]}, {"id": "BIO-O31", "section": "Organisation of Life", "q": "Which of the following plant parts is not a storage organ?", "options": ["Carrot root.", "Sugarcane stem.", "Onion leaf.", "Banana stem."]}, {"id": "BIO-O32", "section": "Organisation of Life", "q": "At what level of organisation is Amoeba?", "options": ["Tissue.", "Organ.", "Cellular.", "System."]}, {"id": "BIO-O33", "section": "Organisation of Life", "q": "Which of the following organisms is one-celled and free-living?", "options": ["Volvox.", "Spirogyra.", "Rhizopus.", "Chlamydomonas."]}, {"id": "BIO-O34", "section": "Organisation of Life", "q": "Which of the following organisms is at the tissue level of organization?", "options": ["Euglena.", "Paramecium.", "Volvox.", "Hydra."]}, {"id": "BIO-O35", "section": "Organisation of Life", "q": "Which of the following organisms does not exist as a single cell?", "options": ["Amoeba.", "Euglena.", "Volvox.", "Chlamydomonas."]}, {"id": "BIO-O36", "section": "Organisation of Life", "q": "Which of the following features of Paramecium is not an advancement over Amoeba? The possession of", "options": ["definite shape.", "cilia.", "oral groove.", "nucleus."]}, {"id": "BIO-O37", "section": "Organisation of Life", "q": "Which of the following is not true of Rhizopus or mucor?", "options": ["manufactures its own food.", "has non-septate hyphae.", "undergoes sexual and asexual reproduction.", "bears spores in sporangia."]}, {"id": "BIO-O38", "section": "Organisation of Life", "q": "One of the similarities between algae and mosses is their possession of", "options": ["chlorophyll.", "stem.", "leaves.", "roots."]}, {"id": "BIO-O41", "section": "Organisation of Life", "q": "The organelle which eliminates water from the body of protozoa is", "options": ["plasma membrane.", "contractile vacuole.", "cell wall.", "protoplasm."]}, {"id": "BIO-O42", "section": "Organisation of Life", "q": "Which of the following organisms has the largest surface area to volume ratio?", "options": ["Man.", "Earthworm.", "Amoeba.", "Grasshopper."]}, {"id": "BIO-L01", "section": "Living Organisms", "q": "The science of life is referred to as", "options": ["anatomy.", "biology.", "ecology.", "phylogeny."]}, {"id": "BIO-L02", "section": "Living Organisms", "q": "A student dissecting an animal specimen discovered that it had two auricles and one ventricle. The animal is likely to be a/an", "options": ["fish.", "reptile.", "amphibian.", "bird."]}, {"id": "BIO-L03", "section": "Living Organisms", "q": "A change in the environment of an organism is termed", "options": ["sensitivity.", "impulse.", "response.", "stimulus."]}, {"id": "BIO-L04", "section": "Living Organisms", "q": "The branch of biology that deals with the principles of classification of organisms is known as", "options": ["Biological index.", "nomenclature.", "Taxonomy.", "Ecology."]}, {"id": "BIO-L05", "section": "Living Organisms", "q": "The scientist who introduced binomial nomenclature in the classification of organisms was", "options": ["Charles Darwin.", "Carolus Linnaeus.", "John Ray.", "Louis Pasteur."]}, {"id": "BIO-L06", "section": "Living Organisms", "q": "In the binomial system of naming organisms, the second name is called the", "options": ["scientific name.", "common name.", "generic name.", "specific name."]}, {"id": "BIO-L07", "section": "Living Organisms", "q": "In which of the following levels of classification are the members most similar?", "options": ["order.", "Genus.", "Species.", "Phylum."]}, {"id": "BIO-L08", "section": "Living Organisms", "q": "A group of closely related organisms capable of interbreeding to produce fertile offspring are known as members of", "options": ["kingdom.", "class.", "family.", "species."]}, {"id": "BIO-L09", "section": "Living Organisms", "q": "Organisms that interbreed to produce fertile offspring belong to the same", "options": ["class.", "family.", "species.", "order."]}, {"id": "BIO-L10", "section": "Living Organisms", "q": "Which of the following organisms is not classified as an animal?", "options": ["Amoeba.", "Paramecium.", "Euglena.", "Obelia."]}, {"id": "BIO-L11", "section": "Living Organisms", "q": "Which of the following is a living organism?", "options": ["Muscle.", "Nucleus.", "Yeast.", "Mitochondrion."]}, {"id": "BIO-L12", "section": "Living Organisms", "q": "Which of the following characteristics do fungi share in common with animals?", "options": ["Presence of digestive tract.", "Movement from one place to another.", "Storage of carbohydrates as glycogen.", "Movement of centrioles during cell division."]}, {"id": "BIO-L17", "section": "Living Organisms", "q": "Which of the following organisms has both plant and animal-like features?", "options": ["Paramecium.", "Euglena.", "Amoeba.", "Spirogyra."]}, {"id": "BIO-L18", "section": "Living Organisms", "q": "Which of the following groups embraces the rest?", "options": ["Class.", "Kingdom.", "Phylum.", "Species."]}, {"id": "BIO-L19", "section": "Living Organisms", "q": "The group mollusca is characterized by the presence of", "options": ["jointed appendages.", "star-shaped bodies.", "backbones.", "soft, non-segmented bodies."]}, {"id": "BIO-C18", "section": "Cell Structure", "q": "Cells that utilize a lot of energy are characterized by the presence of a large number of", "options": ["Vacuoles.", "mitochondria.", "endoplasmic reticulum.", "ribosomes."]}, {"id": "BIO-C19", "section": "Cell Structure", "q": "Which of the following organelles is found only in plant cells?", "options": ["Mitochondria.", "Ribosomes.", "Lysosomes.", "Plastids."]}, {"id": "BIO-C20", "section": "Cell Structure", "q": "Which of the following is a similarity between a typical animal cell and a typical plant cell? Presence of", "options": ["cellulose cell wall.", "chlorophyll.", "centrally-placed nucleus.", "cell membrane."]}, {"id": "BIO-C21", "section": "Cell Structure", "q": "The first scientist to describe the cell was", "options": ["Theodor Schwann.", "Felix Dujardin.", "Robert Hooke.", "Charles Darwin."]}, {"id": "BIO-C22", "section": "Cell Structure", "q": "Which of the following is not a cell organelle?", "options": ["Golgi body.", "Nucleus.", "Fat droplets.", "Ribosome."]}], "physics": [{"id": "PHY-M02", "section": "Measurement", "q": "Which of the following instruments is suitable for making the most accurate measurement of the internal diameter of a test tube?", "options": ["Metre rule.", "A pair of callipers.", "A micrometer screw gauge.", "A tape rule."]}, {"id": "PHY-M07", "section": "Measurement", "q": "Which of the following sets of quantities is fundamental?", "options": ["Length, mass and time.", "Speed, length and time.", "Speed, distance, length and time.", "Length, speed and distance."]}, {"id": "PHY-M08", "section": "Measurement", "q": "The dimensions of momentum are", "options": ["MLT.", "ML⁻¹T⁻¹.", "MLT⁻¹.", "ML⁻¹T."]}, {"id": "PHY-M09", "section": "Measurement", "q": "Which of the following is a derived unit?", "options": ["Ampere.", "Kilogramme.", "Second.", "Ohm."]}, {"id": "PHY-M10", "section": "Measurement", "q": "Which of the following properties of a steel bar can be measured in terms of the properties of length only?", "options": ["Weight.", "Density.", "Pressure.", "Volume."]}, {"id": "PHY-M11", "section": "Measurement", "q": "Which of the following has the same unit as the moment of a force?", "options": ["Force.", "Power.", "Work.", "Impulse."]}, {"id": "PHY-M12", "section": "Measurement", "q": "Which of the following is a fundamental quantity?", "options": ["Heat capacity.", "Electric current.", "Torque.", "Reactance."]}, {"id": "PHY-M13", "section": "Measurement", "q": "Which of the following quantities has the same unit as energy?", "options": ["Power.", "Work.", "Force.", "Momentum."]}, {"id": "PHY-M15", "section": "Measurement", "q": "Which of the following units is not fundamental?", "options": ["Metre.", "Kilogram.", "Joule.", "Candela."]}, {"id": "PHY-M01", "section": "Measurement", "q": "Which of the following physical quantities are derived? I. Area II. Thrust III. Pressure IV. Mass.", "options": ["I, II, III and IV.", "I, II and III only.", "I, II only.", "I and III only."]}, {"id": "PHY-M03", "section": "Measurement", "q": "Which of the following is a derived unit?", "options": ["Metre.", "Coulomb.", "Kilogram.", "Second."]}, {"id": "PHY-M04", "section": "Measurement", "q": "Which of the following is correctly paired with its corresponding S.I. unit?", "options": ["Density [kg m⁻³].", "Power [J s⁻¹].", "Specific latent heat [J kg⁻¹ K⁻¹].", "Pressure [N m⁻¹]."]}, {"id": "PHY-M05", "section": "Measurement", "q": "Which of the following is a fundamental quantity?", "options": ["Speed.", "Density.", "Length.", "Impulse."]}, {"id": "PHY-M07b", "section": "Measurement", "q": "Which of the following instruments is the best for measuring the diameter of a thin constantan wire?", "options": ["Callipers.", "Metre rule.", "Micrometer screw gauge.", "Vernier callipers."]}, {"id": "PHY-M08b", "section": "Measurement", "q": "A chemical balance is used for measuring", "options": ["volume.", "mass.", "thickness.", "density."]}, {"id": "PHY-M09b", "section": "Measurement", "q": "Which of the following statements about a spring balance and/or a chemical balance is not correct?", "options": ["The chemical balance operates on the principle of moments.", "The spring balance operates on the principle of Hooke's law.", "Either may be used to measure the weight of a substance.", "The reading of a spring balance changes over the surface of the earth, while that of the chemical balance remains constant."]}, {"id": "PHY-M10b", "section": "Measurement", "q": "Using vernier callipers, which of the following readings gives the correct measurement for the length of a rod?", "options": ["4.1 cm.", "4.13 cm.", "4.125 cm.", "4.1254 cm."]}, {"id": "PHY-M11b", "section": "Measurement", "q": "Which of the following terms has a different dimension from the other?", "options": ["Stress × strain.", "Stress ÷ strain.", "Pressure.", "Torque."]}, {"id": "PHY-V01", "section": "Vectors", "q": "Which of the following is not a vector quantity?", "options": ["Speed.", "Distance.", "Energy.", "Momentum."]}, {"id": "PHY-V02", "section": "Vectors", "q": "Which of the following is not a vector quantity?", "options": ["Momentum.", "Force.", "Velocity.", "Temperature."]}, {"id": "PHY-V03", "section": "Vectors", "q": "Which of the following pairs of physical quantities is made up of vectors?", "options": ["Speed and displacement.", "Mass and force.", "Momentum and length.", "Displacement and acceleration."]}, {"id": "PHY-V04", "section": "Vectors", "q": "Which of the following pairs of physical quantities comprises vectors?", "options": ["Capacitance and inductance.", "Force ratio and velocity ratio.", "Friction and induction.", "Electric field potential and electric field intensity."]}, {"id": "PHY-V05", "section": "Vectors", "q": "Which of the following is a scalar quantity?", "options": ["Tension.", "Weight.", "Impulse.", "Distance."]}, {"id": "PHY-V06", "section": "Vectors", "q": "Which of the following is a scalar quantity?", "options": ["Momentum.", "Acceleration.", "Displacement.", "Distance."]}, {"id": "PHY-V08", "section": "Vectors", "q": "Which of the following quantities is a vector?", "options": ["Volume.", "Momentum.", "Energy.", "Speed."]}, {"id": "PHY-V09", "section": "Vectors", "q": "Which of the following are all vectors?", "options": ["Pressure, energy and force.", "Force, displacement and momentum.", "Distance, acceleration, displacement and work.", "Density, volume and weight."]}, {"id": "PHY-V10", "section": "Vectors", "q": "A boy pulls a nail from the wall with a string tied to the nail. The string is inclined at an angle of 60° to the wall. If the tension in the string is 4 N, what is the effective force used in pulling the nail?", "options": ["2 N.", "2√3 N.", "4 N.", "4√3 N."]}, {"id": "PHY-V11", "section": "Vectors", "q": "A body of mass M kg rests on a plane inclined at an angle θ to the horizontal. The component of the weight of the body parallel to the plane is", "options": ["Mg sin θ.", "Mg cos θ.", "Mg tan θ.", "Mg sec θ."]}, {"id": "PHY-V12", "section": "Vectors", "q": "Two forces, whose resultant is 100 N, are perpendicular to each other. If one of them makes an angle of 60° with the other, calculate its magnitude. (sin 60° = 0.8660, cos 60° = 0.5000)", "options": ["200.0 N.", "173.2 N.", "115.5 N.", "50.0 N."]}, {"id": "PHY-V13", "section": "Vectors", "q": "A boatman facing directly north wants to cross a flowing river to a point directly opposite its position at the other bank. If the river is flowing eastwards, in which direction should he row his boat?", "options": ["West.", "North-West.", "North-East.", "North."]}, {"id": "PHY-V14", "section": "Vectors", "q": "In a school compound, a girl walks 40 m due east from the laboratory to the staff room. Then she turns and walks 30 m due north to her classroom. Determine the magnitude of her displacement from the laboratory.", "options": ["10 m.", "35 m.", "50 m.", "70 m."]}, {"id": "PHY-V15", "section": "Vectors", "q": "Two strings are used to hold a bucket of water weighing 20 N. Calculate the tension in each string inclined at an angle of 30° to the horizontal.", "options": ["20√3 N.", "20 N.", "10√3 N.", "10 N."]}, {"id": "PHY-V16", "section": "Vectors", "q": "The resultant of two forces acting on an object is maximum when the angle between them is", "options": ["180°.", "90°.", "45°.", "0°."]}, {"id": "PHY-TM01", "section": "Types of Motion", "q": "An object is said to undergo oscillatory motion when it moves", "options": ["in an erratic manner.", "to and fro about a fixed point.", "in a circular path.", "along a continuous path from the starting point."]}, {"id": "PHY-TM02", "section": "Types of Motion", "q": "The motion of the prongs of a sounding tuning fork is", "options": ["random.", "translational.", "rotational.", "vibratory."]}, {"id": "PHY-TM03", "section": "Types of Motion", "q": "A loaded test-tube, which floats upright in water, is carefully and slightly depressed and then released. Which of the following best describes the subsequent motion of the test-tube?", "options": ["vibratory.", "random.", "translational.", "rotational."]}, {"id": "PHY-TM04", "section": "Types of Motion", "q": "What type of motion does the skin of a talking drum perform when it is being struck with a drum stick?", "options": ["Random.", "Rotational.", "Vibrational.", "Translational."]}, {"id": "PHY-TM05", "section": "Types of Motion", "q": "Which of the following is/are in random motion? I. Pollen grains in water II. The molecules of hydrogen gas III. Fine chalk particles floating in air.", "options": ["I and II only.", "I and III only.", "II and III only.", "I, II and III."]}, {"id": "PHY-TM06", "section": "Types of Motion", "q": "Which of the following types of motion will be produced when a pair of equal and opposite non-collinear parallel forces acts on a body?", "options": ["Vibrational motion.", "Random motion.", "Translational motion.", "Rotational motion."]}, {"id": "PHY-TM07", "section": "Types of Motion", "q": "The types of motion which a cylindrical drum rolling down an inclined plane undergoes are", "options": ["circular and translational.", "rotational and translational.", "rotational and circular.", "rectilinear and circular."]}, {"id": "PHY-TM10", "section": "Types of Motion", "q": "Which of the following types of motion does a body undergo when acted upon by a couple?", "options": ["Vibrational.", "Translational.", "Rotational.", "Random."]}, {"id": "PHY-MO10", "section": "Equations of Motion", "q": "An orange fruit drops to the ground from the top of a tree 45 m tall. How long does it take to reach the ground? [g = 10 m s⁻²]", "options": ["3.0 s.", "4.5 s.", "6.0 s.", "7.5 s."]}, {"id": "PHY-MO11", "section": "Equations of Motion", "q": "A bus travelling at 15 m s⁻¹ accelerates uniformly at 4 m s⁻². What is the distance covered in 10 s?", "options": ["150 m.", "170 m.", "350 m.", "600 m."]}, {"id": "PHY-MO12", "section": "Equations of Motion", "q": "How far will a body move from rest at the rate of 2 m s⁻² in 4 seconds if uniformly accelerated?", "options": ["32 m.", "24 m.", "16 m.", "1.2 m."]}, {"id": "PHY-MO14", "section": "Equations of Motion", "q": "Which of the following equations of motion can be used to calculate the distance covered by a body moving with a constant speed?", "options": ["x = ut + ½ at².", "x = ut.", "x = (v² − u²) / 2a.", "x = ½ at²."]}], "chemistry": [{"id": "CHM-A08", "section": "Concept of Atom", "q": "A metallic ion X²⁺ with an inert gas structure contains 18 electrons. How many protons are there in this ion?", "options": ["20.", "18.", "16.", "2."]}, {"id": "CHM-A09", "section": "Concept of Atom", "q": "The atomic number of caesium is 55 and its atomic mass is 133. The nucleus of a caesium atom therefore contains", "options": ["78 protons and 55 neutrons.", "55 protons and 78 neutrons.", "55 protons and 55 neutrons.", "78 protons and 78 neutrons."]}, {"id": "CHM-A10", "section": "Concept of Atom", "q": "The discovery that the nucleus of an atom was concentrated at the centre of the atom was postulated by", "options": ["E. Rutherford.", "J. Dalton.", "J. J. Thomson.", "N. Bohr."]}, {"id": "CHM-A12", "section": "Concept of Atom", "q": "A particle that contains 8 protons, 9 neutrons and 7 electrons could be written as", "options": ["¹⁶O.", "¹⁷O⁺.", "¹⁷O⁻.", "¹⁷O²⁻."]}, {"id": "CHM-A13", "section": "Concept of Atom", "q": "In the oil drop experiment, Millikan determined", "options": ["charge to mass ratio of the electron.", "mass of the electron.", "charge of the electron.", "mass of the proton."]}, {"id": "CHM-A14", "section": "Concept of Atom", "q": "The lines observed in the simple hydrogen spectrum are due to emission of", "options": ["electron transition.", "energy by proton transition.", "energy by electron transition.", "neutrons from the atom."]}, {"id": "CHM-A16", "section": "Concept of Atom", "q": "A particle that contains 9 protons, 10 neutrons and 10 electrons is a", "options": ["positive ion.", "neutral atom of a metal.", "neutral atom of a non-metal.", "negative ion."]}, {"id": "CHM-A17", "section": "Concept of Atom", "q": "Which of the following statements is true of a proton?", "options": ["The mass of a proton is 1.0008 g.", "The proton is one twelfth the molar mass of carbon.", "The proton is 1840 times the mass of an electron.", "The total mass of protons in a particular nucleus is always half the nuclear mass."]}, {"id": "CHM-A18", "section": "Concept of Atom", "q": "The postulate of Dalton's atomic theory which still holds is that", "options": ["all elements are made of small indivisible particles.", "particles of different elements combine in a simple whole number ratio.", "atoms can neither be created nor destroyed.", "the particles of the same element are exactly alike."]}, {"id": "CHM-A19", "section": "Concept of Atom", "q": "Neutral atoms of neon with atomic number 10 have the same number of electrons as", "options": ["O²⁻.", "Ca²⁺.", "K⁺.", "Mg²⁺."]}, {"id": "CHM-A20", "section": "Concept of Atom", "q": "An electron can be added to a halogen atom to form a halide ion with", "options": ["8 valence electrons.", "7 valence electrons.", "2 valence electrons.", "3 valence electrons."]}, {"id": "CHM-A21", "section": "Concept of Atom", "q": "The component of an atom that contributes least to its mass is the", "options": ["nucleus.", "neutron.", "electron.", "proton."]}, {"id": "CHM-A22", "section": "Concept of Atom", "q": "The idea of planetary electrons was that of", "options": ["Rutherford.", "Thomson.", "Bohr.", "Dalton."]}, {"id": "CHM-A23", "section": "Concept of Atom", "q": "The experiment that showed that atoms have a tiny positively charged nucleus was first carried out by", "options": ["Moseley.", "Rutherford.", "Millikan.", "Dalton."]}, {"id": "CHM-A26", "section": "Concept of Atom", "q": "Cathode rays cause an object placed behind a perforated anode to cast a shadow on the screen. This observation shows that the rays", "options": ["are positively charged.", "are negatively charged.", "travel in straight lines.", "have mass."]}, {"id": "CHM-A27", "section": "Concept of Atom", "q": "A hydrogen atom which has lost an electron contains", "options": ["one proton and one neutron only.", "one neutron only.", "one proton and one neutron.", "one proton only."]}, {"id": "CHM-A29", "section": "Concept of Atom", "q": "When an atom is converted to an anion, its", "options": ["electrons decrease.", "atomic number remains the same.", "protons increase.", "charge becomes positive."]}, {"id": "CHM-A30", "section": "Concept of Atom", "q": "The mass number of Mg and Mg²⁺ respectively are", "options": ["12 and 24.", "24 and 24.", "12 and 12.", "22 and 24."]}, {"id": "CHM-A34", "section": "Concept of Atom", "q": "Which of the following experiments was performed by Henry Moseley?", "options": ["Experiments on electrolysis.", "Experiments on discharge tubes.", "Experiments on X-ray tubes.", "Gold foil experiments."]}, {"id": "CHM-A35", "section": "Concept of Atom", "q": "Which scientist conducted experiments using discharge tubes, leading to the identification of the cathode ray as a subatomic particle?", "options": ["J. J. Thomson.", "Robert Millikan.", "Ernest Rutherford.", "Niels Bohr."]}, {"id": "CHM-S03", "section": "Structure of Atom & Isotopes", "q": "Given the mean atomic mass of chlorine prepared in the laboratory to be 35.5 and assuming that chlorine contains two isotopes of mass numbers 35 and 37, what is the percentage composition of the isotope of mass number 35?", "options": ["20.", "25.", "50.", "75."]}, {"id": "CHM-S04", "section": "Structure of Atom & Isotopes", "q": "Which of the following is the electronic configuration of sodium? [Atomic number of Na = 11]", "options": ["1s² 2s² 2p⁶ 3s².", "1s² 2s² 2p⁶ 3s¹.", "1s² 2s² 2p⁶ 3s² 3p¹.", "1s² 2s² 2p⁶ 3s² 3p³."]}, {"id": "CHM-S05", "section": "Structure of Atom & Isotopes", "q": "The mass number of an atom is", "options": ["the number of electrons in the atom.", "the number of protons in the nucleus of the atom.", "the number of neutrons in the nucleus of the atom.", "the sum of numbers of protons and neutrons in the nucleus of the atom."]}, {"id": "CHM-S06", "section": "Structure of Atom & Isotopes", "q": "An element X has two isotopes, ²⁰X and ²²X present in the ratio 1:3. The relative atomic mass of X would be", "options": ["20.5.", "21.0.", "21.5.", "22.0."]}, {"id": "CHM-S09", "section": "Structure of Atom & Isotopes", "q": "An isotope has an atomic number of 17 and a mass number of 36. Which of the following gives an atom of the isotope?", "options": ["Neutrons 53 and Protons 17.", "Neutrons 17 and Protons 36.", "Neutrons 19 and Protons 17.", "Neutrons 17 and Protons 19."]}, {"id": "CHM-S10", "section": "Structure of Atom & Isotopes", "q": "An element Z contained 90% of ¹⁶Z and 10% of ¹⁸Z. Its relative atomic mass is", "options": ["16.0.", "16.2.", "17.0.", "17.2."]}, {"id": "CHM-S11", "section": "Structure of Atom & Isotopes", "q": "How many valence electrons are contained in the element represented by ³¹P?", "options": ["3.", "5.", "15.", "31."]}, {"id": "CHM-S12", "section": "Structure of Atom & Isotopes", "q": "Chlorine, consisting of two isotopes of mass numbers 35 and 37, has an atomic mass of 35.5. The relative abundance of the isotope of mass number 37 is", "options": ["20.", "25.", "50.", "75."]}, {"id": "CHM-S16", "section": "Structure of Atom & Isotopes", "q": "How many lone pairs of electrons are there on the central atom of the H₂O molecule?", "options": ["1.", "2.", "3.", "4."]}, {"id": "CHM-S17", "section": "Structure of Atom & Isotopes", "q": "Two atoms represented as ²³⁵U and ²³⁸U are", "options": ["isomers.", "allotropes.", "isotopes.", "anomers."]}, {"id": "CHM-S18", "section": "Structure of Atom & Isotopes", "q": "The number of electrons in the valence shell of an element with atomic number 14 is", "options": ["1.", "2.", "3.", "4."]}, {"id": "CHM-S21", "section": "Structure of Atom & Isotopes", "q": "An element X with relative atomic mass 16.2 contains 90% of ¹⁶X and 10% of ᵐX. The value of m is", "options": ["14.", "12.", "18.", "16."]}, {"id": "CHM-S22", "section": "Structure of Atom & Isotopes", "q": "The shape of the s-orbital is", "options": ["circular.", "elliptical.", "spiral.", "spherical."]}, {"id": "CHM-S23", "section": "Structure of Atom & Isotopes", "q": "Chlorine consisting of two isotopes of mass numbers 35 and 37 in the ratio 3:1 has an atomic mass of", "options": ["35.5.", "60.", "20.", "25."]}, {"id": "CHM-S24", "section": "Structure of Atom & Isotopes", "q": "What is the valence shell electron configuration of the element with atomic number 17?", "options": ["1s² 2s² 2p⁶ 3s² 3p⁵.", "1s² 2s² 2p⁶ 3s² 3p⁴.", "3s² 3p⁵.", "3s² 3p⁶."]}, {"id": "CHM-S25", "section": "Structure of Atom & Isotopes", "q": "The element with the electron configuration 1s² 2s² 2p⁶ 3s² 3p⁶ is", "options": ["calcium.", "chlorine.", "oxygen.", "nitrogen."]}, {"id": "CHM-S30", "section": "Structure of Atom & Isotopes", "q": "Which quantum number divides shells into orbitals?", "options": ["Principal.", "Azimuthal.", "Magnetic.", "Spin."]}, {"id": "CHM-P10", "section": "Periodic Table", "q": "The greater the difference in electronegativity between bonded atoms, the", "options": ["lower the polarity of the bond.", "higher the polarity of the bond.", "weaker the bond.", "higher the possibility of the substance formed being a molecule."]}, {"id": "CHM-P11", "section": "Periodic Table", "q": "Which of the following physical properties decreases across the periodic table?", "options": ["Ionization potential.", "Electron affinity.", "Electronegativity.", "Atomic radius."]}, {"id": "CHM-P12", "section": "Periodic Table", "q": "The energy change accompanying the addition of an electron to a gaseous atom is called", "options": ["first ionization energy.", "second ionization energy.", "electron affinity.", "electronegativity."]}, {"id": "CHM-P13", "section": "Periodic Table", "q": "Four elements P, Q, R and S have atomic numbers 4, 10, 12, and 14 respectively. Which of these elements is a noble gas?", "options": ["P.", "Q.", "R.", "S."]}, {"id": "CHM-P14", "section": "Periodic Table", "q": "X(g) → X⁺(g). The type of energy involved in the above transformation is", "options": ["ionization energy.", "sublimation energy.", "lattice energy.", "electron affinity."]}, {"id": "CHM-P15", "section": "Periodic Table", "q": "Which of the following is arranged in order of increasing electronegativity?", "options": ["Chlorine, aluminium, magnesium, phosphorus, sodium.", "Sodium, magnesium, aluminium, phosphorus, chlorine.", "Chlorine, phosphorus, aluminium, magnesium, sodium.", "Sodium, chlorine, phosphorus, magnesium, aluminium."]}, {"id": "CHM-P16", "section": "Periodic Table", "q": "Four elements P, Q, R and S have 1, 2, 3 and 7 electrons in their outermost shells respectively. The element which is unlikely to be a metal is", "options": ["P.", "Q.", "R.", "S."]}, {"id": "CHM-P18", "section": "Periodic Table", "q": "Which of the following physical properties decreases down a group in the periodic table?", "options": ["Atomic radius.", "Ionic radius.", "Electropositivity.", "Electronegativity."]}]};
+
+      // State
+      let currentUser = null;
+      let userProfile = null;
+      let securitySettings = {
+        flags: {
+          tabSwitch: true,
+          pageVisibility: true,
+          fullScreen: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmit: true,
+          autoSave: true,
+          networkLogging: true,
+          interruptionWarnings: true
+        }
+      };
+      let activeSessionId = null;
+      let sessionDoc = null;
+      let examQuestions = { english: [], biology: [], physics: [], chemistry: [] };
+      let currentSubject = "english";
+      let currentIndex = { english: 0, biology: 0, physics: 0, chemistry: 0 };
+      let answers = {}; // { [questionId]: "A"|"B"|"C"|"D" }
+      let markedForReview = {}; // { [questionId]: true }
+      let incidentsCount = 0;
+      let deadlineMs = 0;
+      let startedAtMs = 0;
+      let hasAnsweredAny = false;
+      let isSubmitting = false;
+      let timerInterval = null;
+      let heartbeatInterval = null;
+      let sessionUnsub = null;
+      let termsAcceptedAtIso = null;
+      let warn15Shown = false;
+      let warn5Shown = false;
+
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(window._pmToast);
+        window._pmToast = setTimeout(() => el.classList.add("hidden"), 3400);
+      }
+
+      function setView(name) {
+        ["login", "lobby", "exam", "submitted"].forEach((v) => {
+          $("view-" + v).classList.toggle("hidden", v !== name);
+        });
+        document.body.classList.toggle("exam-active", name === "exam");
+      }
+
+      function setStatusPill(text, cls) {
+        const el = $("global-status-pill");
+        el.textContent = text;
+        el.className = "status-pill " + cls;
+      }
+
+      // Math & exponent formatter so students can clearly read equations/powers/subscripts
+      function formatMathText(raw) {
+        let s = String(raw || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+
+        // Normalize common exponent/subscript unicode patterns to crisp HTML tags
+        const supMap = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "−", "⁺": "+", "ⁿ": "n", "ˣ": "x", "ʸ": "y" };
+        const subMap = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
+
+        s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣʸ]+/g, (m) => "<sup>" + m.split("").map((c) => supMap[c] || c).join("") + "</sup>");
+        s = s.replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, (m) => "<sub>" + m.split("").map((c) => subMap[c] || c).join("") + "</sub>");
+        // Format scientific notation like 1.30 x 10^-5 or 10^-10
+        s = s.replace(/10\^(-?\d+)/g, "10<sup>$1</sup>");
+        // Format chemical/physics superscripts written with ^
+        s = s.replace(/\^(\([^)]+\)|[+-]?\d+)/g, "<sup>$1</sup>");
+        // Highlight standalone physics formulas slightly
+        s = s.replace(/\b(x\s*=\s*ut\s*\+\s*½\s*at<sup>2<\/sup>|x\s*=\s*ut|x\s*=\s*\(v<sup>2<\/sup>\s*-\s*u<sup>2<\/sup>\)\s*\/\s*2a|x\s*=\s*½\s*at<sup>2<\/sup>)\b/g, '<span class="math-expr">$1</span>');
+        return s;
+      }
+
+      // Fisher-Yates shuffle
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function generateAllocation() {
+        const result = {};
+        const assignedIds = {};
+        for (const subj of Object.keys(SUBJECT_QUOTAS)) {
+          const pool = CLEANED_QUESTION_BANK[subj] || [];
+          const needed = SUBJECT_QUOTAS[subj];
+          if (pool.length < needed) {
+            throw new Error(`Insufficient ${SUBJECT_LABELS[subj]} questions: need ${needed}, found ${pool.length}.`);
+          }
+          const picked = shuffle(pool).slice(0, needed);
+          // Randomize option order while preserving original option text
+          result[subj] = picked.map((q) => {
+            const shuffledOpts = shuffle(q.options.map((opt, idx) => ({ text: opt, origLetter: ["A", "B", "C", "D"][idx] })));
+            return { ...q, options: shuffledOpts };
+          });
+          assignedIds[subj] = picked.map((q) => q.id);
+        }
+        return { result, assignedIds };
+      }
+
+      function rebuildFromAssignedIds(assignedIds) {
+        const result = {};
+        for (const subj of Object.keys(SUBJECT_QUOTAS)) {
+          const poolMap = new Map((CLEANED_QUESTION_BANK[subj] || []).map((q) => [q.id, q]));
+          const ids = assignedIds[subj] || [];
+          if (ids.length !== SUBJECT_QUOTAS[subj]) {
+            throw new Error(`Saved question allocation for ${SUBJECT_LABELS[subj]} is incomplete.`);
+          }
+          result[subj] = ids.map((id) => {
+            const q = poolMap.get(id);
+            if (!q) throw new Error(`Question ${id} missing from bank.`);
+            return {
+              ...q,
+              options: q.options.map((opt, idx) => ({ text: opt, origLetter: ["A", "B", "C", "D"][idx] }))
+            };
+          });
+        }
+        return result;
+      }
+
+      // Auth handling
+      $("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = $("login-email").value.trim();
+        const password = $("login-password").value;
+        $("login-error").classList.add("hidden");
+        $("login-submit-btn").disabled = true;
+        try {
+          await auth.signInWithEmailAndPassword(email, password);
+        } catch (err) {
+          $("login-error").textContent = err.message || "Sign in failed.";
+          $("login-error").classList.remove("hidden");
+        } finally {
+          $("login-submit-btn").disabled = false;
+        }
+      });
+
+      const doSignOut = async () => {
+        stopTimersAndListeners();
+        try { await auth.signOut(); } catch (_) {}
+      };
+      $("lobby-signout-btn").addEventListener("click", doSignOut);
+      $("btn-submitted-signout").addEventListener("click", doSignOut);
+
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          currentUser = null;
+          userProfile = null;
+          stopTimersAndListeners();
+          setStatusPill("Sign In Required", "pending");
+          setView("login");
+          return;
+        }
+        currentUser = user;
+        await loadSecuritySettings();
+        await loadStudentState();
+      });
+
+      async function loadSecuritySettings() {
+        try {
+          const doc = await db.collection("platformSettings").doc("examSecurity").get();
+          if (doc.exists && doc.data()) {
+            securitySettings = {
+              ...securitySettings,
+              ...doc.data(),
+              flags: { ...securitySettings.flags, ...(doc.data().flags || {}) }
+            };
+          }
+        } catch (_) {}
+      }
+
+      async function loadStudentState() {
+        if (!currentUser) return;
+        $("lobby-student-name").textContent = currentUser.displayName || currentUser.email;
+        $("lobby-student-meta").textContent = `UID: ${currentUser.uid} • ${currentUser.email}`;
+
+        try {
+          const uSnap = await db.collection("users").doc(currentUser.uid).get();
+          userProfile = uSnap.exists ? (uSnap.data() || {}) : {};
+          if (userProfile.fullName) $("lobby-student-name").textContent = userProfile.fullName;
+
+          const bonus = Number(userProfile.bonusAttempts) || 0;
+          const maxAttempts = 1 + bonus;
+          $("lobby-attempt-limit").textContent = String(maxAttempts);
+
+          // Check existing exam session for this student
+          const sessSnap = await db.collection("examSessions")
+            .where("uid", "==", currentUser.uid)
+            .where("assessmentId", "==", ASSESSMENT_ID)
+            .get()
+            .catch(() => null);
+
+          let existingInProgress = null;
+          let completedCount = 0;
+          if (sessSnap && !sessSnap.empty) {
+            sessSnap.docs.forEach((d) => {
+              const data = d.data() || {};
+              if (data.status === "in_progress") existingInProgress = { id: d.id, ...data };
+              else if (data.status === "submitted" || data.status === "cancelled") completedCount += 1;
+            });
+          }
+
+          if (existingInProgress) {
+            resumeExistingSession(existingInProgress);
+            return;
+          }
+
+          setView("lobby");
+          const approvedFeatures = Array.isArray(userProfile.approvedFeatures) ? userProfile.approvedFeatures : [];
+          const approvedAssessments = Array.isArray(userProfile.approvedAssessments) ? userProfile.approvedAssessments : [];
+          const isApproved = userProfile.accountStatus === "active" &&
+            (approvedFeatures.includes(EXAM_FEATURE_KEY) || approvedAssessments.includes(ASSESSMENT_ID));
+
+          $("btn-request-access").classList.add("hidden");
+          $("btn-open-terms").classList.add("hidden");
+
+          if (userProfile.accountStatus === "suspended") {
+            setStatusPill("Account Suspended", "blocked");
+            $("lobby-status-box").className = "alert-box alert-danger";
+            $("lobby-status-box").textContent = "Your account is currently suspended. Contact the PrepMode administrator.";
+            return;
+          }
+
+          if (completedCount >= maxAttempts) {
+            setStatusPill("Attempt Used", "blocked");
+            $("lobby-status-box").className = "alert-box alert-warn";
+            $("lobby-status-box").textContent = `You have already used your allowed examination attempt (${completedCount}/${maxAttempts}). Only an administrator may grant an additional attempt.`;
+            return;
+          }
+
+          if (!isApproved) {
+            setStatusPill("Approval Required", "pending");
+            $("lobby-status-box").className = "alert-box alert-warn";
+            $("lobby-status-box").textContent = "Administrator approval is required before you can start the 180-question examination.";
+            $("btn-request-access").classList.remove("hidden");
+            return;
+          }
+
+          setStatusPill("Approved", "approved");
+          $("lobby-status-box").className = "alert-box alert-success";
+          $("lobby-status-box").textContent = "You are approved to take this examination. Click Start Examination to review the mandatory Terms & Conditions.";
+          $("btn-open-terms").classList.remove("hidden");
+        } catch (err) {
+          setStatusPill("Error", "blocked");
+          $("lobby-status-box").className = "alert-box alert-danger";
+          $("lobby-status-box").textContent = "Could not verify status: " + (err.message || err);
+          setView("lobby");
+        }
+      }
+
+      $("btn-refresh-status").addEventListener("click", loadStudentState);
+
+      $("btn-request-access").addEventListener("click", async () => {
+        if (!currentUser) return;
+        $("btn-request-access").disabled = true;
+        try {
+          await db.collection("accessRequests").add({
+            uid: currentUser.uid,
+            userId: currentUser.uid,
+            email: currentUser.email,
+            studentName: userProfile?.fullName || currentUser.email,
+            featureKey: EXAM_FEATURE_KEY,
+            type: "180-question-exam",
+            status: "pending",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showToast("Access request sent to administrator.");
+          $("lobby-status-box").textContent = "Request submitted! Please wait for administrator approval in PrepMode Admin Control.";
+        } catch (err) {
+          showToast("Request failed: " + err.message);
+        } finally {
+          $("btn-request-access").disabled = false;
+        }
+      });
+
+      // Mandatory Terms & Conditions Modal (Part 10)
+      $("btn-open-terms").addEventListener("click", () => {
+        $("terms-checkbox").checked = false;
+        $("terms-checkbox").disabled = true;
+        $("terms-proceed-btn").disabled = true;
+        $("terms-modal").classList.remove("hidden");
+      });
+      $("terms-close-btn").addEventListener("click", () => $("terms-modal").classList.add("hidden"));
+
+      $("terms-scroll-box").addEventListener("scroll", function () {
+        if (this.scrollTop + this.clientHeight >= this.scrollHeight - 12) {
+          $("terms-checkbox").disabled = false;
+        }
+      });
+      $("terms-checkbox").addEventListener("change", function () {
+        $("terms-proceed-btn").disabled = !this.checked;
+      });
+      $("terms-proceed-btn").addEventListener("click", async () => {
+        termsAcceptedAtIso = new Date().toISOString();
+        $("terms-modal").classList.add("hidden");
+        await startNewExamSession();
+      });
+
+      // Start & Resume Session
+      async function startNewExamSession() {
+        try {
+          const { result, assignedIds } = generateAllocation();
+          examQuestions = result;
+          answers = {};
+          markedForReview = {};
+          incidentsCount = 0;
+          hasAnsweredAny = false;
+          startedAtMs = Date.now();
+          deadlineMs = startedAtMs + DURATION_MS;
+
+          const docId = `${currentUser.uid}_${ASSESSMENT_ID}_${startedAtMs}`;
+          activeSessionId = docId;
+
+          await db.collection("examSessions").doc(docId).set({
+            uid: currentUser.uid,
+            userId: currentUser.uid,
+            studentName: userProfile?.fullName || currentUser.email,
+            assessmentId: ASSESSMENT_ID,
+            assessmentTitle: ASSESSMENT_TITLE,
+            subject: "integrated:4-subjects",
+            status: "in_progress",
+            durationMinutes: 90,
+            totalQuestions: 180,
+            currentSection: "english",
+            currentQuestion: 1,
+            answeredCount: 0,
+            unansweredCount: 180,
+            incidentsCount: 0,
+            incidents: [],
+            assignedQuestionIds: assignedIds,
+            answers: {},
+            markedForReview: {},
+            startedAt: firebase.firestore.Timestamp.fromMillis(startedAtMs),
+            deadline: firebase.firestore.Timestamp.fromMillis(deadlineMs),
+            lastHeartbeat: firebase.firestore.FieldValue.serverTimestamp(),
+            lastActivity: firebase.firestore.FieldValue.serverTimestamp(),
+            connectionStatus: navigator.onLine ? "Online" : "Offline",
+            termsVersion: TERMS_VERSION,
+            termsAcceptedAt: termsAcceptedAtIso || new Date().toISOString()
+          });
+
+          enterExamWorkspace();
+        } catch (err) {
+          showToast("Cannot start exam: " + (err.message || err));
+        }
+      }
+
+      function resumeExistingSession(sess) {
+        try {
+          activeSessionId = sess.id;
+          sessionDoc = sess;
+          examQuestions = rebuildFromAssignedIds(sess.assignedQuestionIds || {});
+          answers = sess.answers || {};
+          markedForReview = sess.markedForReview || {};
+          incidentsCount = Number(sess.incidentsCount) || 0;
+          hasAnsweredAny = Object.keys(answers).length > 0;
+          startedAtMs = sess.startedAt && sess.startedAt.toMillis ? sess.startedAt.toMillis() : Date.now();
+          deadlineMs = sess.deadline && sess.deadline.toMillis ? sess.deadline.toMillis() : (startedAtMs + DURATION_MS);
+          currentSubject = sess.currentSection || "english";
+          enterExamWorkspace();
+          showToast("Existing examination session restored.");
+        } catch (err) {
+          showToast("Session recovery error: " + err.message);
+          setView("lobby");
+        }
+      }
+
+      function enterExamWorkspace() {
+        setStatusPill("Approved", "approved");
+        setView("exam");
+        if (securitySettings.flags.fullScreen && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        renderSubjectView();
+        startTimersAndListeners();
+        attachSecurityMonitors();
+      }
+
+      // Rendering
+      function getAnsweredCount(subj) {
+        const list = examQuestions[subj] || [];
+        return list.reduce((acc, q) => acc + (answers[q.id] ? 1 : 0), 0);
+      }
+
+      function getTotalAnswered() {
+        return getAnsweredCount("english") + getAnsweredCount("biology") + getAnsweredCount("physics") + getAnsweredCount("chemistry");
+      }
+
+      function updateHudAndTabs() {
+        const totalAns = getTotalAnswered();
+        $("hud-subject-badge").textContent = `${SUBJECT_LABELS[currentSubject].toUpperCase()}: ${SUBJECT_QUOTAS[currentSubject]} Qs`;
+        $("hud-answered-line").textContent = `Total Answered: ${totalAns} / 180`;
+
+        ["english", "biology", "physics", "chemistry"].forEach((s) => {
+          $("tab-count-" + s).textContent = `${getAnsweredCount(s)} / ${SUBJECT_QUOTAS[s]}`;
+        });
+
+        document.querySelectorAll(".subject-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.subject === currentSubject);
+        });
+
+        const incPill = $("hud-incident-pill");
+        incPill.textContent = `Incidents: ${incidentsCount}`;
+        incPill.className = "incident-pill" + (incidentsCount >= 4 ? " danger" : incidentsCount >= 2 ? " warn" : "");
+      }
+
+      function renderSubjectView() {
+        updateHudAndTabs();
+        const list = examQuestions[currentSubject] || [];
+        const idx = currentIndex[currentSubject] || 0;
+        const q = list[idx];
+        if (!q) return;
+
+        $("q-counter").textContent = `Question ${idx + 1} of ${list.length}`;
+        $("q-topic").textContent = q.section || SUBJECT_LABELS[currentSubject];
+        $("grid-title").textContent = `${SUBJECT_LABELS[currentSubject]} Question Palette`;
+
+        if (q.instruction) {
+          $("q-instruction").textContent = q.instruction;
+          $("q-instruction").classList.remove("hidden");
+        } else {
+          $("q-instruction").classList.add("hidden");
+        }
+
+        $("q-stem").innerHTML = formatMathText(q.q);
+        const selectedVal = answers[q.id] || null;
+        $("q-options").innerHTML = q.options.map((opt, oIdx) => {
+          const displayLetter = ["A", "B", "C", "D"][oIdx];
+          const isSel = selectedVal === opt.origLetter;
+          return `
+            <button type="button" class="option-card ${isSel ? "selected" : ""}" data-orig="${opt.origLetter}">
+              <span class="option-letter">${displayLetter}</span>
+              <span class="option-text">${formatMathText(opt.text)}</span>
+            </button>
+          `;
+        }).join("");
+
+        $("q-options").querySelectorAll(".option-card").forEach((btn) => {
+          btn.addEventListener("click", () => selectAnswer(q.id, btn.dataset.orig));
+        });
+
+        $("btn-mark-review").classList.toggle("active", Boolean(markedForReview[q.id]));
+        $("btn-mark-review").textContent = markedForReview[q.id] ? "Unmark Review" : "Mark for Review";
+        $("btn-prev").disabled = idx === 0;
+        $("btn-next").disabled = idx === list.length - 1;
+
+        renderPalette(list, idx);
+      }
+
+      function renderPalette(list, activeIdx) {
+        $("q-grid").innerHTML = list.map((q, i) => {
+          const cls = ["q-grid-btn"];
+          if (i === activeIdx) cls.push("current");
+          else if (markedForReview[q.id]) cls.push("review");
+          else if (answers[q.id]) cls.push("answered");
+          return `<button type="button" class="${cls.join(" ")}" data-qidx="${i}">${i + 1}</button>`;
+        }).join("");
+
+        $("q-grid").querySelectorAll(".q-grid-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentIndex[currentSubject] = Number(btn.dataset.qidx);
+            renderSubjectView();
+          });
+        });
+      }
+
+      async function selectAnswer(qId, origLetter) {
+        answers[qId] = origLetter;
+        hasAnsweredAny = true;
+        renderSubjectView();
+        $("save-status-line").textContent = "Saving answer...";
+        try {
+          const totalAns = getTotalAnswered();
+          await db.collection("examSessions").doc(activeSessionId).update({
+            [`answers.${qId}`]: origLetter,
+            answeredCount: totalAns,
+            unansweredCount: 180 - totalAns,
+            lastActivity: firebase.firestore.FieldValue.serverTimestamp(),
+            currentSection: currentSubject,
+            currentQuestion: (currentIndex[currentSubject] || 0) + 1
+          });
+          $("save-status-line").textContent = "All answers saved.";
+        } catch (err) {
+          $("save-status-line").textContent = "Offline — will sync on reconnect.";
+        }
+      }
+
+      document.querySelectorAll(".subject-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentSubject = btn.dataset.subject;
+          renderSubjectView();
+        });
+      });
+
+      $("btn-prev").addEventListener("click", () => {
+        if (currentIndex[currentSubject] > 0) {
+          currentIndex[currentSubject] -= 1;
+          renderSubjectView();
+        }
+      });
+
+      $("btn-next").addEventListener("click", () => {
+        const list = examQuestions[currentSubject] || [];
+        if (currentIndex[currentSubject] < list.length - 1) {
+          currentIndex[currentSubject] += 1;
+          renderSubjectView();
+        }
+      });
+
+      $("btn-mark-review").addEventListener("click", () => {
+        const q = (examQuestions[currentSubject] || [])[currentIndex[currentSubject] || 0];
+        if (!q) return;
+        if (markedForReview[q.id]) delete markedForReview[q.id];
+        else markedForReview[q.id] = true;
+        renderSubjectView();
+        if (activeSessionId) {
+          db.collection("examSessions").doc(activeSessionId).update({ markedForReview }).catch(() => {});
+        }
+      });
+
+      // Timers, Telemetry Heartbeat & Admin Cancel Listener
+      function stopTimersAndListeners() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        if (heartbeatInterval) { clearInterval(heartbeatInterval); heartbeatInterval = null; }
+        if (sessionUnsub) { try { sessionUnsub(); } catch (_) {} sessionUnsub = null; }
+      }
+
+      function startTimersAndListeners() {
+        stopTimersAndListeners();
+        updateTimerDisplay();
+        timerInterval = setInterval(updateTimerDisplay, 1000);
+        heartbeatInterval = setInterval(sendHeartbeat, 20000);
+
+        sessionUnsub = db.collection("examSessions").doc(activeSessionId).onSnapshot((snap) => {
+          if (!snap.exists) return;
+          const d = snap.data() || {};
+          if (d.status === "cancelled" && !isSubmitting) {
+            finalizeSubmission("Examination cancelled by administrator.");
+          }
+        }, () => {});
+      }
+
+      function updateTimerDisplay() {
+        const now = Date.now();
+        const remMs = Math.max(0, deadlineMs - now);
+        const totalSec = Math.floor(remMs / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        $("hud-timer-value").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+        // 15-minute unanswered rule (Part 8)
+        if (!hasAnsweredAny && (now - startedAtMs) >= FIRST_ANSWER_TIMEOUT_MS && !isSubmitting) {
+          finalizeSubmission("Auto-submitted: no question answered within the first 15 minutes.");
+          return;
+        }
+
+        // Warnings at 15 min and 5 min
+        if (remMs <= 5 * 60 * 1000 && remMs > 0) {
+          $("hud-timer-box").className = "timer-box warning-5";
+          $("time-warning-banner").textContent = "Final Warning: Less than 5 minutes remaining!";
+          $("time-warning-banner").classList.remove("hidden");
+          if (!warn5Shown) { warn5Shown = true; showToast("5 minutes remaining!"); }
+        } else if (remMs <= 15 * 60 * 1000 && remMs > 0) {
+          $("hud-timer-box").className = "timer-box warning-15";
+          $("time-warning-banner").textContent = "Time Warning: 15 minutes remaining. Review your unanswered questions.";
+          $("time-warning-banner").classList.remove("hidden");
+          if (!warn15Shown) { warn15Shown = true; showToast("15 minutes remaining."); }
+        }
+
+        if (remMs <= 0 && !isSubmitting) {
+          finalizeSubmission("Time expired (90 minutes elapsed).");
+        }
+      }
+
+      async function sendHeartbeat() {
+        if (!activeSessionId || isSubmitting) return;
+        const totalAns = getTotalAnswered();
+        try {
+          await db.collection("examSessions").doc(activeSessionId).update({
+            lastHeartbeat: firebase.firestore.FieldValue.serverTimestamp(),
+            connectionStatus: navigator.onLine ? "Online" : "Offline",
+            currentSection: currentSubject,
+            currentQuestion: (currentIndex[currentSubject] || 0) + 1,
+            answeredCount: totalAns,
+            unansweredCount: 180 - totalAns
+          });
+        } catch (_) {}
+      }
+
+      // Security & Incident Monitoring (Parts 8 & 9)
+      let securityAttached = false;
+      function attachSecurityMonitors() {
+        if (securityAttached) return;
+        securityAttached = true;
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && activeSessionId && !isSubmitting && securitySettings.flags.pageVisibility) {
+            recordIncident("Tab/App Switch", "Page visibility changed to hidden");
+          }
+        });
+        window.addEventListener("blur", () => {
+          if (activeSessionId && !isSubmitting && securitySettings.flags.tabSwitch) {
+            recordIncident("Window Blur", "Browser window lost focus");
+          }
+        });
+        document.addEventListener("copy", (e) => {
+          if (activeSessionId && !isSubmitting && securitySettings.flags.copyBlock) {
+            e.preventDefault();
+            recordIncident("Copy Attempt", "Blocked copy action");
+          }
+        });
+        document.addEventListener("paste", (e) => {
+          if (activeSessionId && !isSubmitting && securitySettings.flags.pasteBlock) {
+            e.preventDefault();
+            recordIncident("Paste Attempt", "Blocked paste action");
+          }
+        });
+        document.addEventListener("contextmenu", (e) => {
+          if (activeSessionId && !isSubmitting && securitySettings.flags.contextMenuBlock) {
+            e.preventDefault();
+          }
+        });
+        window.addEventListener("offline", () => {
+          $("offline-banner").classList.remove("hidden");
+          if (activeSessionId && !isSubmitting && securitySettings.flags.networkLogging) {
+            recordIncident("Network Interruption", "Internet connection lost", true);
+          }
+        });
+        window.addEventListener("online", () => {
+          $("offline-banner").classList.add("hidden");
+          sendHeartbeat();
+        });
+      }
+
+      async function recordIncident(type, description, skipAutoSubmit = false) {
+        if (!activeSessionId || isSubmitting) return;
+        incidentsCount += 1;
+        updateHudAndTabs();
+        if (securitySettings.flags.interruptionWarnings) {
+          showToast(`Warning (${incidentsCount}/5): ${type}`);
+        }
+
+        const payload = {
+          uid: currentUser.uid,
+          userId: currentUser.uid,
+          studentName: userProfile?.fullName || currentUser.email,
+          assessmentId: ASSESSMENT_ID,
+          assessmentTitle: ASSESSMENT_TITLE,
+          sessionId: activeSessionId,
+          incidentType: type,
+          trigger: description,
+          incidentCount: incidentsCount,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+          classification: "Under Administrative Investigation",
+          reviewStatus: "Pending Review",
+          cleared: false
+        };
+
+        try {
+          await db.collection("examIncidents").add(payload);
+          await db.collection("examSessions").doc(activeSessionId).update({
+            incidentsCount,
+            latestIncidentTrigger: `${type}: ${description}`,
+            lastActivity: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (_) {}
+
+        if (!skipAutoSubmit && incidentsCount > MAX_INCIDENTS_BEFORE_AUTOSUBMIT) {
+          finalizeSubmission("Auto-submitted: exceeded 5 recorded examination incidents (6th incident).");
+        }
+      }
+
+      // Submission
+      $("btn-open-submit").addEventListener("click", () => {
+        const totalAns = getTotalAnswered();
+        $("modal-sub-answered").textContent = String(totalAns);
+        $("modal-sub-unanswered").textContent = String(180 - totalAns);
+        $("modal-sub-breakdown").textContent =
+          `English: ${getAnsweredCount("english")}/60 • Biology: ${getAnsweredCount("biology")}/40 • Physics: ${getAnsweredCount("physics")}/40 • Chemistry: ${getAnsweredCount("chemistry")}/40`;
+        $("submit-modal").classList.remove("hidden");
+      });
+      $("submit-cancel-btn").addEventListener("click", () => $("submit-modal").classList.add("hidden"));
+      $("submit-cancel-btn-2").addEventListener("click", () => $("submit-modal").classList.add("hidden"));
+      $("submit-confirm-btn").addEventListener("click", () => {
+        $("submit-modal").classList.add("hidden");
+        finalizeSubmission("Submitted manually by student.");
+      });
+
+      async function finalizeSubmission(reasonText) {
+        if (isSubmitting) return;
+        isSubmitting = true;
+        stopTimersAndListeners();
+
+        const totalAns = getTotalAnswered();
+        const timeSpentSec = Math.round((Date.now() - startedAtMs) / 1000);
+
+        try {
+          await db.collection("examSessions").doc(activeSessionId).update({
+            status: "submitted",
+            answers,
+            answeredCount: totalAns,
+            unansweredCount: 180 - totalAns,
+            timeSpent: timeSpentSec,
+            incidentsCount,
+            submissionReason: reasonText,
+            submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (_) {}
+
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        $("sub-answered").textContent = String(totalAns);
+        $("sub-unanswered").textContent = String(180 - totalAns);
+        $("submitted-reason").textContent = reasonText;
+        setStatusPill("Submitted", "approved");
+        setView("submitted");
+      }
+
+      // Floating Basic Arithmetic Calculator (Part 6)
+      let calcExpr = "";
+      $("btn-toggle-calc").addEventListener("click", () => $("calc-widget").classList.toggle("hidden"));
+      $("calc-close").addEventListener("click", () => $("calc-widget").classList.add("hidden"));
+
+      document.querySelectorAll(".calc-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.calc;
+          if (val === "C") {
+            calcExpr = "";
+            $("calc-display").value = "0";
+          } else if (val === "CE") {
+            calcExpr = calcExpr.slice(0, -1);
+            $("calc-display").value = calcExpr || "0";
+          } else if (val === "%") {
+            const num = parseFloat(calcExpr);
+            if (!isNaN(num)) {
+              calcExpr = String(num / 100);
+              $("calc-display").value = calcExpr;
+            }
+          } else if (val === "=") {
+            try {
+              if (/^[0-9+\-*/.\s]+$/.test(calcExpr)) {
+                const res = Function('"use strict";return (' + calcExpr + ')')();
+                calcExpr = Number.isFinite(res) ? String(Number(res.toPrecision(12))) : "Error";
+                $("calc-display").value = calcExpr;
+              }
+            } catch (_) {
+              $("calc-display").value = "Error";
+              calcExpr = "";
+            }
+          } else {
+            calcExpr += val;
+            $("calc-display").value = calcExpr;
+          }
+        });
+      });
+
+      // Draggable calculator (mouse & touch)
+      (function makeDraggable() {
+        const widget = $("calc-widget");
+        const header = $("calc-header");
+        let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+        const onStart = (x, y) => {
+          dragging = true;
+          const rect = widget.getBoundingClientRect();
+          startX = x; startY = y;
+          origX = rect.left; origY = rect.top;
+          widget.style.right = "auto";
+          widget.style.bottom = "auto";
+          widget.style.left = origX + "px";
+          widget.style.top = origY + "px";
+        };
+        const onMove = (x, y) => {
+          if (!dragging) return;
+          const nx = Math.max(0, Math.min(window.innerWidth - widget.offsetWidth, origX + (x - startX)));
+          const ny = Math.max(0, Math.min(window.innerHeight - widget.offsetHeight, origY + (y - startY)));
+          widget.style.left = nx + "px";
+          widget.style.top = ny + "px";
+        };
+        header.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+        window.addEventListener("mouseup", () => { dragging = false; });
+        header.addEventListener("touchstart", (e) => { if (e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener("touchmove", (e) => { if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener("touchend", () => { dragging = false; });
+      })();
+    })();
+  </script>
+</body>
+</html>
