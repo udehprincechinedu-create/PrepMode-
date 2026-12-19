@@ -3794,6 +3794,357 @@
         }
       });
     })();
+
+<!-- Drop this section into your admin.html just before </body> -->
+<section id="pm-auto-grader" style="margin:24px auto;max-width:1100px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:20px;font-family:Inter,system-ui,sans-serif;box-shadow:0 4px 16px rgba(10,34,64,0.08);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+    <div>
+      <h2 style="margin:0;color:#0a2240;font-size:1.25rem;">PrepMode 180-Question Auto-Grader &amp; Scores</h2>
+      <p style="margin:4px 0 0;color:#475569;font-size:0.85rem;">Automatically grades submitted sessions from <code>examSessions</code> using the official WAEC/JAMB key.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="pm-btn-grade" style="background:#0284c7;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Load &amp; Grade Submissions</button>
+      <button id="pm-btn-csv" disabled style="background:#16a34a;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Export CSV</button>
+    </div>
+  </div>
+  <div id="pm-grade-status" style="font-size:0.84rem;color:#475569;margin-bottom:12px;">Click "Load &amp; Grade Submissions" to calculate scores.</div>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+      <thead>
+        <tr style="background:#0a2240;color:#fff;text-align:left;">
+          <th style="padding:10px 12px;">Student</th>
+          <th style="padding:10px 8px;">English (/100)</th>
+          <th style="padding:10px 8px;">Biology (/100)</th>
+          <th style="padding:10px 8px;">Physics (/100)</th>
+          <th style="padding:10px 8px;">Chemistry (/100)</th>
+          <th style="padding:10px 8px;">Aggregate (/400)</th>
+          <th style="padding:10px 8px;">Answered</th>
+          <th style="padding:10px 8px;">Incidents</th>
+          <th style="padding:10px 8px;">Status</th>
+        </tr>
+      </thead>
+      <tbody id="pm-scores-tbody">
+        <tr><td colspan="9" style="padding:16px;text-align:center;color:#64748b;">No data loaded yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(function () {
+  const ANSWER_KEY = {
+  "ENG-A01": "D",
+  "ENG-A02": "B",
+  "ENG-A03": "C",
+  "ENG-A04": "A",
+  "ENG-A05": "A",
+  "ENG-A06": "C",
+  "ENG-A07": "A",
+  "ENG-A08": "C",
+  "ENG-A09": "A",
+  "ENG-A10": "D",
+  "ENG-A11": "D",
+  "ENG-A12": "B",
+  "ENG-A13": "A",
+  "ENG-A14": "B",
+  "ENG-A15": "B",
+  "ENG-A16": "B",
+  "ENG-A17": "C",
+  "ENG-A18": "B",
+  "ENG-A19": "D",
+  "ENG-A20": "B",
+  "ENG-A21": "D",
+  "ENG-A22": "B",
+  "ENG-A23": "B",
+  "ENG-A24": "C",
+  "ENG-A25": "B",
+  "ENG-A26": "B",
+  "ENG-A27": "D",
+  "ENG-A28": "D",
+  "ENG-A29": "B",
+  "ENG-A30": "A",
+  "ENG-A31": "D",
+  "ENG-A32": "A",
+  "ENG-A33": "C",
+  "ENG-A34": "A",
+  "ENG-A35": "B",
+  "ENG-A36": "B",
+  "ENG-A37": "C",
+  "ENG-A38": "C",
+  "ENG-A39": "A",
+  "ENG-B01": "B",
+  "ENG-B02": "D",
+  "ENG-B03": "C",
+  "ENG-B04": "A",
+  "ENG-B05": "C",
+  "ENG-B06": "B",
+  "ENG-B07": "C",
+  "ENG-B08": "B",
+  "ENG-B09": "A",
+  "ENG-B10": "A",
+  "ENG-B11": "A",
+  "ENG-B12": "B",
+  "ENG-B13": "A",
+  "ENG-B14": "C",
+  "ENG-B15": "B",
+  "ENG-B16": "B",
+  "ENG-B17": "B",
+  "ENG-B18": "A",
+  "ENG-C01": "B",
+  "ENG-C02": "A",
+  "ENG-C03": "A",
+  "ENG-C04": "B",
+  "ENG-C05": "C",
+  "ENG-C06": "D",
+  "ENG-C07": "A",
+  "ENG-C08": "B",
+  "ENG-C09": "D",
+  "ENG-C10": "C",
+  "BIO-O13": "D",
+  "BIO-O14": "D",
+  "BIO-O15": "B",
+  "BIO-O16": "C",
+  "BIO-O17": "B",
+  "BIO-O18": "A",
+  "BIO-O19": "B",
+  "BIO-O21": "A",
+  "BIO-O22": "A",
+  "BIO-O23": "B",
+  "BIO-O26": "C",
+  "BIO-O27": "D",
+  "BIO-O28": "C",
+  "BIO-O29": "B",
+  "BIO-O30": "A",
+  "BIO-O31": "D",
+  "BIO-O32": "C",
+  "BIO-O33": "D",
+  "BIO-O34": "D",
+  "BIO-O35": "C",
+  "BIO-O36": "D",
+  "BIO-O37": "A",
+  "BIO-O38": "A",
+  "BIO-O41": "B",
+  "BIO-O42": "C",
+  "BIO-L01": "B",
+  "BIO-L02": "C",
+  "BIO-L03": "D",
+  "BIO-L04": "C",
+  "BIO-L05": "B",
+  "BIO-L06": "D",
+  "BIO-L07": "C",
+  "BIO-L08": "D",
+  "BIO-L09": "C",
+  "BIO-L10": "C",
+  "BIO-L11": "C",
+  "BIO-L12": "C",
+  "BIO-L17": "B",
+  "BIO-L18": "B",
+  "BIO-L19": "D",
+  "BIO-C18": "B",
+  "BIO-C19": "D",
+  "BIO-C20": "D",
+  "BIO-C21": "C",
+  "BIO-C22": "C",
+  "PHY-M02": "B",
+  "PHY-M07": "A",
+  "PHY-M08": "C",
+  "PHY-M09": "D",
+  "PHY-M10": "D",
+  "PHY-M11": "C",
+  "PHY-M12": "B",
+  "PHY-M13": "B",
+  "PHY-M15": "C",
+  "PHY-M01": "B",
+  "PHY-M03": "B",
+  "PHY-M04": "A",
+  "PHY-M05": "C",
+  "PHY-M07b": "C",
+  "PHY-M08b": "B",
+  "PHY-M09b": "C",
+  "PHY-M10b": "B",
+  "PHY-M11b": "D",
+  "PHY-V01": "A",
+  "PHY-V02": "D",
+  "PHY-V03": "D",
+  "PHY-V04": "D",
+  "PHY-V05": "D",
+  "PHY-V06": "D",
+  "PHY-V08": "B",
+  "PHY-V09": "B",
+  "PHY-V10": "A",
+  "PHY-V11": "A",
+  "PHY-V12": "D",
+  "PHY-V13": "B",
+  "PHY-V14": "C",
+  "PHY-V15": "B",
+  "PHY-V16": "D",
+  "PHY-TM01": "B",
+  "PHY-TM02": "D",
+  "PHY-TM03": "A",
+  "PHY-TM04": "C",
+  "PHY-TM05": "D",
+  "PHY-TM06": "D",
+  "PHY-TM07": "B",
+  "PHY-TM10": "C",
+  "PHY-MO10": "A",
+  "PHY-MO11": "C",
+  "PHY-MO12": "C",
+  "PHY-MO14": "B",
+  "CHM-A08": "A",
+  "CHM-A09": "B",
+  "CHM-A10": "A",
+  "CHM-A12": "B",
+  "CHM-A13": "C",
+  "CHM-A14": "C",
+  "CHM-A16": "D",
+  "CHM-A17": "C",
+  "CHM-A18": "B",
+  "CHM-A19": "A",
+  "CHM-A20": "A",
+  "CHM-A21": "C",
+  "CHM-A22": "A",
+  "CHM-A23": "B",
+  "CHM-A26": "C",
+  "CHM-A27": "D",
+  "CHM-A29": "B",
+  "CHM-A30": "B",
+  "CHM-A34": "C",
+  "CHM-A35": "A",
+  "CHM-S03": "D",
+  "CHM-S04": "B",
+  "CHM-S05": "D",
+  "CHM-S06": "C",
+  "CHM-S09": "C",
+  "CHM-S10": "B",
+  "CHM-S11": "B",
+  "CHM-S12": "B",
+  "CHM-S16": "B",
+  "CHM-S17": "C",
+  "CHM-S18": "D",
+  "CHM-S21": "C",
+  "CHM-S22": "D",
+  "CHM-S23": "A",
+  "CHM-S24": "C",
+  "CHM-S25": "A",
+  "CHM-S30": "B",
+  "CHM-P10": "B",
+  "CHM-P11": "D",
+  "CHM-P12": "C",
+  "CHM-P13": "B",
+  "CHM-P14": "A",
+  "CHM-P15": "B",
+  "CHM-P16": "D",
+  "CHM-P18": "D"
+};
+  let gradedRows = [];
+
+  function scoreSession(data) {
+    const answers = data.answers || {};
+    const raw = { ENG: 0, BIO: 0, PHY: 0, CHM: 0 };
+    for (const [qId, chosen] of Object.entries(answers)) {
+      if (ANSWER_KEY[qId] && chosen === ANSWER_KEY[qId]) {
+        const prefix = qId.slice(0, 3);
+        if (raw[prefix] !== undefined) raw[prefix] += 1;
+      }
+    }
+    const eng = raw.ENG * (100 / 60);
+    const bio = raw.BIO * (100 / 40);
+    const phy = raw.PHY * (100 / 40);
+    const chm = raw.CHM * (100 / 40);
+    const total = Math.round(eng + bio + phy + chm);
+    return { raw, eng, bio, phy, chm, total };
+  }
+
+  async function loadAndGrade() {
+    const statusEl = document.getElementById("pm-grade-status");
+    const tbody = document.getElementById("pm-scores-tbody");
+    const csvBtn = document.getElementById("pm-btn-csv");
+    statusEl.textContent = "Fetching submitted exam sessions from Firestore...";
+
+    try {
+      const dbRef = firebase.firestore();
+      const snap = await dbRef.collection("examSessions")
+        .where("assessmentId", "==", "integrated_180_mock")
+        .get();
+
+      gradedRows = [];
+      snap.forEach((doc) => {
+        const d = doc.data() || {};
+        const s = scoreSession(d);
+        gradedRows.push({
+          id: doc.id,
+          studentName: d.studentName || d.uid || "Unknown",
+          uid: d.uid || "",
+          status: d.status || "unknown",
+          answeredCount: d.answeredCount ?? Object.keys(d.answers || {}).length,
+          incidentsCount: d.incidentsCount ?? 0,
+          engRaw: s.raw.ENG,
+          bioRaw: s.raw.BIO,
+          phyRaw: s.raw.PHY,
+          chmRaw: s.raw.CHM,
+          eng: s.eng.toFixed(1),
+          bio: s.bio.toFixed(1),
+          phy: s.phy.toFixed(1),
+          chm: s.chm.toFixed(1),
+          aggregate: s.total
+        });
+      });
+
+      gradedRows.sort((a, b) => b.aggregate - a.aggregate);
+
+      if (!gradedRows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="padding:16px;text-align:center;color:#64748b;">No exam sessions found.</td></tr>';
+        statusEl.textContent = "0 sessions found.";
+        csvBtn.disabled = true;
+        return;
+      }
+
+      tbody.innerHTML = gradedRows.map((r) => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:10px 12px;font-weight:600;color:#0f172a;">${r.studentName}</td>
+          <td style="padding:10px 8px;">${r.eng} <span style="color:#64748b;font-size:0.75rem;">(${r.engRaw}/60)</span></td>
+          <td style="padding:10px 8px;">${r.bio} <span style="color:#64748b;font-size:0.75rem;">(${r.bioRaw}/40)</span></td>
+          <td style="padding:10px 8px;">${r.phy} <span style="color:#64748b;font-size:0.75rem;">(${r.phyRaw}/40)</span></td>
+          <td style="padding:10px 8px;">${r.chm} <span style="color:#64748b;font-size:0.75rem;">(${r.chmRaw}/40)</span></td>
+          <td style="padding:10px 8px;font-weight:800;color:#0284c7;">${r.aggregate} / 400</td>
+          <td style="padding:10px 8px;">${r.answeredCount} / 180</td>
+          <td style="padding:10px 8px;">${r.incidentsCount}</td>
+          <td style="padding:10px 8px;">${r.status}</td>
+        </tr>
+      `).join("");
+
+      statusEl.textContent = `Graded ${gradedRows.length} session(s) successfully.`;
+      csvBtn.disabled = false;
+    } catch (err) {
+      statusEl.textContent = "Error: " + (err.message || err);
+    }
+  }
+
+  function exportCsv() {
+    if (!gradedRows.length) return;
+    const headers = ["Student Name","UID","English (/100)","English Raw","Biology (/100)","Biology Raw","Physics (/100)","Physics Raw","Chemistry (/100)","Chemistry Raw","Aggregate (/400)","Answered","Incidents","Status"];
+    const lines = [headers.join(",")];
+    gradedRows.forEach((r) => {
+      lines.push([
+        `"${String(r.studentName).replace(/"/g, '""')}"`,
+        r.uid, r.eng, r.engRaw, r.bio, r.bioRaw, r.phy, r.phyRaw, r.chm, r.chmRaw,
+        r.aggregate, r.answeredCount, r.incidentsCount, r.status
+      ].join(","));
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "prepmode_scores.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("pm-btn-grade").addEventListener("click", loadAndGrade);
+  document.getElementById("pm-btn-csv").addEventListener("click", exportCsv);
+})();
+</script>
+    
   </script>
 </body>
 </html>
