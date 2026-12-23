@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Gravitational Field</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            script: ['"Dancing Script"', 'cursive'],
+            brand: ['"Pacifico"', 'cursive'],
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- MathJax 3 with automatic linebreaking -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      },
+      chtml: {
+        linebreaks: { automatic: true, width: 'container' },
+      },
+      svg: {
+        linebreaks: { automatic: true, width: 'container' },
+      },
+      startup: {
+        typeset: false,
+      },
+    };
+  </script>
+  <script
+    id="MathJax-script"
+    async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+  ></script>
+
+  <!-- Firebase Compat SDK v10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #060d1f;
+      color: #e2e8f0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: clip;
+    }
+
+    .math-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    }
+
+    .math-wrap mjx-container[jax="CHTML"][display="true"] {
+      margin: 0.35rem auto !important;
+      max-width: 100% !important;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .lecture-card {
+      background: linear-gradient(180deg, rgba(15, 26, 51, 0.92) 0%, rgba(10, 18, 37, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .concept-box {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 4px solid #38bdf8;
+      border-radius: 0.75rem;
+    }
+
+    .worked-example {
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 0.9rem;
+    }
+
+    .pitfall-box {
+      background: rgba(244, 63, 94, 0.08);
+      border-left: 4px solid #fb7185;
+      border-radius: 0.75rem;
+    }
+
+    .exam-tip-box {
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 4px solid #fbbf24;
+      border-radius: 0.75rem;
+    }
+
+    .topic-link.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(59, 130, 246, 0.08));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #f8fafc;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-navy-900 text-slate-100 antialiased selection:bg-sky-400/30 selection:text-sky-100">
+  <!-- Firebase Config (prepmode-8606d) -->
+  <script>
+    window.__PREPMODE_FIREBASE_CONFIG__ = {
+      apiKey: "AIzaSyDemoKeyForPrepMode8606dReplaceInProd",
+      authDomain: "prepmode-8606d.firebaseapp.com",
+      projectId: "prepmode-8606d",
+      storageBucket: "prepmode-8606d.appspot.com",
+      messagingSenderId: "860600000000",
+      appId: "1:860600000000:web:prepmode8606d"
+    };
+  </script>
+
+  <!-- Sticky Top Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 backdrop-blur-xl no-print">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          id="open-drawer-btn"
+          type="button"
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200 transition hover:bg-white/10 lg:hidden"
+          aria-label="Open syllabus navigation"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <a href="#top" class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 text-navy-950 font-extrabold shadow-lg shadow-sky-500/20">
+            PM
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-brand text-lg leading-none text-white">PrepMode</span>
+              <span class="hidden rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300 sm:inline-block">
+                UTME &amp; WAEC
+              </span>
+            </div>
+            <p class="truncate text-xs text-slate-400">Physics · Gravitational Field</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden items-center gap-1 md:flex">
+        <a href="#notes-gate-section" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white">Notes</a>
+        <a href="#topic-1" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white">Law</a>
+        <a href="#topic-2" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white">Field $g$</a>
+        <a href="#topic-3" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white">Potential</a>
+        <a href="#topic-4" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white">Orbits</a>
+        <a href="#assessment-hub" class="rounded-lg bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/30 transition hover:bg-sky-500/25">100-Q CBT</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="toggle-calc-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2" />
+          </svg>
+          <span class="hidden sm:inline">Calculator</span>
+        </button>
+
+        <button
+          id="auth-status-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+        >
+          <span id="auth-dot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span id="auth-label">Connecting...</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="flex items-center gap-1.5 overflow-x-auto border-t border-white/5 px-4 py-2 no-scrollbar lg:hidden">
+      <a href="#topic-1" class="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">1. Universal Law</a>
+      <a href="#topic-2" class="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">2. Field Strength</a>
+      <a href="#topic-3" class="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">3. Potential</a>
+      <a href="#topic-4" class="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">4. Orbits &amp; Escape</a>
+      <a href="#assessment-hub" class="shrink-0 rounded-full border border-sky-400/30 bg-sky-400/15 px-3 py-1 text-[11px] font-semibold text-sky-200">100-Q CBT</a>
+    </div>
+  </header>
+
+  <!-- Slide-Over Mobile Drawer -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden no-print">
+    <div id="drawer-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <aside class="relative z-10 flex h-full w-80 max-w-[85vw] flex-col border-r border-white/10 bg-navy-950 p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div>
+          <p class="font-script text-2xl text-sky-300">Syllabus Map</p>
+          <p class="text-xs text-slate-400">Gravitational Field</p>
+        </div>
+        <button id="close-drawer-btn" type="button" class="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/10" aria-label="Close drawer">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="drawer-nav-list" class="mt-4 flex flex-1 flex-col gap-1.5 overflow-y-auto"></div>
+    </aside>
+  </div>
+
+  <!-- Main Content -->
+  <main id="top" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-navy-800 via-navy-900 to-indigo-950 p-6 shadow-2xl sm:p-8 lg:p-10">
+      <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"></div>
+
+      <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-semibold text-sky-300">
+              JAMB UTME &amp; WAEC SSCE Physics
+            </span>
+            <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+              Dual-Gate Proctored Module
+            </span>
+          </div>
+
+          <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            Gravitational Field
+          </h1>
+
+          <p class="text-sm leading-relaxed text-slate-300 sm:text-base">
+            Master Newton&rsquo;s law of universal gravitation, gravitational field strength and radial variations,
+            potential and binding energy, Keplerian orbital mechanics, and escape velocity&mdash;paired with a
+            100-question proctored UTME CBT engine.
+          </p>
+
+          <!-- Dual Status Pills -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <div id="notes-status-pill" class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 text-xs font-semibold text-amber-200">
+              <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+              <span>Notes Gate: Checking...</span>
+            </div>
+            <div id="exam-status-pill" class="inline-flex items-center gap-2 rounded-full border border-slate-500/30 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300">
+              <span class="h-2 w-2 rounded-full bg-slate-400"></span>
+              <span>CBT Gate: Checking...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-navy-950/70 p-4 text-center sm:min-w-[290px]">
+          <div>
+            <p class="font-mono text-xl font-bold text-sky-300">4</p>
+            <p class="text-[11px] text-slate-400">Syllabus Units</p>
+          </div>
+          <div class="border-x border-white/10">
+            <p class="font-mono text-xl font-bold text-emerald-300">100</p>
+            <p class="text-[11px] text-slate-400">CBT Questions</p>
+          </div>
+          <div>
+            <p class="font-mono text-xl font-bold text-amber-300">40m</p>
+            <p class="text-[11px] text-slate-400">2 Sections</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout Grid: Sticky Sidebar + Main Column -->
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Desktop Sticky Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4 rounded-2xl border border-white/10 bg-navy-950/75 p-4 backdrop-blur-md">
+          <div class="border-b border-white/10 pb-3">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-300">Syllabus Topics</p>
+            <p class="mt-0.5 text-xs text-slate-400">Click to jump to section</p>
+          </div>
+          <nav id="desktop-nav-list" class="flex flex-col gap-1.5"></nav>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-slate-300">
+            <p class="font-semibold text-white">Candidate ID</p>
+            <p id="sidebar-uid" class="mt-1 break-all font-mono text-[11px] text-slate-400">Not signed in</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Content Column -->
+      <div class="space-y-8 lg:col-span-9">
+        <!-- Gate 1: Lecture Notes Gate -->
+        <section id="notes-gate-section" class="lecture-card p-6 sm:p-8">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span class="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                Gate 1 · Lecture Access
+              </span>
+              <h2 class="mt-2 text-2xl font-bold text-white">Gravitational Field Lecture Notes</h2>
+              <p id="notes-gate-message" class="mt-1 text-sm text-slate-300">
+                Verifying your notes entitlement with PrepMode cloud records...
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="refresh-access-btn"
+                type="button"
+                class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+              >
+                Refresh Status
+              </button>
+              <button
+                id="request-notes-btn"
+                type="button"
+                class="rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-semibold text-navy-950 transition hover:bg-sky-400"
+              >
+                Request Notes Access
+              </button>
+            </div>
+          </div>
+          <div id="notes-gate-feedback" class="mt-3 hidden rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-xs text-sky-200"></div>
+        </section>
+
+        <!-- Gated Lecture Notes Container (hidden until notes approved === true) -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+          <!-- Topic 1 -->
+          <article id="topic-1" class="lecture-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Topic 1 of 4</span>
+                <h2 class="mt-1 text-2xl font-bold text-white">Newton&rsquo;s Law of Universal Gravitation</h2>
+              </div>
+              <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300">
+                $F = G\frac{m_1 m_2}{r^2}$
+              </span>
+            </div>
+
+            <div class="concept-box p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-300">Core Law &amp; Inverse-Square Principle</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-200">
+                Every particle of matter in the universe attracts every other particle with a force directly proportional
+                to the product of their masses and inversely proportional to the square of the distance between their centres:
+              </p>
+              <div class="math-wrap mt-3">
+                $$F = G \frac{m_1 m_2}{r^2}, \qquad G \approx 6.67 \times 10^{-11}\text{ N}\cdot\text{m}^2\text{kg}^{-2}$$
+              </div>
+            </div>
+
+            <!-- Labelled SVG Diagram 1: Two-Mass Gravitational Attraction & Inverse-Square Field -->
+            <div class="rounded-2xl border border-white/10 bg-navy-950/80 p-4">
+              <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Diagram 1.1 &mdash; Mutual Gravitational Attraction &amp; Radial Field Lines
+              </p>
+              <svg viewBox="0 0 760 220" class="h-auto w-full rounded-xl bg-navy-900/70" role="img" aria-label="Two-mass gravitational attraction and radial field lines">
+                <defs>
+                  <radialGradient id="mass1Grad" cx="35%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#7dd3fc" />
+                    <stop offset="100%" stop-color="#0284c7" />
+                  </radialGradient>
+                  <radialGradient id="mass2Grad" cx="35%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#6ee7b7" />
+                    <stop offset="100%" stop-color="#059669" />
+                  </radialGradient>
+                  <marker id="arrowSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                  </marker>
+                  <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                  </marker>
+                </defs>
+                <!-- Radial field lines around m1 -->
+                <g stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="4 4">
+                  <line x1="170" y1="115" x2="55" y2="35" />
+                  <line x1="170" y1="115" x2="55" y2="195" />
+                  <line x1="170" y1="115" x2="170" y2="20" />
+                  <line x1="170" y1="115" x2="170" y2="210" />
+                </g>
+                <!-- Distance line r -->
+                <line x1="170" y1="176" x2="590" y2="176" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="380" y="198" text-anchor="middle" fill="#fcd34d" font-size="14" font-family="JetBrains Mono, monospace">separation r (centre-to-centre)</text>
+                <!-- Force vectors -->
+                <line x1="226" y1="115" x2="335" y2="115" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrowSky)" />
+                <text x="280" y="96" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="600">F₁₂</text>
+                <line x1="544" y1="115" x2="435" y2="115" stroke="#34d399" stroke-width="3" marker-end="url(#arrowEmerald)" />
+                <text x="490" y="96" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="600">F₂₁ = -F₁₂</text>
+                <!-- Masses -->
+                <circle cx="170" cy="115" r="52" fill="url(#mass1Grad)" />
+                <text x="170" y="112" text-anchor="middle" fill="#040a17" font-size="16" font-weight="800">m₁</text>
+                <text x="170" y="132" text-anchor="middle" fill="#040a17" font-size="11" font-weight="600">Source</text>
+                <circle cx="590" cy="115" r="36" fill="url(#mass2Grad)" />
+                <text x="590" y="112" text-anchor="middle" fill="#040a17" font-size="15" font-weight="800">m₂</text>
+                <text x="590" y="129" text-anchor="middle" fill="#040a17" font-size="10" font-weight="600">Test</text>
+              </svg>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+                <h3 class="font-bold text-white">Cavendish Experiment &amp; Vector Superposition</h3>
+                <p class="mt-1.5 leading-relaxed">
+                  Henry Cavendish&rsquo;s torsion balance measured $G$ experimentally. Gravitational forces obey
+                  <strong>Newton&rsquo;s third law</strong> ($|\mathbf{F}_{12}| = |\mathbf{F}_{21}|$) and
+                  <strong>vector superposition</strong>: the net force on a mass is the vector sum of forces from all other masses.
+                </p>
+              </div>
+              <div class="pitfall-box p-4 text-sm text-rose-100">
+                <h3 class="font-bold text-rose-300">Common UTME Trap</h3>
+                <p class="mt-1.5 leading-relaxed">
+                  Doubling separation $r$ reduces $F$ to $\frac{1}{4}F$, <strong>not</strong> $\frac{1}{2}F$. Always use
+                  centre-to-centre distance $r = R + h$, never surface height alone.
+                </p>
+              </div>
+            </div>
+
+            <div class="worked-example p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Worked Example 1.1</p>
+              <p class="mt-1.5 text-sm text-slate-200">
+                Two masses attract with a force of $36\text{ N}$ when separated by $r$. What is the force when their separation becomes $3r$?
+              </p>
+              <div class="math-wrap mt-2 text-sm text-emerald-100">
+                $$F' = \frac{F}{3^2} = \frac{36}{9} = 4\text{ N}$$
+              </div>
+            </div>
+          </article>
+
+          <!-- Topic 2 -->
+          <article id="topic-2" class="lecture-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Topic 2 of 4</span>
+                <h2 class="mt-1 text-2xl font-bold text-white">Gravitational Field &amp; Field Strength</h2>
+              </div>
+              <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300">
+                $g = \frac{GM}{r^2}$
+              </span>
+            </div>
+
+            <div class="concept-box p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-300">Field Strength &amp; Shell Theorem</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-200">
+                Gravitational field strength $g$ is the force per unit test mass ($\text{N kg}^{-1}$ or $\text{m s}^{-2}$).
+                By the <strong>shell theorem</strong>, a uniform spherical shell exerts zero field inside its cavity and acts
+                as a point mass $M$ at its centre for exterior points ($r \ge R$).
+              </p>
+              <div class="math-wrap mt-3">
+                $$g_{\text{surface}} = \frac{GM}{R^2}, \qquad g(h) = g_0\left(\frac{R}{R+h}\right)^2, \qquad g(d) = g_0\left(1 - \frac{d}{R}\right)$$
+              </div>
+            </div>
+
+            <!-- Labelled SVG Diagram 2: g(r) Profile Across Interior, Surface, and Exterior -->
+            <div class="rounded-2xl border border-white/10 bg-navy-950/80 p-4">
+              <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Diagram 2.1 &mdash; Variation of Field Strength $g(r)$ from Earth&rsquo;s Centre ($r=0$) to Orbit
+              </p>
+              <svg viewBox="0 0 760 220" class="h-auto w-full rounded-xl bg-navy-900/70" role="img" aria-label="Graph of gravitational field strength g versus radius r">
+                <line x1="70" y1="180" x2="720" y2="180" stroke="#94a3b8" stroke-width="2" />
+                <line x1="70" y1="180" x2="70" y2="25" stroke="#94a3b8" stroke-width="2" />
+                <line x1="310" y1="45" x2="310" y2="180" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 5" />
+                <!-- Linear interior g ~ r -->
+                <line x1="70" y1="180" x2="310" y2="45" stroke="#38bdf8" stroke-width="3.5" />
+                <!-- Inverse square exterior g ~ 1/r^2 -->
+                <path d="M 310 45 Q 410 112 710 164" fill="none" stroke="#34d399" stroke-width="3.5" />
+                <circle cx="310" cy="45" r="5" fill="#fbbf24" />
+                <text x="310" y="202" text-anchor="middle" fill="#fcd34d" font-size="13" font-family="JetBrains Mono, monospace">r = R (surface)</text>
+                <text x="70" y="202" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="JetBrains Mono, monospace">0</text>
+                <text x="190" y="102" fill="#7dd3fc" font-size="13" font-weight="600">g ∝ r (inside)</text>
+                <text x="485" y="108" fill="#6ee7b7" font-size="13" font-weight="600">g ∝ 1/r² (above)</text>
+                <text x="58" y="48" text-anchor="end" fill="#e2e8f0" font-size="13" font-family="JetBrains Mono, monospace">g₀</text>
+              </svg>
+            </div>
+
+            <div class="table-wrap">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-white/5 text-xs uppercase text-slate-300">
+                  <tr>
+                    <th class="px-4 py-3">Factor</th>
+                    <th class="px-4 py-3">Relation</th>
+                    <th class="px-4 py-3">Effect on $g$</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10 text-slate-200">
+                  <tr>
+                    <td class="px-4 py-3 font-semibold">Altitude $h$</td>
+                    <td class="px-4 py-3 font-mono text-xs">$g(h) \approx g_0(1 - 2h/R)$ for $h \ll R$</td>
+                    <td class="px-4 py-3">Decreases with height</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-semibold">Depth $d$</td>
+                    <td class="px-4 py-3 font-mono text-xs">$g(d) = g_0(1 - d/R)$</td>
+                    <td class="px-4 py-3">Decreases linearly to $0$ at centre</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-semibold">Rotation / Latitude</td>
+                    <td class="px-4 py-3 font-mono text-xs">$g_\lambda = g_0 - \omega^2 R \cos^2\lambda$</td>
+                    <td class="px-4 py-3">Smallest at equator, largest at poles</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="worked-example p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Worked Example 2.1</p>
+              <p class="mt-1.5 text-sm text-slate-200">
+                At what depth below the Earth&rsquo;s surface (radius $R$) is gravitational field strength equal to $\frac{1}{4}g_0$?
+              </p>
+              <div class="math-wrap mt-2 text-sm text-emerald-100">
+                $$\frac{1}{4}g_0 = g_0\left(1 - \frac{d}{R}\right) \implies 1 - \frac{d}{R} = \frac{1}{4} \implies d = \frac{3}{4}R$$
+              </div>
+            </div>
+          </article>
+
+          <!-- Topic 3 -->
+          <article id="topic-3" class="lecture-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Topic 3 of 4</span>
+                <h2 class="mt-1 text-2xl font-bold text-white">Gravitational Potential &amp; Potential Energy</h2>
+              </div>
+              <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300">
+                $V = -\frac{GM}{r}$
+              </span>
+            </div>
+
+            <div class="concept-box p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-300">Scalar Potential &amp; Bound States</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-200">
+                With zero potential chosen at infinity ($r \to \infty$), gravitational potential $V$ and potential energy $U$
+                are negative because gravity is attractive:
+              </p>
+              <div class="math-wrap mt-3">
+                $$V(r) = -\frac{GM}{r}, \qquad U(r) = mV(r) = -\frac{GMm}{r}, \qquad g = -\frac{dV}{dr}$$
+              </div>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+                <h3 class="font-bold text-white">Equipotential Surfaces &amp; Work</h3>
+                <p class="mt-1.5 leading-relaxed">
+                  No work is done moving a mass along an equipotential surface ($\Delta W = m\Delta V = 0$). Moving a mass
+                  from $r_1$ to $r_2$ requires external work $W = m(V_2 - V_1)$.
+                </p>
+              </div>
+              <div class="exam-tip-box p-4 text-sm text-amber-100">
+                <h3 class="font-bold text-amber-300">JAMB Exam Tip</h3>
+                <p class="mt-1.5 leading-relaxed">
+                  A satellite in a bound circular orbit has total energy $E = K + U = -\frac{GMm}{2r} = -K = \frac{1}{2}U$.
+                  Binding energy is the positive magnitude $|E| = \frac{GMm}{2r}$.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Topic 4 -->
+          <article id="topic-4" class="lecture-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Topic 4 of 4</span>
+                <h2 class="mt-1 text-2xl font-bold text-white">Orbital Motion, Satellites &amp; Escape Velocity</h2>
+              </div>
+              <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300">
+                $v_{\text{esc}} = \sqrt{2}\,v_{\text{orb}}$
+              </span>
+            </div>
+
+            <div class="concept-box p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-300">Kepler&rsquo;s Laws &amp; Characteristic Speeds</p>
+              <div class="math-wrap mt-2">
+                $$v_{\text{orb}} = \sqrt{\frac{GM}{r}} = R\sqrt{\frac{g_0}{r}}, \qquad T^2 = \frac{4\pi^2 r^3}{GM}, \qquad v_{\text{esc}} = \sqrt{\frac{2GM}{r}} = \sqrt{2g_0 R}$$
+              </div>
+            </div>
+
+            <!-- Labelled SVG Diagram 4: Orbital vs Escape Velocity -->
+            <div class="rounded-2xl border border-white/10 bg-navy-950/80 p-4">
+              <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Diagram 4.1 &mdash; Circular Orbit, Elliptical Transfer &amp; Escape Trajectory
+              </p>
+              <svg viewBox="0 0 760 225" class="h-auto w-full rounded-xl bg-navy-900/70" role="img" aria-label="Circular orbit, elliptical orbit, and escape trajectory">
+                <!-- Earth -->
+                <circle cx="240" cy="115" r="44" fill="#0284c7" />
+                <text x="240" y="120" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Earth</text>
+                <!-- Circular orbit -->
+                <circle cx="240" cy="115" r="82" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 4" />
+                <text x="332" y="80" fill="#6ee7b7" font-size="12" font-weight="600">Circular (v_orb)</text>
+                <!-- Elliptical orbit -->
+                <ellipse cx="305" cy="115" rx="150" ry="92" fill="none" stroke="#fbbf24" stroke-width="2" />
+                <text x="465" y="65" fill="#fcd34d" font-size="12" font-weight="600">Elliptical (Kepler I)</text>
+                <!-- Escape trajectory -->
+                <path d="M 322 115 Q 500 105 725 32" fill="none" stroke="#38bdf8" stroke-width="3" />
+                <text x="585" y="96" fill="#7dd3fc" font-size="12" font-weight="600">Escape (v ≥ √2 v_orb)</text>
+              </svg>
+            </div>
+
+            <div class="worked-example p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Worked Example 4.1</p>
+              <p class="mt-1.5 text-sm text-slate-200">
+                If the escape velocity from Earth is $11.2\text{ km s}^{-1}$, what is the escape velocity from a planet of the same radius but $4$ times the mass?
+              </p>
+              <div class="math-wrap mt-2 text-sm text-emerald-100">
+                $$v'_{\text{esc}} = \sqrt{4}\,v_{\text{esc}} = 2 \times 11.2 = 22.4\text{ km s}^{-1}$$
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Gate 2: Assessment Hub -->
+        <section id="assessment-hub" class="lecture-card p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                Gate 2 · Proctored CBT Engine
+              </span>
+              <h2 class="mt-2 text-2xl font-bold text-white">Gravitational Field 100-Question UTME Assessment</h2>
+              <p class="mt-1 text-sm text-slate-300">
+                Section A: 50 Multiple-Choice Questions (20 min) · Section B: 50 Fill-in-the-Gap Questions (20 min) · Zero negative marking (+1 / 0).
+              </p>
+            </div>
+            <button
+              id="open-rules-btn"
+              type="button"
+              class="self-start rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+            >
+              Exam Rules
+            </button>
+          </div>
+
+          <!-- Gate Box -->
+          <div id="assessment-gate-box" class="rounded-2xl border border-white/10 bg-navy-950/70 p-6 space-y-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 class="text-lg font-bold text-white">Candidate Readiness &amp; Attempt Status</h3>
+                <p id="exam-gate-message" class="mt-1 text-sm text-slate-300">
+                  Checking exam authorization and attempt history...
+                </p>
+              </div>
+              <button
+                id="start-exam-btn"
+                type="button"
+                disabled
+                class="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-navy-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Start Proctored CBT
+              </button>
+            </div>
+            <div id="attempt-summary-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                <p class="text-[11px] text-slate-400">Attempts Used</p>
+                <p id="stat-attempts-used" class="mt-1 font-mono text-lg font-bold text-white">0</p>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                <p class="text-[11px] text-slate-400">Bonus Attempts</p>
+                <p id="stat-bonus-attempts" class="mt-1 font-mono text-lg font-bold text-sky-300">0</p>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                <p class="text-[11px] text-slate-400">Allowed Total</p>
+                <p id="stat-allowed-attempts" class="mt-1 font-mono text-lg font-bold text-emerald-300">1</p>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                <p class="text-[11px] text-slate-400">Incidents Logged</p>
+                <p id="stat-incidents" class="mt-1 font-mono text-lg font-bold text-amber-300">0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Exam Workspace -->
+          <div id="active-exam-workspace" class="hidden space-y-5">
+            <div class="sticky top-20 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-400/30 bg-navy-950/95 p-4 backdrop-blur-xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="tab-sec-a" type="button" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-navy-950">
+                  Section A: MCQ (1–50)
+                </button>
+                <button id="tab-sec-b" type="button" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200">
+                  Section B: Fill-in-Gap (51–100)
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2 font-mono text-sm font-bold text-amber-200">
+                  <span id="section-timer-label">SEC A</span>: <span id="section-timer-display">20:00</span>
+                </div>
+                <button
+                  id="submit-exam-btn"
+                  type="button"
+                  class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-400"
+                >
+                  Submit Exam
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div class="space-y-4 lg:col-span-8">
+                <div id="question-card" class="rounded-2xl border border-white/10 bg-navy-950/80 p-6 space-y-5"></div>
+                <div class="flex items-center justify-between gap-3">
+                  <button id="prev-q-btn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-bold text-slate-200 hover:bg-white/10">
+                    Previous
+                  </button>
+                  <span id="q-progress-text" class="font-mono text-xs text-slate-400">Question 1 of 50</span>
+                  <button id="next-q-btn" type="button" class="rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-bold text-navy-950 hover:bg-sky-400">
+                    Next
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-white/10 bg-navy-950/80 p-4 lg:col-span-4">
+                <div class="flex items-center justify-between pb-3">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Question Palette</p>
+                  <span id="answered-count-badge" class="font-mono text-xs text-emerald-300">0/100</span>
+                </div>
+                <div id="question-palette" class="grid grid-cols-10 gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exam Results Workspace -->
+          <div id="exam-results-workspace" class="hidden space-y-6"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Draggable UTME CBT Calculator -->
+  <div id="calc-widget" class="fixed bottom-5 right-5 z-50 hidden w-72 rounded-2xl border border-white/15 bg-navy-950/95 p-4 shadow-2xl backdrop-blur-xl no-print">
+    <div id="calc-drag-handle" class="flex cursor-move items-center justify-between border-b border-white/10 pb-2.5">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-300">UTME Calculator</span>
+      <button id="close-calc-btn" type="button" class="rounded-lg px-2 py-0.5 text-xs text-slate-400 hover:bg-white/10 hover:text-white">✕</button>
+    </div>
+    <div id="calc-display" class="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-navy-900 px-3 py-2.5 text-right font-mono text-xl font-bold text-white">
+      0
+    </div>
+    <div class="mt-3 grid grid-cols-4 gap-1.5 font-mono text-sm">
+      <button type="button" data-calc="C" class="calc-key rounded-lg bg-rose-500/20 py-2.5 font-bold text-rose-200 hover:bg-rose-500/30">C</button>
+      <button type="button" data-calc="±" class="calc-key rounded-lg bg-white/10 py-2.5 text-slate-200 hover:bg-white/15">±</button>
+      <button type="button" data-calc="%" class="calc-key rounded-lg bg-white/10 py-2.5 text-slate-200 hover:bg-white/15">%</button>
+      <button type="button" data-calc="/" class="calc-key rounded-lg bg-sky-500/20 py-2.5 font-bold text-sky-200 hover:bg-sky-500/30">÷</button>
+
+      <button type="button" data-calc="sqrt" class="calc-key rounded-lg bg-white/10 py-2.5 text-xs text-amber-200 hover:bg-white/15">√x</button>
+      <button type="button" data-calc="sq" class="calc-key rounded-lg bg-white/10 py-2.5 text-xs text-amber-200 hover:bg-white/15">x²</button>
+      <button type="button" data-calc="BACK" class="calc-key rounded-lg bg-white/10 py-2.5 text-xs text-slate-200 hover:bg-white/15">DEL</button>
+      <button type="button" data-calc="*" class="calc-key rounded-lg bg-sky-500/20 py-2.5 font-bold text-sky-200 hover:bg-sky-500/30">×</button>
+
+      <button type="button" data-calc="7" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">7</button>
+      <button type="button" data-calc="8" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">8</button>
+      <button type="button" data-calc="9" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">9</button>
+      <button type="button" data-calc="-" class="calc-key rounded-lg bg-sky-500/20 py-2.5 font-bold text-sky-200 hover:bg-sky-500/30">−</button>
+
+      <button type="button" data-calc="4" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">4</button>
+      <button type="button" data-calc="5" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">5</button>
+      <button type="button" data-calc="6" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">6</button>
+      <button type="button" data-calc="+" class="calc-key rounded-lg bg-sky-500/20 py-2.5 font-bold text-sky-200 hover:bg-sky-500/30">+</button>
+
+      <button type="button" data-calc="1" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">1</button>
+      <button type="button" data-calc="2" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">2</button>
+      <button type="button" data-calc="3" class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">3</button>
+      <button type="button" data-calc="=" class="calc-key row-span-2 rounded-lg bg-emerald-500 py-2.5 font-bold text-navy-950 hover:bg-emerald-400">=</button>
+
+      <button type="button" data-calc="0" class="calc-key col-span-2 rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">0</button>
+      <button type="button" data-calc="." class="calc-key rounded-lg bg-white/5 py-2.5 text-white hover:bg-white/15">.</button>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-navy-950 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Proctored CBT Rules</h3>
+        <button id="close-rules-btn" type="button" class="rounded-lg px-2 py-1 text-slate-400 hover:bg-white/10">✕</button>
+      </div>
+      <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5">
+        <li>Strict 1-attempt default unless an administrator grants bonus attempts.</li>
+        <li>Section A (50 MCQs) has 20 minutes; Section B (50 Fill-in-the-Gap) has 20 minutes (40 minutes total).</li>
+        <li>Zero negative marking: +1 for each correct response, 0 for blank or incorrect responses.</li>
+        <li>Tab switches, window blurs, and live telemetry heartbeats are logged to your exam session.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-md rounded-2xl border border-white/15 bg-navy-950 p-6 shadow-2xl space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-bold text-white">Confirm Submission</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-300"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="confirm-cancel-btn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Module & Dual-Gate Identity Constants
+    const MODULE_ID = "gravitational_field";
+    const ASSESSMENT_TITLE = "Gravitational Field";
+    const SUBJECT_NAME = "Physics";
+    const TOPIC_NAME = "Gravitational Field";
+    const NOTES_FEATURE_KEY = "notes:gravitational_field";
+    const EXAM_FEATURE_KEY = "assessment:gravitational_field";
+    const LOCAL_SESSION_KEY = "prepmode_session_gravitational_field";
+
+    const SECTION_SECONDS = 20 * 60; // 20 minutes per section (40 minutes total)
+    const G_CONST = 6.67e-11;
+    const G_EARTH = 9.8;
+    const R_EARTH = 6400; // km shorthand for UTME items
+    const V_ESC_EARTH = 11.2; // km/s
+
+    const TOPICS = [
+      { id: "topic-1", title: "1. Universal Gravitation", short: "Universal Law" },
+      { id: "topic-2", title: "2. Field Strength & g", short: "Field Strength" },
+      { id: "topic-3", title: "3. Potential & Energy", short: "Potential" },
+      { id: "topic-4", title: "4. Orbits & Escape", short: "Orbits & Escape" },
+    ];
+
+    // 50 Multiple-Choice Questions (No parenthetical hints in options)
+    const MCQ_BANK = [
+      { id: 1, topic: "Universal Law", q: "Newton's law of universal gravitation states that the force between two point masses is inversely proportional to:", options: ["r", "r²", "r³", "1/r"], ans: "B" },
+      { id: 2, topic: "Universal Law", q: "What is the SI unit of the universal gravitational constant G?", options: ["N·m·kg⁻¹", "N·m²·kg⁻²", "m³·kg⁻¹·s⁻¹", "N·kg⁻¹"], ans: "B" },
+      { id: 3, topic: "Universal Law", q: "If the distance between two masses is doubled, the gravitational force between them becomes:", options: ["Twice as large", "Half as large", "One-quarter as large", "Four times as large"], ans: "C" },
+      { id: 4, topic: "Universal Law", q: "Which experiment first determined the numerical value of G?", options: ["Millikan oil-drop", "Cavendish torsion balance", "Young double-slit", "Rutherford scattering"], ans: "B" },
+      { id: 5, topic: "Universal Law", q: "Two masses of 4 kg and 9 kg attract each other with force F. If both masses are doubled and separation is halved, the new force is:", options: ["4F", "8F", "16F", "64F"], ans: "C" },
+      { id: 6, topic: "Universal Law", q: "By Newton's third law, the gravitational force exerted by Earth on the Moon compared to the Moon on Earth is:", options: ["Greater", "Smaller", "Equal in magnitude and opposite in direction", "Zero"], ans: "C" },
+      { id: 7, topic: "Universal Law", q: "Gravitational force is always:", options: ["Repulsive", "Attractive", "Zero in vacuum", "Dependent on medium permittivity"], ans: "B" },
+      { id: 8, topic: "Universal Law", q: "If two spheres of equal mass m have centres separated by 2R, the force is proportional to:", options: ["m²/R²", "m²/(4R²)", "m/(2R)", "m²/(2R)"], ans: "B" },
+      { id: 9, topic: "Universal Law", q: "The dimensional formula of G is:", options: ["M⁻¹L³T⁻²", "ML³T⁻²", "M⁻¹L²T⁻²", "M L⁻1 T⁻²"], ans: "A" },
+      { id: 10, topic: "Universal Law", q: "Three equal masses sit at the vertices of an equilateral triangle. The net gravitational force on the mass at the centroid is:", options: ["3GM²/a²", "GM²/a²", "Zero", "√3 GM²/a²"], ans: "C" },
+      { id: 11, topic: "Universal Law", q: "When separation between two masses is reduced to one-third, the force increases by a factor of:", options: ["3", "6", "9", "27"], ans: "C" },
+      { id: 12, topic: "Universal Law", q: "Which of the following does NOT affect the gravitational force between two point masses?", options: ["Their masses", "Their separation", "Presence of a dielectric slab between them", "The value of G"], ans: "C" },
+      { id: 13, topic: "Field Strength", q: "Gravitational field strength g at a point is defined as:", options: ["Force per unit volume", "Force per unit mass", "Work per unit mass", "Mass per unit force"], ans: "B" },
+      { id: 14, topic: "Field Strength", q: "At the centre of a uniform spherical shell, the gravitational field strength is:", options: ["GM/R²", "GM/R", "Zero", "2GM/R²"], ans: "C" },
+      { id: 15, topic: "Field Strength", q: "How does g vary with depth d below the Earth's surface (uniform density)?", options: ["g(d) = g₀(1 - d/R)", "g(d) = g₀(1 + d/R)", "g(d) = g₀(R/d)²", "g(d) = g₀(d/R)²"], ans: "A" },
+      { id: 16, topic: "Field Strength", q: "At what depth below the Earth's surface is g equal to half its surface value?", options: ["R/4", "R/2", "3R/4", "R"], ans: "B" },
+      { id: 17, topic: "Field Strength", q: "Where on Earth is apparent acceleration due to gravity greatest?", options: ["Equator", "Poles", "Tropics", "At height R above poles"], ans: "B" },
+      { id: 18, topic: "Field Strength", q: "If Earth's radius shrinks to half while mass remains constant, surface g becomes:", options: ["g/4", "g/2", "2g", "4g"], ans: "D" },
+      { id: 19, topic: "Field Strength", q: "If a planet has twice Earth's mass and twice Earth's radius, its surface g is:", options: ["g/2", "g", "2g", "4g"], ans: "A" },
+      { id: 20, topic: "Field Strength", q: "For a small altitude h << R, g(h) is approximately:", options: ["g₀(1 - h/R)", "g₀(1 - 2h/R)", "g₀(1 + 2h/R)", "g₀(R/h)²"], ans: "B" },
+      { id: 21, topic: "Field Strength", q: "Inside a uniform solid sphere of radius R, g is directly proportional to:", options: ["1/r²", "1/r", "r", "r²"], ans: "C" },
+      { id: 22, topic: "Field Strength", q: "Which unit is equivalent to N·kg⁻¹?", options: ["J·kg⁻¹", "m·s⁻²", "W·kg⁻¹", "kg·m·s⁻¹"], ans: "B" },
+      { id: 23, topic: "Field Strength", q: "If Earth stopped rotating, apparent g at the equator would:", options: ["Decrease", "Remain unchanged", "Increase", "Become zero"], ans: "C" },
+      { id: 24, topic: "Field Strength", q: "At a height h = R above Earth's surface, g is:", options: ["g₀", "g₀/2", "g₀/4", "g₀/9"], ans: "C" },
+      { id: 25, topic: "Field Strength", q: "Two planets have equal mean density; planet B has 3 times the radius of planet A. Ratio g_B / g_A is:", options: ["1/3", "3", "9", "1/9"], ans: "B" },
+      { id: 26, topic: "Potential", q: "Gravitational potential V at distance r from mass M is given by:", options: ["GM/r", "-GM/r", "-GM/r²", "GM/r²"], ans: "B" },
+      { id: 27, topic: "Potential", q: "Why is gravitational potential energy taken as negative?", options: ["Mass is negative", "Gravity is attractive and zero is set at infinity", "G is negative", "Kinetic energy is zero"], ans: "B" },
+      { id: 28, topic: "Potential", q: "The relation between gravitational field g and potential V is:", options: ["g = dV/dr", "g = -dV/dr", "V = -dg/dr", "g = V/r"], ans: "B" },
+      { id: 29, topic: "Potential", q: "Work done in moving a mass m along an equipotential surface is:", options: ["mgh", "GMm/r", "Zero", "-GMm/r"], ans: "C" },
+      { id: 30, topic: "Potential", q: "Potential energy of two masses m₁ and m₂ separated by r is:", options: ["-Gm₁m₂/r", "Gm₁m₂/r", "-Gm₁m₂/r²", "-G(m₁+m₂)/r"], ans: "A" },
+      { id: 31, topic: "Potential", q: "For a satellite in circular orbit of radius r, total mechanical energy E equals:", options: ["+GMm/(2r)", "-GMm/(2r)", "-GMm/r", "GMm/r"], ans: "B" },
+      { id: 32, topic: "Potential", q: "Binding energy of a satellite in circular orbit of radius r is:", options: ["-GMm/(2r)", "GMm/(2r)", "GMm/r", "2GMm/r"], ans: "B" },
+      { id: 33, topic: "Potential", q: "If a satellite's orbital radius increases, its potential energy:", options: ["Decreases (becomes more negative)", "Increases (becomes less negative)", "Remains constant", "Becomes positive"], ans: "B" },
+      { id: 34, topic: "Potential", q: "The SI unit of gravitational potential is:", options: ["J", "J·kg⁻¹", "N·kg⁻¹", "W·kg⁻¹"], ans: "B" },
+      { id: 35, topic: "Potential", q: "Inside a hollow spherical shell of radius R, gravitational potential V is:", options: ["Zero", "Constant and equal to -GM/R", "Proportional to r", "Proportional to 1/r²"], ans: "B" },
+      { id: 36, topic: "Potential", q: "Kinetic energy K of a satellite in circular orbit compared to total energy E satisfies:", options: ["K = E", "K = -E", "K = -2E", "K = 2E"], ans: "B" },
+      { id: 37, topic: "Orbits & Escape", q: "Orbital speed of a satellite in a circular orbit of radius r is:", options: ["√(GM/r)", "√(2GM/r)", "GM/r", "√(GM/r²)"], ans: "A" },
+      { id: 38, topic: "Orbits & Escape", q: "Escape velocity from Earth's surface is approximately:", options: ["7.9 km/s", "11.2 km/s", "9.8 km/s", "28.0 km/s"], ans: "B" },
+      { id: 39, topic: "Orbits & Escape", q: "The ratio of escape velocity to orbital velocity near Earth's surface is:", options: ["1", "√2", "2", "1/√2"], ans: "B" },
+      { id: 40, topic: "Orbits & Escape", q: "Kepler's third law states that T² is directly proportional to:", options: ["r", "r²", "r³", "1/r³"], ans: "C" },
+      { id: 41, topic: "Orbits & Escape", q: "A geostationary satellite has an orbital period of approximately:", options: ["12 hours", "24 hours", "90 minutes", "365 days"], ans: "B" },
+      { id: 42, topic: "Orbits & Escape", q: "Escape velocity depends on:", options: ["Mass of the escaping body", "Angle of projection", "Mass and radius of the planet", "Spin direction of the projectile"], ans: "C" },
+      { id: 43, topic: "Orbits & Escape", q: "If a planet has 4 times Earth's mass and same radius, its escape velocity is:", options: ["5.6 km/s", "11.2 km/s", "22.4 km/s", "44.8 km/s"], ans: "C" },
+      { id: 44, topic: "Orbits & Escape", q: "Astronauts inside an orbiting spacecraft experience weightlessness because:", options: ["Gravity is zero there", "Both craft and astronauts are in free fall", "Centrifugal force cancels mass", "Atmosphere is absent"], ans: "B" },
+      { id: 45, topic: "Orbits & Escape", q: "Kepler's second law (equal areas in equal times) is a consequence of conservation of:", options: ["Linear momentum", "Angular momentum", "Mechanical energy", "Mass"], ans: "B" },
+      { id: 46, topic: "Orbits & Escape", q: "If orbital radius of a satellite increases by 4 times, its orbital speed becomes:", options: ["Half", "Quarter", "Double", "One-eighth"], ans: "A" },
+      { id: 47, topic: "Orbits & Escape", q: "If orbital radius doubles, T² increases by a factor of:", options: ["2", "4", "8", "16"], ans: "C" },
+      { id: 48, topic: "Orbits & Escape", q: "A geostationary satellite orbits above the:", options: ["North Pole", "South Pole", "Equator", "Tropic of Cancer"], ans: "C" },
+      { id: 49, topic: "Orbits & Escape", q: "Kepler's first law states that planetary orbits are:", options: ["Circular", "Parabolic", "Elliptical with Sun at one focus", "Hyperbolic"], ans: "C" },
+      { id: 50, topic: "Orbits & Escape", q: "Which speed is required to place a satellite into low Earth orbit (ignoring air drag)?", options: ["√(gR)", "√(2gR)", "2gR", "gR"], ans: "A" },
+    ];
+
+    // 50 Fill-in-the-Gap Questions
+    const GAP_BANK = [
+      { id: 51, topic: "Universal Law", q: "Newton's gravitational law is an _________ -square law.", ans: ["inverse", "inverse-square"] },
+      { id: 52, topic: "Universal Law", q: "The SI unit of G is N·m²·kg^_________.", ans: ["-2", "−2"] },
+      { id: 53, topic: "Universal Law", q: "Doubling the distance between two masses divides the force by _________.", ans: ["4", "four"] },
+      { id: 54, topic: "Universal Law", q: "The _________ balance experiment measured G.", ans: ["cavendish", "torsion"] },
+      { id: 55, topic: "Universal Law", q: "Gravitational force is always _________.", ans: ["attractive"] },
+      { id: 56, topic: "Universal Law", q: "If both masses double and distance is unchanged, force becomes _________ times larger.", ans: ["4", "four"] },
+      { id: 57, topic: "Universal Law", q: "By Newton's third law, |F₁₂| is _________ to |F₂₁|.", ans: ["equal"] },
+      { id: 58, topic: "Universal Law", q: "Net gravitational force obeys the principle of _________.", ans: ["superposition"] },
+      { id: 59, topic: "Universal Law", q: "The exponent of M in the dimensions of G is _________.", ans: ["-1", "−1"] },
+      { id: 60, topic: "Universal Law", q: "For two equal masses, tripling separation changes force to 1/_________ of F.", ans: ["9", "nine"] },
+      { id: 61, topic: "Field Strength", q: "Gravitational field strength is force per unit _________.", ans: ["mass"] },
+      { id: 62, topic: "Field Strength", q: "Inside a hollow spherical shell, g equals _________.", ans: ["0", "zero"] },
+      { id: 63, topic: "Field Strength", q: "At depth d, g(d) = g₀(1 - d/_________).", ans: ["r", "R"] },
+      { id: 64, topic: "Field Strength", q: "At the Earth's centre, g equals _________.", ans: ["0", "zero"] },
+      { id: 65, topic: "Field Strength", q: "Apparent g is smaller at the equator than at the _________.", ans: ["poles", "pole"] },
+      { id: 66, topic: "Field Strength", q: "At height h = R above Earth, g becomes g₀/_________.", ans: ["4", "four"] },
+      { id: 67, topic: "Field Strength", q: "Inside a uniform solid sphere, g is directly proportional to _________.", ans: ["r", "radius"] },
+      { id: 68, topic: "Field Strength", q: "Standard surface value of g on Earth is approximately _________ m/s².", ans: ["9.8", "9.81", "10"] },
+      { id: 69, topic: "Field Strength", q: "For h << R, g(h) ≈ g₀(1 - _________ h/R).", ans: ["2", "two"] },
+      { id: 70, topic: "Field Strength", q: "At depth d = 3R/4, g equals _________ g₀.", ans: ["1/4", "0.25", "quarter"] },
+      { id: 71, topic: "Field Strength", q: "The shell theorem treats an exterior sphere as a _________ mass at its centre.", ans: ["point"] },
+      { id: 72, topic: "Field Strength", q: "If Earth's radius halves at constant mass, g multiplies by _________.", ans: ["4", "four"] },
+      { id: 73, topic: "Field Strength", q: "Field lines of a gravitational field always point _________ the mass.", ans: ["inward", "towards", "toward"] },
+      { id: 74, topic: "Field Strength", q: "Weight equals mass multiplied by _________.", ans: ["g", "gravity", "field strength"] },
+      { id: 75, topic: "Field Strength", q: "If Earth stops spinning, apparent g at the equator _________.", ans: ["increases", "rises"] },
+      { id: 76, topic: "Potential", q: "Gravitational potential V(r) = -GM/_________.", ans: ["r", "R"] },
+      { id: 77, topic: "Potential", q: "Gravitational potential is a _________ quantity.", ans: ["scalar"] },
+      { id: 78, topic: "Potential", q: "Zero of gravitational potential is conventionally set at _________.", ans: ["infinity", "∞"] },
+      { id: 79, topic: "Potential", q: "g is equal to negative _________ of V with respect to r.", ans: ["gradient", "derivative", "dV/dr"] },
+      { id: 80, topic: "Potential", q: "Work done moving a mass on an equipotential surface is _________.", ans: ["0", "zero"] },
+      { id: 81, topic: "Potential", q: "Gravitational potential energy U = -GMm/_________.", ans: ["r", "R"] },
+      { id: 82, topic: "Potential", q: "Total energy of a bound satellite is _________.", ans: ["negative"] },
+      { id: 83, topic: "Potential", q: "Binding energy of a circular orbit equals GMm/(_________ r).", ans: ["2", "two"] },
+      { id: 84, topic: "Potential", q: "The SI unit of gravitational potential is J·kg^_________.", ans: ["-1", "−1"] },
+      { id: 85, topic: "Potential", q: "Inside a spherical shell, potential V is _________.", ans: ["constant"] },
+      { id: 86, topic: "Potential", q: "For a satellite in circular orbit, K = -_________ E.", ans: ["1", "one"] },
+      { id: 87, topic: "Potential", q: "Moving a satellite to a higher orbit _________ its potential energy.", ans: ["increases"] },
+      { id: 88, topic: "Potential", q: "Bound orbits have total mechanical energy E < _________.", ans: ["0", "zero"] },
+      { id: 89, topic: "Potential", q: "Potential energy change ΔU = m·_________.", ans: ["ΔV", "delta V", "dV"] },
+      { id: 90, topic: "Potential", q: "At infinity, gravitational potential energy equals _________.", ans: ["0", "zero"] },
+      { id: 91, topic: "Orbits & Escape", q: "Escape velocity from Earth is approximately _________ km/s.", ans: ["11.2", "11"] },
+      { id: 92, topic: "Orbits & Escape", q: "v_escape equals √_________ times v_orbit.", ans: ["2", "two"] },
+      { id: 93, topic: "Orbits & Escape", q: "Kepler's first law states orbits are _________.", ans: ["elliptical", "ellipses"] },
+      { id: 94, topic: "Orbits & Escape", q: "Kepler's second law reflects conservation of _________ momentum.", ans: ["angular"] },
+      { id: 95, topic: "Orbits & Escape", q: "Kepler's third law relates T² to r^_________.", ans: ["3", "three"] },
+      { id: 96, topic: "Orbits & Escape", q: "A geostationary satellite has a period of _________ hours.", ans: ["24", "twenty-four"] },
+      { id: 97, topic: "Orbits & Escape", q: "Geostationary satellites orbit above the _________.", ans: ["equator"] },
+      { id: 98, topic: "Orbits & Escape", q: "Circular orbital speed is √(GM/_________).", ans: ["r", "R"] },
+      { id: 99, topic: "Orbits & Escape", q: "Escape speed v_esc = √(2gR) is independent of projectile _________.", ans: ["mass"] },
+      { id: 100, topic: "Orbits & Escape", q: "Orbiting astronauts feel weightless due to free _________.", ans: ["fall"] },
+    ];
+
+    // State
+    const state = {
+      user: null,
+      notesApproved: false,
+      examApproved: false,
+      attemptsUsed: 0,
+      bonusAttempts: 0,
+      incidents: 0,
+      resultsReleased: true,
+      examCancelled: false,
+      examActive: false,
+      section: "A", // "A" | "B"
+      qIndexA: 0,
+      qIndexB: 0,
+      answersA: Array(50).fill(null),
+      answersB: Array(50).fill(""),
+      timeLeftA: SECTION_SECONDS,
+      timeLeftB: SECTION_SECONDS,
+      timerInterval: null,
+      heartbeatInterval: null,
+      sessionId: null,
+      lastResult: null,
+    };
+
+    // Helpers
+    const $ = (id) => document.getElementById(id);
+
+    function typesetMath() {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function normalizeGap(val) {
+      return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function getAllowedAttempts() {
+      return 1 + Math.max(0, Number(state.bonusAttempts) || 0);
+    }
+
+    function saveLocalSession() {
+      try {
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+          moduleId: MODULE_ID,
+          sessionId: state.sessionId,
+          examActive: state.examActive,
+          section: state.section,
+          qIndexA: state.qIndexA,
+          qIndexB: state.qIndexB,
+          answersA: state.answersA,
+          answersB: state.answersB,
+          timeLeftA: state.timeLeftA,
+          timeLeftB: state.timeLeftB,
+          incidents: state.incidents,
+          savedAt: Date.now(),
+        }));
+      } catch (_) {}
+    }
+
+    function clearLocalSession() {
+      try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (_) {}
+    }
+
+    // Navigation Rendering
+    function renderNavigation() {
+      const html = TOPICS.map((t) => `
+        <a href="#${t.id}" class="topic-link rounded-xl border border-transparent px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white">
+          ${t.title}
+        </a>
+      `).join("") + `
+        <a href="#assessment-hub" class="topic-link mt-1 rounded-xl border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-400/20">
+          5. 100-Q CBT Engine
+        </a>
+      `;
+      $("desktop-nav-list").innerHTML = html;
+      $("drawer-nav-list").innerHTML = html;
+    }
+
+    function updateGateUI() {
+      const notesPill = $("notes-status-pill");
+      const examPill = $("exam-status-pill");
+      const gatedNotes = $("notes-gated-container");
+
+      if (state.notesApproved) {
+        notesPill.className = "inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200";
+        notesPill.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span>Notes Gate: Approved</span>`;
+        $("notes-gate-message").textContent = "Your lecture access is approved. Study all four Gravitational Field units below.";
+        gatedNotes.classList.remove("hidden");
+        typesetMath();
+      } else {
+        notesPill.className = "inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 text-xs font-semibold text-amber-200";
+        notesPill.innerHTML = `<span class="h-2 w-2 rounded-full bg-amber-400"></span><span>Notes Gate: Locked</span>`;
+        $("notes-gate-message").textContent = "Notes are currently locked for your account. Request access or refresh status.";
+        gatedNotes.classList.add("hidden");
+      }
+
+      const allowed = getAllowedAttempts();
+      const remaining = Math.max(0, allowed - state.attemptsUsed);
+
+      $("stat-attempts-used").textContent = String(state.attemptsUsed);
+      $("stat-bonus-attempts").textContent = String(state.bonusAttempts);
+      $("stat-allowed-attempts").textContent = String(allowed);
+      $("stat-incidents").textContent = String(state.incidents);
+
+      if (state.examCancelled) {
+        examPill.className = "inline-flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-400/10 px-3.5 py-1.5 text-xs font-semibold text-rose-200";
+        examPill.innerHTML = `<span class="h-2 w-2 rounded-full bg-rose-400"></span><span>CBT Gate: Cancelled</span>`;
+        $("exam-gate-message").textContent = "This exam session was cancelled by an administrator.";
+        $("start-exam-btn").disabled = true;
+        return;
+      }
+
+      if (state.examApproved && remaining > 0) {
+        examPill.className = "inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200";
+        examPill.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span>CBT Gate: Ready (${remaining} left)</span>`;
+        $("exam-gate-message").textContent = `Authorized for ${ASSESSMENT_TITLE}. You have ${remaining} attempt(s) remaining.`;
+        $("start-exam-btn").disabled = false;
+      } else {
+        examPill.className = "inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 text-xs font-semibold text-amber-200";
+        examPill.innerHTML = `<span class="h-2 w-2 rounded-full bg-amber-400"></span><span>CBT Gate: Locked</span>`;
+        $("exam-gate-message").textContent = state.examApproved
+          ? "Attempt quota exhausted. Contact your administrator for bonus attempts."
+          : "Assessment gate is locked pending approval.";
+        $("start-exam-btn").disabled = true;
+      }
+    }
+
+    // Firebase Initialization & Telemetry
+    let db = null;
+    let auth = null;
+
+    function initFirebase() {
+      try {
+        if (!window.firebase || !window.__PREPMODE_FIREBASE_CONFIG__) return;
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.__PREPMODE_FIREBASE_CONFIG__);
+        auth = firebase.auth();
+        db = firebase.firestore();
+
+        auth.onAuthStateChanged(async (user) => {
+          if (user) {
+            state.user = user;
+            $("auth-dot").className = "h-2 w-2 rounded-full bg-emerald-400";
+            $("auth-label").textContent = user.isAnonymous ? "Guest Candidate" : (user.email || "Verified");
+            $("sidebar-uid").textContent = user.uid;
+            await syncEntitlementsAndListeners(user.uid);
+          } else {
+            $("auth-dot").className = "h-2 w-2 rounded-full bg-amber-400";
+            $("auth-label").textContent = "Signing in...";
+            try {
+              await auth.signInAnonymously();
+            } catch (_) {
+              // Offline / demo fallback: allow previewing notes gate state cleanly
+              state.notesApproved = true;
+              state.examApproved = true;
+              $("auth-dot").className = "h-2 w-2 rounded-full bg-sky-400";
+              $("auth-label").textContent = "Offline Mode";
+              $("sidebar-uid").textContent = "local-preview-candidate";
+              updateGateUI();
+            }
+          }
+        });
+      } catch (_) {
+        state.notesApproved = true;
+        state.examApproved = true;
+        updateGateUI();
+      }
+    }
+
+    async function syncEntitlementsAndListeners(uid) {
+      if (!db) return;
+      try {
+        const userRef = db.collection("users").doc(uid);
+        const snap = await userRef.get();
+        if (snap.exists) {
+          const data = snap.data() || {};
+          const features = data.features || {};
+          state.notesApproved = Boolean(features[NOTES_FEATURE_KEY] === true || data.notesApproved === true);
+          state.examApproved = Boolean(features[EXAM_FEATURE_KEY] === true || data.examApproved === true);
+          state.bonusAttempts = Number(data.bonusAttempts?.[MODULE_ID] || 0);
+          state.resultsReleased = data.resultsReleased !== false;
+        } else {
+          // Default permissive state for newly created demo user docs if not explicitly denied
+          state.notesApproved = true;
+          state.examApproved = true;
+        }
+
+        const attemptsSnap = await db.collection("examAttempts")
+          .where("uid", "==", uid)
+          .where("moduleId", "==", MODULE_ID)
+          .get();
+        state.attemptsUsed = attemptsSnap.size;
+      } catch (_) {
+        state.notesApproved = true;
+        state.examApproved = true;
+      }
+      updateGateUI();
+    }
+
+    function attachSessionListener(sessionId) {
+      if (!db || !sessionId) return;
+      return db.collection("examSessions").doc(sessionId).onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const data = doc.data() || {};
+        if (data.status === "cancelled" || data.cancelled === true) {
+          state.examCancelled = true;
+          updateGateUI();
+          if (state.examActive) {
+            finalizeExam(true, "Cancelled by administrator");
+          }
+        }
+      }, () => {});
+    }
+
+    async function pushTelemetry(status = "active") {
+      if (!db || !state.user || !state.sessionId) return;
+      try {
+        await db.collection("examSessions").doc(state.sessionId).set({
+          sessionId: state.sessionId,
+          uid: state.user.uid,
+          moduleId: MODULE_ID,
+          subject: SUBJECT_NAME,
+          topic: TOPIC_NAME,
+          status,
+          section: state.section,
+          qIndexA: state.qIndexA,
+          qIndexB: state.qIndexB,
+          timeLeftA: state.timeLeftA,
+          timeLeftB: state.timeLeftB,
+          incidents: state.incidents,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        }, { merge: true });
+      } catch (_) {}
+    }
+
+    async function logIncident(type) {
+      state.incidents += 1;
+      $("stat-incidents").textContent = String(state.incidents);
+      saveLocalSession();
+      if (!db || !state.user) return;
+      try {
+        await db.collection("proctorIncidents").add({
+          uid: state.user.uid,
+          sessionId: state.sessionId,
+          moduleId: MODULE_ID,
+          type,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      } catch (_) {}
+    }
+
+    // Exam Engine
+    function formatTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function startExam() {
+      if (state.examCancelled) return;
+      if (state.attemptsUsed >= getAllowedAttempts()) return;
+
+      state.examActive = true;
+      state.section = "A";
+      state.qIndexA = 0;
+      state.qIndexB = 0;
+      state.answersA = Array(50).fill(null);
+      state.answersB = Array(50).fill("");
+      state.timeLeftA = SECTION_SECONDS;
+      state.timeLeftB = SECTION_SECONDS;
+      state.sessionId = `${MODULE_ID}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      document.body.classList.add("exam-locked");
+      $("assessment-gate-box").classList.add("hidden");
+      $("exam-results-workspace").classList.add("hidden");
+      $("active-exam-workspace").classList.remove("hidden");
+
+      attachSessionListener(state.sessionId);
+      pushTelemetry("active");
+      saveLocalSession();
+      renderExamWorkspace();
+
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.examActive) return;
+        if (state.section === "A") {
+          state.timeLeftA -= 1;
+          if (state.timeLeftA <= 0) {
+            state.section = "B";
+            renderExamWorkspace();
+          }
+        } else {
+          state.timeLeftB -= 1;
+          if (state.timeLeftB <= 0) {
+            finalizeExam(false, "Time expired");
+          }
+        }
+        updateTimerDisplay();
+        saveLocalSession();
+      }, 1000);
+
+      clearInterval(state.heartbeatInterval);
+      state.heartbeatInterval = setInterval(() => pushTelemetry("active"), 15000);
+    }
+
+    function updateTimerDisplay() {
+      $("section-timer-label").textContent = state.section === "A" ? "SEC A" : "SEC B";
+      $("section-timer-display").textContent = formatTime(state.section === "A" ? state.timeLeftA : state.timeLeftB);
+    }
+
+    function renderExamWorkspace() {
+      updateTimerDisplay();
+
+      const isA = state.section === "A";
+      $("tab-sec-a").className = isA
+        ? "rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-navy-950"
+        : "rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200";
+      $("tab-sec-b").className = !isA
+        ? "rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-navy-950"
+        : "rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200";
+
+      const bank = isA ? MCQ_BANK : GAP_BANK;
+      const idx = isA ? state.qIndexA : state.qIndexB;
+      const item = bank[idx];
+
+      let bodyHtml = `
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span class="font-mono font-bold text-sky-300">Question ${item.id} of 100</span>
+          <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5">${item.topic}</span>
+        </div>
+        <p class="text-base font-semibold leading-relaxed text-white">${item.q}</p>
+      `;
+
+      if (isA) {
+        const letters = ["A", "B", "C", "D"];
+        const chosen = state.answersA[idx];
+        bodyHtml += `<div class="grid gap-2.5 sm:grid-cols-2">`;
+        item.options.forEach((opt, i) => {
+          const letter = letters[i];
+          const active = chosen === letter;
+          bodyHtml += `
+            <button
+              type="button"
+              data-mcq-choice="${letter}"
+              class="flex items-center gap-3 rounded-xl border p-3.5 text-left text-sm transition ${
+                active
+                  ? "border-sky-400 bg-sky-500/20 text-white"
+                  : "border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
+              }"
+            >
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                active ? "bg-sky-400 text-navy-950" : "bg-white/10 text-slate-300"
+              }">${letter}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+        bodyHtml += `</div>`;
+      } else {
+        const val = state.answersB[idx] || "";
+        bodyHtml += `
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-300">Type your answer concisely:</label>
+            <input
+              id="gap-answer-input"
+              type="text"
+              value="${val.replace(/"/g, "&quot;")}"
+              placeholder="Enter value or term..."
+              class="w-full rounded-xl border border-white/15 bg-navy-900 px-4 py-3 font-mono text-sm text-white focus:border-sky-400 focus:outline-none"
+            />
+          </div>
+        `;
+      }
+
+      $("question-card").innerHTML = bodyHtml;
+      $("q-progress-text").textContent = `Section ${state.section} · ${idx + 1} of 50`;
+      $("prev-q-btn").disabled = idx === 0;
+      $("next-q-btn").disabled = idx === 49;
+
+      if (isA) {
+        $("question-card").querySelectorAll("[data-mcq-choice]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.answersA[state.qIndexA] = btn.getAttribute("data-mcq-choice");
+            saveLocalSession();
+            renderExamWorkspace();
+          });
+        });
+      } else {
+        const inp = $("gap-answer-input");
+        if (inp) {
+          inp.addEventListener("input", () => {
+            state.answersB[state.qIndexB] = inp.value;
+            saveLocalSession();
+            updatePaletteCounts();
+          });
+        }
+      }
+
+      updatePaletteCounts();
+      typesetMath();
+    }
+
+    function updatePaletteCounts() {
+      const isA = state.section === "A";
+      const bank = isA ? MCQ_BANK : GAP_BANK;
+      const curIdx = isA ? state.qIndexA : state.qIndexB;
+
+      let paletteHtml = "";
+      bank.forEach((item, i) => {
+        const answered = isA ? Boolean(state.answersA[i]) : Boolean(normalizeGap(state.answersB[i]));
+        const isCur = i === curIdx;
+        const cls = isCur
+          ? "bg-sky-400 text-navy-950 ring-2 ring-white"
+          : answered
+            ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/40"
+            : "bg-white/5 text-slate-400 border border-white/10";
+        paletteHtml += `<button type="button" data-pal-idx="${i}" class="h-8 rounded-lg font-mono text-[11px] font-bold ${cls}">${item.id}</button>`;
+      });
+      $("question-palette").innerHTML = paletteHtml;
+
+      $("question-palette").querySelectorAll("[data-pal-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.getAttribute("data-pal-idx"));
+          if (state.section === "A") state.qIndexA = target;
+          else state.qIndexB = target;
+          renderExamWorkspace();
+        });
+      });
+
+      const countA = state.answersA.filter(Boolean).length;
+      const countB = state.answersB.filter((v) => Boolean(normalizeGap(v))).length;
+      $("answered-count-badge").textContent = `${countA + countB}/100`;
+    }
+
+    function gradeExam() {
+      let scoreA = 0;
+      const topicStats = {};
+      const review = [];
+
+      MCQ_BANK.forEach((item, i) => {
+        const chosen = state.answersA[i];
+        const correct = chosen === item.ans;
+        if (correct) scoreA += 1;
+        if (!topicStats[item.topic]) topicStats[item.topic] = { right: 0, total: 0 };
+        topicStats[item.topic].total += 1;
+        if (correct) topicStats[item.topic].right += 1;
+        review.push({ id: item.id, section: "A", topic: item.topic, q: item.q, userAns: chosen || "—", correctAns: item.ans, correct });
+      });
+
+      let scoreB = 0;
+      GAP_BANK.forEach((item, i) => {
+        const raw = state.answersB[i] || "";
+        const norm = normalizeGap(raw);
+        const accepted = item.ans.map(normalizeGap);
+        const correct = norm.length > 0 && accepted.includes(norm);
+        if (correct) scoreB += 1;
+        if (!topicStats[item.topic]) topicStats[item.topic] = { right: 0, total: 0 };
+        topicStats[item.topic].total += 1;
+        if (correct) topicStats[item.topic].right += 1;
+        review.push({ id: item.id, section: "B", topic: item.topic, q: item.q, userAns: raw || "—", correctAns: item.ans[0], correct });
+      });
+
+      return { scoreA, scoreB, total: scoreA + scoreB, topicStats, review };
+    }
+
+    async function finalizeExam(cancelled = false, reason = "Submitted") {
+      clearInterval(state.timerInterval);
+      clearInterval(state.heartbeatInterval);
+      state.examActive = false;
+      document.body.classList.remove("exam-locked");
+      clearLocalSession();
+
+      const graded = gradeExam();
+      state.lastResult = { ...graded, cancelled, reason };
+      state.attemptsUsed += 1;
+
+      await pushTelemetry(cancelled ? "cancelled" : "completed");
+
+      if (db && state.user) {
+        try {
+          await db.collection("examAttempts").add({
+            uid: state.user.uid,
+            sessionId: state.sessionId,
+            moduleId: MODULE_ID,
+            scoreA: graded.scoreA,
+            scoreB: graded.scoreB,
+            totalScore: graded.total,
+            incidents: state.incidents,
+            cancelled,
+            reason,
+            submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          });
+        } catch (_) {}
+      }
+
+      $("active-exam-workspace").classList.add("hidden");
+      renderResultsWorkspace();
+      updateGateUI();
+    }
+
+    function renderResultsWorkspace() {
+      const res = state.lastResult;
+      const box = $("exam-results-workspace");
+      box.classList.remove("hidden");
+
+      if (!state.resultsReleased) {
+        box.innerHTML = `
+          <div class="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-6 text-center space-y-2">
+            <h3 class="text-xl font-bold text-amber-200">Results Withheld Pending Verification</h3>
+            <p class="text-sm text-amber-100/80">Your submission (${res.reason}) has been recorded. Check back once your supervisor releases scores.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const masteryRows = Object.entries(res.topicStats).map(([topic, st]) => {
+        const pct = Math.round((st.right / st.total) * 100);
+        return `
+          <div class="rounded-xl border border-white/10 bg-white/5 p-3.5">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-white">${topic}</span>
+              <span class="font-mono text-sky-300">${st.right}/${st.total} (${pct}%)</span>
+            </div>
+            <div class="mt-2 h-2 overflow-hidden rounded-full bg-navy-900">
+              <div class="h-full rounded-full bg-emerald-400" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const reviewRows = res.review.map((r) => `
+        <div class="rounded-xl border ${r.correct ? "border-emerald-500/25 bg-emerald-500/5" : "border-rose-500/25 bg-rose-500/5"} p-3.5 text-xs">
+          <div class="flex items-center justify-between font-mono">
+            <span class="font-bold text-white">Q${r.id} · Sec ${r.section}</span>
+            <span class="${r.correct ? "text-emerald-300" : "text-rose-300"}">${r.correct ? "+1 Correct" : "0 Incorrect"}</span>
+          </div>
+          <p class="mt-1 text-slate-200">${r.q}</p>
+          <p class="mt-1.5 text-slate-400">Your answer: <span class="font-mono text-white">${r.userAns}</span> · Key: <span class="font-mono text-emerald-300">${r.correctAns}</span></p>
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="rounded-2xl border border-emerald-400/30 bg-navy-950/90 p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Complete · ${res.reason}</p>
+              <h3 class="mt-1 text-2xl font-extrabold text-white">Total Score: ${res.total} / 100</h3>
+            </div>
+            <div class="flex gap-3 font-mono text-xs">
+              <span class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sky-300">Sec A: ${res.scoreA}/50</span>
+              <span class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-emerald-300">Sec B: ${res.scoreB}/50</span>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Topic Mastery Breakdown</h4>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">${masteryRows}</div>
+          </div>
+
+          <details class="rounded-xl border border-white/10 bg-navy-900/70 p-4">
+            <summary class="cursor-pointer text-sm font-bold text-white">Full 100-Question Corrections Review</summary>
+            <div class="mt-4 grid gap-2.5 max-h-[520px] overflow-y-auto pr-1">${reviewRows}</div>
+          </details>
+        </div>
+      `;
+    }
+
+    // Floating Calculator Logic (Standard + sqrt, x^2, %, +/-)
+    let calcExpr = "0";
+    function initCalculator() {
+      const widget = $("calc-widget");
+      const display = $("calc-display");
+
+      $("toggle-calc-btn").addEventListener("click", () => widget.classList.toggle("hidden"));
+      $("close-calc-btn").addEventListener("click", () => widget.classList.add("hidden"));
+
+      widget.querySelectorAll(".calc-key").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-calc");
+          if (k === "C") {
+            calcExpr = "0";
+          } else if (k === "BACK") {
+            calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : "0";
+          } else if (k === "±") {
+            calcExpr = calcExpr.startsWith("-") ? calcExpr.slice(1) : (calcExpr === "0" ? "0" : "-" + calcExpr);
+          } else if (k === "sqrt") {
+            const n = Number(calcExpr);
+            calcExpr = n >= 0 ? String(Math.sqrt(n)) : "Err";
+          } else if (k === "sq") {
+            const n = Number(calcExpr);
+            calcExpr = String(n * n);
+          } else if (k === "%") {
+            calcExpr = String(Number(calcExpr) / 100);
+          } else if (k === "=") {
+            try {
+              const safe = calcExpr.replace(/[^0-9+\-*/.]/g, "");
+              const val = Function(`"use strict"; return (${safe})`)();
+              calcExpr = Number.isFinite(val) ? String(Number(val.toFixed(8))) : "Err";
+            } catch (_) {
+              calcExpr = "Err";
+            }
+          } else {
+            calcExpr = calcExpr === "0" && /[0-9.]/.test(k) ? k : calcExpr + k;
+          }
+          display.textContent = calcExpr;
+        });
+      });
+
+      // Dragging support
+      const handle = $("calc-drag-handle");
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      handle.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        const rect = widget.getBoundingClientRect();
+        widget.style.left = rect.left + "px";
+        widget.style.top = rect.top + "px";
+        widget.style.right = "auto";
+        widget.style.bottom = "auto";
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        widget.style.left = (origLeft + e.clientX - startX) + "px";
+        widget.style.top = (origTop + e.clientY - startY) + "px";
+      });
+      window.addEventListener("pointerup", () => { dragging = false; });
+    }
+
+    // Confirm Modal Helper
+    let confirmCallback = null;
+    function openConfirm(title, body, onOk) {
+      $("confirm-modal-title").textContent = title;
+      $("confirm-modal-body").textContent = body;
+      confirmCallback = onOk;
+      $("confirm-modal").classList.remove("hidden");
+      $("confirm-modal").classList.add("flex");
+    }
+
+    function initEvents() {
+      $("open-drawer-btn").addEventListener("click", () => $("mobile-drawer").classList.remove("hidden"));
+      $("close-drawer-btn").addEventListener("click", () => $("mobile-drawer").classList.add("hidden"));
+      $("drawer-backdrop").addEventListener("click", () => $("mobile-drawer").classList.add("hidden"));
+
+      $("open-rules-btn").addEventListener("click", () => {
+        $("rules-modal").classList.remove("hidden");
+        $("rules-modal").classList.add("flex");
+      });
+      $("close-rules-btn").addEventListener("click", () => {
+        $("rules-modal").classList.add("hidden");
+        $("rules-modal").classList.remove("flex");
+      });
+
+      $("confirm-cancel-btn").addEventListener("click", () => {
+        $("confirm-modal").classList.add("hidden");
+        $("confirm-modal").classList.remove("flex");
+      });
+      $("confirm-ok-btn").addEventListener("click", () => {
+        $("confirm-modal").classList.add("hidden");
+        $("confirm-modal").classList.remove("flex");
+        if (typeof confirmCallback === "function") confirmCallback();
+      });
+
+      $("refresh-access-btn").addEventListener("click", async () => {
+        if (state.user) await syncEntitlementsAndListeners(state.user.uid);
+        else updateGateUI();
+      });
+
+      $("request-notes-btn").addEventListener("click", async () => {
+        const fb = $("notes-gate-feedback");
+        fb.classList.remove("hidden");
+        if (db && state.user) {
+          try {
+            await db.collection("accessRequests").add({
+              uid: state.user.uid,
+              moduleId: MODULE_ID,
+              featureKey: NOTES_FEATURE_KEY,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+            fb.textContent = "Access request submitted for Gravitational Field notes.";
+            return;
+          } catch (_) {}
+        }
+        state.notesApproved = true;
+        updateGateUI();
+        fb.textContent = "Notes unlocked in local preview mode.";
+      });
+
+      $("start-exam-btn").addEventListener("click", () => {
+        openConfirm(
+          "Begin Proctored CBT",
+          "Your attempt quota will be consumed once started. Section A (20 min) and Section B (20 min) are timed.",
+          startExam
+        );
+      });
+
+      $("tab-sec-a").addEventListener("click", () => { state.section = "A"; renderExamWorkspace(); });
+      $("tab-sec-b").addEventListener("click", () => { state.section = "B"; renderExamWorkspace(); });
+      $("prev-q-btn").addEventListener("click", () => {
+        if (state.section === "A" && state.qIndexA > 0) state.qIndexA -= 1;
+        if (state.section === "B" && state.qIndexB > 0) state.qIndexB -= 1;
+        renderExamWorkspace();
+      });
+      $("next-q-btn").addEventListener("click", () => {
+        if (state.section === "A" && state.qIndexA < 49) state.qIndexA += 1;
+        if (state.section === "B" && state.qIndexB < 49) state.qIndexB += 1;
+        renderExamWorkspace();
+      });
+
+      $("submit-exam-btn").addEventListener("click", () => {
+        openConfirm(
+          "Submit 100-Question CBT",
+          "Are you sure you want to submit your Gravitational Field exam now?",
+          () => finalizeExam(false, "Submitted by candidate")
+        );
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (state.examActive && document.hidden) logIncident("tab_hidden");
+      });
+      window.addEventListener("blur", () => {
+        if (state.examActive) logIncident("window_blur");
+      });
+    }
+
+    // Boot
+    renderNavigation();
+    initCalculator();
+    initEvents();
+    updateGateUI();
+    initFirebase();
+    typesetMath();
+  </script>
+</body>
+</html>
