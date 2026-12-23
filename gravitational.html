@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Gravitational Field</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind theme tokens matching PrepMode visual design system
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 580px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict text selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="physics.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Physics</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">16 Topics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Connecting...</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="physics.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">1. Newton's Law of Gravitation</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">2. Gravitational Force</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">3. Gravitational Field</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">4. Field Intensity (g)</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">5. Gravitational Potential</a>
+      <a href="#topic-6" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">6. Conservative Fields</a>
+      <a href="#topic-7" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">7. Our Solar System</a>
+      <a href="#topic-8" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">8. Kepler's Laws</a>
+      <a href="#topic-9" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">9. Earth in Space</a>
+      <a href="#topic-10" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">10. Acceleration Due to Gravity</a>
+      <a href="#topic-11" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">11. Variation of g on Earth</a>
+      <a href="#topic-12" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">12. Mass vs. Weight</a>
+      <a href="#topic-13" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">13. Escape Velocity</a>
+      <a href="#topic-14" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">14. Parking (Geostationary) Orbit</a>
+      <a href="#topic-15" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">15. Weightlessness</a>
+      <a href="#topic-16" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">16. Rockets & Satellites</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Physics: Gravitational Field</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="physics.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Newton's Law of Gravitation</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Gravitational Force</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Gravitational Field</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Field Intensity (g)</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Gravitational Potential</a>
+      <a href="#topic-6" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Conservative Fields</a>
+      <a href="#topic-7" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Our Solar System</a>
+      <a href="#topic-8" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">8. Kepler's Laws</a>
+      <a href="#topic-9" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">9. Earth in Space</a>
+      <a href="#topic-10" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">10. Acceleration Due to Gravity</a>
+      <a href="#topic-11" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">11. Variation of g on Earth</a>
+      <a href="#topic-12" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">12. Mass vs. Weight</a>
+      <a href="#topic-13" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">13. Escape Velocity</a>
+      <a href="#topic-14" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">14. Parking (Geostationary) Orbit</a>
+      <a href="#topic-15" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">15. Weightlessness</a>
+      <a href="#topic-16" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">16. Rockets & Satellites</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="physics.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Physics
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB Physics &bull; Gravitation, Orbits &amp; Space</span>
+          <span>&bull;</span>
+          <span>Module ID: physics_gravitational_field</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Gravitational Field &amp; Planetary Motion
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete WAEC and JAMB Physics notes covering Newton's law of universal gravitation, gravitational force, field intensity, potential, conservative vs. non-conservative fields, our solar system, Kepler's laws, Earth in space, variation of g, mass vs. weight, escape velocity, parking orbits, weightlessness, rockets and satellites—with embedded PhET simulation links and a 100-question proctored CBT (50 MCQs for 25 min + 50 Fill-in-the-Gaps for 25 min, graded separately with zero negative marking).
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q Proctored Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">16 Study Sections</div>
+          <div class="text-slate-200">Full WAEC/JAMB Scope</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQ + 50 Fill-Gap</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Separate Grading</div>
+          <div class="text-slate-200">Sec A &amp; Sec B + Overall</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Zero Negative Mark</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Physics: Gravitational Field</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Newton's Law of Gravitation</a>
+          <a href="#topic-2" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Gravitational Force</a>
+          <a href="#topic-3" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Gravitational Field</a>
+          <a href="#topic-4" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Field Intensity (g)</a>
+          <a href="#topic-5" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Gravitational Potential</a>
+          <a href="#topic-6" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Conservative Fields</a>
+          <a href="#topic-7" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. Our Solar System</a>
+          <a href="#topic-8" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">8. Kepler's Laws</a>
+          <a href="#topic-9" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">9. Earth in Space</a>
+          <a href="#topic-10" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">10. Acceleration Due to Gravity</a>
+          <a href="#topic-11" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">11. Variation of g on Earth</a>
+          <a href="#topic-12" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">12. Mass vs. Weight</a>
+          <a href="#topic-13" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">13. Escape Velocity</a>
+          <a href="#topic-14" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">14. Parking (Geostationary) Orbit</a>
+          <a href="#topic-15" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">15. Weightlessness</a>
+          <a href="#topic-16" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">16. Rockets & Satellites</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="physics.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Physics
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:physics_gravitational_field"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Gravitational Field</strong> lecture notes requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:physics_gravitational_field</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- 1. NEWTON'S LAW OF UNIVERSAL GRAVITATION -->
+          <article id="topic-1" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 1</span>
+              <span>Universal Gravitation • Inverse-Square Law</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Newton's Law of Universal Gravitation</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Every particle of matter in the universe attracts every other particle with a force directly proportional to the product of their masses and inversely proportional to the square of the distance between their centers.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">F = G · (m₁ · m₂) / r²   where G = 6.67 × 10⁻¹¹ N·m²/kg²</div>
+                <div>&bull; Universal Constant (G): Same value everywhere in the universe, independent of the intervening medium.</div>
+                <div>&bull; Inverse-Square Law: Doubling r reduces F to F/4; tripling r reduces F to F/9.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Always convert distances to metres (m) and masses to kilograms (kg) before substituting into Newton's equation.</div>
+              </div>
+              <div class="pt-1">
+                <a href="https://phet.colorado.edu/en/simulations/gravity-force-lab" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 text-xs font-bold shadow transition">
+                  &#128300; Launch PhET Simulation: Gravity Force Lab &nearr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. GRAVITATIONAL FORCE -->
+          <article id="topic-2" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 2</span>
+              <span>Attractive Central Force</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Gravitational Force</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Gravitational force is a strictly attractive, non-contact, central force acting along the line joining the centers of two masses.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">F = G · (M · m) / r²   (Units: Newtons, N)</div>
+                <div>&bull; Action-Reaction Pair: By Newton's third law, Earth pulls you down with the exact same force magnitude with which you pull Earth up.</div>
+                <div>&bull; Weakest Fundamental Force: Far weaker than electrostatic force between subatomic particles, yet dominates on planetary scales.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; When multiple masses are present, net gravitational force is the vector sum of individual forces.</div>
+              </div>
+              <div class="pt-1">
+                <a href="https://phet.colorado.edu/en/simulations/gravity-force-lab" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 text-xs font-bold shadow transition">
+                  &#128300; Launch PhET Simulation: Gravity Force Lab &nearr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. GRAVITATIONAL FIELD -->
+          <article id="topic-3" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 3</span>
+              <span>Radial & Uniform Fields</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Gravitational Field</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> A gravitational field is the region of space surrounding a mass in which another mass experiences an attractive gravitational force.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Field lines always point radially inward toward the centre of the mass</div>
+                <div>&bull; Radial Field: Around a spherical planet, field lines converge toward the centre; field strength weakens with distance.</div>
+                <div>&bull; Uniform Field: Close to Earth's surface, gravitational field lines are effectively parallel and equally spaced.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Unlike electric field lines, gravitational field lines always point inward toward mass (never outward).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. GRAVITATIONAL FIELD INTENSITY (STRENGTH, G) -->
+          <article id="topic-4" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 4</span>
+              <span>Force Per Unit Mass • g = GM/r²</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Gravitational Field Intensity (Strength, g)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Gravitational field intensity at a point is the gravitational force experienced per unit mass placed at that point.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">g = F / m = G · M / r²   (Units: N/kg or m/s²)</div>
+                <div>&bull; Vector Quantity: Directed toward the center of the attracting mass.</div>
+                <div>&bull; Equivalence: Numerically equal to the acceleration due to gravity (g) at that location.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; At a height h above Earth's surface, replace r with (R + h), so gₕ = GM / (R + h)².</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. GRAVITATIONAL POTENTIAL (V) -->
+          <article id="topic-5" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 5</span>
+              <span>Scalar Potential • V = −GM/r</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Gravitational Potential (V)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Gravitational potential at a point is the work done per unit mass in moving a small test mass from infinity to that point against the gravitational field.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">V = − G · M / r   (Units: J/kg)   |   Gravitational PE: U = − G · M · m / r</div>
+                <div>&bull; Always Negative: Potential at infinity is taken as zero (V∞ = 0). Because gravity is attractive, V is negative near any mass.</div>
+                <div>&bull; Scalar Quantity: Total potential due to multiple masses is simply the algebraic sum.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Maximum gravitational potential is 0 J/kg at infinity; closer to a planet, V becomes more negative.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. CONSERVATIVE AND NON-CONSERVATIVE FIELDS -->
+          <article id="topic-6" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 6</span>
+              <span>Path Independence</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Conservative and Non-Conservative Fields</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> A field is conservative if the work done in moving an object between two points is independent of the path taken.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">∮ F · dr = 0   (Closed-loop work in a conservative field is zero)</div>
+                <div>&bull; Conservative Fields: Gravitational, electrostatic, and elastic spring force fields. Mechanical energy (KE + PE) is conserved.</div>
+                <div>&bull; Non-Conservative Forces: Friction, air resistance, and viscous drag. Work depends on path length and dissipates as heat.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Carrying a mass up a smooth staircase vs. straight up a ladder requires the exact same work against gravity.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. OUR SOLAR SYSTEM -->
+          <article id="topic-7" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 7</span>
+              <span>Planets & Orbital Balance</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Our Solar System</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Our Solar System consists of the Sun and all celestial bodies gravitationally bound to it: eight planets, dwarf planets, moons, asteroids, and comets.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Terrestrial: Mercury, Venus, Earth, Mars  |  Jovian: Jupiter, Saturn, Uranus, Neptune</div>
+                <div>&bull; Centripetal Balance: Solar gravity supplies the centripetal force keeping planets in orbit.</div>
+                <div>&bull; Orbital Speed Trend: Inner planets orbit faster than outer planets because v = √(GM / r).</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; The asteroid belt separates the rocky inner planets (Mars) from the gas giants (Jupiter).</div>
+              </div>
+              <div class="pt-1">
+                <a href="https://phet.colorado.edu/en/simulations/my-solar-system" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 text-xs font-bold shadow transition">
+                  &#128300; Launch PhET Simulation: My Solar System &nearr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. KEPLER'S LAWS OF PLANETARY MOTION -->
+          <article id="topic-8" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 8</span>
+              <span>Orbits, Areas & Periods</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Kepler's Laws of Planetary Motion</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Three empirical laws describing the motion of planets around the Sun.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Law 3: T² = (4π² / GM) · r³   ⟹   T₁² / T₂² = r₁³ / r₂³</div>
+                <div>&bull; First Law (Orbits): Every planet moves in an elliptical orbit with the Sun at one focus.</div>
+                <div>&bull; Second Law (Areas): Equal areas swept in equal times (planets move fastest at perihelion; angular momentum conserved).</div>
+                <div>&bull; Third Law (Periods): Square of orbital period T² is directly proportional to cube of mean orbital radius r³.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; If a satellite's orbital radius increases by a factor of 4, its period increases by 4^(3/2) = 8 times.</div>
+              </div>
+              <div class="pt-1">
+                <a href="https://phet.colorado.edu/en/simulations/keplers-laws" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 text-xs font-bold shadow transition">
+                  &#128300; Launch PhET Simulation: Kepler's Laws &nearr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. EARTH IN SPACE -->
+          <article id="topic-9" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 9</span>
+              <span>Rotation, Tilt & Tides</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Earth in Space</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Earth rotates on its tilted axis (23.5°) once every 24 hours and revolves around the Sun once every 365.25 days.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Rotation → Day & Night   |   Axial Tilt + Revolution → Seasons</div>
+                <div>&bull; Equatorial Bulge: Earth's rotation causes slight flattening at the poles and bulging at the equator.</div>
+                <div>&bull; Lunar Tides: The Moon's gravitational pull drives ocean tides on Earth.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Earth's seasons are caused by its 23.5° axial tilt, NOT because Earth is closer to the Sun in summer.</div>
+              </div>
+              <div class="pt-1">
+                <a href="https://phet.colorado.edu/en/simulations/gravity-and-orbits" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 text-xs font-bold shadow transition">
+                  &#128300; Launch PhET Simulation: Gravity and Orbits &nearr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10. ACCELERATION DUE TO GRAVITY (G) -->
+          <article id="topic-10" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 10</span>
+              <span>Free-Fall Acceleration</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Acceleration Due to Gravity (g)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> The uniform acceleration imparted to a freely falling body near a planet's surface due solely to gravity.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">g = G · M / R²   ≈ 9.81 m/s² (often approximated as 10 m/s² in UTME)</div>
+                <div>&bull; Independent of Falling Mass: In a vacuum, a feather and a hammer fall at the exact same acceleration g.</div>
+                <div>&bull; Earth's Mass: Rearranging gives M = g·R² / G.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; g depends on the mass (M) and radius (R) of the planet, NOT the mass of the falling object.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 11. VARIATION OF G ON EARTH'S SURFACE -->
+          <article id="topic-11" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 11</span>
+              <span>Latitude, Altitude & Depth</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Variation of g on Earth's Surface</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> The value of g is not strictly constant everywhere on or near Earth.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Altitude h: gₕ ≈ g(1 − 2h/R)   |   Depth d: g_d = g(1 − d/R)</div>
+                <div>&bull; Latitude Effect: g is greater at the poles (~9.83 m/s²) than at the equator (~9.78 m/s²) due to equatorial bulge and rotation.</div>
+                <div>&bull; Altitude & Depth: g decreases both with altitude above Earth and with depth below Earth (reaching g = 0 at Earth's center).</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; A pendulum clock calibrated at the poles will run slower at the equator because T = 2π√(L/g).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 12. DIFFERENCE BETWEEN MASS AND WEIGHT -->
+          <article id="topic-12" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 12</span>
+              <span>Inertia vs. Gravitational Pull</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Difference Between Mass and Weight</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Mass measures matter inertia, while weight measures gravitational pull.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">W = m · g   (Weight in N, Mass in kg)</div>
+                <div>&bull; Mass: Scalar quantity, measured in kg with a beam/chemical balance, constant everywhere.</div>
+                <div>&bull; Weight: Vector quantity directed downward, measured in Newtons (N) with a spring balance, varies with local g.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; On the Moon (g ≈ 1.6 m/s²), mass stays the exact same as on Earth, while weight drops to about one-sixth.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 13. ESCAPE VELOCITY (Vₑ) -->
+          <article id="topic-13" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 13</span>
+              <span>Breaking Free of Gravity</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Escape Velocity (vₑ)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> The minimum vertical speed required for an object to break completely free from a planet's gravitational pull without further propulsion.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">vₑ = √(2GM / R) = √(2gR)   (Earth: ≈ 11.2 km/s)</div>
+                <div>&bull; Independent of Projectile Mass: Both a pebble and a spacecraft require ~11.2 km/s to escape Earth from the surface.</div>
+                <div>&bull; Relation to Orbital Velocity: vₑ = √2 · vₒ.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Use vₑ = √(2gR) whenever g and R are given directly in UTME calculations.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 14. PARKING ORBIT (GEOSTATIONARY ORBIT) -->
+          <article id="topic-14" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 14</span>
+              <span>Geostationary Orbit</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Parking Orbit (Geostationary Orbit)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> A circular equatorial orbit in which a satellite remains stationary directly above a fixed point on Earth's equator.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Period T = 24 hours (86,400 s)   |   Altitude h ≈ 35,800 km above surface</div>
+                <div>&bull; Synchronized Rotation: Orbits West-to-East in the same direction as Earth's spin.</div>
+                <div>&bull; Applications: Telecommunications, satellite TV, and continuous weather monitoring.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; A geostationary satellite MUST orbit in the equatorial plane; polar orbits cannot stay fixed over one spot.</div>
+              </div>
+              <div class="pt-1">
+                <a href="https://phet.colorado.edu/en/simulations/gravity-and-orbits" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 text-xs font-bold shadow transition">
+                  &#128300; Launch PhET Simulation: Gravity and Orbits &nearr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 15. WEIGHTLESSNESS -->
+          <article id="topic-15" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 15</span>
+              <span>Apparent Weight & Free Fall</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Weightlessness</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> The sensation of zero apparent weight occurring when an object and its supporting frame are in continuous free fall under gravity alone.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Apparent Weight (Normal Reaction): N = m(g − a)   →   N = 0 when a = g</div>
+                <div>&bull; Orbiting Astronauts: Gravity is STILL strong in low Earth orbit; astronauts float because they and the station fall continuously together.</div>
+                <div>&bull; Elevator Example: If an elevator cable snaps (a = g), a passenger feels completely weightless.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Weightlessness does NOT mean gravity is zero—it means the normal contact reaction force N is zero.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 16. ROCKETS AND SATELLITES -->
+          <article id="topic-16" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 16</span>
+              <span>Thrust & Circular Orbits</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Rockets and Satellites</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><strong>Definition:</strong> Rockets launch payloads into orbit using conservation of linear momentum; satellites remain in orbit when forward tangential speed balances inward gravitational pull.</p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs font-mono">Orbital Speed: vₒ = √(GM / r) = √(gR² / r)   |   Rocket Thrust: Newton's 3rd Law</div>
+                <div>&bull; Rockets: Expel high-speed exhaust gases backward to generate forward thrust even in the vacuum of space.</div>
+                <div>&bull; Natural vs. Artificial: The Moon is Earth's natural satellite; communication, GPS, and weather satellites are artificial.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB Examination Tip</div>
+                <div>&bull; Higher orbital radius r means a LOWER orbital speed vₒ, but a LONGER orbital period T.</div>
+              </div>
+              <div class="pt-1">
+                <a href="https://phet.colorado.edu/en/simulations/gravity-and-orbits" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 text-xs font-bold shadow transition">
+                  &#128300; Launch PhET Simulation: Gravity and Orbits &nearr;
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:physics_gravitational_field"
+             moduleId: "physics_gravitational_field"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; Proctored Assessment</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Examination Gate &amp; 100-Question CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Questions (50 MCQ + 50 Fill) &bull; 60m &bull; Separate Grading &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Browser security note: Fullscreen, tab/visibility monitoring, and clipboard/context-menu guards are used during active examinations, while standard browser pages cannot prevent OS-level split-screen or external/second devices.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 MCQs</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="toggle-calc-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-bold transition">
+                  &#128290; Calculator
+                </button>
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base">
+                  <span id="exam-timer-display">50:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Palette -->
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+
+            <!-- Question Card -->
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <!-- Navigation & Submit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Switch to Section B
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULTS / WITHHELD WORKSPACE -->
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div><!-- /Main Content Column -->
+    </div>
+  </main>
+
+  <!-- DRAGGABLE TRIG-FREE JAMB/UTME CBT FLOATING CALCULATOR -->
+  <div id="cbt-calculator" class="fixed bottom-20 right-4 w-72 bg-[#060d1f] text-white rounded-2xl shadow-2xl border border-cyan-500/50 z-50 hidden select-none overflow-hidden">
+    <div id="cbt-calc-header" class="px-3.5 py-2.5 bg-[#0b162c] border-b border-cyan-800/70 flex items-center justify-between cursor-move">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+        <span class="text-xs font-extrabold tracking-wide text-cyan-200">CBT Basic Calculator</span>
+      </div>
+      <button id="cbt-calc-close" type="button" aria-label="Close Calculator" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center transition">&times;</button>
+    </div>
+    <div class="p-3 space-y-2.5">
+      <div class="bg-[#040a17] border border-cyan-900/80 rounded-xl p-2.5 text-right">
+        <div id="cbt-calc-expr" class="text-[11px] font-mono text-slate-400 min-h-[16px] truncate"></div>
+        <div id="cbt-calc-display" class="text-xl font-mono font-extrabold text-cyan-300 truncate">0</div>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+        <button type="button" data-calc="C" class="calc-btn py-2.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white">C</button>
+        <button type="button" data-calc="CE" class="calc-btn py-2.5 rounded-lg bg-amber-600/80 hover:bg-amber-600 text-white">CE</button>
+        <button type="button" data-calc="%" class="calc-btn py-2.5 rounded-lg bg-cyan-900/70 hover:bg-cyan-800 text-cyan-200">%</button>
+        <button type="button" data-calc="√" class="calc-btn py-2.5 rounded-lg bg-cyan-900/70 hover:bg-cyan-800 text-cyan-200">&radic;</button>
+
+        <button type="button" data-calc="7" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">7</button>
+        <button type="button" data-calc="8" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">8</button>
+        <button type="button" data-calc="9" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">9</button>
+        <button type="button" data-calc="/" class="calc-btn py-2.5 rounded-lg bg-cyan-700/80 hover:bg-cyan-600 text-white">&divide;</button>
+
+        <button type="button" data-calc="4" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">4</button>
+        <button type="button" data-calc="5" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">5</button>
+        <button type="button" data-calc="6" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">6</button>
+        <button type="button" data-calc="*" class="calc-btn py-2.5 rounded-lg bg-cyan-700/80 hover:bg-cyan-600 text-white">&times;</button>
+
+        <button type="button" data-calc="1" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">1</button>
+        <button type="button" data-calc="2" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">2</button>
+        <button type="button" data-calc="3" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">3</button>
+        <button type="button" data-calc="-" class="calc-btn py-2.5 rounded-lg bg-cyan-700/80 hover:bg-cyan-600 text-white">&minus;</button>
+
+        <button type="button" data-calc="0" class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">0</button>
+        <button type="button" data-calc="." class="calc-btn py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">.</button>
+        <button type="button" data-calc="=" class="calc-btn py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold">=</button>
+        <button type="button" data-calc="+" class="calc-btn py-2.5 rounded-lg bg-cyan-700/80 hover:bg-cyan-600 text-white">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Separate Section Grading &amp; Zero Negative Marking:</strong> Section A (MCQ) and Section B (Fill-in-the-Gap) are graded independently with their own marks and percentages, alongside the combined overall score. Each correct answer awards <strong>+1 mark</strong>; wrong answers, incorrect spelling, and unanswered items award <strong>0 marks</strong>.</li>
+        <li><strong>Attempts &amp; Session Integrity:</strong> Default allowance is 1 attempt unless additional attempts are granted by an administrator. Refreshing or opening another tab does not create extra attempts.</li>
+        <li><strong>Fullscreen &amp; Monitoring:</strong> Starting requests fullscreen and logs tab switching, visibility changes, focus loss, and blocked copy/paste/context-menu events. Web browsers cannot prevent OS split-screen or external devices.</li>
+        <li><strong>Result Release:</strong> Scores and corrections are displayed only when authorized for release and not withheld by the administrator.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Physics &bull; The Periodic Table</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="physics.html" class="hover:text-cyan-300 transition">Back to Physics</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. ACTUAL PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "physics_gravitational_field";
+      const NOTES_FEATURE_KEY = "notes:physics_gravitational_field";
+      const EXAM_FEATURE_KEY = "assessment:physics_gravitational_field";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+        firebaseReady = false;
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE (NEVER TRUST LOCALSTORAGE ALONE FOR AUTHORITY)
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null,
+        userData: null,
+        maintenanceActive: false,
+        assessmentEnabled: true,
+        isNotesApproved: false,
+        notesEligibilityState: "locked",
+        notesUnsubscribe: null,
+        isAssessmentApproved: false,
+        assessmentEligibilityState: "locked",
+        userUnsubscribe: null,
+        sessionUnsubscribe: null,
+        heartbeatId: null,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        maxAttemptsAllowed: 1,
+        durationMinutes: 50,
+        mcqCount: 50,
+        gapCount: 50,
+        resultsReleased: true,
+        resultsWithheld: false,
+        latestResultDoc: null,
+        security: {
+          level: "STANDARD",
+          requireFullscreen: true,
+          fullscreenFailPolicy: "warn_and_log",
+          tabSwitch: true,
+          pageVisibility: true,
+          focusChange: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmitOnViolation: false,
+          maxIncidentsAutoSubmit: 5,
+          interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle",
+          active: false,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          startedAtMs: null,
+          endsAtMs: null,
+          timerId: null,
+          incidents: [],
+          sessionDocId: null,
+          attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 350);
+        }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot");
+        const lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. READ ADMIN CONFIG FROM platformSettings/global & assessments/{MODULE_ID}
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig() {
+        if (!firebaseReady || !db) {
+          setSyncPill(false, "Offline / Unconnected");
+          return;
+        }
+
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName && typeof g.platformName === "string") {
+              document.querySelectorAll(".pm-brand-name").forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty("--pm-accent", g.accentColor);
+            }
+            if (g.announcement) {
+              banners.push(`Announcement: ${String(g.announcement)}`);
+            }
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) {
+              maintenance = true;
+              banners.push("Maintenance Mode is active: protected learning and assessment actions are paused.");
+            }
+            if (g.security && typeof g.security === "object") {
+              Object.assign(state.security, g.security);
+            }
+            if (g.examSecurity && typeof g.examSecurity === "object") {
+              Object.assign(state.security, g.examSecurity);
+            }
+          }
+
+          state.maintenanceActive = maintenance;
+
+          let defaultAttempts = 1;
+          let durationMins = 60;
+          let mcqCount = 50;
+          let gapCount = 50;
+          let enabled = true;
+          let resultsReleased = true;
+          let resultsWithheld = false;
+
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false || a.isOpen === false) {
+              enabled = false;
+            }
+            const rawAttempts = Number(a.maxAttempts ?? a.allowedAttempts ?? a.defaultAttempts ?? 1);
+            if (Number.isFinite(rawAttempts) && rawAttempts >= 1) {
+              defaultAttempts = Math.floor(rawAttempts);
+            }
+            const rawDuration = Number(a.durationMinutes ?? a.duration ?? 60);
+            if (Number.isFinite(rawDuration) && rawDuration > 0) {
+              durationMins = Math.floor(rawDuration);
+            }
+            const rawMcq = Number(a.mcqCount ?? 50);
+            const rawGap = Number(a.gapCount ?? a.fillGapCount ?? 50);
+            if (Number.isFinite(rawMcq) && rawMcq >= 1 && rawMcq <= MCQ_BANK.length) mcqCount = Math.floor(rawMcq);
+            if (Number.isFinite(rawGap) && rawGap >= 1 && rawGap <= GAP_BANK.length) gapCount = Math.floor(rawGap);
+
+            if (typeof a.resultsReleased === "boolean") resultsReleased = a.resultsReleased;
+            if (typeof a.releaseResults === "boolean") resultsReleased = a.releaseResults;
+            if (typeof a.resultsWithheld === "boolean") resultsWithheld = a.resultsWithheld;
+            if (typeof a.withholdResults === "boolean") resultsWithheld = a.withholdResults;
+
+            if (a.security && typeof a.security === "object") {
+              Object.assign(state.security, a.security);
+            }
+          }
+
+          state.assessmentEnabled = enabled;
+          state.durationMinutes = durationMins;
+          state.mcqCount = mcqCount;
+          state.gapCount = gapCount;
+          state.resultsReleased = resultsReleased;
+          state.resultsWithheld = resultsWithheld;
+          state.maxAttemptsAllowed = Math.max(1, defaultAttempts + state.bonusAttempts);
+
+          const totalQs = state.mcqCount + state.gapCount;
+          const metaEl = document.getElementById("assessment-meta-summary");
+          if (metaEl) {
+            metaEl.textContent = `${totalQs} Questions (${state.mcqCount} MCQ + ${state.gapCount} Fill) • ${state.durationMinutes}m • Separate Grading • +1 / 0`;
+          }
+
+          setSyncPill(true, "Live Admin Sync");
+        } catch (err) {
+          console.error("[PrepMode] Admin config sync error:", err);
+          setSyncPill(false, "Sync Degraded");
+        }
+
+        renderBanners(banners);
+      }
+
+      /* Sign Out */
+      async function handleSignOut() {
+        try {
+          stopSessionTelemetry();
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          if (state.notesUnsubscribe) state.notesUnsubscribe();
+          if (state.userUnsubscribe) state.userUnsubscribe();
+          if (auth) await auth.signOut();
+        } catch (err) {
+          console.error("[PrepMode] Sign out error:", err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) localStorage.removeItem(k);
+            });
+            Object.keys(sessionStorage).forEach((k) => {
+              if (k.startsWith("firebase:")) sessionStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          window.location.href = "index.html";
+        }
+      }
+      document.getElementById("sign-out-btn").addEventListener("click", handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      function openDrawer() {
+        drawer.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      }
+      function closeDrawer() {
+        drawer.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+      document.getElementById("mobile-menu-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT) EVALUATION
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text");
+        const badgeEl = document.getElementById("notes-eligibility-badge");
+        const heroEl = document.getElementById("hero-notes-status");
+        const reqBtn = document.getElementById("request-notes-btn");
+        const notesContainer = document.getElementById("notes-gated-container");
+
+        if (textEl) textEl.textContent = messageText;
+
+        if (nextState === "approved" && state.isNotesApproved === true && !state.maintenanceActive) {
+          if (badgeEl) {
+            badgeEl.textContent = "Notes Unlocked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          }
+          if (heroEl) {
+            heroEl.textContent = "Unlocked (All 16 Sections Active)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          }
+          if (notesContainer && !state.exam.active) {
+            notesContainer.classList.remove("hidden");
+          }
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) {
+            if (nextState === "pending") {
+              badgeEl.textContent = "Pending Approval";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+            } else if (nextState === "restricted") {
+              badgeEl.textContent = "Restricted / Inactive";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+            } else {
+              badgeEl.textContent = "Locked";
+              badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+            }
+          }
+          if (heroEl) {
+            heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Lecture Notes Approved"
+              : nextState === "pending"
+              ? "Notes Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Notes Request"
+              : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text");
+        const badgeEl = document.getElementById("eligibility-badge");
+        const heroEl = document.getElementById("hero-assess-status");
+        const reqBtn = document.getElementById("request-access-btn");
+        const startBtn = document.getElementById("open-rules-btn");
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === "approved") {
+            badgeEl.textContent = "Assessment Approved";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900";
+          } else if (nextState === "pending") {
+            badgeEl.textContent = "Pending Approval";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900";
+          } else if (nextState === "exhausted") {
+            badgeEl.textContent = "Attempts Exhausted";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else if (nextState === "restricted") {
+            badgeEl.textContent = "Restricted / Closed";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900";
+          } else {
+            badgeEl.textContent = "Locked";
+            badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+          }
+        }
+
+        if (heroEl) {
+          if (nextState === "approved") {
+            heroEl.textContent = "Approved (Ready to Begin)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5";
+          } else if (nextState === "pending") {
+            heroEl.textContent = "Pending Admin Approval";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          } else if (nextState === "exhausted") {
+            heroEl.textContent = "Attempt Limit Reached";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5";
+          } else {
+            heroEl.textContent = "Locked (Separate Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent =
+            nextState === "approved"
+              ? "Assessment Access Approved"
+              : nextState === "pending"
+              ? "Request Pending Approval"
+              : nextState === "error"
+              ? "Retry Status Check"
+              : "Request Assessment Access";
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+        }
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false;
+        state.isAssessmentApproved = false;
+
+        if (!user) {
+          applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked");
+          applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked");
+          return;
+        }
+
+        if (!firebaseReady || !db) {
+          applyNotesGateUI("Locked — Unable to verify access while offline. Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Locked — Unable to verify eligibility while offline. Tap Refresh Status.", "error");
+          return;
+        }
+
+        applyNotesGateUI("Checking Lecture Notes permission...", "locked");
+        applyAssessmentGateUI("Checking Assessment eligibility & attempts...", "locked");
+
+        try {
+          await syncAdminConfig();
+
+          const userSnap = await db.collection("users").doc(user.uid).get();
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+
+          const suspended =
+            uData.suspended === true ||
+            uData.isSuspended === true ||
+            uData.restricted === true ||
+            uData.accountStatus === "suspended" ||
+            uData.accountStatus === "restricted" ||
+            uData.status === "suspended";
+
+          const activeAccount = !suspended && (uData.accountStatus === "active" || uData.accountStatus === undefined);
+
+          if (!activeAccount || state.maintenanceActive) {
+            const msg = state.maintenanceActive
+              ? "Locked — Platform is currently in Maintenance Mode."
+              : "Restricted — Your student account is inactive, suspended, or restricted.";
+            applyNotesGateUI(msg, "restricted");
+            applyAssessmentGateUI(msg, "restricted");
+            return;
+          }
+
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          const hasNotesFeat = approvedFeatures.includes(NOTES_FEATURE_KEY);
+          const hasExamFeat = approvedFeatures.includes(EXAM_FEATURE_KEY);
+
+          const moduleBonus =
+            (uData.bonusAttemptsByModule && typeof uData.bonusAttemptsByModule === "object"
+              ? Number(uData.bonusAttemptsByModule[MODULE_ID] || 0)
+              : 0) || Number(uData.bonusAttempts || 0);
+          state.bonusAttempts = Number.isFinite(moduleBonus) && moduleBonus >= 0 ? Math.floor(moduleBonus) : 0;
+
+          let hasPendingNotes = false;
+          let hasApprovedNotesReq = false;
+          let hasPendingExam = false;
+          let hasApprovedExamReq = false;
+
+          try {
+            const reqSnap = await db.collection("accessRequests").where("userId", "==", user.uid).get();
+            if (reqSnap) {
+              reqSnap.forEach((doc) => {
+                const r = doc.data() || {};
+                if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedNotesReq = true;
+                  if (r.status === "pending") hasPendingNotes = true;
+                }
+                if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) {
+                  if (r.status === "approved") hasApprovedExamReq = true;
+                  if (r.status === "pending") hasPendingExam = true;
+                }
+              });
+            }
+          } catch (reqErr) {
+            console.warn("[PrepMode] accessRequests query note:", reqErr);
+          }
+
+          const notesApproved = hasNotesFeat || hasApprovedNotesReq;
+          state.isNotesApproved = notesApproved;
+          if (notesApproved) {
+            applyNotesGateUI("Approved — Chemistry Lecture Notes (all 16 sections) are unlocked.", "approved");
+          } else if (hasPendingNotes) {
+            applyNotesGateUI("Pending Approval — Your Lecture Notes request is awaiting administrator approval.", "pending");
+          } else {
+            applyNotesGateUI("Locked — Request lecture notes access and wait for administrator approval.", "locked");
+          }
+
+          let completedCount = 0;
+          let latestResult = null;
+          let latestTs = 0;
+          try {
+            const resSnap = await db.collection("examResults").where("userId", "==", user.uid).get();
+            if (resSnap) {
+              resSnap.forEach((doc) => {
+                const d = doc.data() || {};
+                if (d.moduleId === MODULE_ID || d.assessmentId === MODULE_ID || d.featureKey === EXAM_FEATURE_KEY) {
+                  if (d.status === "completed" || d.completed === true || typeof d.score === "number" || typeof d.totalScore === "number") {
+                    completedCount += 1;
+                  }
+                  const t = d.completedAt && typeof d.completedAt.toMillis === "function"
+                    ? d.completedAt.toMillis()
+                    : Number(d.completedAtMs || 0);
+                  if (t >= latestTs) {
+                    latestTs = t;
+                    latestResult = { id: doc.id, ...d };
+                  }
+                }
+              });
+            }
+          } catch (resErr) {
+            console.warn("[PrepMode] examResults query note:", resErr);
+          }
+
+          state.completedAttempts = completedCount;
+          const baseAllowance = Math.max(1, state.maxAttemptsAllowed - state.bonusAttempts);
+          state.maxAttemptsAllowed = baseAllowance + state.bonusAttempts;
+
+          const examApproved = hasExamFeat || hasApprovedExamReq;
+
+          if (!state.assessmentEnabled) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Closed — This assessment is currently closed by the administrator.", "restricted");
+          } else if (completedCount >= state.maxAttemptsAllowed) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI(
+              `Attempt Limit Reached (${completedCount}/${state.maxAttemptsAllowed} used). Additional attempts require administrator approval.`,
+              "exhausted"
+            );
+          } else if (examApproved) {
+            state.isAssessmentApproved = true;
+            const remaining = Math.max(0, state.maxAttemptsAllowed - completedCount);
+            applyAssessmentGateUI(
+              `Approved — ${remaining} of ${state.maxAttemptsAllowed} permitted attempt(s) available (${state.durationMinutes} mins).`,
+              "approved"
+            );
+          } else if (hasPendingExam) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Pending Approval — Your Assessment access request is awaiting administrator approval.", "pending");
+          } else {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Locked — Request assessment access and wait for administrator approval.", "locked");
+          }
+
+          if (latestResult && !state.exam.active) {
+            state.latestResultDoc = latestResult;
+            renderResultPanel(latestResult);
+          }
+
+          if (!state.exam.active && state.isAssessmentApproved) {
+            await tryRecoverActiveSession(user);
+          }
+        } catch (err) {
+          console.error("[PrepMode] Access evaluation error:", err);
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          applyNotesGateUI("Unable to verify Lecture Notes status — Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Unable to verify Assessment status — Tap Refresh Status.", "error");
+        }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) {
+          showToast("Please sign in first to request access.", "warning");
+          return;
+        }
+        if (state.maintenanceActive) {
+          showToast("Platform is in Maintenance Mode.", "warning");
+          return;
+        }
+
+        const studentName =
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          user.displayName ||
+          user.email ||
+          "Student";
+
+        try {
+          const existing = await db.collection("accessRequests").where("userId", "==", user.uid).get().catch(() => null);
+          let alreadyOpen = false;
+          if (existing) {
+            existing.forEach((doc) => {
+              const d = doc.data() || {};
+              if (d.featureKey === featureKey && (d.status === "pending" || d.status === "approved")) {
+                alreadyOpen = true;
+              }
+            });
+          }
+
+          if (!alreadyOpen) {
+            await db.collection("accessRequests").add({
+              userId: user.uid,
+              uid: user.uid,
+              studentName,
+              userName: studentName,
+              email: user.email || "",
+              userEmail: user.email || "",
+              subject: "Physics",
+              topic: "Gravitational Field",
+              moduleId: MODULE_ID,
+              featureKey,
+              requestType,
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+
+          showToast(successMsg, "success");
+          await evaluateStudentAccessAndResults(user);
+        } catch (err) {
+          console.error("[PrepMode] Access request error:", err);
+          showToast("Could not submit access request. Please try again.", "warning");
+        }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => {
+        submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted for administrator review.");
+      });
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+      document.getElementById("request-access-btn").addEventListener("click", () => {
+        submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment access request submitted for administrator review.");
+      });
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => {
+        evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user);
+      });
+
+      function attachLiveListeners(user) {
+        if (state.notesUnsubscribe) { state.notesUnsubscribe(); state.notesUnsubscribe = null; }
+        if (state.userUnsubscribe) { state.userUnsubscribe(); state.userUnsubscribe = null; }
+        if (!user || !firebaseReady || !db) return;
+
+        state.notesUnsubscribe = db.collection("accessRequests")
+          .where("userId", "==", user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+
+        state.userUnsubscribe = db.collection("users")
+          .doc(user.uid)
+          .onSnapshot(() => {
+            if (!state.exam.active) evaluateStudentAccessAndResults(user);
+          }, () => {});
+      }
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const nameEl = document.getElementById("user-display-name");
+          const dotEl = document.getElementById("user-status-dot");
+
+          if (!user) {
+            if (nameEl) nameEl.textContent = "Guest";
+            if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
+            if (state.notesUnsubscribe) state.notesUnsubscribe();
+            if (state.userUnsubscribe) state.userUnsubscribe();
+            await syncAdminConfig();
+            await evaluateStudentAccessAndResults(null);
+            return;
+          }
+
+          if (nameEl) nameEl.textContent = user.displayName || user.email || "Student";
+          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
+          await evaluateStudentAccessAndResults(user);
+          attachLiveListeners(user);
+        });
+      } else {
+        setSyncPill(false, "Firebase Unavailable");
+        applyNotesGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 100-QUESTION PERIODIC TABLE BANK (50 ANALYTICAL MCQs + 50 FILL-GAP)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [{"id": "GFM01", "topic": "Newton's Law", "q": "According to Newton's law of universal gravitation, the gravitational force F between two masses m₁ and m₂ separated by a distance r is proportional to:", "options": ["m₁m₂/r", "m₁m₂/r²", "(m₁+m₂)/r²", "r²/(m₁m₂)"], "ans": 1, "why": "Newton's law gives F = G m₁m₂/r²."}, {"id": "GFM02", "topic": "Newton's Law", "q": "If the distance between two point masses is tripled while their masses remain constant, the gravitational force between them becomes:", "options": ["1/3 of the original", "1/6 of the original", "1/9 of the original", "9 times the original"], "ans": 2, "why": "By the inverse-square law, F ∝ 1/3² = 1/9."}, {"id": "GFM03", "topic": "Newton's Law", "q": "If both masses are doubled and the distance between them is also doubled, the gravitational force between them:", "options": ["Becomes 4 times larger", "Doubles", "Halves", "Remains unchanged"], "ans": 3, "why": "(2×2)/2² = 4/4 = 1, so F is unchanged."}, {"id": "GFM04", "topic": "Newton's Law", "q": "The SI unit of the universal gravitational constant G is:", "options": ["N·m²·kg⁻²", "N·m·kg⁻¹", "m·s⁻²", "J·kg⁻¹"], "ans": 0, "why": "G = Fr²/(m₁m₂) has unit N·m²·kg⁻²."}, {"id": "GFM05", "topic": "Newton's Law", "q": "The dimensions of the universal gravitational constant G are:", "options": ["M⁻¹L³T⁻²", "ML³T⁻²", "M⁻¹L²T⁻²", "ML²T⁻²"], "ans": 0, "why": "[G] = [MLT⁻²][L²]/[M²] = M⁻¹L³T⁻²."}, {"id": "GFM06", "topic": "Gravitational Force", "q": "Two identical spheres of mass 10 kg each are placed 2 m apart. Calculate the gravitational force between them. (G = 6.67 × 10⁻¹¹ N·m²/kg²)", "options": ["1.67 × 10⁻⁹ N", "3.34 × 10⁻⁹ N", "6.67 × 10⁻⁹ N", "1.33 × 10⁻⁸ N"], "ans": 0, "why": "F = 6.67×10⁻¹¹ × (10×10)/4 = 1.67×10⁻⁹ N."}, {"id": "GFM07", "topic": "Gravitational Force", "q": "Two point masses of 4 kg and 9 kg are separated by 3 m. The gravitational force between them is: (G = 6.67 × 10⁻¹¹ N·m²/kg²)", "options": ["2.67 × 10⁻¹⁰ N", "5.34 × 10⁻¹⁰ N", "8.00 × 10⁻¹⁰ N", "1.33 × 10⁻⁹ N"], "ans": 0, "why": "F = 6.67×10⁻¹¹ × 36/9 = 2.67×10⁻¹⁰ N."}, {"id": "GFM08", "topic": "Gravitational Force", "q": "Which of the following is NOT a characteristic of gravitational force?", "options": ["It is always attractive", "It is a central force", "It depends on the intervening medium", "It obeys the inverse-square law"], "ans": 2, "why": "Gravitational force is independent of the intervening medium."}, {"id": "GFM09", "topic": "Gravitational Force", "q": "The gravitational force between two objects is 16 N when they are 4 m apart. What will the force be when they are 8 m apart?", "options": ["2 N", "4 N", "8 N", "64 N"], "ans": 1, "why": "Doubling distance reduces force by 2² = 4, giving 16/4 = 4 N."}, {"id": "GFM10", "topic": "Gravitational Field", "q": "A gravitational field is best described as a region where:", "options": ["A magnetic pole experiences a force", "An electric charge experiences a force", "A mass experiences an attractive force", "Light rays are always reflected"], "ans": 2, "why": "A mass experiences a gravitational force in a gravitational field."}, {"id": "GFM11", "topic": "Field Intensity", "q": "Gravitational field intensity at a point is defined as the:", "options": ["Work done per unit mass", "Force per unit mass placed at that point", "Energy per unit volume", "Momentum per unit mass"], "ans": 1, "why": "By definition, g = F/m."}, {"id": "GFM12", "topic": "Field Intensity", "q": "Which of the following pairs of quantities have the same SI unit?", "options": ["Gravitational potential and field intensity", "Gravitational field intensity and acceleration due to gravity", "Gravitational force and gravitational potential", "Mass and weight"], "ans": 1, "why": "Both have units N/kg = m/s²."}, {"id": "GFM13", "topic": "Field Intensity", "q": "The gravitational field strength on the surface of a planet of mass M and radius R is given by:", "options": ["GM/R", "GM/R²", "GM²/R", "GR/M²"], "ans": 1, "why": "g = GM/R²."}, {"id": "GFM14", "topic": "Variation of g", "q": "At what distance from the centre of Earth (radius R) does the acceleration due to gravity drop to 1/4 of its surface value g?", "options": ["R/2", "2R", "3R", "4R"], "ans": 1, "why": "g ∝ 1/r², so r = 2R gives g/4."}, {"id": "GFM15", "topic": "Variation of g", "q": "At a height h = R above Earth's surface (where R is Earth's radius), the acceleration due to gravity is:", "options": ["g/2", "g/4", "g/8", "g/9"], "ans": 1, "why": "r = R + R = 2R, so g' = g/2² = g/4."}, {"id": "GFM16", "topic": "Variation of g", "q": "At a height h = 2R above Earth's surface, the gravitational field intensity is:", "options": ["g/3", "g/4", "g/6", "g/9"], "ans": 3, "why": "r = R + 2R = 3R, so g' = g/3² = g/9."}, {"id": "GFM17", "topic": "Variation of g", "q": "A body weighs 360 N on Earth's surface. What is its weight at a height equal to twice Earth's radius above the surface?", "options": ["40 N", "60 N", "90 N", "120 N"], "ans": 0, "why": "W' = W/3² = 360/9 = 40 N."}, {"id": "GFM18", "topic": "Variation of g", "q": "At the very centre of a uniform spherical Earth, the gravitational field intensity is:", "options": ["9.8 m/s²", "19.6 m/s²", "Zero", "Infinite"], "ans": 2, "why": "All gravitational pulls cancel symmetrically at the center."}, {"id": "GFM19", "topic": "Variation of g", "q": "Which of the following statements about acceleration due to gravity g on Earth is correct?", "options": ["g is greater at the equator than at the poles", "g is greater at the poles than at the equator", "g is independent of latitude", "g increases with altitude above sea level"], "ans": 1, "why": "Earth is flattened at the poles (smaller radius) and rotates fastest at the equator."}, {"id": "GFM20", "topic": "Variation of g", "q": "Why is g slightly lower at the equator than at the poles?", "options": ["The equator has stronger magnetic fields", "Earth is flattened at the poles and bulges at the equator, plus rotation effect", "Atmospheric pressure is higher at the equator", "Water covers more area at the poles"], "ans": 1, "why": "Larger equatorial radius and centripetal effect reduce apparent g at the equator."}, {"id": "GFM21", "topic": "Variation of g", "q": "A simple pendulum clock accurate at the poles is taken to the equator. It will:", "options": ["Run faster", "Run slower", "Keep exact time", "Stop oscillating completely"], "ans": 1, "why": "Lower g increases period T = 2π√(L/g), so the clock runs slower."}, {"id": "GFM22", "topic": "Gravitational Potential", "q": "Gravitational potential V at a point in a gravitational field is defined as the:", "options": ["Force per unit mass at that point", "Work done per unit mass bringing a small mass from infinity to that point", "Kinetic energy of a unit mass at that point", "Weight of a 1 kg mass at infinity"], "ans": 1, "why": "Definition of gravitational potential V = W/m."}, {"id": "GFM23", "topic": "Gravitational Potential", "q": "The formula for gravitational potential V at a distance r from the centre of a planet of mass M is:", "options": ["V = GM/r", "V = −GM/r", "V = −GM/r²", "V = GMm/r"], "ans": 1, "why": "V = −GM/r, negative by convention."}, {"id": "GFM24", "topic": "Gravitational Potential", "q": "The SI unit of gravitational potential is:", "options": ["N/kg", "J/kg", "N·m", "kg/m³"], "ans": 1, "why": "Work per unit mass has unit J/kg."}, {"id": "GFM25", "topic": "Gravitational Potential", "q": "Gravitational potential is a ______ quantity and is conventionally ______.", "options": ["vector; positive", "scalar; negative", "vector; negative", "scalar; positive"], "ans": 1, "why": "Potential is scalar and negative relative to 0 at infinity."}, {"id": "GFM26", "topic": "Gravitational Potential", "q": "What is the gravitational potential at infinity?", "options": ["−∞", "−9.8 J/kg", "0 J/kg", "+∞"], "ans": 2, "why": "By convention, V∞ = 0 J/kg."}, {"id": "GFM27", "topic": "Conservative Fields", "q": "Which of the following is a conservative field?", "options": ["Frictional force field", "Air drag field", "Gravitational field", "Viscous resistance field"], "ans": 2, "why": "Work in a gravitational field is independent of path."}, {"id": "GFM28", "topic": "Conservative Fields", "q": "In a conservative field, the work done in moving an object between two points depends on:", "options": ["The path taken only", "The speed of the object", "Only the initial and final positions", "The time taken"], "ans": 2, "why": "Path independence is the defining property of a conservative field."}, {"id": "GFM29", "topic": "Conservative Fields", "q": "The net work done in moving a mass around any closed loop inside a gravitational field is:", "options": ["Positive", "Negative", "Zero", "Equal to mgh"], "ans": 2, "why": "∮ F·dr = 0 in any conservative field."}, {"id": "GFM30", "topic": "Escape Velocity", "q": "The escape velocity vₑ from the surface of a planet of radius R and surface gravity g is given by:", "options": ["√(gR)", "√(2gR)", "2gR", "gR/2"], "ans": 1, "why": "vₑ = √(2GM/R) = √(2gR)."}, {"id": "GFM31", "topic": "Escape Velocity", "q": "Calculate the escape velocity from Earth's surface given g = 10 m/s² and R = 6.4 × 10⁶ m.", "options": ["7.9 km/s", "9.8 km/s", "11.3 km/s", "16.0 km/s"], "ans": 2, "why": "√(2 × 10 × 6.4×10⁶) = √(1.28×10⁸) ≈ 11.3 km/s."}, {"id": "GFM32", "topic": "Escape Velocity", "q": "If a planet has the same density as Earth but twice Earth's radius, its escape velocity compared to Earth's vₑ is:", "options": ["vₑ/2", "vₑ", "2vₑ", "4vₑ"], "ans": 2, "why": "For constant density, M ∝ R³, so vₑ ∝ √(R³/R) = R."}, {"id": "GFM33", "topic": "Escape Velocity", "q": "The escape velocity of a rocket from a planet depends on:", "options": ["The mass of the rocket", "The mass and radius of the planet", "The angle of launch only", "The shape of the rocket"], "ans": 1, "why": "vₑ = √(2GM/R) depends only on planet mass M and radius R."}, {"id": "GFM34", "topic": "Escape Velocity", "q": "The relationship between escape velocity vₑ and circular orbital velocity vₒ near a planet's surface is:", "options": ["vₑ = vₒ", "vₑ = √2 · vₒ", "vₑ = 2vₒ", "vₒ = √2 · vₑ"], "ans": 1, "why": "vₑ = √(2gR) = √2 · √(gR) = √2 · vₒ."}, {"id": "GFM35", "topic": "Rockets & Satellites", "q": "Calculate the circular orbital speed of a satellite very close to Earth's surface (g = 10 m/s², R = 6.4 × 10⁶ m).", "options": ["4.0 km/s", "8.0 km/s", "11.3 km/s", "16.0 km/s"], "ans": 1, "why": "vₒ = √(gR) = √(6.4×10⁷) = 8000 m/s = 8.0 km/s."}, {"id": "GFM36", "topic": "Kepler's Laws", "q": "According to Kepler's first law, every planet orbits the Sun in an:", "options": ["Circle with the Sun at the centre", "Ellipse with the Sun at one focus", "Parabola with the Sun at the vertex", "Hyperbola"], "ans": 1, "why": "Kepler's first law describes elliptical orbits."}, {"id": "GFM37", "topic": "Kepler's Laws", "q": "Kepler's second law (equal areas swept in equal times) is a direct consequence of the conservation of:", "options": ["Linear momentum", "Angular momentum", "Kinetic energy", "Electric charge"], "ans": 1, "why": "Constant areal velocity follows from conservation of angular momentum."}, {"id": "GFM38", "topic": "Kepler's Laws", "q": "A planet moves fastest along its elliptical orbit when it is at:", "options": ["Aphelion", "Perihelion", "Equinox", "Solstice"], "ans": 1, "why": "Closest approach (perihelion) has the highest orbital speed."}, {"id": "GFM39", "topic": "Kepler's Laws", "q": "According to Kepler's third law, the square of a planet's orbital period T² is directly proportional to:", "options": ["r", "r²", "r³", "1/r³"], "ans": 2, "why": "T² ∝ r³."}, {"id": "GFM40", "topic": "Kepler's Laws", "q": "Planet X orbits at radius r and planet Y orbits at radius 4r around the same star. If planet X's period is 1 year, what is planet Y's period?", "options": ["2 years", "4 years", "8 years", "16 years"], "ans": 2, "why": "T_Y/T_X = (4)^(3/2) = 8 years."}, {"id": "GFM41", "topic": "Kepler's Laws", "q": "If the mean orbital radius of a satellite increases by a factor of 9, its orbital period increases by a factor of:", "options": ["3", "9", "27", "81"], "ans": 2, "why": "9^(3/2) = 27."}, {"id": "GFM42", "topic": "Parking Orbit", "q": "A satellite in a geostationary (parking) orbit has an orbital period of:", "options": ["12 hours", "24 hours", "48 hours", "365 days"], "ans": 1, "why": "Matches Earth's 24-hour rotation period."}, {"id": "GFM43", "topic": "Parking Orbit", "q": "Which condition is essential for a satellite to remain in a parking (geostationary) orbit?", "options": ["It must orbit over the poles", "It must orbit in the equatorial plane from West to East", "It must orbit from East to West", "It must have zero mass"], "ans": 1, "why": "Equatorial plane, West-to-East, 24-hour period."}, {"id": "GFM44", "topic": "Parking Orbit", "q": "The approximate altitude of a geostationary satellite above Earth's surface is:", "options": ["400 km", "3,600 km", "35,800 km", "384,000 km"], "ans": 2, "why": "Geostationary altitude is ~35,800 km."}, {"id": "GFM45", "topic": "Weightlessness", "q": "Astronauts floating inside an orbiting space station experience weightlessness because:", "options": ["Earth's gravity is zero in orbit", "The astronauts and station are in continuous free fall together", "There is no atmosphere inside the station", "Their mass becomes zero in space"], "ans": 1, "why": "Apparent weight is zero during continuous free fall."}, {"id": "GFM46", "topic": "Weightlessness", "q": "A 50 kg man stands on a weighing scale in a lift accelerating downward at 2 m/s². What is the scale reading? (g = 10 m/s²)", "options": ["400 N", "500 N", "600 N", "100 N"], "ans": 0, "why": "N = m(g − a) = 50(10 − 2) = 400 N."}, {"id": "GFM47", "topic": "Weightlessness", "q": "What is the apparent weight of a 60 kg passenger in a lift falling freely after its cable snaps? (g = 10 m/s²)", "options": ["0 N", "60 N", "600 N", "1200 N"], "ans": 0, "why": "When a = g, N = m(g − g) = 0 N."}, {"id": "GFM48", "topic": "Mass vs. Weight", "q": "An object has a mass of 24 kg on Earth (g = 10 m/s²). On the Moon where g = 1.6 m/s², its mass and weight are respectively:", "options": ["24 kg and 38.4 N", "3.84 kg and 24 N", "24 kg and 240 N", "4 kg and 38.4 N"], "ans": 0, "why": "Mass is constant (24 kg); weight = 24 × 1.6 = 38.4 N."}, {"id": "GFM49", "topic": "Mass vs. Weight", "q": "Which of the following instruments is used to measure mass independently of local gravity?", "options": ["Spring balance", "Beam (chemical) balance", "Manometer", "Hydrometer"], "ans": 1, "why": "A beam balance compares masses regardless of g."}, {"id": "GFM50", "topic": "Rockets & Satellites", "q": "A rocket accelerates upward in the vacuum of space primarily due to:", "options": ["Pushing against atmospheric air", "Conservation of linear momentum as exhaust gases are expelled backward", "Electrostatic repulsion from Earth", "Buoyant force of space"], "ans": 1, "why": "Newton's third law / conservation of linear momentum."}];
+      const GAP_BANK = [{"id": "GFG01", "topic": "Newton's Law", "q": "Newton's law of universal gravitation states that F = G m₁ m₂ / _____.", "answer": "r^2", "acceptedAnswers": ["r^2", "r2", "r²"], "why": "Inverse-square of separation distance."}, {"id": "GFG02", "topic": "Newton's Law", "q": "The SI unit of G is N·m²/kg² (write as _____).", "answer": "Nm^2/kg^2", "acceptedAnswers": ["nm^2/kg^2", "n·m^2/kg^2", "nm2/kg2", "n m2/kg2", "nm²/kg²"], "why": "Derived from G = Fr²/(m₁m₂)."}, {"id": "GFG03", "topic": "Gravitational Force", "q": "Gravitational force is always _____ (never repulsive).", "answer": "attractive", "acceptedAnswers": ["attractive"], "why": "Gravity only pulls masses together."}, {"id": "GFG04", "topic": "Gravitational Force", "q": "Doubling the distance between two point masses reduces the gravitational force to _____ of its original value.", "answer": "1/4", "acceptedAnswers": ["1/4", "one-quarter", "one quarter", "0.25", "a quarter"], "why": "1/2² = 1/4."}, {"id": "GFG05", "topic": "Gravitational Force", "q": "Tripling the distance between two point masses reduces the gravitational force to _____ of its original value.", "answer": "1/9", "acceptedAnswers": ["1/9", "one-ninth", "one ninth"], "why": "1/3² = 1/9."}, {"id": "GFG06", "topic": "Gravitational Field", "q": "The region of space around a mass where another mass experiences a force is a gravitational _____.", "answer": "field", "acceptedAnswers": ["field"], "why": "Definition of gravitational field."}, {"id": "GFG07", "topic": "Gravitational Field", "q": "Gravitational field lines around a spherical planet point radially _____ toward the centre.", "answer": "inward", "acceptedAnswers": ["inward", "inwards"], "why": "Gravity is strictly attractive."}, {"id": "GFG08", "topic": "Field Intensity", "q": "Gravitational field intensity is defined as force per unit _____.", "answer": "mass", "acceptedAnswers": ["mass"], "why": "g = F/m."}, {"id": "GFG09", "topic": "Field Intensity", "q": "The SI unit of gravitational field intensity is N/kg or _____.", "answer": "m/s^2", "acceptedAnswers": ["m/s^2", "m/s2", "m/s²", "ms^-2"], "why": "Equivalent to acceleration due to gravity."}, {"id": "GFG10", "topic": "Field Intensity", "q": "Gravitational field intensity equals the acceleration due to _____ at that point.", "answer": "gravity", "acceptedAnswers": ["gravity"], "why": "Both equal GM/r²."}, {"id": "GFG11", "topic": "Variation of g", "q": "At the very centre of a uniform spherical Earth, the value of g is _____.", "answer": "zero", "acceptedAnswers": ["zero", "0"], "why": "Forces cancel symmetrically."}, {"id": "GFG12", "topic": "Variation of g", "q": "Because Earth bulges at the equator, g is greater at the _____ than at the equator.", "answer": "poles", "acceptedAnswers": ["poles", "pole"], "why": "Smaller radius at poles."}, {"id": "GFG13", "topic": "Variation of g", "q": "A simple pendulum clock taken from the poles to the equator will run _____.", "answer": "slower", "acceptedAnswers": ["slower", "slow"], "why": "Lower g increases period T."}, {"id": "GFG14", "topic": "Variation of g", "q": "With increasing altitude above Earth's surface, g _____.", "answer": "decreases", "acceptedAnswers": ["decreases", "reduces", "falls"], "why": "g ∝ 1/(R+h)²."}, {"id": "GFG15", "topic": "Variation of g", "q": "With increasing depth below Earth's surface, g _____.", "answer": "decreases", "acceptedAnswers": ["decreases", "reduces", "falls"], "why": "g_d = g(1 − d/R)."}, {"id": "GFG16", "topic": "Gravitational Potential", "q": "Gravitational potential is work done per unit mass from _____ to that point.", "answer": "infinity", "acceptedAnswers": ["infinity"], "why": "Reference zero is at infinity."}, {"id": "GFG17", "topic": "Gravitational Potential", "q": "The SI unit of gravitational potential is _____.", "answer": "J/kg", "acceptedAnswers": ["j/kg", "jkg^-1", "j kg^-1", "joules per kilogram"], "why": "Work/mass = J/kg."}, {"id": "GFG18", "topic": "Gravitational Potential", "q": "Gravitational potential is a _____ quantity.", "answer": "scalar", "acceptedAnswers": ["scalar"], "why": "Has magnitude only."}, {"id": "GFG19", "topic": "Gravitational Potential", "q": "By convention, gravitational potential at infinity is _____.", "answer": "zero", "acceptedAnswers": ["zero", "0"], "why": "V∞ = 0."}, {"id": "GFG20", "topic": "Gravitational Potential", "q": "Gravitational potential near a planet is always _____ in sign.", "answer": "negative", "acceptedAnswers": ["negative", "minus", "-"], "why": "V = −GM/r."}, {"id": "GFG21", "topic": "Conservative Fields", "q": "A field in which work done is path-independent is a _____ field.", "answer": "conservative", "acceptedAnswers": ["conservative"], "why": "Gravity is conservative."}, {"id": "GFG22", "topic": "Conservative Fields", "q": "Net work done around a closed loop in a conservative field is _____.", "answer": "zero", "acceptedAnswers": ["zero", "0"], "why": "∮ F·dr = 0."}, {"id": "GFG23", "topic": "Conservative Fields", "q": "Friction and air resistance are examples of _____ forces.", "answer": "non-conservative", "acceptedAnswers": ["non-conservative", "non conservative"], "why": "Energy dissipates as heat."}, {"id": "GFG24", "topic": "Solar System", "q": "The four inner rocky planets of our Solar System are called _____ planets.", "answer": "terrestrial", "acceptedAnswers": ["terrestrial", "inner"], "why": "Mercury, Venus, Earth, Mars."}, {"id": "GFG25", "topic": "Solar System", "q": "The belt separating Mars from Jupiter is the _____ belt.", "answer": "asteroid", "acceptedAnswers": ["asteroid"], "why": "Lies between inner and outer planets."}, {"id": "GFG26", "topic": "Kepler's Laws", "q": "By Kepler's first law, planets move in _____ orbits with the Sun at one focus.", "answer": "elliptical", "acceptedAnswers": ["elliptical", "ellipse"], "why": "Elliptical orbits."}, {"id": "GFG27", "topic": "Kepler's Laws", "q": "The point in a planet's orbit closest to the Sun is called _____.", "answer": "perihelion", "acceptedAnswers": ["perihelion"], "why": "Fastest orbital point."}, {"id": "GFG28", "topic": "Kepler's Laws", "q": "The point in a planet's orbit farthest from the Sun is called _____.", "answer": "aphelion", "acceptedAnswers": ["aphelion"], "why": "Slowest orbital point."}, {"id": "GFG29", "topic": "Kepler's Laws", "q": "A planet moves _____ along its elliptical orbit when at perihelion.", "answer": "fastest", "acceptedAnswers": ["fastest", "fast"], "why": "Conservation of angular momentum."}, {"id": "GFG30", "topic": "Kepler's Laws", "q": "Kepler's second law follows from conservation of _____ momentum.", "answer": "angular", "acceptedAnswers": ["angular"], "why": "No external torque acts on the planet."}, {"id": "GFG31", "topic": "Kepler's Laws", "q": "Kepler's third law states that T² is directly proportional to _____.", "answer": "r^3", "acceptedAnswers": ["r^3", "r3", "r³"], "why": "T² ∝ r³."}, {"id": "GFG32", "topic": "Kepler's Laws", "q": "If orbital radius increases by a factor of 4, orbital period increases by a factor of _____.", "answer": "8", "acceptedAnswers": ["8", "eight"], "why": "4^(3/2) = 8."}, {"id": "GFG33", "topic": "Earth in Space", "q": "Earth's seasons are caused by the 23.5° tilt of Earth's _____.", "answer": "axis", "acceptedAnswers": ["axis"], "why": "Axial tilt relative to orbital plane."}, {"id": "GFG34", "topic": "Earth in Space", "q": "Ocean tides on Earth are primarily caused by the gravity of the _____.", "answer": "moon", "acceptedAnswers": ["moon"], "why": "Lunar tidal pull."}, {"id": "GFG35", "topic": "Mass vs. Weight", "q": "Mass is a _____ quantity measured in kilograms.", "answer": "scalar", "acceptedAnswers": ["scalar"], "why": "No direction."}, {"id": "GFG36", "topic": "Mass vs. Weight", "q": "Weight is a _____ quantity measured in Newtons.", "answer": "vector", "acceptedAnswers": ["vector"], "why": "Directed downward."}, {"id": "GFG37", "topic": "Mass vs. Weight", "q": "A _____ balance measures mass independently of gravity.", "answer": "beam", "acceptedAnswers": ["beam", "chemical"], "why": "Compares mass directly."}, {"id": "GFG38", "topic": "Mass vs. Weight", "q": "A _____ balance measures weight.", "answer": "spring", "acceptedAnswers": ["spring"], "why": "Extension depends on g."}, {"id": "GFG39", "topic": "Mass vs. Weight", "q": "If an object has a mass of 18 kg on Earth, its mass on the Moon is _____ kg.", "answer": "18", "acceptedAnswers": ["18", "18 kg"], "why": "Mass is invariant."}, {"id": "GFG40", "topic": "Mass vs. Weight", "q": "The weight of a 10 kg object on the Moon (g = 1.6 m/s²) is _____ N.", "answer": "16", "acceptedAnswers": ["16", "16 n"], "why": "W = 10 × 1.6 = 16 N."}, {"id": "GFG41", "topic": "Escape Velocity", "q": "The minimum vertical speed to escape a planet's gravity is called _____ velocity.", "answer": "escape", "acceptedAnswers": ["escape"], "why": "vₑ = √(2gR)."}, {"id": "GFG42", "topic": "Escape Velocity", "q": "The formula for escape velocity in terms of g and R is √(_____).", "answer": "2gR", "acceptedAnswers": ["2gr"], "why": "vₑ = √(2gR)."}, {"id": "GFG43", "topic": "Escape Velocity", "q": "Approximate escape velocity from Earth's surface is _____ km/s.", "answer": "11.2", "acceptedAnswers": ["11.2", "11.3", "11"], "why": "√(2gR) ≈ 11.2 km/s."}, {"id": "GFG44", "topic": "Escape Velocity", "q": "Escape velocity equals _____ times circular orbital velocity near the surface.", "answer": "sqrt(2)", "acceptedAnswers": ["sqrt(2)", "√2", "1.41", "1.414", "root 2"], "why": "vₑ = √2 · vₒ."}, {"id": "GFG45", "topic": "Parking Orbit", "q": "A geostationary satellite is also in a _____ orbit.", "answer": "parking", "acceptedAnswers": ["parking"], "why": "Stays above one point on the equator."}, {"id": "GFG46", "topic": "Parking Orbit", "q": "The orbital period of a geostationary satellite is _____ hours.", "answer": "24", "acceptedAnswers": ["24", "24 hours"], "why": "Matches Earth's rotation."}, {"id": "GFG47", "topic": "Parking Orbit", "q": "A geostationary satellite orbits directly above Earth's _____.", "answer": "equator", "acceptedAnswers": ["equator"], "why": "Equatorial plane."}, {"id": "GFG48", "topic": "Weightlessness", "q": "Astronauts feel weightless because they and their spacecraft are in continuous _____.", "answer": "free fall", "acceptedAnswers": ["free fall", "free-fall", "freefall"], "why": "Zero normal reaction force."}, {"id": "GFG49", "topic": "Weightlessness", "q": "In a lift accelerating downward with a = g, apparent weight is _____ N.", "answer": "0", "acceptedAnswers": ["0", "zero"], "why": "N = m(g − g) = 0."}, {"id": "GFG50", "topic": "Rockets & Satellites", "q": "Rockets propel themselves in space by conservation of linear _____.", "answer": "momentum", "acceptedAnswers": ["momentum"], "why": "Exhaust gases pushed backward."}];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: shuffled.map((p) => p.text),
+            correctIndex: shuffled.findIndex((p) => p.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. SECURITY, FULLSCREEN, INCIDENT LOGGING & TELEMETRY HEARTBEAT
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCheck = document.getElementById("rules-agree-checkbox");
+      const beginExamBtn = document.getElementById("confirm-start-exam-btn");
+
+      function openRulesModal() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment access is not currently approved.", "warning");
+          return;
+        }
+        rulesCheck.checked = false;
+        beginExamBtn.disabled = true;
+        rulesModal.classList.remove("hidden");
+        rulesModal.classList.add("flex");
+      }
+
+      function closeRulesModal() {
+        rulesModal.classList.add("hidden");
+        rulesModal.classList.remove("flex");
+      }
+
+      document.getElementById("open-rules-btn").addEventListener("click", openRulesModal);
+      document.getElementById("close-rules-modal-btn").addEventListener("click", closeRulesModal);
+      document.getElementById("cancel-rules-btn").addEventListener("click", closeRulesModal);
+      rulesCheck.addEventListener("change", () => {
+        beginExamBtn.disabled = !rulesCheck.checked;
+      });
+      beginExamBtn.addEventListener("click", () => {
+        if (!rulesCheck.checked) return;
+        closeRulesModal();
+        initiateExamWithTransaction();
+      });
+
+      async function requestFullscreenSafe() {
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            return true;
+          }
+          return Boolean(document.fullscreenElement);
+        } catch (err) {
+          console.warn("[PrepMode] Fullscreen request declined/unavailable:", err);
+          return false;
+        }
+      }
+
+      async function exitFullscreenSafe() {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      function recordIncident(reason) {
+        if (!state.exam.active || state.exam.submitting || state.exam.submitted) return;
+        if (!state.security.activityLogging) return;
+
+        const entry = {
+          reason,
+          section: state.exam.section,
+          questionIndex: state.exam.currentIndex,
+          timestamp: new Date().toISOString()
+        };
+        state.exam.incidents.push(entry);
+
+        const badge = document.getElementById("integrity-badge");
+        if (badge) {
+          badge.textContent = `Incidents: ${state.exam.incidents.length}`;
+          badge.className = "px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold";
+        }
+
+        if (state.security.interruptionWarnings) {
+          showToast(`Monitoring notice: ${reason}`, "warning");
+        }
+
+        const user = (auth && auth.currentUser) || state.user;
+        if (user && firebaseReady && db) {
+          db.collection("incidents").add({
+            userId: user.uid,
+            uid: user.uid,
+            moduleId: MODULE_ID,
+            assessmentId: MODULE_ID,
+            featureKey: EXAM_FEATURE_KEY,
+            reason,
+            incidentsCount: state.exam.incidents.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+
+          if (state.exam.sessionDocId) {
+            db.collection("examSessions").doc(state.exam.sessionDocId).set({
+              incidents: state.exam.incidents,
+              incidentsCount: state.exam.incidents.length,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+
+        const threshold = Number(state.security.maxIncidentsAutoSubmit || 5);
+        if (state.security.autoSubmitOnViolation && state.exam.incidents.length >= threshold) {
+          showToast("Security violation limit reached. Submitting examination automatically.", "danger");
+          finalizeAndSubmitExam(true);
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (state.exam.active && document.hidden && state.security.pageVisibility) {
+          recordIncident("Page hidden / tab switched");
+        }
+      });
+      window.addEventListener("blur", () => {
+        if (state.exam.active && state.security.focusChange) {
+          recordIncident("Window lost focus");
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (state.exam.active && state.security.requireFullscreen && !document.fullscreenElement) {
+          recordIncident("Exited fullscreen mode");
+        }
+      });
+      ["copy", "cut", "paste", "contextmenu"].forEach((evName) => {
+        document.addEventListener(evName, (e) => {
+          if (!state.exam.active) return;
+          const block =
+            ((evName === "copy" || evName === "cut") && state.security.copyBlock) ||
+            (evName === "paste" && state.security.pasteBlock) ||
+            (evName === "contextmenu" && state.security.contextMenuBlock);
+          if (block) {
+            e.preventDefault();
+            recordIncident(`${evName} action blocked`);
+          }
+        });
+      });
+
+      /* Reusable Telemetry Helper with 20-second Heartbeat & Admin Cancellation Listener */
+      function stopSessionTelemetry() {
+        if (state.heartbeatId) {
+          clearInterval(state.heartbeatId);
+          state.heartbeatId = null;
+        }
+        if (state.sessionUnsubscribe) {
+          state.sessionUnsubscribe();
+          state.sessionUnsubscribe = null;
+        }
+      }
+
+      function syncSessionTelemetry() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db || !state.exam.sessionDocId || !state.exam.active) return;
+        const { totalAnswered } = countAnsweredTotal();
+        const remainingSeconds = Math.max(0, Math.ceil((state.exam.endsAtMs - Date.now()) / 1000));
+        db.collection("examSessions").doc(state.exam.sessionDocId).set({
+          status: "in_progress",
+          deadline: state.exam.endsAtMs,
+          lastHeartbeat: firebase.firestore.FieldValue.serverTimestamp(),
+          connectionStatus: navigator.onLine ? "Online" : "Offline",
+          section: state.exam.section,
+          currentIndex: state.exam.currentIndex,
+          answeredCount: totalAnswered,
+          remainingSeconds,
+          answersA: state.exam.answersA,
+          answersB: state.exam.answersB,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      }
+
+      function startSessionTelemetry() {
+        stopSessionTelemetry();
+        syncSessionTelemetry();
+        state.heartbeatId = setInterval(() => {
+          if (!state.exam.active || state.exam.submitted) {
+            stopSessionTelemetry();
+            return;
+          }
+          syncSessionTelemetry();
+        }, 20000);
+
+        if (firebaseReady && db && state.exam.sessionDocId) {
+          state.sessionUnsubscribe = db.collection("examSessions").doc(state.exam.sessionDocId)
+            .onSnapshot((snap) => {
+              if (!snap || !snap.exists) return;
+              const data = snap.data() || {};
+              if (data.status === "cancelled" && state.exam.active && !state.exam.submitting && !state.exam.submitted) {
+                stopSessionTelemetry();
+                if (state.exam.timerId) clearInterval(state.exam.timerId);
+                state.exam.active = false;
+                state.exam.examState = "cancelled";
+                clearLocalSessionSnapshot();
+                exitFullscreenSafe();
+                exitExamWorkspaceUI();
+                showToast("This examination session was cancelled by an administrator.", "danger");
+                const u = (auth && auth.currentUser) || state.user;
+                evaluateStudentAccessAndResults(u);
+              }
+            }, () => {});
+        }
+      }
+
+      /* Safe Exam Start — Read ONLY userRef (no tx.get on non-existent sessionRef) */
+      async function initiateExamWithTransaction() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db) {
+          showToast("Sign in and active network connection are required to start.", "warning");
+          return;
+        }
+
+        await evaluateStudentAccessAndResults(user);
+        if (!state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment start denied: eligibility or attempt allowance not met.", "warning");
+          return;
+        }
+
+        if (state.security.requireFullscreen) {
+          const fsOk = await requestFullscreenSafe();
+          if (!fsOk && state.security.fullscreenFailPolicy === "block_start") {
+            showToast("Fullscreen is required by the administrator security policy before starting.", "danger");
+            return;
+          }
+        }
+
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        const userRef = db.collection("users").doc(user.uid);
+        const sessionRef = db.collection("examSessions").doc(sessionDocId);
+
+        let reservedAttempt = 1;
+        let startedAtMs = Date.now();
+        let endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+        let studentName = user.displayName || user.email || "Student";
+
+        try {
+          const uSnap = await userRef.get();
+          const uData = uSnap && uSnap.exists ? (uSnap.data() || {}) : {};
+          studentName = uData.fullName || uData.name || user.displayName || user.email || "Student";
+
+          const suspended =
+            uData.suspended === true ||
+            uData.isSuspended === true ||
+            uData.accountStatus === "suspended" ||
+            uData.accountStatus === "restricted";
+          if (suspended) {
+            throw new Error("Student account is restricted or suspended.");
+          }
+
+          const approvedList = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          let hasApprovedReq = false;
+          if (!approvedList.includes(EXAM_FEATURE_KEY)) {
+            try {
+              const reqSnap = await db.collection("accessRequests").where("userId", "==", user.uid).get();
+              if (reqSnap) {
+                reqSnap.forEach((doc) => {
+                  const r = doc.data() || {};
+                  if ((r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) && r.status === "approved") {
+                    hasApprovedReq = true;
+                  }
+                });
+              }
+            } catch (_) {}
+          }
+          if (!approvedList.includes(EXAM_FEATURE_KEY) && !hasApprovedReq) {
+            throw new Error("Assessment permission is not approved on student profile.");
+          }
+
+          const usedAttempts = Number(
+            (uData.completedAttemptsByModule && uData.completedAttemptsByModule[MODULE_ID]) ??
+            state.completedAttempts ??
+            0
+          );
+          const bonus = Number(
+            (uData.bonusAttemptsByModule && uData.bonusAttemptsByModule[MODULE_ID]) ??
+            uData.bonusAttempts ??
+            0
+          );
+          const allowedTotal = Math.max(1, Number(uData.maxAttemptsByModule?.[MODULE_ID] ?? state.maxAttemptsAllowed) + (bonus > 0 ? bonus : 0));
+
+          if (usedAttempts >= allowedTotal) {
+            throw new Error("Permitted examination attempts have been exhausted.");
+          }
+
+          reservedAttempt = usedAttempts + 1;
+          startedAtMs = Date.now();
+          endsAtMs = startedAtMs + state.durationMinutes * 60 * 1000;
+        } catch (verifyErr) {
+          console.error("[PrepMode] Exam start verification failed:", verifyErr);
+          await exitFullscreenSafe();
+          showToast(`Cannot start exam: ${verifyErr.message || "eligibility verification failed."}`, "danger");
+          await evaluateStudentAccessAndResults(user);
+          return;
+        }
+
+        // Non-blocking examSessions initialization (permission errors never block a legitimate exam)
+        try {
+          await sessionRef.set({
+            userId: user.uid,
+            uid: user.uid,
+            studentName,
+            studentEmail: user.email || "",
+            moduleId: MODULE_ID,
+            assessmentId: MODULE_ID,
+            featureKey: EXAM_FEATURE_KEY,
+            attemptNumber: reservedAttempt,
+            status: "in_progress",
+            section: "A",
+            currentIndex: 0,
+            answeredCount: 0,
+            startedAtMs,
+            endsAtMs,
+            deadline: endsAtMs,
+            connectionStatus: navigator.onLine ? "Online" : "Offline",
+            lastHeartbeat: firebase.firestore.FieldValue.serverTimestamp(),
+            startedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        } catch (sessErr) {
+          console.warn("[PrepMode] Non-blocking examSessions init note:", sessErr);
+        }
+
+        const qA = buildShuffledMcqs(state.mcqCount);
+        const qB = shuffleArray(GAP_BANK).slice(0, state.gapCount);
+
+        state.exam = {
+          examState: "active",
+          active: true,
+          submitting: false,
+          submitted: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: qA,
+          sectionBQuestions: qB,
+          answersA: {},
+          answersB: {},
+          startedAtMs,
+          endsAtMs,
+          timerId: null,
+          incidents: [],
+          sessionDocId,
+          attemptNumber: reservedAttempt
+        };
+
+        saveLocalSessionSnapshot();
+        enterExamWorkspaceUI();
+        renderQuestionUI();
+        startCountdownTimer();
+        startSessionTelemetry();
+        showToast(`Examination started (Attempt ${reservedAttempt}). Good luck!`, "success");
+      }
+
+      /* Recover Legitimate Active Session After Refresh */
+      async function tryRecoverActiveSession(user) {
+        if (!user || !firebaseReady || !db) return;
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        try {
+          const sSnap = await db.collection("examSessions").doc(sessionDocId).get();
+          if (!sSnap || !sSnap.exists) return;
+          const sData = sSnap.data() || {};
+          if (sData.status !== "active" && sData.status !== "in_progress") return;
+
+          const now = Date.now();
+          const endsAtMs = Number(sData.endsAtMs || sData.deadline || 0);
+          if (!endsAtMs || now >= endsAtMs) {
+            const localSnap = readLocalSessionSnapshot();
+            state.exam = {
+              examState: "active",
+              active: true,
+              submitting: false,
+              submitted: false,
+              section: sData.section || "A",
+              currentIndex: Number(sData.currentIndex || 0),
+              sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+                ? localSnap.sectionAQuestions
+                : buildShuffledMcqs(state.mcqCount),
+              sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+                ? localSnap.sectionBQuestions
+                : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+              answersA: (localSnap && localSnap.answersA) || sData.answersA || {},
+              answersB: (localSnap && localSnap.answersB) || sData.answersB || {},
+              startedAtMs: Number(sData.startedAtMs || now),
+              endsAtMs: now,
+              timerId: null,
+              incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+              sessionDocId,
+              attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+            };
+            await finalizeAndSubmitExam(true);
+            return;
+          }
+
+          const localSnap = readLocalSessionSnapshot();
+          state.exam = {
+            examState: "active",
+            active: true,
+            submitting: false,
+            submitted: false,
+            section: (localSnap && localSnap.section) || sData.section || "A",
+            currentIndex: Number((localSnap && localSnap.currentIndex) ?? sData.currentIndex ?? 0),
+            sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length)
+              ? localSnap.sectionAQuestions
+              : buildShuffledMcqs(state.mcqCount),
+            sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length)
+              ? localSnap.sectionBQuestions
+              : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+            answersA: Object.assign({}, sData.answersA || {}, (localSnap && localSnap.answersA) || {}),
+            answersB: Object.assign({}, sData.answersB || {}, (localSnap && localSnap.answersB) || {}),
+            startedAtMs: Number(sData.startedAtMs || now),
+            endsAtMs,
+            timerId: null,
+            incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+            sessionDocId,
+            attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+          };
+
+          enterExamWorkspaceUI();
+          renderQuestionUI();
+          startCountdownTimer();
+          startSessionTelemetry();
+          showToast("Active examination session restored.", "info");
+        } catch (err) {
+          if (err && (err.code === "permission-denied" || String(err.message || "").toLowerCase().includes("insufficient permissions"))) {
+            console.warn("[PrepMode] Ignoring permission-denied on non-existent/restricted examSessions doc during recovery.");
+            return;
+          }
+          console.warn("[PrepMode] Session recovery check error:", err);
+        }
+      }
+
+      function saveLocalSessionSnapshot() {
+        try {
+          localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+            section: state.exam.section,
+            currentIndex: state.exam.currentIndex,
+            sectionAQuestions: state.exam.sectionAQuestions,
+            sectionBQuestions: state.exam.sectionBQuestions,
+            answersA: state.exam.answersA,
+            answersB: state.exam.answersB,
+            startedAtMs: state.exam.startedAtMs,
+            endsAtMs: state.exam.endsAtMs,
+            attemptNumber: state.exam.attemptNumber
+          }));
+        } catch (_) {}
+      }
+
+      function readLocalSessionSnapshot() {
+        try {
+          const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearLocalSessionSnapshot() {
+        try {
+          localStorage.removeItem(LOCAL_SESSION_KEY);
+        } catch (_) {}
+      }
+
+      function countAnsweredTotal() {
+        const aCount = Object.values(state.exam.answersA || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const bCount = Object.values(state.exam.answersB || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        return { aCount, bCount, totalAnswered: aCount + bCount };
+      }
+
+      function syncSessionProgressToFirestore() {
+        saveLocalSessionSnapshot();
+        syncSessionTelemetry();
+      }
+
+      function enterExamWorkspaceUI() {
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+      }
+
+      function exitExamWorkspaceUI() {
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved && !state.maintenanceActive) {
+          document.getElementById("notes-gated-container").classList.remove("hidden");
+        }
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+        const calcEl = document.getElementById("cbt-calculator");
+        if (calcEl) calcEl.classList.add("hidden");
+      }
+
+      function startCountdownTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        function tick() {
+          if (!state.exam.active || state.exam.submitted) {
+            clearInterval(state.exam.timerId);
+            return;
+          }
+          const remMs = Math.max(0, state.exam.endsAtMs - Date.now());
+          const remSec = Math.ceil(remMs / 1000);
+          const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+          const ss = String(remSec % 60).padStart(2, "0");
+          const disp = document.getElementById("exam-timer-display");
+          if (disp) disp.textContent = `${mm}:${ss}`;
+
+          if (remMs <= 0) {
+            clearInterval(state.exam.timerId);
+            showToast("Time expired. Submitting examination automatically.", "warning");
+            finalizeAndSubmitExam(true);
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A";
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex));
+        state.exam.currentIndex = idx;
+        const q = qs[idx];
+        if (!q) return;
+
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length;
+        const globalNum = offset + idx + 1;
+        const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+
+        const secBadge = document.getElementById("exam-section-badge");
+        if (secBadge) {
+          secBadge.textContent = isA
+            ? `SECTION A: MULTIPLE CHOICE (${state.exam.sectionAQuestions.length} Qs • Separate Grade • +1 / 0)`
+            : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs • Separate Grade • +1 / 0)`;
+        }
+
+        const answeredInSec = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== "").length;
+        const { totalAnswered } = countAnsweredTotal();
+        const progEl = document.getElementById("exam-progress-text");
+        if (progEl) {
+          progEl.textContent = `Section ${state.exam.section}: ${answeredInSec}/${qs.length} answered • Overall: ${totalAnswered}/${totalQs}`;
+        }
+
+        const palette = document.getElementById("question-palette");
+        palette.innerHTML = "";
+        qs.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== "";
+          btn.className = `h-7 rounded text-[11px] font-bold transition ${
+            i === idx
+              ? "bg-cyan-600 text-white ring-2 ring-cyan-300"
+              : hasAns
+              ? "bg-emerald-600 text-white"
+              : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+          }`;
+          btn.textContent = String(offset + i + 1);
+          btn.addEventListener("click", () => {
+            state.exam.currentIndex = i;
+            renderQuestionUI();
+            syncSessionProgressToFirestore();
+          });
+          palette.appendChild(btn);
+        });
+
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-cyan-700">
+            <span>Question ${globalNum} of ${totalQs} (Section ${state.exam.section}: ${idx + 1}/${qs.length})</span>
+            <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>
+        `;
+
+        if (isA) {
+          const letters = ["A", "B", "C", "D"];
+          const list = document.createElement("div");
+          list.className = "space-y-2.5";
+          q.options.forEach((optText, oIdx) => {
+            const selected = ans[q.id] === oIdx;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 transition ${
+              selected ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white hover:border-cyan-300"
+            }`;
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${letters[oIdx]}</span>
+              <span class="text-sm sm:text-base pt-0.5">${optText}</span>
+            `;
+            btn.addEventListener("click", () => {
+              state.exam.answersA[q.id] = oIdx;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600 mb-1.5">Type your answer clearly (spelling matters; +1 if correct, 0 if incorrect or blank):</label>`;
+          const inp = document.createElement("input");
+          inp.id = "gap-answer-input";
+          inp.type = "text";
+          inp.value = ans[q.id] || "";
+          inp.placeholder = "Enter answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium";
+          inp.addEventListener("input", (e) => {
+            state.exam.answersB[q.id] = e.target.value;
+            saveLocalSessionSnapshot();
+          });
+          inp.addEventListener("blur", () => {
+            syncSessionProgressToFirestore();
+          });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        const subBtn = document.getElementById("submit-section-btn");
+        if (subBtn) {
+          subBtn.textContent = isA
+            ? "Switch to Section B (Fill-in-the-Gap) →"
+            : "Submit Examination";
+        }
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => {
+        if (state.exam.currentIndex > 0) {
+          state.exam.currentIndex -= 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      document.getElementById("next-q-btn").addEventListener("click", () => {
+        const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        if (state.exam.currentIndex < qs.length - 1) {
+          state.exam.currentIndex += 1;
+          renderQuestionUI();
+          syncSessionProgressToFirestore();
+        }
+      });
+
+      const confirmModal = document.getElementById("confirm-submit-modal");
+      let pendingConfirmCallback = null;
+      function openConfirmDialog(title, body, cb) {
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-body").textContent = body;
+        pendingConfirmCallback = cb;
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      }
+      document.getElementById("confirm-modal-cancel").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        pendingConfirmCallback = null;
+      });
+      document.getElementById("confirm-modal-ok").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        if (pendingConfirmCallback) {
+          const fn = pendingConfirmCallback;
+          pendingConfirmCallback = null;
+          fn();
+        }
+      });
+
+      document.getElementById("submit-section-btn").addEventListener("click", () => {
+        if (state.exam.submitting || state.exam.submitted) return;
+        if (state.exam.section === "A") {
+          openConfirmDialog(
+            "Proceed to Section B?",
+            "Move to Section B (Fill-in-the-Gap questions)? Section A and Section B are graded separately, and you can submit the full examination from Section B.",
+            () => {
+              state.exam.section = "B";
+              state.exam.currentIndex = 0;
+              renderQuestionUI();
+              syncSessionProgressToFirestore();
+            }
+          );
+        } else {
+          const { totalAnswered } = countAnsweredTotal();
+          const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+          openConfirmDialog(
+            "Submit Examination?",
+            `You have answered ${totalAnswered} of ${totalQs} questions. Section A and Section B are graded separately (+1 for correct answers, 0 for incorrect or unanswered items, no negative marking). Submit now?`,
+            () => finalizeAndSubmitExam(false)
+          );
+        }
+      });
+
+      /* -------------------------------------------------------------------
+       * 6B. DRAGGABLE TRIG-FREE JAMB/UTME CBT CALCULATOR
+       * ------------------------------------------------------------------- */
+      (function initCalculator() {
+        const calc = document.getElementById("cbt-calculator");
+        const header = document.getElementById("cbt-calc-header");
+        const toggleBtn = document.getElementById("toggle-calc-btn");
+        const closeBtn = document.getElementById("cbt-calc-close");
+        const displayEl = document.getElementById("cbt-calc-display");
+        const exprEl = document.getElementById("cbt-calc-expr");
+        if (!calc || !header || !toggleBtn || !closeBtn || !displayEl || !exprEl) return;
+
+        let current = "0";
+        let expression = "";
+        let resetNext = false;
+
+        function updateCalcUI() {
+          displayEl.textContent = current;
+          exprEl.textContent = expression;
+        }
+
+        function safeEvalArithmetic(expr) {
+          const cleaned = expr.replace(/[^0-9+\-*/.() ]/g, "");
+          if (!cleaned) return 0;
+          const fn = new Function(`"use strict"; return (${cleaned});`);
+          const val = fn();
+          if (typeof val !== "number" || !Number.isFinite(val)) return "Error";
+          return Number(val.toPrecision(12));
+        }
+
+        toggleBtn.addEventListener("click", () => {
+          calc.classList.toggle("hidden");
+        });
+        closeBtn.addEventListener("click", () => {
+          calc.classList.add("hidden");
+        });
+
+        calc.querySelectorAll(".calc-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.getAttribute("data-calc");
+            if (key === "C") {
+              current = "0";
+              expression = "";
+              resetNext = false;
+            } else if (key === "CE") {
+              current = "0";
+            } else if (key === "√") {
+              const num = parseFloat(current);
+              if (Number.isNaN(num) || num < 0) {
+                current = "Error";
+              } else {
+                current = String(Number(Math.sqrt(num).toPrecision(12)));
+              }
+              resetNext = true;
+            } else if (key === "%") {
+              const num = parseFloat(current);
+              if (!Number.isNaN(num)) {
+                current = String(Number((num / 100).toPrecision(12)));
+              }
+              resetNext = true;
+            } else if (["+", "-", "*", "/"].includes(key)) {
+              expression = `${current} ${key} `;
+              resetNext = true;
+            } else if (key === "=") {
+              if (expression) {
+                const res = safeEvalArithmetic(`${expression}${current}`);
+                expression = "";
+                current = String(res);
+                resetNext = true;
+              }
+            } else {
+              if (resetNext || current === "0" || current === "Error") {
+                current = key === "." ? "0." : key;
+                resetNext = false;
+              } else if (!(key === "." && current.includes("."))) {
+                current += key;
+              }
+            }
+            updateCalcUI();
+          });
+        });
+
+        // Dragging support (mouse + touch)
+        let isDragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        function startDrag(clientX, clientY) {
+          isDragging = true;
+          const rect = calc.getBoundingClientRect();
+          offsetX = clientX - rect.left;
+          offsetY = clientY - rect.top;
+          calc.style.right = "auto";
+          calc.style.bottom = "auto";
+          calc.style.left = `${rect.left}px`;
+          calc.style.top = `${rect.top}px`;
+        }
+
+        function onDrag(clientX, clientY) {
+          if (!isDragging) return;
+          const maxX = Math.max(0, window.innerWidth - calc.offsetWidth);
+          const maxY = Math.max(0, window.innerHeight - calc.offsetHeight);
+          const nx = Math.max(0, Math.min(maxX, clientX - offsetX));
+          const ny = Math.max(0, Math.min(maxY, clientY - offsetY));
+          calc.style.left = `${nx}px`;
+          calc.style.top = `${ny}px`;
+        }
+
+        function stopDrag() {
+          isDragging = false;
+        }
+
+        header.addEventListener("mousedown", (e) => {
+          if (e.target === closeBtn) return;
+          startDrag(e.clientX, e.clientY);
+        });
+        document.addEventListener("mousemove", (e) => onDrag(e.clientX, e.clientY));
+        document.addEventListener("mouseup", stopDrag);
+
+        header.addEventListener("touchstart", (e) => {
+          if (e.target === closeBtn) return;
+          const t = e.touches[0];
+          if (t) startDrag(t.clientX, t.clientY);
+        }, { passive: true });
+        document.addEventListener("touchmove", (e) => {
+          if (!isDragging) return;
+          const t = e.touches[0];
+          if (t) onDrag(t.clientX, t.clientY);
+        }, { passive: true });
+        document.addEventListener("touchend", stopDrag);
+      })();
+
+      /* -------------------------------------------------------------------
+       * 7. SEPARATE SECTION GRADING + ZERO NEGATIVE MARKING + RESULT DISPLAY
+       * ------------------------------------------------------------------- */
+      function normalizeGapInput(val) {
+        return String(val || "")
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, " ");
+      }
+
+      function isGapCorrect(rawAnswer, gapItem) {
+        const cleaned = normalizeGapInput(rawAnswer);
+        if (!cleaned) return false;
+        const accepted = Array.isArray(gapItem.acceptedAnswers) ? gapItem.acceptedAnswers : [gapItem.answer];
+        return accepted.some((cand) => normalizeGapInput(cand) === cleaned);
+      }
+
+      async function finalizeAndSubmitExam(autoSubmitted) {
+        if (state.exam.submitting || state.exam.submitted) return;
+        state.exam.submitting = true;
+        stopSessionTelemetry();
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+
+        let sectionAScore = 0;
+        const sectionATotal = Math.max(1, state.exam.sectionAQuestions.length);
+        const topicBreakdown = {};
+        const letters = ["A", "B", "C", "D"];
+
+        const reviewA = state.exam.sectionAQuestions.map((q, idx) => {
+          if (!topicBreakdown[q.topic]) topicBreakdown[q.topic] = { earned: 0, total: 0 };
+          topicBreakdown[q.topic].total += 1;
+
+          const picked = state.exam.answersA[q.id];
+          const answered = picked !== undefined && picked !== null;
+          const correct = answered && picked === q.correctIndex;
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          sectionAScore += earned;
+          topicBreakdown[q.topic].earned += earned;
+
+          return {
+            num: idx + 1,
+            topic: q.topic,
+            q: q.q,
+            userAnswer: answered ? `${letters[picked]}. ${q.options[picked]}` : "Unanswered",
+            correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+            correct,
+            earned,
+            why: q.why
+          };
+        });
+
+        let sectionBScore = 0;
+        const sectionBTotal = Math.max(1, state.exam.sectionBQuestions.length);
+
+        const reviewB = state.exam.sectionBQuestions.map((g, idx) => {
+          if (!topicBreakdown[g.topic]) topicBreakdown[g.topic] = { earned: 0, total: 0 };
+          topicBreakdown[g.topic].total += 1;
+
+          const raw = state.exam.answersB[g.id] || "";
+          const answered = String(raw).trim().length > 0;
+          const correct = answered && isGapCorrect(raw, g);
+          const earned = correct ? 1 : 0; // Strictly +1 or 0 (NO negative marking)
+          sectionBScore += earned;
+          topicBreakdown[g.topic].earned += earned;
+
+          return {
+            num: state.exam.sectionAQuestions.length + idx + 1,
+            topic: g.topic,
+            q: g.q,
+            userAnswer: answered ? String(raw).trim() : "Unanswered",
+            correctAnswer: g.answer,
+            correct,
+            earned,
+            why: g.why
+          };
+        });
+
+        const sectionAPercentage = Number(((sectionAScore / sectionATotal) * 100).toFixed(2));
+        const sectionBPercentage = Number(((sectionBScore / sectionBTotal) * 100).toFixed(2));
+        const totalScore = Math.max(0, sectionAScore + sectionBScore);
+        const totalMarks = Math.max(1, sectionATotal + sectionBTotal);
+        const percentage = Number(((totalScore / totalMarks) * 100).toFixed(2));
+
+        const user = (auth && auth.currentUser) || state.user;
+        const resultPayload = {
+          userId: user ? user.uid : "guest",
+          uid: user ? user.uid : "guest",
+          studentName: (state.userData && (state.userData.fullName || state.userData.name)) || (user && (user.displayName || user.email)) || "Student",
+          studentEmail: (user && user.email) || "",
+          subject: "Physics",
+          topic: "Gravitational Field",
+          moduleId: MODULE_ID,
+          assessmentId: MODULE_ID,
+          featureKey: EXAM_FEATURE_KEY,
+          attemptNumber: state.exam.attemptNumber,
+          sectionAScore,
+          sectionATotal,
+          sectionAPercentage,
+          sectionBScore,
+          sectionBTotal,
+          sectionBPercentage,
+          mcqScore: sectionAScore,
+          gapScore: sectionBScore,
+          totalScore,
+          score: totalScore,
+          totalMarks,
+          percentage,
+          autoSubmitted: Boolean(autoSubmitted),
+          incidentsCount: state.exam.incidents.length,
+          status: "completed",
+          completed: true,
+          completedAtMs: Date.now(),
+          completedAt: firebaseReady && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+        };
+
+        if (user && firebaseReady && db) {
+          try {
+            const resultDocId = `${user.uid}_${MODULE_ID}_attempt_${state.exam.attemptNumber}`;
+            await db.collection("examResults").doc(resultDocId).set(resultPayload, { merge: false });
+            if (state.exam.sessionDocId) {
+              await db.collection("examSessions").doc(state.exam.sessionDocId).set({
+                status: "completed",
+                submittedAtMs: Date.now(),
+                submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(() => {});
+            }
+            showToast("Examination submitted and recorded.", "success");
+          } catch (saveErr) {
+            console.error("[PrepMode] Failed to persist exam result:", saveErr);
+            showToast("Submitted locally; please refresh to verify server record.", "warning");
+          }
+        }
+
+        state.exam.submitted = true;
+        state.exam.active = false;
+        state.exam.submitting = false;
+        state.exam.examState = "completed";
+        clearLocalSessionSnapshot();
+        await exitFullscreenSafe();
+        exitExamWorkspaceUI();
+
+        state.latestResultDoc = Object.assign({}, resultPayload, {
+          _reviewA: reviewA,
+          _reviewB: reviewB,
+          _topicBreakdown: topicBreakdown
+        });
+
+        await evaluateStudentAccessAndResults(user);
+        renderResultPanel(state.latestResultDoc);
+      }
+
+      function renderResultPanel(resDoc) {
+        const box = document.getElementById("exam-results-workspace");
+        if (!box || !resDoc) return;
+        box.classList.remove("hidden");
+
+        const isWithheld =
+          resDoc.withheld === true ||
+          resDoc.isWithheld === true ||
+          resDoc.resultWithheld === true ||
+          state.resultsWithheld === true;
+
+        const isReleased =
+          !isWithheld &&
+          (resDoc.released === true ||
+            resDoc.resultsReleased === true ||
+            (resDoc.released === undefined && resDoc.resultsReleased === undefined && state.resultsReleased === true));
+
+        if (!isReleased) {
+          box.innerHTML = `
+            <div class="p-5 sm:p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Result Status: Withheld / Pending Release</div>
+              <h3 class="text-lg sm:text-xl font-extrabold">Your Assessment Has Been Submitted</h3>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Your submission for <strong>Gravitational Field</strong> is on file, and your score or corrections are currently withheld or not yet released by the administrator.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const secAScore = Number(resDoc.sectionAScore ?? resDoc.mcqScore ?? 0);
+        const secATotal = Math.max(1, Number(resDoc.sectionATotal ?? 50));
+        const secAPct = resDoc.sectionAPercentage !== undefined
+          ? Number(resDoc.sectionAPercentage)
+          : Number(((secAScore / secATotal) * 100).toFixed(2));
+
+        const secBScore = Number(resDoc.sectionBScore ?? resDoc.gapScore ?? 0);
+        const secBTotal = Math.max(1, Number(resDoc.sectionBTotal ?? 50));
+        const secBPct = resDoc.sectionBPercentage !== undefined
+          ? Number(resDoc.sectionBPercentage)
+          : Number(((secBScore / secBTotal) * 100).toFixed(2));
+
+        const obtained = Number(resDoc.totalScore ?? resDoc.score ?? (secAScore + secBScore));
+        const total = Math.max(1, Number(resDoc.totalMarks ?? (secATotal + secBTotal)));
+        const pct = resDoc.percentage !== undefined
+          ? Number(resDoc.percentage)
+          : Number(((obtained / total) * 100).toFixed(2));
+
+        let breakdownHtml = "";
+        if (resDoc._topicBreakdown) {
+          breakdownHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Topic Mastery Breakdown (+1 per correct answer, zero negative marking)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${Object.entries(resDoc._topicBreakdown).map(([tName, st]) => {
+                  const tPct = st.total > 0 ? Math.round((st.earned / st.total) * 100) : 0;
+                  return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold text-emerald-700">${st.earned}/${st.total} (${tPct}%)</span></div>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        let correctionsHtml = "";
+        if (resDoc._reviewA && resDoc._reviewB) {
+          correctionsHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <h4 class="font-extrabold text-slate-900">Section A (MCQ) Graded Separately &amp; Corrections</h4>
+                <span class="px-2.5 py-1 rounded-md bg-cyan-100 text-cyan-900 font-mono text-xs font-bold">${secAScore} / ${secATotal} (${secAPct}%)</span>
+              </div>
+              <div class="space-y-2.5">
+                ${resDoc._reviewA.map((item) => `
+                  <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1">
+                    <div class="flex items-center justify-between gap-2 font-bold">
+                      <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                      <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                    </div>
+                    <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Correct: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                    <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 pt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <h4 class="font-extrabold text-slate-900">Section B (Fill-in-the-Gap) Graded Separately &amp; Corrections</h4>
+                <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-900 font-mono text-xs font-bold">${secBScore} / ${secBTotal} (${secBPct}%)</span>
+              </div>
+              <div class="space-y-2.5">
+                ${resDoc._reviewB.map((item) => `
+                  <div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1">
+                    <div class="flex items-center justify-between gap-2 font-bold">
+                      <span>Q${item.num} [${item.topic}]: ${item.q}</span>
+                      <span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span>
+                    </div>
+                    <div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Accepted Answer: <strong class="text-emerald-800">${item.correctAnswer}</strong></div>
+                    <div class="text-xs text-slate-600">Explanation: ${item.why}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold">Assessment Score &amp; Separate Section Grades</h3>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">Overall: ${pct}%</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3 border border-cyan-500/30">
+                <div class="text-xs text-cyan-200 font-semibold">Section A (MCQ Grade)</div>
+                <div class="text-lg font-extrabold text-cyan-300 mt-0.5">${secAScore} / ${secATotal}</div>
+                <div class="text-xs font-mono text-cyan-100">${secAPct}%</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-indigo-400/30">
+                <div class="text-xs text-indigo-200 font-semibold">Section B (Fill-Gap Grade)</div>
+                <div class="text-lg font-extrabold text-indigo-300 mt-0.5">${secBScore} / ${secBTotal}</div>
+                <div class="text-xs font-mono text-indigo-100">${secBPct}%</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-emerald-400/40">
+                <div class="text-xs text-emerald-200 font-semibold">Combined Overall Score</div>
+                <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${obtained} / ${total}</div>
+                <div class="text-xs font-mono text-emerald-100">${pct}%</div>
+              </div>
+            </div>
+          </div>
+          ${breakdownHtml}
+          ${correctionsHtml}
+        `;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
