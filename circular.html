@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Circular Motion</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- MathJax 3 Configuration with Automatic Linebreaking & Container Wrapping -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true
+      },
+      chtml: {
+        displayAlign: 'left',
+        linebreaks: {
+          automatic: true,
+          width: 'container'
+        }
+      },
+      svg: {
+        linebreaks: {
+          automatic: true,
+          width: 'container'
+        }
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    .safe-px {
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    @media (min-width: 640px) {
+      .safe-px {
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+      }
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box,
+    .worked-example,
+    .pitfall-box,
+    .exam-tip-box {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.05rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 0.95rem 1.05rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.05rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.05rem;
+    }
+
+    .math-wrap {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 0.25rem;
+    }
+
+    mjx-container {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    mjx-container[display="true"] {
+      display: block !important;
+      margin: 0.45rem 0 !important;
+      text-align: left !important;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto safe-px h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="physics.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Physics</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">8 Core Topics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">UTME CBT (20m/Sec)</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Awaiting Sign-In</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 safe-px py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="physics.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">1. Angular Disp.</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">2. Angular Vel.</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">3. Angular Accel.</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">4. Centripetal Accel.</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">5. Centripetal Force</a>
+      <a href="#topic-6" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">6. Centrifugal Force</a>
+      <a href="#topic-7" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">7. Banking of Roads</a>
+      <a href="#topic-8" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">8. Conical Pendulum</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">UTME Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Physics: Circular Motion</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="physics.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Angular Displacement</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Angular Velocity</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Angular Acceleration</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Centripetal Acceleration</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Centripetal Force</a>
+      <a href="#topic-6" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Centrifugal Force</a>
+      <a href="#topic-7" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Banking of Roads</a>
+      <a href="#topic-8" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">8. Conical Pendulum</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e7490] text-white py-10 sm:py-14 safe-px border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="physics.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Physics
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB UTME Physics &bull; Rotational Dynamics</span>
+          <span>&bull;</span>
+          <span>Module ID: physics_circular_motion</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Circular Motion
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete SSCE &amp; UTME Physics module covering angular displacement, angular velocity, angular acceleration, centripetal acceleration, centripetal and centrifugal forces, banking of roads, and the conical pendulum&mdash;paired with a 100-question UTME CBT (20 minutes per section).
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q UTME CBT Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">8 Core Topics</div>
+          <div class="text-slate-200">Complete Circular Motion</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">20m / Section</div>
+          <div class="text-slate-200">40m Total (50 MCQ + 50 Gap)</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">UTME Calculator</div>
+          <div class="text-slate-200">Standard Arithmetic + &radic; / x&sup2;</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">1 Attempt Max</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto safe-px py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Physics: Circular Motion</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Angular Displacement</a>
+          <a href="#topic-2" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Angular Velocity</a>
+          <a href="#topic-3" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Angular Acceleration</a>
+          <a href="#topic-4" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Centripetal Acceleration</a>
+          <a href="#topic-5" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Centripetal Force</a>
+          <a href="#topic-6" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Centrifugal Force</a>
+          <a href="#topic-7" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. Banking of Roads</a>
+          <a href="#topic-8" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">8. Conical Pendulum</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="physics.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Physics
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="w-full flex-1 min-w-0 max-w-full space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:physics_circular_motion"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-4 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the <strong>Circular Motion</strong> lecture notes requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:physics_circular_motion</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden w-full min-w-0 max-w-full space-y-8">
+
+          <!-- TOPIC 1: ANGULAR DISPLACEMENT -->
+          <article id="topic-1" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 1</span>
+              <span>Arc Length &bull; Radians vs. Degrees &bull; Revolutions</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Angular Displacement ($\theta$)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                When a particle moves along a circular path of radius $r$ from point $A$ to point $B$, the angle swept out by the radius vector at the centre of the circle is called the <strong>angular displacement ($\theta$)</strong>.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm text-slate-900 space-y-1.5">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Defining Equation &amp; Unit Conversions</div>
+                <div class="math-wrap">
+                  \[ \theta = \frac{s}{r} \quad \implies \quad s = r\theta \]
+                </div>
+                <div>where $s$ is the arc length travelled ($\text{m}$), $r$ is the radius of the circle ($\text{m}$), and $\theta$ is measured in <strong>radians ($\text{rad}$)</strong>. Because $\theta$ is a ratio of two lengths, the radian is a dimensionless SI supplementary unit.</div>
+                <div class="math-wrap">
+                  \[ 1\text{ rev} = 360^\circ = 2\pi\text{ rad}, \qquad 1\text{ rad} = \frac{180^\circ}{\pi} \approx 57.3^\circ \]
+                </div>
+              </div>
+
+              <!-- SVG Diagram 1: Angular Displacement & Arc Length -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Diagram 1: Angular Displacement ($\theta$), Radius ($r$), and Arc Length ($s$)</div>
+                <svg viewBox="0 0 680 210" class="w-full h-auto max-h-52 mx-auto" role="img" aria-label="Circle showing centre O, radius r to point A and point B, arc length s between A and B, and central angle theta">
+                  <rect x="0" y="0" width="680" height="210" rx="10" fill="#060d1f" />
+                  <circle cx="210" cy="105" r="78" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5,4" />
+                  <!-- Radius OA and OB -->
+                  <line x1="210" y1="105" x2="288" y2="105" stroke="#38bdf8" stroke-width="2.5" />
+                  <line x1="210" y1="105" x2="255" y2="41" stroke="#38bdf8" stroke-width="2.5" />
+                  <!-- Arc AB -->
+                  <path d="M 288 105 A 78 78 0 0 0 255 41" fill="none" stroke="#34d399" stroke-width="4" />
+                  <!-- Angle arc theta -->
+                  <path d="M 240 105 A 30 30 0 0 0 227 80" fill="none" stroke="#fbbf24" stroke-width="2.2" />
+                  <!-- Points -->
+                  <circle cx="210" cy="105" r="4" fill="#ffffff" />
+                  <circle cx="288" cy="105" r="5" fill="#34d399" />
+                  <circle cx="255" cy="41" r="5" fill="#34d399" />
+                  <!-- Labels -->
+                  <text x="196" y="110" font-size="11" font-weight="700" fill="#ffffff">O</text>
+                  <text x="297" y="109" font-size="11" font-weight="700" fill="#6ee7b7">A</text>
+                  <text x="259" y="34" font-size="11" font-weight="700" fill="#6ee7b7">B</text>
+                  <text x="249" y="96" font-size="11" font-weight="700" fill="#fde68a">&theta;</text>
+                  <text x="250" y="122" font-size="10.5" font-weight="700" fill="#bae6fd">r</text>
+                  <text x="218" y="68" font-size="10.5" font-weight="700" fill="#bae6fd">r</text>
+                  <text x="284" y="68" font-size="11" font-weight="800" fill="#34d399">s = r&theta;</text>
+                  <!-- Legend -->
+                  <rect x="380" y="30" width="270" height="150" rx="10" fill="#0b162c" stroke="#22d3ee" stroke-width="1.2" />
+                  <text x="515" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#67e8f9">COMMON CONVERSIONS</text>
+                  <text x="398" y="80" font-size="10" fill="#e2e8f0">&bull; 1 complete revolution = 2&pi; rad (360&deg;)</text>
+                  <text x="398" y="102" font-size="10" fill="#e2e8f0">&bull; Half revolution = &pi; rad (180&deg;)</text>
+                  <text x="398" y="124" font-size="10" fill="#e2e8f0">&bull; Quarter revolution = &pi;/2 rad (90&deg;)</text>
+                  <text x="398" y="148" font-size="10" fill="#fde68a">&bull; Always convert degrees to radians</text>
+                  <text x="408" y="162" font-size="10" fill="#fde68a">before using s = r&theta;</text>
+                </svg>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked JAMB Example: Arc Length &amp; Angular Displacement</div>
+                <div>A bicycle wheel of radius $0.35\text{ m}$ rotates through $2.5$ revolutions. Calculate (a) the angular displacement in radians and (b) the linear distance rolled along the road (take $\pi = \frac{22}{7}$).</div>
+                <div class="math-wrap">
+                  \[
+                    \begin{aligned}
+                    \text{(a) }\theta &= 2.5 \times 2\pi = 5\pi\text{ rad} \approx \mathbf{15.7\text{ rad}} \\
+                    \text{(b) }s &= r\theta = 0.35 \times 5 \times \frac{22}{7} = \mathbf{5.5\text{ m}}
+                    \end{aligned}
+                  \]
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- TOPIC 2: ANGULAR VELOCITY -->
+          <article id="topic-2" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 2</span>
+              <span>Rate of Rotation &bull; Linear Speed $v = r\omega$ &bull; Period $T$ &amp; Frequency $f$</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Angular Velocity ($\omega$)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Angular velocity ($\omega$)</strong> is the time rate of change of angular displacement. It is a vector quantity directed along the axis of rotation (given by the right-hand grip rule), measured in <strong>radians per second ($\text{rad/s}$)</strong>.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm text-slate-900 space-y-1.5">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Key Equations Linking $\omega$, $v$, $T$, and $f$</div>
+                <div class="math-wrap">
+                  \[ \omega = \frac{\Delta \theta}{\Delta t} = \frac{2\pi}{T} = 2\pi f \]
+                </div>
+                <div class="math-wrap">
+                  \[ v = \frac{s}{t} = \frac{r\theta}{t} = r\omega = \frac{2\pi r}{T} = 2\pi r f \]
+                </div>
+                <div>where $T$ is the <strong>period</strong> (time for one complete revolution, in $\text{s}$) and $f = \frac{1}{T}$ is the <strong>frequency</strong> (revolutions per second, in $\text{Hz}$). Note that rpm (revolutions per minute) is converted using $f = \frac{\text{rpm}}{60}$.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked WAEC Example: From rpm to Linear Speed</div>
+                <div>A stone tied to a $0.80\text{ m}$ string is whirled in a horizontal circle at $120\text{ rev/min}$. Find (a) its frequency in $\text{Hz}$, (b) its angular velocity $\omega$, and (c) its linear speed $v$.</div>
+                <div class="math-wrap">
+                  \[
+                    \begin{aligned}
+                    \text{(a) } f &= \frac{120}{60} = \mathbf{2.0\text{ Hz}} \\
+                    \text{(b) } \omega &= 2\pi f = 2\pi(2.0) = 4\pi \approx \mathbf{12.57\text{ rad/s}} \\
+                    \text{(c) } v &= r\omega = 0.80 \times 12.57 \approx \mathbf{10.05\text{ m/s}}
+                    \end{aligned}
+                  \]
+                </div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm">
+                <strong>Exam Pitfall:</strong> All points on a rigid rotating wheel share the <strong>same angular velocity $\omega$</strong>, but points farther from the centre have a <strong>greater linear speed $v = r\omega$</strong>.
+              </div>
+            </div>
+          </article>
+
+          <!-- TOPIC 3: ANGULAR ACCELERATION -->
+          <article id="topic-3" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 3</span>
+              <span>Rate of Change of $\omega$ &bull; Tangential Acceleration $a_t = r\alpha$ &bull; Rotational Kinematics</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Angular Acceleration ($\alpha$)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Angular acceleration ($\alpha$)</strong> is the time rate of change of angular velocity. Its SI unit is <strong>$\text{rad/s}^2$</strong>. Whenever a rotating body speeds up or slows down, it experiences a non-zero angular acceleration and a corresponding <strong>tangential acceleration ($a_t = r\alpha$)</strong> along the tangent to its path.
+              </p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Linear Kinematics (constant $a$)</th>
+                      <th>Rotational Kinematics (constant $\alpha$)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>$v = u + at$</td><td>$\omega = \omega_0 + \alpha t$</td></tr>
+                    <tr><td>$s = ut + \frac{1}{2}at^2$</td><td>$\theta = \omega_0 t + \frac{1}{2}\alpha t^2$</td></tr>
+                    <tr><td>$v^2 = u^2 + 2as$</td><td>$\omega^2 = \omega_0^2 + 2\alpha\theta$</td></tr>
+                    <tr><td>$s = \frac{1}{2}(u + v)t$</td><td>$\theta = \frac{1}{2}(\omega_0 + \omega)t$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Example: Accelerating Flywheel</div>
+                <div>A flywheel starts from rest ($\omega_0 = 0$) and accelerates uniformly to $\omega = 20\text{ rad/s}$ in $4.0\text{ s}$. Find (a) its angular acceleration $\alpha$ and (b) the angular displacement $\theta$ during this time.</div>
+                <div class="math-wrap">
+                  \[
+                    \begin{aligned}
+                    \text{(a) } \alpha &= \frac{\omega - \omega_0}{t} = \frac{20 - 0}{4.0} = \mathbf{5.0\text{ rad/s}^2} \\
+                    \text{(b) } \theta &= \frac{1}{2}(\omega_0 + \omega)t = \frac{1}{2}(0 + 20)(4.0) = \mathbf{40\text{ rad}}
+                    \end{aligned}
+                  \]
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- TOPIC 4: CENTRIPETAL ACCELERATION -->
+          <article id="topic-4" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 4</span>
+              <span>Uniform Circular Motion &bull; Changing Velocity Direction</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Centripetal Acceleration ($a_c$)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                Even when an object travels around a circle at <strong>constant speed</strong>, its velocity vector is continuously changing direction. Therefore, it accelerates toward the <strong>centre of the circle</strong>. This inward acceleration is called <strong>centripetal acceleration ($a_c$)</strong>.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm text-slate-900 space-y-1.5">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Centripetal Acceleration Formulas</div>
+                <div class="math-wrap">
+                  \[ a_c = \frac{v^2}{r} = r\omega^2 = \frac{4\pi^2 r}{T^2} = 4\pi^2 r f^2 \]
+                </div>
+                <div>Direction: Always <strong>radially inward</strong> toward the centre of the circular path, perpendicular ($90^\circ$) to the instantaneous tangential velocity $\vec{v}$.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked JAMB Example: Car Rounding a Bend</div>
+                <div>A car travels at a constant speed of $20\text{ m/s}$ around a circular track of radius $50\text{ m}$. Find its centripetal acceleration.</div>
+                <div class="math-wrap">
+                  \[ a_c = \frac{v^2}{r} = \frac{20^2}{50} = \frac{400}{50} = \mathbf{8.0\text{ m/s}^2} \]
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- TOPIC 5: CENTRIPETAL FORCE -->
+          <article id="topic-5" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 5</span>
+              <span>Inward Net Force &bull; Tension, Gravity &amp; Friction &bull; Vertical Circles</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Centripetal Force ($F_c$)</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                By Newton&rsquo;s second law ($F = ma$), maintaining circular motion requires a net inward force directed toward the centre of the circle, known as the <strong>centripetal force ($F_c$)</strong>. It is not a new fundamental force; rather, existing forces (tension, gravity, friction, or electrostatic attraction) act as the centripetal force.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm text-slate-900 space-y-1.5">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Formula &amp; Vertical Circle Tension</div>
+                <div class="math-wrap">
+                  \[ F_c = \frac{mv^2}{r} = mr\omega^2 \]
+                </div>
+                <div>For a mass $m$ whirled in a <strong>vertical circle</strong> on a string of radius $r$:
+                  <br />&bull; <strong>At the bottom (lowest point):</strong> $T_{\max} = \frac{mv^2}{r} + mg$ (tension is greatest)
+                  <br />&bull; <strong>At the top (highest point):</strong> $T_{\min} = \frac{mv^2}{r} - mg$ (minimum critical speed $v_{\min} = \sqrt{rg}$ when $T = 0$)
+                </div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked WAEC Example: String Tension</div>
+                <div>A $0.50\text{ kg}$ stone is whirled in a horizontal circle of radius $1.0\text{ m}$ at a speed of $6.0\text{ m/s}$. Find the tension in the string.</div>
+                <div class="math-wrap">
+                  \[ F_c = T = \frac{mv^2}{r} = \frac{0.50 \times 6.0^2}{1.0} = \mathbf{18.0\text{ N}} \]
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- TOPIC 6: CENTRIFUGAL FORCE -->
+          <article id="topic-6" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 6</span>
+              <span>Apparent / Fictitious Outward Force &bull; Rotating Frames &bull; Applications</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Centrifugal Force</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Centrifugal force</strong> is an <strong>apparent (fictitious or pseudo) outward force</strong> felt by an observer inside a <strong>rotating (non-inertial) reference frame</strong>. It has the same magnitude as the centripetal force ($\frac{mv^2}{r}$) but acts radially outward, away from the centre of rotation.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm text-slate-900 space-y-1.5">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Centripetal vs. Centrifugal Force</div>
+                <div>&bull; <strong>Centripetal Force:</strong> Real force acting <em>inward</em> toward the centre; keeps the body moving in a circle (observed from an inertial frame).</div>
+                <div>&bull; <strong>Centrifugal Force:</strong> Apparent/inertial force acting <em>outward</em>; felt only in a rotating frame (caused by inertia tending to carry the object tangentially).</div>
+                <div>&bull; <strong>Practical Applications:</strong> Laboratory <strong>centrifuges</strong> (separating blood cells from plasma), washing-machine <strong>spin dryers</strong> (slinging water out through perforated drums), and cream separators.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm">
+                <strong>WAEC/JAMB Tip:</strong> If a string holding a whirling stone suddenly snaps, the stone does <strong>not</strong> fly straight radially outward—it flies off <strong>tangentially</strong> to the circle at the point of release because no net force acts on it horizontally (Newton&rsquo;s first law).
+              </div>
+            </div>
+          </article>
+
+          <!-- TOPIC 7: BANKING OF ROADS -->
+          <article id="topic-7" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 7</span>
+              <span>Flat Curve Friction &bull; Banked Angle $\theta$ &bull; Optimum Design Speed</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Banking of Roads</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                On a flat (unbanked) circular road, static friction between tyres and the road provides the entire centripetal force ($f_s \le \mu_s mg$). To allow vehicles to negotiate curves safely at high speeds without relying solely on friction, the outer edge of the road is raised above the inner edge at an angle $\theta$ (<strong>banking</strong>).
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm text-slate-900 space-y-1.5">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Unbanked &amp; Frictionless Banked Curves</div>
+                <div class="math-wrap">
+                  \[
+                    \text{Unbanked maximum safe speed: } v_{\max} = \sqrt{\mu_s r g}
+                  \]
+                </div>
+                <div class="math-wrap">
+                  \[
+                    \text{Banked curve (no friction): } \quad N\cos\theta = mg, \quad N\sin\theta = \frac{mv^2}{r} \implies \tan\theta = \frac{v^2}{rg}
+                  \]
+                </div>
+                <div>Notice that the banking angle $\theta$ is <strong>independent of the mass $m$</strong> of the vehicle!</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked JAMB Example: Optimal Banking Angle</div>
+                <div>A circular curve of radius $100\text{ m}$ is banked so cars can travel at $20\text{ m/s}$ without friction. Taking $g = 10\text{ m/s}^2$, find $\tan\theta$.</div>
+                <div class="math-wrap">
+                  \[ \tan\theta = \frac{v^2}{rg} = \frac{20^2}{100 \times 10} = \frac{400}{1000} = \mathbf{0.40} \]
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- TOPIC 8: CONICAL PENDULUM -->
+          <article id="topic-8" class="lecture-card p-4 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 8</span>
+              <span>Free-Body Diagram &bull; Tension Components &bull; Period $T = 2\pi\sqrt{L\cos\theta / g}$</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Conical Pendulum</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                A <strong>conical pendulum</strong> consists of a bob of mass $m$ attached to a light string of length $L$ that sweeps out a cone while the bob moves in a horizontal circle of radius $r = L\sin\theta$ at constant speed.
+              </p>
+
+              <!-- SVG Diagram 2: Conical Pendulum Free-Body Diagram -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Diagram 2: Conical Pendulum Geometry &amp; Force Resolution</div>
+                <svg viewBox="0 0 680 230" class="w-full h-auto max-h-56 mx-auto" role="img" aria-label="Conical pendulum showing vertical axis, string of length L at angle theta, horizontal circle of radius r, tension T resolved into T cos theta upward and T sin theta inward, and weight mg downward">
+                  <rect x="0" y="0" width="680" height="230" rx="10" fill="#060d1f" />
+                  <!-- Vertical axis -->
+                  <line x1="210" y1="24" x2="210" y2="175" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" />
+                  <!-- Horizontal circular orbit ellipse -->
+                  <ellipse cx="210" cy="160" rx="95" ry="24" fill="none" stroke="#334155" stroke-width="2" />
+                  <!-- String L -->
+                  <line x1="210" y1="24" x2="305" y2="160" stroke="#38bdf8" stroke-width="2.5" />
+                  <!-- Radius r -->
+                  <line x1="210" y1="160" x2="305" y2="160" stroke="#34d399" stroke-width="2" stroke-dasharray="4,3" />
+                  <!-- Support dot -->
+                  <circle cx="210" cy="24" r="4" fill="#e2e8f0" />
+                  <!-- Bob -->
+                  <circle cx="305" cy="160" r="10" fill="#0284c7" stroke="#7dd3fc" stroke-width="2" />
+                  <!-- Weight mg -->
+                  <line x1="305" y1="170" x2="305" y2="214" stroke="#fbbf24" stroke-width="2.5" />
+                  <polygon points="300,210 305,219 310,210" fill="#fbbf24" />
+                  <!-- Tension vertical component T cos theta -->
+                  <line x1="305" y1="150" x2="305" y2="104" stroke="#34d399" stroke-width="2.5" />
+                  <polygon points="300,108 305,99 310,108" fill="#34d399" />
+                  <!-- Tension horizontal component T sin theta -->
+                  <line x1="295" y1="160" x2="245" y2="160" stroke="#fb7185" stroke-width="2.5" />
+                  <polygon points="249,155 240,160 249,165" fill="#fb7185" />
+                  <!-- Labels -->
+                  <text x="220" y="54" font-size="11" font-weight="700" fill="#fde68a">&theta;</text>
+                  <text x="266" y="88" font-size="11" font-weight="700" fill="#bae6fd">L</text>
+                  <text x="256" y="176" font-size="10.5" font-weight="700" fill="#6ee7b7">r = L sin&theta;</text>
+                  <text x="316" y="114" font-size="10" font-weight="700" fill="#6ee7b7">T cos&theta;</text>
+                  <text x="316" y="210" font-size="10" font-weight="700" fill="#fde68a">mg</text>
+                  <text x="242" y="149" font-size="10" font-weight="700" fill="#fda4af">T sin&theta;</text>
+                  <!-- Equations Box -->
+                  <rect x="400" y="34" width="250" height="162" rx="10" fill="#0b162c" stroke="#22d3ee" stroke-width="1.2" />
+                  <text x="525" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#67e8f9">FORCE EQUATIONS</text>
+                  <text x="418" y="86" font-size="10.5" fill="#6ee7b7">Vertical: T cos&theta; = mg</text>
+                  <text x="418" y="112" font-size="10.5" fill="#fda4af">Radial: T sin&theta; = mv&sup2; / r</text>
+                  <text x="418" y="138" font-size="10.5" fill="#fde68a">Ratio: tan&theta; = v&sup2; / (rg)</text>
+                  <text x="418" y="166" font-size="10.5" fill="#bae6fd">Period: T = 2&pi;&radic;(L cos&theta; / g)</text>
+                </svg>
+              </div>
+
+              <div class="concept-box text-xs sm:text-sm text-slate-900 space-y-1.5">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Conical Pendulum Equations</div>
+                <div class="math-wrap">
+                  \[
+                    T\cos\theta = mg, \qquad T\sin\theta = \frac{mv^2}{r} = mr\omega^2 \implies \tan\theta = \frac{v^2}{rg}
+                  \]
+                </div>
+                <div class="math-wrap">
+                  \[ \text{Period: } T_p = 2\pi\sqrt{\frac{h}{g}} = 2\pi\sqrt{\frac{L\cos\theta}{g}} \]
+                </div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked UTME Example: Period of a Conical Pendulum</div>
+                <div>A conical pendulum has string length $L = 1.0\text{ m}$ inclined at $\theta = 60^\circ$ ($\cos 60^\circ = 0.5$) to the vertical. Taking $g = 10\text{ m/s}^2$, find its period $T_p$.</div>
+                <div class="math-wrap">
+                  \[ T_p = 2\pi\sqrt{\frac{1.0 \times 0.5}{10}} = 2\pi\sqrt{0.05} \approx 2\pi(0.2236) \approx \mathbf{1.40\text{ s}} \]
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:physics_circular_motion"
+             moduleId: "physics_circular_motion"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-4 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; JAMB UTME Proctored CBT</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Examination Gate &amp; 100-Question UTME CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Qs (50 MCQ + 50 Fill) &bull; 20m / Section (40m Total) &bull; 1 Attempt Max &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Strict 1-Attempt &amp; Timed-Section Policy: Each student is permitted <strong>1 attempt</strong> unless granted additional attempts by the administrator. Section A runs for <strong>20 minutes</strong> and transitions automatically to Section B for <strong>20 minutes</strong> (40 minutes total). A floating JAMB/UTME CBT calculator is built in.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 UTME MCQs (20:00)</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="toggle-calc-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h6m-6 4h2m4 0h.01M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                  </svg>
+                  <span>UTME Calculator</span>
+                </button>
+                <span id="telemetry-live-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold">Live Sync: Online</span>
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base" title="Section Time Remaining">
+                  <span id="section-timer-label" class="text-[10px] uppercase text-cyan-300 mr-1">Sec A</span>
+                  <span id="exam-timer-display">20:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Palette -->
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+
+            <!-- Question Card -->
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <!-- Navigation & Submit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Finish Section A &amp; Start Section B (20m) &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULTS / WITHHELD WORKSPACE -->
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FLOATING JAMB / UTME CBT CALCULATOR WIDGET (NO TRIGONOMETRIC KEYS) -->
+  <div id="utme-calc-widget" class="fixed bottom-4 right-4 z-50 hidden w-72 sm:w-80 bg-[#060d1f] text-white rounded-2xl shadow-2xl border-2 border-cyan-500/70 overflow-hidden select-none">
+    <div id="utme-calc-header" class="bg-gradient-to-r from-[#0b162c] to-cyan-950 px-3.5 py-2.5 flex items-center justify-between cursor-move border-b border-cyan-800">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">JAMB / UTME CBT Calculator</span>
+      </div>
+      <button id="close-calc-btn" type="button" aria-label="Close Calculator" class="w-6 h-6 rounded-md bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+    </div>
+
+    <div class="p-3 space-y-2.5">
+      <div class="bg-[#040a17] border border-cyan-800/80 rounded-xl p-2.5 text-right font-mono">
+        <div id="calc-expr-display" class="text-[11px] text-cyan-400 h-4 truncate"></div>
+        <div id="calc-main-display" class="text-xl font-extrabold text-white truncate">0</div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 text-sm font-mono font-bold">
+        <button type="button" data-calc-act="clear" class="py-2.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white transition">C</button>
+        <button type="button" data-calc-act="back" class="py-2.5 rounded-lg bg-amber-600/90 hover:bg-amber-600 text-white transition">&#9003;</button>
+        <button type="button" data-calc-fn="sqrt" class="py-2.5 rounded-lg bg-cyan-900/70 hover:bg-cyan-800 text-cyan-200 transition">&radic;x</button>
+        <button type="button" data-calc-fn="sq" class="py-2.5 rounded-lg bg-cyan-900/70 hover:bg-cyan-800 text-cyan-200 transition">x&sup2;</button>
+
+        <button type="button" data-calc-num="7" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">7</button>
+        <button type="button" data-calc-num="8" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">8</button>
+        <button type="button" data-calc-num="9" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">9</button>
+        <button type="button" data-calc-op="/" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&divide;</button>
+
+        <button type="button" data-calc-num="4" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">4</button>
+        <button type="button" data-calc-num="5" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">5</button>
+        <button type="button" data-calc-num="6" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">6</button>
+        <button type="button" data-calc-op="*" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&times;</button>
+
+        <button type="button" data-calc-num="1" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">1</button>
+        <button type="button" data-calc-num="2" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">2</button>
+        <button type="button" data-calc-num="3" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">3</button>
+        <button type="button" data-calc-op="-" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&minus;</button>
+
+        <button type="button" data-calc-fn="sign" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">&plusmn;</button>
+        <button type="button" data-calc-num="0" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">0</button>
+        <button type="button" data-calc-num="." class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">.</button>
+        <button type="button" data-calc-op="+" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">+</button>
+
+        <button type="button" data-calc-fn="pct" class="col-span-2 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-cyan-200 transition">%</button>
+        <button type="button" data-calc-act="eq" class="col-span-2 py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold transition">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Strict 1-Attempt Policy:</strong> You have only <strong>1 attempt</strong> for this assessment unless explicitly granted additional attempts by an administrator.</li>
+        <li><strong>20 Minutes Per Section (40 Minutes Total):</strong> Section A (50 UTME MCQs) has a strict <strong>20-minute</strong> timer and automatically advances to Section B (50 Fill-in-the-Gap) when its 20 minutes elapse. Section B has its own <strong>20-minute</strong> timer and auto-submits when time expires.</li>
+        <li><strong>Separate Grading &amp; Zero Negative Marking:</strong> Section A and Section B are graded independently alongside your combined score. Correct answers award <strong>+1 mark</strong>; wrong or unanswered items award <strong>0 marks</strong>.</li>
+        <li><strong>UTME CBT Calculator &amp; Proctoring:</strong> Use the built-in UTME Calculator button during the exam. Fullscreen, tab/visibility monitoring, live session heartbeats, and clipboard/context-menu guards are active.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 safe-px mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Physics &bull; Circular Motion</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="physics.html" class="hover:text-cyan-300 transition">Back to Physics</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "physics_circular_motion";
+      const ASSESSMENT_TITLE = "Circular Motion";
+      const SUBJECT_NAME = "Physics";
+      const TOPIC_NAME = "Circular Motion";
+      const NOTES_FEATURE_KEY = "notes:physics_circular_motion";
+      const EXAM_FEATURE_KEY = "assessment:physics_circular_motion";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+      const HEARTBEAT_INTERVAL_MS = 20000;
+      const DEFAULT_SECTION_MINUTES = 20;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+        firebaseReady = false;
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE & HELPERS
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null,
+        userData: null,
+        maintenanceActive: false,
+        assessmentEnabled: true,
+        isNotesApproved: false,
+        notesEligibilityState: "locked",
+        notesUnsubscribe: null,
+        isAssessmentApproved: false,
+        assessmentEligibilityState: "locked",
+        userUnsubscribe: null,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        maxAttemptsAllowed: 1,
+        sectionMinutes: DEFAULT_SECTION_MINUTES,
+        durationMinutes: DEFAULT_SECTION_MINUTES * 2,
+        mcqCount: 50,
+        gapCount: 50,
+        resultsReleased: true,
+        resultsWithheld: false,
+        latestResultDoc: null,
+        security: {
+          level: "STANDARD",
+          requireFullscreen: true,
+          fullscreenFailPolicy: "warn_and_log",
+          tabSwitch: true,
+          pageVisibility: true,
+          focusChange: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmitOnViolation: false,
+          maxIncidentsAutoSubmit: 5,
+          interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle",
+          active: false,
+          submitting: false,
+          submitted: false,
+          cancelled: false,
+          section: "A",
+          sectionALocked: false,
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          startedAtMs: null,
+          sectionAEndsAtMs: null,
+          sectionBEndsAtMs: null,
+          endsAtMs: null,
+          timerId: null,
+          heartbeatIntervalId: null,
+          sessionUnsubscribe: null,
+          incidents: [],
+          sessionDocId: null,
+          attemptNumber: 1
+        }
+      };
+
+      function typesetMathSafe(el) {
+        try {
+          if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+            window.MathJax.typesetPromise(el ? [el] : undefined).catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 350);
+        }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot");
+        const lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto safe-px py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      function getStudentDisplayName(user) {
+        return (
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          (user && (user.displayName || user.email)) ||
+          "Student"
+        );
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. PERMISSION-SAFE ADMIN CONFIG SYNC
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig(user) {
+        if (!firebaseReady || !db || !user) {
+          setSyncPill(false, "Awaiting Sign-In");
+          return;
+        }
+
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName && typeof g.platformName === "string") {
+              document.querySelectorAll(".pm-brand-name").forEach((el) => {
+                el.textContent = g.platformName;
+              });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty("--pm-accent", g.accentColor);
+            }
+            if (g.announcement) banners.push(`Announcement: ${String(g.announcement)}`);
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) {
+              maintenance = true;
+              banners.push("Maintenance Mode is active: protected learning and assessment actions are paused.");
+            }
+            if (g.security && typeof g.security === "object") Object.assign(state.security, g.security);
+            if (g.examSecurity && typeof g.examSecurity === "object") Object.assign(state.security, g.examSecurity);
+          }
+
+          state.maintenanceActive = maintenance;
+
+          let defaultAttempts = 1;
+          let sectionMins = DEFAULT_SECTION_MINUTES;
+          let mcqCount = 50;
+          let gapCount = 50;
+          let enabled = true;
+          let resultsReleased = true;
+          let resultsWithheld = false;
+
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false || a.isOpen === false) enabled = false;
+            const rawAttempts = Number(a.maxAttempts ?? a.allowedAttempts ?? a.defaultAttempts ?? 1);
+            if (Number.isFinite(rawAttempts) && rawAttempts >= 1) defaultAttempts = Math.floor(rawAttempts);
+            const rawSecMins = Number(a.sectionDurationMinutes ?? DEFAULT_SECTION_MINUTES);
+            if (Number.isFinite(rawSecMins) && rawSecMins > 0) sectionMins = Math.floor(rawSecMins);
+            const rawMcq = Number(a.mcqCount ?? 50);
+            const rawGap = Number(a.gapCount ?? a.fillGapCount ?? 50);
+            if (Number.isFinite(rawMcq) && rawMcq >= 1 && rawMcq <= MCQ_BANK.length) mcqCount = Math.floor(rawMcq);
+            if (Number.isFinite(rawGap) && rawGap >= 1 && rawGap <= GAP_BANK.length) gapCount = Math.floor(rawGap);
+            if (typeof a.resultsReleased === "boolean") resultsReleased = a.resultsReleased;
+            if (typeof a.releaseResults === "boolean") resultsReleased = a.releaseResults;
+            if (typeof a.resultsWithheld === "boolean") resultsWithheld = a.resultsWithheld;
+            if (typeof a.withholdResults === "boolean") resultsWithheld = a.withholdResults;
+            if (a.security && typeof a.security === "object") Object.assign(state.security, a.security);
+          }
+
+          state.assessmentEnabled = enabled;
+          state.sectionMinutes = sectionMins;
+          state.durationMinutes = sectionMins * 2;
+          state.mcqCount = mcqCount;
+          state.gapCount = gapCount;
+          state.resultsReleased = resultsReleased;
+          state.resultsWithheld = resultsWithheld;
+          state.maxAttemptsAllowed = Math.max(1, defaultAttempts + state.bonusAttempts);
+
+          const totalQs = state.mcqCount + state.gapCount;
+          const metaEl = document.getElementById("assessment-meta-summary");
+          if (metaEl) {
+            metaEl.textContent = `${totalQs} Qs (${state.mcqCount} MCQ + ${state.gapCount} Fill) • ${state.sectionMinutes}m / Section (${state.durationMinutes}m Total) • ${state.maxAttemptsAllowed} Attempt(s) • +1 / 0`;
+          }
+          setSyncPill(true, "Live Admin Sync");
+        } catch (err) {
+          console.warn("[PrepMode] Admin config sync fallback:", err);
+          setSyncPill(true, "Connected");
+        }
+        renderBanners(banners);
+      }
+
+      function clearTelemetryTimersAndListeners() {
+        if (state.exam.heartbeatIntervalId) {
+          clearInterval(state.exam.heartbeatIntervalId);
+          state.exam.heartbeatIntervalId = null;
+        }
+        if (state.exam.sessionUnsubscribe) {
+          try { state.exam.sessionUnsubscribe(); } catch (_) {}
+          state.exam.sessionUnsubscribe = null;
+        }
+      }
+
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          clearTelemetryTimersAndListeners();
+          if (state.notesUnsubscribe) state.notesUnsubscribe();
+          if (state.userUnsubscribe) state.userUnsubscribe();
+          if (auth) await auth.signOut();
+        } catch (err) {
+          console.error("[PrepMode] Sign out error:", err);
+        } finally {
+          state.user = null;
+          state.userData = null;
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          window.location.href = "index.html";
+        }
+      }
+      document.getElementById("sign-out-btn").addEventListener("click", handleSignOut);
+
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      function openDrawer() { drawer.classList.remove("-translate-x-full"); backdrop.classList.remove("hidden"); }
+      function closeDrawer() { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); }
+      document.getElementById("mobile-menu-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT) EVALUATION
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text");
+        const badgeEl = document.getElementById("notes-eligibility-badge");
+        const heroEl = document.getElementById("hero-notes-status");
+        const reqBtn = document.getElementById("request-notes-btn");
+        const notesContainer = document.getElementById("notes-gated-container");
+
+        if (textEl) textEl.textContent = messageText;
+
+        if (nextState === "approved" && state.isNotesApproved === true && !state.maintenanceActive) {
+          if (badgeEl) { badgeEl.textContent = "Notes Unlocked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"; }
+          if (heroEl) { heroEl.textContent = "Unlocked (All 8 Topics Active)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5"; }
+          if (notesContainer && !state.exam.active) { notesContainer.classList.remove("hidden"); typesetMathSafe(notesContainer); }
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) {
+            if (nextState === "pending") { badgeEl.textContent = "Pending Approval"; badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900"; }
+            else if (nextState === "restricted") { badgeEl.textContent = "Restricted / Inactive"; badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900"; }
+            else { badgeEl.textContent = "Locked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800"; }
+          }
+          if (heroEl) {
+            heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent = nextState === "approved" ? "Lecture Notes Approved" : nextState === "pending" ? "Notes Request Pending Approval" : nextState === "error" ? "Retry Notes Request" : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text");
+        const badgeEl = document.getElementById("eligibility-badge");
+        const heroEl = document.getElementById("hero-assess-status");
+        const reqBtn = document.getElementById("request-access-btn");
+        const startBtn = document.getElementById("open-rules-btn");
+
+        if (statusEl) statusEl.textContent = messageText;
+
+        if (badgeEl) {
+          if (nextState === "approved") { badgeEl.textContent = "Assessment Approved"; badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"; }
+          else if (nextState === "pending") { badgeEl.textContent = "Pending Approval"; badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900"; }
+          else if (nextState === "exhausted") { badgeEl.textContent = "Attempts Exhausted (1/1 Used)"; badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900"; }
+          else if (nextState === "restricted") { badgeEl.textContent = "Restricted / Closed"; badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900"; }
+          else { badgeEl.textContent = "Locked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800"; }
+        }
+
+        if (heroEl) {
+          if (nextState === "approved") { heroEl.textContent = "Approved (Ready to Begin)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5"; }
+          else if (nextState === "pending") { heroEl.textContent = "Pending Admin Approval"; heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5"; }
+          else if (nextState === "exhausted") { heroEl.textContent = "Attempt Limit Reached (Admin Grant Required)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5"; }
+          else { heroEl.textContent = "Locked (Separate Approval Required)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5"; }
+        }
+
+        if (reqBtn) {
+          const canReq = Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error");
+          reqBtn.disabled = !canReq;
+          reqBtn.textContent = nextState === "approved" ? "Assessment Access Approved" : nextState === "pending" ? "Request Pending Approval" : nextState === "exhausted" ? "Attempt Used (Ask Admin for Extra Attempt)" : nextState === "error" ? "Retry Status Check" : "Request Assessment Access";
+        }
+
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+        }
+      }
+
+      async function fetchUidScopedDocs(collectionName, uid) {
+        const docsMap = new Map();
+        const byUid = await db.collection(collectionName).where("uid", "==", uid).get().catch(() => null);
+        if (byUid) byUid.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        if (docsMap.size === 0) {
+          const byUserId = await db.collection(collectionName).where("userId", "==", uid).get().catch(() => null);
+          if (byUserId) byUserId.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        }
+        return Array.from(docsMap.values());
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false;
+        state.isAssessmentApproved = false;
+        if (!user) {
+          setSyncPill(false, "Awaiting Sign-In");
+          applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked");
+          applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked");
+          return;
+        }
+        if (!firebaseReady || !db) {
+          applyNotesGateUI("Locked — Unable to verify access while offline. Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Locked — Unable to verify eligibility while offline. Tap Refresh Status.", "error");
+          return;
+        }
+        applyNotesGateUI("Checking Lecture Notes permission...", "locked");
+        applyAssessmentGateUI("Checking Assessment eligibility & attempts...", "locked");
+
+        try {
+          await syncAdminConfig(user);
+          const userSnap = await db.collection("users").doc(user.uid).get().catch(() => null);
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+
+          const suspended = uData.suspended === true || uData.isSuspended === true || uData.restricted === true || uData.accountStatus === "suspended" || uData.accountStatus === "restricted" || uData.status === "suspended";
+          const activeAccount = !suspended && (uData.accountStatus === "active" || uData.accountStatus === undefined);
+
+          if (!activeAccount || state.maintenanceActive) {
+            const msg = state.maintenanceActive ? "Locked — Platform is currently in Maintenance Mode." : "Restricted — Your student account is inactive, suspended, or restricted.";
+            applyNotesGateUI(msg, "restricted");
+            applyAssessmentGateUI(msg, "restricted");
+            return;
+          }
+
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          const hasNotesFeat = approvedFeatures.includes(NOTES_FEATURE_KEY);
+          const hasExamFeat = approvedFeatures.includes(EXAM_FEATURE_KEY);
+          const moduleBonus = (uData.bonusAttemptsByModule && typeof uData.bonusAttemptsByModule === "object" ? Number(uData.bonusAttemptsByModule[MODULE_ID] || 0) : 0) || Number(uData.bonusAttempts || 0);
+          state.bonusAttempts = Number.isFinite(moduleBonus) && moduleBonus >= 0 ? Math.floor(moduleBonus) : 0;
+
+          let hasPendingNotes = false, hasApprovedNotesReq = false, hasPendingExam = false, hasApprovedExamReq = false;
+          const reqDocs = await fetchUidScopedDocs("accessRequests", user.uid);
+          reqDocs.forEach((r) => {
+            if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) {
+              if (r.status === "approved") hasApprovedNotesReq = true;
+              if (r.status === "pending") hasPendingNotes = true;
+            }
+            if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) {
+              if (r.status === "approved") hasApprovedExamReq = true;
+              if (r.status === "pending") hasPendingExam = true;
+            }
+          });
+
+          const notesApproved = hasNotesFeat || hasApprovedNotesReq;
+          state.isNotesApproved = notesApproved;
+          if (notesApproved) applyNotesGateUI("Approved — Physics Lecture Notes (all 8 Circular Motion topics) are unlocked.", "approved");
+          else if (hasPendingNotes) applyNotesGateUI("Pending Approval — Your Lecture Notes request is awaiting administrator approval.", "pending");
+          else applyNotesGateUI("Locked — Request lecture notes access and wait for administrator approval.", "locked");
+
+          let completedCount = 0, latestResult = null, latestTs = 0;
+          const resDocs = await fetchUidScopedDocs("examResults", user.uid);
+          resDocs.forEach((d) => {
+            if (d.moduleId === MODULE_ID || d.assessmentId === MODULE_ID || d.featureKey === EXAM_FEATURE_KEY) {
+              if (d.status === "completed" || d.completed === true || typeof d.score === "number" || typeof d.totalScore === "number") completedCount += 1;
+              const t = d.completedAt && typeof d.completedAt.toMillis === "function" ? d.completedAt.toMillis() : Number(d.completedAtMs || 0);
+              if (t >= latestTs) { latestTs = t; latestResult = d; }
+            }
+          });
+
+          const profileCompleted = Number((uData.completedAttemptsByModule && uData.completedAttemptsByModule[MODULE_ID]) || 0);
+          if (Number.isFinite(profileCompleted) && profileCompleted > completedCount) completedCount = Math.floor(profileCompleted);
+
+          state.completedAttempts = completedCount;
+          const profileMax = Number((uData.maxAttemptsByModule && uData.maxAttemptsByModule[MODULE_ID]) || 1);
+          state.maxAttemptsAllowed = Math.max(1, (Number.isFinite(profileMax) ? Math.floor(profileMax) : 1) + state.bonusAttempts);
+
+          const examApproved = hasExamFeat || hasApprovedExamReq;
+          if (!state.assessmentEnabled) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Closed — This assessment is currently closed by the administrator.", "restricted");
+          } else if (completedCount >= state.maxAttemptsAllowed) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI(`Attempt Limit Reached (${completedCount}/${state.maxAttemptsAllowed} used). Only 1 attempt is permitted unless additional attempts are granted by an administrator.`, "exhausted");
+          } else if (examApproved) {
+            state.isAssessmentApproved = true;
+            const remaining = Math.max(0, state.maxAttemptsAllowed - completedCount);
+            applyAssessmentGateUI(`Approved — ${remaining} of ${state.maxAttemptsAllowed} permitted attempt(s) available (${state.sectionMinutes}m per section / ${state.durationMinutes}m total).`, "approved");
+          } else if (hasPendingExam) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Pending Approval — Your Assessment access request is awaiting administrator approval.", "pending");
+          } else {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Locked — Request assessment access and wait for administrator approval.", "locked");
+          }
+
+          if (latestResult && !state.exam.active) { state.latestResultDoc = latestResult; renderResultPanel(latestResult); }
+          if (!state.exam.active && state.isAssessmentApproved) await tryRecoverActiveSession(user);
+        } catch (err) {
+          console.error("[PrepMode] Access evaluation error:", err);
+          applyNotesGateUI("Unable to verify Lecture Notes status — Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Unable to verify Assessment status — Tap Refresh Status.", "error");
+        }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) { showToast("Please sign in first to request access.", "warning"); return; }
+        if (state.maintenanceActive) { showToast("Platform is in Maintenance Mode.", "warning"); return; }
+        const studentName = getStudentDisplayName(user);
+        try {
+          const existing = await fetchUidScopedDocs("accessRequests", user.uid);
+          const alreadyOpen = existing.some((d) => d.featureKey === featureKey && (d.status === "pending" || d.status === "approved"));
+          if (!alreadyOpen) {
+            await db.collection("accessRequests").add({
+              uid: user.uid, userId: user.uid, studentName, userName: studentName,
+              email: user.email || "", userEmail: user.email || "",
+              subject: SUBJECT_NAME, topic: TOPIC_NAME, moduleId: MODULE_ID,
+              featureKey, requestType, status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+          showToast(successMsg, "success");
+          await evaluateStudentAccessAndResults(user);
+        } catch (err) {
+          showToast(`Could not submit access request: ${err.message || "please try again."}`, "warning");
+        }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted for administrator review."));
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+      document.getElementById("request-access-btn").addEventListener("click", () => submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment access request submitted for administrator review."));
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+
+      function attachLiveListeners(user) {
+        if (state.notesUnsubscribe) { state.notesUnsubscribe(); state.notesUnsubscribe = null; }
+        if (state.userUnsubscribe) { state.userUnsubscribe(); state.userUnsubscribe = null; }
+        if (!user || !firebaseReady || !db) return;
+        state.notesUnsubscribe = db.collection("accessRequests").where("uid", "==", user.uid).onSnapshot(() => { if (!state.exam.active) evaluateStudentAccessAndResults(user); }, () => {});
+        state.userUnsubscribe = db.collection("users").doc(user.uid).onSnapshot(() => { if (!state.exam.active) evaluateStudentAccessAndResults(user); }, () => {});
+      }
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const nameEl = document.getElementById("user-display-name");
+          const dotEl = document.getElementById("user-status-dot");
+          if (!user) {
+            if (nameEl) nameEl.textContent = "Guest";
+            if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
+            if (state.notesUnsubscribe) state.notesUnsubscribe();
+            if (state.userUnsubscribe) state.userUnsubscribe();
+            await evaluateStudentAccessAndResults(null);
+            return;
+          }
+          if (nameEl) nameEl.textContent = user.displayName || user.email || "Student";
+          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
+          await evaluateStudentAccessAndResults(user);
+          attachLiveListeners(user);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 100 BALANCED UTME QUESTIONS (50 MCQ CM01-CM50 + 50 GAP CG01-CG50)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        // 1. Angular Displacement (CM01 - CM06)
+        { id: "CM01", topic: "Angular Displacement", q: "Which equation defines the angular displacement \\(\\theta\\) in radians for an arc of length \\(s\\) on a circle of radius \\(r\\)?", options: ["\\(\\theta = s / r\\)", "\\(\\theta = r / s\\)", "\\(\\theta = sr\\)", "\\(\\theta = s^2 / r\\)"], ans: 0, why: "By definition of the radian, \\(\\theta = s / r\\)." },
+        { id: "CM02", topic: "Angular Displacement", q: "One complete revolution around a circle is equivalent to how many radians?", options: ["\\(2\\pi\\text{ rad}\\)", "\\(\\pi\\text{ rad}\\)", "\\(\\pi/2\\text{ rad}\\)", "\\(4\\pi\\text{ rad}\\)"], ans: 0, why: "Circumference is \\(2\\pi r\\), so \\(\\theta = 2\\pi r / r = 2\\pi\\text{ rad}\\)." },
+        { id: "CM03", topic: "Angular Displacement", q: "An angle of \\(180^\\circ\\) expressed in radians is:", options: ["\\(\\pi\\text{ rad}\\)", "\\(2\\pi\\text{ rad}\\)", "\\(\\pi/2\\text{ rad}\\)", "\\(\\pi/4\\text{ rad}\\)"], ans: 0, why: "\\(180^\\circ = \\pi\\text{ rad}\\)." },
+        { id: "CM04", topic: "Angular Displacement", q: "A wheel of radius \\(0.50\\text{ m}\\) rotates through \\(4.0\\text{ rad}\\). What arc length does a point on its rim travel?", options: ["\\(2.0\\text{ m}\\)", "\\(8.0\\text{ m}\\)", "\\(0.125\\text{ m}\\)", "\\(4.5\\text{ m}\\)"], ans: 0, why: "\\(s = r\\theta = 0.50 \\times 4.0 = 2.0\\text{ m}\\)." },
+        { id: "CM05", topic: "Angular Displacement", q: "Approximately how many degrees correspond to \\(1\\text{ radian}\\)?", options: ["\\(57.3^\\circ\\)", "\\(90.0^\\circ\\)", "\\(36.0^\\circ\\)", "\\(114.6^\\circ\\)"], ans: 0, why: "\\(1\\text{ rad} = 180^\\circ / \\pi \\approx 57.3^\\circ\\)." },
+        { id: "CM06", topic: "Angular Displacement", q: "How many radians are in \\(2.5\\) complete revolutions?", options: ["\\(5\\pi\\text{ rad}\\)", "\\(2.5\\pi\\text{ rad}\\)", "\\(10\\pi\\text{ rad}\\)", "\\(1.25\\pi\\text{ rad}\\)"], ans: 0, why: "\\(2.5 \\times 2\\pi = 5\\pi\\text{ rad}\\)." },
+
+        // 2. Angular Velocity (CM07 - CM13)
+        { id: "CM07", topic: "Angular Velocity", q: "The SI unit of angular velocity \\(\\omega\\) is:", options: ["\\(\\text{rad/s}\\)", "\\(\\text{m/s}\\)", "\\(\\text{rad/s}^2\\)", "\\(\\text{rev/min}\\)"], ans: 0, why: "\\(\\omega = \\Delta\\theta / \\Delta t\\) has SI unit \\(\\text{rad/s}\\)." },
+        { id: "CM08", topic: "Angular Velocity", q: "Which relation correctly links linear speed \\(v\\), radius \\(r\\), and angular velocity \\(\\omega\\)?", options: ["\\(v = r\\omega\\)", "\\(v = \\omega / r\\)", "\\(v = r / \\omega\\)", "\\(v = r\\omega^2\\)"], ans: 0, why: "Dividing \\(s = r\\theta\\) by \\(t\\) gives \\(v = r\\omega\\)." },
+        { id: "CM09", topic: "Angular Velocity", q: "A particle completes \\(5\\) revolutions per second. What is its angular velocity?", options: ["\\(10\\pi\\text{ rad/s}\\)", "\\(5\\pi\\text{ rad/s}\\)", "\\(2.5\\pi\\text{ rad/s}\\)", "\\(20\\pi\\text{ rad/s}\\)"], ans: 0, why: "\\(\\omega = 2\\pi f = 2\\pi(5) = 10\\pi\\text{ rad/s}\\)." },
+        { id: "CM10", topic: "Angular Velocity", q: "A ceiling fan rotates at \\(120\\text{ rpm}\\). What is its frequency in hertz?", options: ["\\(2.0\\text{ Hz}\\)", "\\(120\\text{ Hz}\\)", "\\(0.5\\text{ Hz}\\)", "\\(60\\text{ Hz}\\)"], ans: 0, why: "\\(f = 120 / 60 = 2.0\\text{ Hz}\\)." },
+        { id: "CM11", topic: "Angular Velocity", q: "If a body moves in a circle with period \\(T = 0.50\\text{ s}\\), its angular velocity is:", options: ["\\(4\\pi\\text{ rad/s}\\)", "\\(2\\pi\\text{ rad/s}\\)", "\\(\\pi\\text{ rad/s}\\)", "\\(8\\pi\\text{ rad/s}\\)"], ans: 0, why: "\\(\\omega = 2\\pi / T = 2\\pi / 0.50 = 4\\pi\\text{ rad/s}\\)." },
+        { id: "CM12", topic: "Angular Velocity", q: "Two points on a rigid rotating disc lie at radii \\(r\\) and \\(2r\\) from the centre. Compared to the inner point, the outer point has:", options: ["the same \\(\\omega\\) and twice the linear speed \\(v\\)", "twice \\(\\omega\\) and the same \\(v\\)", "the same \\(\\omega\\) and the same \\(v\\)", "half \\(\\omega\\) and twice \\(v\\)"], ans: 0, why: "All points on a rigid body share \\(\\omega\\), and \\(v = r\\omega\\) doubles when \\(r\\) doubles." },
+        { id: "CM13", topic: "Angular Velocity", q: "A stone of radius \\(0.40\\text{ m}\\) rotates with \\(\\omega = 15\\text{ rad/s}\\). Its linear speed is:", options: ["\\(6.0\\text{ m/s}\\)", "\\(37.5\\text{ m/s}\\)", "\\(9.0\\text{ m/s}\\)", "\\(3.0\\text{ m/s}\\)"], ans: 0, why: "\\(v = r\\omega = 0.40 \\times 15 = 6.0\\text{ m/s}\\)." },
+
+        // 3. Angular Acceleration (CM14 - CM19)
+        { id: "CM14", topic: "Angular Acceleration", q: "The SI unit of angular acceleration \\(\\alpha\\) is:", options: ["\\(\\text{rad/s}^2\\)", "\\(\\text{m/s}^2\\)", "\\(\\text{rad/s}\\)", "\\(\\text{N}\\cdot\\text{m}\\)"], ans: 0, why: "\\(\\alpha = \\Delta\\omega / \\Delta t\\) has unit \\(\\text{rad/s}^2\\)." },
+        { id: "CM15", topic: "Angular Acceleration", q: "Which expression gives the tangential acceleration \\(a_t\\) at radius \\(r\\)?", options: ["\\(a_t = r\\alpha\\)", "\\(a_t = r\\alpha^2\\)", "\\(a_t = \\alpha / r\\)", "\\(a_t = r\\omega^2\\)"], ans: 0, why: "Differentiating \\(v = r\\omega\\) gives \\(a_t = r\\alpha\\)." },
+        { id: "CM16", topic: "Angular Acceleration", q: "A wheel accelerates uniformly from rest to \\(30\\text{ rad/s}\\) in \\(5.0\\text{ s}\\). Its angular acceleration is:", options: ["\\(6.0\\text{ rad/s}^2\\)", "\\(150\\text{ rad/s}^2\\)", "\\(1.5\\text{ rad/s}^2\\)", "\\(12.0\\text{ rad/s}^2\\)"], ans: 0, why: "\\(\\alpha = (30 - 0)/5.0 = 6.0\\text{ rad/s}^2\\)." },
+        { id: "CM17", topic: "Angular Acceleration", q: "Which rotational kinematic equation is the exact analogue of \\(v^2 = u^2 + 2as\\)?", options: ["\\(\\omega^2 = \\omega_0^2 + 2\\alpha\\theta\\)", "\\(\\omega = \\omega_0 + \\alpha t\\)", "\\(\\theta = \\omega_0 t + \\frac{1}{2}\\alpha t^2\\)", "\\(\\theta = \\omega t\\)"], ans: 0, why: "Replacing \\(v \\to \\omega, u \\to \\omega_0, a \\to \\alpha, s \\to \\theta\\) gives \\(\\omega^2 = \\omega_0^2 + 2\\alpha\\theta\\)." },
+        { id: "CM18", topic: "Angular Acceleration", q: "In uniform circular motion (constant speed), the angular acceleration \\(\\alpha\\) is:", options: ["zero", "equal to \\(v^2/r\\)", "directed outward", "infinite"], ans: 0, why: "Constant speed means constant \\(\\omega\\), so \\(\\alpha = 0\\)." },
+        { id: "CM19", topic: "Angular Acceleration", q: "A disc of radius \\(0.25\\text{ m}\\) has angular acceleration \\(8.0\\text{ rad/s}^2\\). Its tangential acceleration at the rim is:", options: ["\\(2.0\\text{ m/s}^2\\)", "\\(32\\text{ m/s}^2\\)", "\\(4.0\\text{ m/s}^2\\)", "\\(0.5\\text{ m/s}^2\\)"], ans: 0, why: "\\(a_t = r\\alpha = 0.25 \\times 8.0 = 2.0\\text{ m/s}^2\\)." },
+
+        // 4. Centripetal Acceleration (CM20 - CM25)
+        { id: "CM20", topic: "Centripetal Acceleration", q: "In uniform circular motion, centripetal acceleration is always directed:", options: ["toward the centre of the circle", "along the tangent", "away from the centre", "parallel to the axis"], ans: 0, why: "'Centripetal' means centre-seeking." },
+        { id: "CM21", topic: "Centripetal Acceleration", q: "A body moves at \\(10\\text{ m/s}\\) in a circle of radius \\(25\\text{ m}\\). Its centripetal acceleration is:", options: ["\\(4.0\\text{ m/s}^2\\)", "\\(0.4\\text{ m/s}^2\\)", "\\(2.5\\text{ m/s}^2\\)", "\\(250\\text{ m/s}^2\\)"], ans: 0, why: "\\(a_c = v^2 / r = 100 / 25 = 4.0\\text{ m/s}^2\\)." },
+        { id: "CM22", topic: "Centripetal Acceleration", q: "Which expression also equals centripetal acceleration \\(a_c\\)?", options: ["\\(r\\omega^2\\)", "\\(r^2\\omega\\)", "\\(\\omega^2 / r\\)", "\\(r / \\omega^2\\)"], ans: 0, why: "Substituting \\(v = r\\omega\\) into \\(v^2/r\\) yields \\(r\\omega^2\\)." },
+        { id: "CM23", topic: "Centripetal Acceleration", q: "If the linear speed of a car on a circular track is doubled while the radius stays constant, the centripetal acceleration becomes:", options: ["four times as large", "twice as large", "half as large", "unchanged"], ans: 0, why: "\\(a_c \\propto v^2\\), so doubling \\(v\\) quadruples \\(a_c\\)." },
+        { id: "CM24", topic: "Centripetal Acceleration", q: "The angle between velocity \\(\\vec{v}\\) and centripetal acceleration \\(\\vec{a}_c\\) in uniform circular motion is:", options: ["\\(90^\\circ\\)", "\\(0^\\circ\\)", "\\(180^\\circ\\)", "\\(45^\\circ\\)"], ans: 0, why: "Velocity is tangential while \\(a_c\\) is radially inward, making them perpendicular." },
+        { id: "CM25", topic: "Centripetal Acceleration", q: "A mass moves in a circle of radius \\(2.0\\text{ m}\\) with \\(\\omega = 3.0\\text{ rad/s}\\). Its centripetal acceleration is:", options: ["\\(18\\text{ m/s}^2\\)", "\\(6.0\\text{ m/s}^2\\)", "\\(12\\text{ m/s}^2\\)", "\\(4.5\\text{ m/s}^2\\)"], ans: 0, why: "\\(a_c = r\\omega^2 = 2.0 \\times 9.0 = 18\\text{ m/s}^2\\)." },
+
+        // 5. Centripetal Force (CM26 - CM32)
+        { id: "CM26", topic: "Centripetal Force", q: "A \\(2.0\\text{ kg}\\) mass travels at \\(5.0\\text{ m/s}\\) in a circle of radius \\(1.0\\text{ m}\\). The centripetal force required is:", options: ["\\(50\\text{ N}\\)", "\\(10\\text{ N}\\)", "\\(25\\text{ N}\\)", "\\(5.0\\text{ N}\\)"], ans: 0, why: "\\(F_c = mv^2 / r = 2.0 \\times 25 / 1.0 = 50\\text{ N}\\)." },
+        { id: "CM27", topic: "Centripetal Force", q: "What provides the centripetal force keeping the Earth in orbit around the Sun?", options: ["Gravitational attraction", "Electrostatic repulsion", "Atmospheric friction", "Magnetic induction"], ans: 0, why: "Solar gravity supplies the inward centripetal force." },
+        { id: "CM28", topic: "Centripetal Force", q: "A stone is whirled in a vertical circle on a string. Where is the tension in the string GREATEST?", options: ["At the lowest point", "At the highest point", "At the horizontal sides", "Equal everywhere"], ans: 0, why: "At the bottom, \\(T = mv^2/r + mg\\)." },
+        { id: "CM29", topic: "Centripetal Force", q: "The minimum speed required at the top of a vertical circle of radius \\(r\\) so the string just remains taut is:", options: ["\\(\\sqrt{rg}\\)", "\\(\\sqrt{2rg}\\)", "\\(rg\\)", "\\(\\sqrt{r/g}\\)"], ans: 0, why: "Setting \\(T = 0\\) gives \\(mv^2/r = mg \\implies v = \\sqrt{rg}\\)." },
+        { id: "CM30", topic: "Centripetal Force", q: "How much work is done by the centripetal force on a satellite completing one circular orbit?", options: ["Zero", "\\(2\\pi r F_c\\)", "\\(F_c r\\)", "\\(mv^2\\)"], ans: 0, why: "The force is always perpendicular to the displacement (\\(\\cos 90^\\circ = 0\\))." },
+        { id: "CM31", topic: "Centripetal Force", q: "A \\(0.50\\text{ kg}\\) stone moves in a horizontal circle of radius \\(2.0\\text{ m}\\) with \\(\\omega = 4.0\\text{ rad/s}\\). What is the centripetal force?", options: ["\\(16\\text{ N}\\)", "\\(4.0\\text{ N}\\)", "\\(8.0\\text{ N}\\)", "\\(32\\text{ N}\\)"], ans: 0, why: "\\(F_c = mr\\omega^2 = 0.50 \\times 2.0 \\times 16 = 16\\text{ N}\\)." },
+        { id: "CM32", topic: "Centripetal Force", q: "If the string of a stone whirled in a horizontal circle snaps, the stone moves:", options: ["along the tangent at the point of release", "straight inward to the centre", "straight radially outward", "vertically upward"], ans: 0, why: "By inertia, it continues in a straight line tangent to the circle." },
+
+        // 6. Centrifugal Force (CM33 - CM38)
+        { id: "CM33", topic: "Centrifugal Force", q: "Centrifugal force is best described as a:", options: ["fictitious outward force in a rotating frame", "real inward force", "gravitational attraction", "magnetic force"], ans: 0, why: "It is an apparent inertial force observed only in a rotating reference frame." },
+        { id: "CM34", topic: "Centrifugal Force", q: "Which everyday laboratory or household device operates on the principle of centrifugal separation?", options: ["Blood centrifuge", "Mercury barometer", "Spring balance", "Simple pendulum"], ans: 0, why: "A centrifuge spins samples rapidly to separate denser particles outward." },
+        { id: "CM35", topic: "Centrifugal Force", q: "In a washing-machine spin dryer, water leaves the wet clothes because:", options: ["drum holes cannot supply centripetal force to the water", "gravity pulls water upward", "friction pushes water inward", "air pressure traps the water"], ans: 0, why: "Water escapes tangentially through the perforations." },
+        { id: "CM36", topic: "Centrifugal Force", q: "How does the magnitude of the apparent centrifugal force compare with the centripetal force?", options: ["Equal in magnitude, opposite in direction", "Twice as large", "Half as large", "Zero"], ans: 0, why: "Both have magnitude \\(mv^2/r\\)." },
+        { id: "CM37", topic: "Centrifugal Force", q: "A passenger feels pushed outward against the car door when turning sharply to the left due to:", options: ["inertia of motion (centrifugal effect)", "centripetal attraction", "vertical gravity", "wind drag"], ans: 0, why: "The passenger's body tends to continue straight forward while the car turns left." },
+        { id: "CM38", topic: "Centrifugal Force", q: "From an inertial (stationary outside) reference frame, centrifugal force is:", options: ["not a real acting force", "stronger than gravity", "directed toward the centre", "measured in watts"], ans: 0, why: "In an inertial frame, only the inward centripetal force actually acts." },
+
+        // 7. Banking of Roads (CM39 - CM44)
+        { id: "CM39", topic: "Banking of Roads", q: "What is the maximum safe speed \\(v_{\\max}\\) on a flat (unbanked) curve of radius \\(r\\) with coefficient of static friction \\(\\mu_s\\)?", options: ["\\(\\sqrt{\\mu_s r g}\\)", "\\(\\mu_s r g\\)", "\\(\\sqrt{rg / \\mu_s}\\)", "\\(\\sqrt{\\mu_s g / r}\\)"], ans: 0, why: "\\(\\mu_s mg = mv^2/r \\implies v_{\\max} = \\sqrt{\\mu_s r g}\\)." },
+        { id: "CM40", topic: "Banking of Roads", q: "For a frictionless banked curve inclined at angle \\(\\theta\\), the optimum speed satisfies:", options: ["\\(\\tan\\theta = v^2 / (rg)\\)", "\\(\\sin\\theta = v^2 / (rg)\\)", "\\(\\cos\\theta = v^2 / (rg)\\)", "\\(\\tan\\theta = rg / v^2\\)"], ans: 0, why: "Dividing \\(N\\sin\\theta = mv^2/r\\) by \\(N\\cos\\theta = mg\\) gives \\(\\tan\\theta = v^2/(rg)\\)." },
+        { id: "CM41", topic: "Banking of Roads", q: "A road curve of radius \\(40\\text{ m}\\) is banked for \\(v = 20\\text{ m/s}\\) (\\(g = 10\\text{ m/s}^2\\)). What is \\(\\tan\\theta\\)?", options: ["\\(1.0\\)", "\\(0.5\\)", "\\(2.0\\)", "\\(0.25\\)"], ans: 0, why: "\\(\\tan\\theta = 400 / (40 \\times 10) = 1.0\\)." },
+        { id: "CM42", topic: "Banking of Roads", q: "Does the optimum banking angle \\(\\theta\\) of a road depend on the mass of the vehicle?", options: ["No, mass cancels out", "Yes, heavier cars need steeper angles", "Yes, lighter cars need steeper angles", "Only on wet roads"], ans: 0, why: "\\(m\\) cancels in \\(\\tan\\theta = v^2 / (rg)\\)." },
+        { id: "CM43", topic: "Banking of Roads", q: "The primary reason curved highways and railway tracks are banked is to:", options: ["provide inward centripetal force without relying only on friction", "increase vertical gravity", "slow vehicles down", "reduce tyre size"], ans: 0, why: "The horizontal component of normal reaction supplies the centripetal force." },
+        { id: "CM44", topic: "Banking of Roads", q: "A flat curve has radius \\(50\\text{ m}\\) and \\(\\mu_s = 0.50\\) (\\(g = 10\\text{ m/s}^2\\)). Find \\(v_{\\max}\\).", options: ["\\(15.8\\text{ m/s}\\)", "\\(25.0\\text{ m/s}\\)", "\\(5.0\\text{ m/s}\\)", "\\(250\\text{ m/s}\\)"], ans: 0, why: "\\(v_{\\max} = \\sqrt{0.50 \\times 50 \\times 10} = \\sqrt{250} \\approx 15.8\\text{ m/s}\\)." },
+
+        // 8. Conical Pendulum (CM45 - CM50)
+        { id: "CM45", topic: "Conical Pendulum", q: "In a conical pendulum, which component of string tension \\(T\\) balances the weight \\(mg\\) of the bob?", options: ["\\(T\\cos\\theta\\)", "\\(T\\sin\\theta\\)", "\\(T\\tan\\theta\\)", "\\(T\\)"], ans: 0, why: "Vertical equilibrium requires \\(T\\cos\\theta = mg\\)." },
+        { id: "CM46", topic: "Conical Pendulum", q: "Which component of tension \\(T\\) provides the centripetal force in a conical pendulum?", options: ["\\(T\\sin\\theta\\)", "\\(T\\cos\\theta\\)", "\\(mg\\)", "\\(T\\)"], ans: 0, why: "Radial inward component is \\(T\\sin\\theta = mv^2/r\\)." },
+        { id: "CM47", topic: "Conical Pendulum", q: "The period \\(T_p\\) of a conical pendulum of length \\(L\\) inclined at angle \\(\\theta\\) to the vertical is:", options: ["\\(2\\pi\\sqrt{L\\cos\\theta / g}\\)", "\\(2\\pi\\sqrt{L / g}\\)", "\\(2\\pi\\sqrt{L\\sin\\theta / g}\\)", "\\(2\\pi\\sqrt{g / L}\\)"], ans: 0, why: "Vertical height is \\(h = L\\cos\\theta\\), so \\(T_p = 2\\pi\\sqrt{L\\cos\\theta / g}\\)." },
+        { id: "CM48", topic: "Conical Pendulum", q: "If a conical pendulum rotates faster (larger \\(v\\)), the angle \\(\\theta\\) with the vertical:", options: ["increases", "decreases", "stays zero", "becomes negative"], ans: 0, why: "\\(\\tan\\theta = v^2 / (rg)\\) increases with speed." },
+        { id: "CM49", topic: "Conical Pendulum", q: "For a conical pendulum with string length \\(L\\) at angle \\(\\theta\\), the radius of the horizontal circle is:", options: ["\\(L\\sin\\theta\\)", "\\(L\\cos\\theta\\)", "\\(L\\tan\\theta\\)", "\\(L\\)"], ans: 0, why: "Opposite side of the right triangle is \\(r = L\\sin\\theta\\)." },
+        { id: "CM50", topic: "Conical Pendulum", q: "Can the string of a conical pendulum ever become completely horizontal (\\(\\theta = 90^\\circ\\))?", options: ["No, that would require infinite tension", "Yes, at low speed", "Yes, if mass is large", "Yes, in a vacuum"], ans: 0, why: "Since \\(T = mg / \\cos\\theta\\), as \\(\\theta \\to 90^\\circ\\), \\(T \\to \\infty\\)." }
+      ];
+
+      const GAP_BANK = [
+        // 1. Angular Displacement (CG01 - CG06)
+        { id: "CG01", topic: "Angular Displacement", q: "The SI supplementary unit of angular displacement is the _____.", answer: "radian", acceptedAnswers: ["radian", "radians", "rad"], why: "Defined as arc length divided by radius." },
+        { id: "CG02", topic: "Angular Displacement", q: "One complete revolution equals _____ degrees.", answer: "360", acceptedAnswers: ["360", "360.0"], why: "A full circle spans 360° or 2π rad." },
+        { id: "CG03", topic: "Angular Displacement", q: "If radius is \\(2\\text{ m}\\) and angular displacement is \\(3\\text{ rad}\\), the arc length is _____ m.", answer: "6", acceptedAnswers: ["6", "6.0"], why: "\\(s = r\\theta = 2 \\times 3 = 6\\text{ m}\\)." },
+        { id: "CG04", topic: "Angular Displacement", q: "One radian is approximately equal to _____ degrees.", answer: "57.3", acceptedAnswers: ["57.3", "57"], why: "\\(180/\\pi \\approx 57.3^\\circ\\)." },
+        { id: "CG05", topic: "Angular Displacement", q: "Half of a complete revolution is _____ radians (in terms of \\(\\pi\\)).", answer: "pi", acceptedAnswers: ["pi", "π", "3.14", "3.142"], why: "Half of \\(2\\pi\\) is \\(\\pi\\)." },
+        { id: "CG06", topic: "Angular Displacement", q: "Because angular displacement is a ratio of two lengths, the radian is _____.", answer: "dimensionless", acceptedAnswers: ["dimensionless", "unitless"], why: "\\([L]/[L] = 1\\)." },
+
+        // 2. Angular Velocity (CG07 - CG13)
+        { id: "CG07", topic: "Angular Velocity", q: "The time rate of change of angular displacement is called angular _____.", answer: "velocity", acceptedAnswers: ["velocity", "speed"], why: "\\(\\omega = \\Delta\\theta / \\Delta t\\)." },
+        { id: "CG08", topic: "Angular Velocity", q: "The linear speed of a particle moving in a circle of radius \\(r\\) at angular velocity \\(\\omega\\) is \\(v = \\) _____.", answer: "rw", acceptedAnswers: ["rw", "rω", "r*w", "r*ω", "wr", "ωr"], why: "\\(v = r\\omega\\)." },
+        { id: "CG09", topic: "Angular Velocity", q: "The time taken to complete one full revolution is called the _____.", answer: "period", acceptedAnswers: ["period", "t"], why: "Measured in seconds (\\(T = 1/f\\))." },
+        { id: "CG10", topic: "Angular Velocity", q: "The number of complete revolutions made per second is called the _____.", answer: "frequency", acceptedAnswers: ["frequency", "f"], why: "Measured in hertz (Hz)." },
+        { id: "CG11", topic: "Angular Velocity", q: "A wheel spinning at \\(60\\text{ rpm}\\) has a frequency of _____ Hz.", answer: "1", acceptedAnswers: ["1", "1.0"], why: "\\(60 / 60 = 1\\text{ Hz}\\)." },
+        { id: "CG12", topic: "Angular Velocity", q: "A point at \\(r = 0.5\\text{ m}\\) with \\(\\omega = 8\\text{ rad/s}\\) has a linear speed of _____ m/s.", answer: "4", acceptedAnswers: ["4", "4.0"], why: "\\(v = 0.5 \\times 8 = 4\\text{ m/s}\\)." },
+        { id: "CG13", topic: "Angular Velocity", q: "The SI unit of frequency is the _____.", answer: "hertz", acceptedAnswers: ["hertz", "hz"], why: "1 Hz = 1 rev/s." },
+
+        // 3. Angular Acceleration (CG14 - CG19)
+        { id: "CG14", topic: "Angular Acceleration", q: "The time rate of change of angular velocity is angular _____.", answer: "acceleration", acceptedAnswers: ["acceleration"], why: "\\(\\alpha = \\Delta\\omega / \\Delta t\\)." },
+        { id: "CG15", topic: "Angular Acceleration", q: "The SI unit of angular acceleration is _____.", answer: "rad/s^2", acceptedAnswers: ["rad/s^2", "rad/s2", "rad s^-2"], why: "Radians per second squared." },
+        { id: "CG16", topic: "Angular Acceleration", q: "A flywheel accelerates from \\(0\\) to \\(24\\text{ rad/s}\\) in \\(6\\text{ s}\\). Its angular acceleration is _____ rad/s².", answer: "4", acceptedAnswers: ["4", "4.0"], why: "\\(\\alpha = 24 / 6 = 4\\text{ rad/s}^2\\)." },
+        { id: "CG17", topic: "Angular Acceleration", q: "The acceleration along the tangent of a circle given by \\(r\\alpha\\) is _____ acceleration.", answer: "tangential", acceptedAnswers: ["tangential"], why: "\\(a_t = r\\alpha\\)." },
+        { id: "CG18", topic: "Angular Acceleration", q: "In uniform circular motion, the angular acceleration is _____.", answer: "zero", acceptedAnswers: ["zero", "0"], why: "Constant \\(\\omega\\) means \\(\\alpha = 0\\)." },
+        { id: "CG19", topic: "Angular Acceleration", q: "If \\(r = 0.5\\text{ m}\\) and \\(\\alpha = 6\\text{ rad/s}^2\\), the tangential acceleration is _____ m/s².", answer: "3", acceptedAnswers: ["3", "3.0"], why: "\\(a_t = 0.5 \\times 6 = 3\\text{ m/s}^2\\)." },
+
+        // 4. Centripetal Acceleration (CG20 - CG25)
+        { id: "CG20", topic: "Centripetal Acceleration", q: "Centripetal acceleration is always directed toward the _____ of the circle.", answer: "centre", acceptedAnswers: ["centre", "center"], why: "Centre-seeking acceleration." },
+        { id: "CG21", topic: "Centripetal Acceleration", q: "If \\(v = 6\\text{ m/s}\\) and \\(r = 3\\text{ m}\\), the centripetal acceleration is _____ m/s².", answer: "12", acceptedAnswers: ["12", "12.0"], why: "\\(a_c = 36 / 3 = 12\\text{ m/s}^2\\)." },
+        { id: "CG22", topic: "Centripetal Acceleration", q: "The angle between velocity and centripetal acceleration is _____ degrees.", answer: "90", acceptedAnswers: ["90", "ninety"], why: "They are mutually perpendicular." },
+        { id: "CG23", topic: "Centripetal Acceleration", q: "If \\(r = 4\\text{ m}\\) and \\(\\omega = 2\\text{ rad/s}\\), \\(a_c = \\) _____ m/s².", answer: "16", acceptedAnswers: ["16", "16.0"], why: "\\(a_c = 4 \\times 4 = 16\\text{ m/s}^2\\)." },
+        { id: "CG24", topic: "Centripetal Acceleration", q: "Doubling the speed at constant radius multiplies the centripetal acceleration by _____.", answer: "4", acceptedAnswers: ["4", "four"], why: "\\(a_c \\propto v^2\\)." },
+        { id: "CG25", topic: "Centripetal Acceleration", q: "Centripetal acceleration exists in uniform circular motion because the velocity's _____ is changing.", answer: "direction", acceptedAnswers: ["direction"], why: "Vector direction changes continuously." },
+
+        // 5. Centripetal Force (CG26 - CG32)
+        { id: "CG26", topic: "Centripetal Force", q: "The net inward force required to keep a body in circular motion is the _____ force.", answer: "centripetal", acceptedAnswers: ["centripetal"], why: "\\(F_c = mv^2 / r\\)." },
+        { id: "CG27", topic: "Centripetal Force", q: "A \\(1\\text{ kg}\\) mass moving at \\(4\\text{ m/s}\\) in a circle of radius \\(2\\text{ m}\\) needs a centripetal force of _____ N.", answer: "8", acceptedAnswers: ["8", "8.0"], why: "\\(F_c = 1 \\times 16 / 2 = 8\\text{ N}\\)." },
+        { id: "CG28", topic: "Centripetal Force", q: "The work done by a centripetal force during uniform circular motion is _____.", answer: "zero", acceptedAnswers: ["zero", "0"], why: "Force is perpendicular to displacement." },
+        { id: "CG29", topic: "Centripetal Force", q: "For a planet orbiting the Sun, the centripetal force is provided by _____.", answer: "gravity", acceptedAnswers: ["gravity", "gravitational force", "gravitational attraction"], why: "Gravity keeps planets in orbit." },
+        { id: "CG30", topic: "Centripetal Force", q: "In a vertical circle, string tension is greatest at the _____ point.", answer: "lowest", acceptedAnswers: ["lowest", "bottom"], why: "\\(T = mv^2/r + mg\\)." },
+        { id: "CG31", topic: "Centripetal Force", q: "At the top of a vertical circle of radius \\(r = 10\\text{ m}\\) (\\(g = 10\\text{ m/s}^2\\)), the critical speed is _____ m/s.", answer: "10", acceptedAnswers: ["10", "10.0"], why: "\\(v = \\sqrt{rg} = \\sqrt{100} = 10\\text{ m/s}\\)." },
+        { id: "CG32", topic: "Centripetal Force", q: "When the string of a whirling stone breaks, the stone flies off along the _____.", answer: "tangent", acceptedAnswers: ["tangent"], why: "No radial force acts after release." },
+
+        // 6. Centrifugal Force (CG33 - CG38)
+        { id: "CG33", topic: "Centrifugal Force", q: "The apparent outward force felt in a rotating reference frame is the _____ force.", answer: "centrifugal", acceptedAnswers: ["centrifugal"], why: "Observed in non-inertial rotating frames." },
+        { id: "CG34", topic: "Centrifugal Force", q: "Centrifugal force is classified as a fictitious or _____ force.", answer: "apparent", acceptedAnswers: ["apparent", "pseudo", "inertial"], why: "It arises from the frame's rotation." },
+        { id: "CG35", topic: "Centrifugal Force", q: "A device that spins blood samples rapidly to separate cells from plasma is a _____.", answer: "centrifuge", acceptedAnswers: ["centrifuge"], why: "Uses high-speed rotation." },
+        { id: "CG36", topic: "Centrifugal Force", q: "Centrifugal force always appears to act radially _____ from the centre.", answer: "outward", acceptedAnswers: ["outward", "away"], why: "Opposite in direction to centripetal force." },
+        { id: "CG37", topic: "Centrifugal Force", q: "The magnitude of centrifugal force equals the magnitude of _____ force.", answer: "centripetal", acceptedAnswers: ["centripetal"], why: "Both equal \\(mv^2/r\\)." },
+        { id: "CG38", topic: "Centrifugal Force", q: "A passenger feels pushed against the door during a sharp turn because of _____.", answer: "inertia", acceptedAnswers: ["inertia"], why: "Tendency to keep moving straight." },
+
+        // 7. Banking of Roads (CG39 - CG44)
+        { id: "CG39", topic: "Banking of Roads", q: "Raising the outer edge of a curved road above the inner edge is called _____.", answer: "banking", acceptedAnswers: ["banking"], why: "Reduces reliance on tyre friction." },
+        { id: "CG40", topic: "Banking of Roads", q: "On a flat unbanked curve, the centripetal force is provided by static _____.", answer: "friction", acceptedAnswers: ["friction"], why: "\\(f_s = mv^2/r\\)." },
+        { id: "CG41", topic: "Banking of Roads", q: "For a frictionless banked curve, \\(\\tan\\theta = v^2 / (rg)\\) is independent of the vehicle's _____.", answer: "mass", acceptedAnswers: ["mass"], why: "Mass cancels out of the equations." },
+        { id: "CG42", topic: "Banking of Roads", q: "If \\(v = 10\\text{ m/s}\\), \\(r = 10\\text{ m}\\), and \\(g = 10\\text{ m/s}^2\\), then \\(\\tan\\theta = \\) _____.", answer: "1", acceptedAnswers: ["1", "1.0"], why: "\\(100 / 100 = 1\\)." },
+        { id: "CG43", topic: "Banking of Roads", q: "If \\(\\mu_s = 0.4\\), \\(r = 10\\text{ m}\\), and \\(g = 10\\text{ m/s}^2\\), \\(v_{\\max}^2 = \\) _____ m²/s².", answer: "40", acceptedAnswers: ["40", "40.0"], why: "\\(\\mu_s r g = 0.4 \\times 10 \\times 10 = 40\\)." },
+        { id: "CG44", topic: "Banking of Roads", q: "On a banked frictionless road, the horizontal component of the _____ reaction supplies the centripetal force.", answer: "normal", acceptedAnswers: ["normal"], why: "\\(N\\sin\\theta = mv^2/r\\)." },
+
+        // 8. Conical Pendulum (CG45 - CG50)
+        { id: "CG45", topic: "Conical Pendulum", q: "In a conical pendulum, the vertical component of tension equals \\(mg\\), written as \\(T\\cos\\theta = mg\\), while the horizontal component is \\(T\\) _____ \\(\\theta\\).", answer: "sin", acceptedAnswers: ["sin", "sine"], why: "\\(T\\sin\\theta = mv^2/r\\)." },
+        { id: "CG46", topic: "Conical Pendulum", q: "The horizontal circle radius of a conical pendulum of length \\(L\\) at angle \\(\\theta\\) is \\(L\\sin\\theta\\), while the vertical height is \\(L\\) _____ \\(\\theta\\).", answer: "cos", acceptedAnswers: ["cos", "cosine"], why: "\\(h = L\\cos\\theta\\)." },
+        { id: "CG47", topic: "Conical Pendulum", q: "The period of a conical pendulum is \\(2\\pi\\sqrt{h / g}\\), where \\(h\\) is the vertical _____.", answer: "height", acceptedAnswers: ["height"], why: "\\(h = L\\cos\\theta\\)." },
+        { id: "CG48", topic: "Conical Pendulum", q: "As the speed of a conical pendulum increases, the angle \\(\\theta\\) with the vertical _____.", answer: "increases", acceptedAnswers: ["increases", "grows"], why: "\\(\\tan\\theta = v^2/(rg)\\)." },
+        { id: "CG49", topic: "Conical Pendulum", q: "The ratio of radial force to vertical force in a conical pendulum equals \\(\\tan\\theta = v^2 / (\\) _____ \\()\\).", answer: "rg", acceptedAnswers: ["rg", "r*g", "gr"], why: "\\(\\tan\\theta = v^2 / (rg)\\)." },
+        { id: "CG50", topic: "Conical Pendulum", q: "The string of a conical pendulum can never be perfectly _____ because that would need infinite tension.", answer: "horizontal", acceptedAnswers: ["horizontal", "flat"], why: "\\(\\cos 90^\\circ = 0 \\implies T \\to \\infty\\)." }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return {
+            id: item.id, topic: item.topic, q: item.q,
+            options: shuffled.map((p) => p.text),
+            correctIndex: shuffled.findIndex((p) => p.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. FLOATING JAMB / UTME CBT CALCULATOR (NO TRIG KEYS)
+       * ------------------------------------------------------------------- */
+      (function initUtmeCalculator() {
+        const widget = document.getElementById("utme-calc-widget");
+        const header = document.getElementById("utme-calc-header");
+        const toggleBtn = document.getElementById("toggle-calc-btn");
+        const closeBtn = document.getElementById("close-calc-btn");
+        const mainDisp = document.getElementById("calc-main-display");
+        const exprDisp = document.getElementById("calc-expr-display");
+
+        let currentInput = "0", prevValue = null, pendingOp = null, resetNext = false;
+        function updateDisplay() {
+          if (mainDisp) mainDisp.textContent = currentInput;
+          if (exprDisp) exprDisp.textContent = prevValue !== null && pendingOp ? `${prevValue} ${pendingOp}` : "";
+        }
+        function formatNum(num) { return !Number.isFinite(num) ? "Error" : String(Number(num.toPrecision(10))); }
+        function computeBinary(a, b, op) {
+          switch (op) { case "+": return a + b; case "-": return a - b; case "*": return a * b; case "/": return b === 0 ? NaN : a / b; default: return b; }
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener("click", () => widget.classList.toggle("hidden"));
+        if (closeBtn) closeBtn.addEventListener("click", () => widget.classList.add("hidden"));
+
+        widget.querySelectorAll("[data-calc-num]").forEach((btn) => btn.addEventListener("click", () => {
+          const ch = btn.getAttribute("data-calc-num");
+          if (currentInput === "Error" || resetNext) { currentInput = ch === "." ? "0." : ch; resetNext = false; }
+          else if (ch === ".") { if (!currentInput.includes(".")) currentInput += "."; }
+          else { currentInput = currentInput === "0" ? ch : currentInput + ch; }
+          updateDisplay();
+        }));
+        widget.querySelectorAll("[data-calc-op]").forEach((btn) => btn.addEventListener("click", () => {
+          const op = btn.getAttribute("data-calc-op");
+          const val = parseFloat(currentInput);
+          if (!Number.isFinite(val)) return;
+          if (prevValue !== null && pendingOp && !resetNext) { const res = computeBinary(prevValue, val, pendingOp); prevValue = res; currentInput = formatNum(res); }
+          else { prevValue = val; }
+          pendingOp = op; resetNext = true; updateDisplay();
+        }));
+        widget.querySelectorAll("[data-calc-act]").forEach((btn) => btn.addEventListener("click", () => {
+          const act = btn.getAttribute("data-calc-act");
+          if (act === "clear") { currentInput = "0"; prevValue = null; pendingOp = null; resetNext = false; }
+          else if (act === "back") { if (resetNext || currentInput === "Error") { currentInput = "0"; resetNext = false; } else { currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : "0"; } }
+          else if (act === "eq") { const val = parseFloat(currentInput); if (prevValue !== null && pendingOp && Number.isFinite(val)) { currentInput = formatNum(computeBinary(prevValue, val, pendingOp)); prevValue = null; pendingOp = null; resetNext = true; } }
+          updateDisplay();
+        }));
+        widget.querySelectorAll("[data-calc-fn]").forEach((btn) => btn.addEventListener("click", () => {
+          const fn = btn.getAttribute("data-calc-fn");
+          const val = parseFloat(currentInput);
+          if (!Number.isFinite(val)) return;
+          let res = val;
+          if (fn === "sqrt") res = val < 0 ? NaN : Math.sqrt(val);
+          else if (fn === "sq") res = val * val;
+          else if (fn === "pct") res = val / 100;
+          else if (fn === "sign") res = -val;
+          currentInput = formatNum(res); resetNext = true; updateDisplay();
+        }));
+
+        let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        function onDown(e) {
+          if (e.target && e.target.id === "close-calc-btn") return;
+          dragging = true;
+          const pt = e.touches ? e.touches[0] : e;
+          const rect = widget.getBoundingClientRect();
+          widget.style.right = "auto"; widget.style.bottom = "auto";
+          widget.style.left = `${rect.left}px`; widget.style.top = `${rect.top}px`;
+          startX = pt.clientX; startY = pt.clientY; origLeft = rect.left; origTop = rect.top;
+        }
+        function onMove(e) {
+          if (!dragging) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const maxLeft = Math.max(8, window.innerWidth - widget.offsetWidth - 8);
+          const maxTop = Math.max(8, window.innerHeight - widget.offsetHeight - 8);
+          widget.style.left = `${Math.min(maxLeft, Math.max(8, origLeft + (pt.clientX - startX)))}px`;
+          widget.style.top = `${Math.min(maxTop, Math.max(8, origTop + (pt.clientY - startY)))}px`;
+        }
+        header.addEventListener("mousedown", onDown);
+        header.addEventListener("touchstart", onDown, { passive: true });
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("touchmove", onMove, { passive: true });
+        window.addEventListener("mouseup", () => { dragging = false; });
+        window.addEventListener("touchend", () => { dragging = false; });
+      })();
+
+      /* -------------------------------------------------------------------
+       * 7. TELEMETRY HEARTBEAT & LIVE PROCTORING
+       * ------------------------------------------------------------------- */
+      function countAnsweredTotal() {
+        const aCount = Object.values(state.exam.answersA || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const bCount = Object.values(state.exam.answersB || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const totalQuestions = Math.max(1, (state.exam.sectionAQuestions.length || state.mcqCount) + (state.exam.sectionBQuestions.length || state.gapCount));
+        return { aCount, bCount, answeredCount: aCount + bCount, unansweredCount: Math.max(0, totalQuestions - aCount - bCount), totalQuestions };
+      }
+
+      function syncSessionTelemetry(opts = {}) {
+        saveLocalSessionSnapshot();
+        const user = (auth && auth.currentUser) || state.user;
+        const sessionId = state.exam.sessionDocId;
+        if (!user || !firebaseReady || !db || !sessionId) return Promise.resolve();
+        if (!opts.isInit && !opts.statusOverride && (!state.exam.active || state.exam.cancelled || state.exam.submitted)) return Promise.resolve();
+
+        const { answeredCount, unansweredCount, totalQuestions } = countAnsweredTotal();
+        const tsNow = firebase.firestore.FieldValue.serverTimestamp();
+        const payload = {
+          uid: user.uid, userId: user.uid, studentName: getStudentDisplayName(user),
+          assessmentId: MODULE_ID, assessmentTitle: ASSESSMENT_TITLE, subject: SUBJECT_NAME, topic: TOPIC_NAME,
+          currentSection: state.exam.section === "B" ? "Section B" : "Section A",
+          currentQuestion: (state.exam.section === "A" ? 0 : state.exam.sectionAQuestions.length) + state.exam.currentIndex + 1,
+          totalQuestions, answeredCount, unansweredCount, lastHeartbeat: tsNow, connectionStatus: "Online",
+          status: opts.statusOverride || "in_progress", section: state.exam.section,
+          sectionALocked: Boolean(state.exam.sectionALocked), currentIndex: state.exam.currentIndex,
+          answersA: state.exam.answersA, answersB: state.exam.answersB, updatedAt: tsNow
+        };
+        if (opts.isInit) {
+          payload.startedAt = tsNow; payload.startedAtMs = state.exam.startedAtMs || Date.now();
+          payload.durationMinutes = state.durationMinutes; payload.sectionDurationMinutes = state.sectionMinutes;
+          payload.deadline = state.exam.endsAtMs; payload.sectionAEndsAtMs = state.exam.sectionAEndsAtMs;
+          payload.sectionBEndsAtMs = state.exam.sectionBEndsAtMs; payload.endsAtMs = payload.deadline;
+          payload.attemptNumber = state.exam.attemptNumber; payload.lastActivity = tsNow; payload.lastActivityType = "exam_started";
+        } else if (!opts.isHeartbeat) {
+          payload.lastActivity = tsNow; if (opts.activityLabel) payload.lastActivityType = opts.activityLabel;
+        }
+        return db.collection("examSessions").doc(sessionId).set(payload, { merge: true }).catch(() => {});
+      }
+
+      function startTelemetryHeartbeat() {
+        if (state.exam.heartbeatIntervalId) clearInterval(state.exam.heartbeatIntervalId);
+        state.exam.heartbeatIntervalId = setInterval(() => {
+          if (!state.exam.active || state.exam.submitted || state.exam.cancelled) { clearTelemetryTimersAndListeners(); return; }
+          syncSessionTelemetry({ isHeartbeat: true });
+        }, HEARTBEAT_INTERVAL_MS);
+      }
+
+      function attachSessionStatusListener(sessionId) {
+        if (state.exam.sessionUnsubscribe) { try { state.exam.sessionUnsubscribe(); } catch (_) {} state.exam.sessionUnsubscribe = null; }
+        if (!firebaseReady || !db || !sessionId) return;
+        state.exam.sessionUnsubscribe = db.collection("examSessions").doc(sessionId).onSnapshot((docSnap) => {
+          if (!docSnap || !docSnap.exists) return;
+          const data = docSnap.data() || {};
+          if (data.status === "cancelled" && state.exam.active && !state.exam.cancelled && !state.exam.submitted) {
+            handleAdminCancelledExam(data.cancelReason || "This examination session was cancelled by an administrator.");
+          }
+        }, () => {});
+      }
+
+      async function handleAdminCancelledExam(reasonMessage) {
+        if (state.exam.cancelled || state.exam.submitted) return;
+        state.exam.cancelled = true; state.exam.active = false; state.exam.submitting = false; state.exam.examState = "cancelled";
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        clearTelemetryTimersAndListeners(); clearLocalSessionSnapshot();
+        await exitFullscreenSafe(); exitExamWorkspaceUI();
+        const box = document.getElementById("exam-results-workspace");
+        if (box) {
+          box.classList.remove("hidden");
+          box.innerHTML = `<div class="p-5 sm:p-6 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 space-y-2"><div class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Session Terminated by Administrator</div><h3 class="text-lg sm:text-xl font-extrabold">Examination Cancelled</h3><p class="text-xs sm:text-sm leading-relaxed">${reasonMessage}</p></div>`;
+        }
+        showToast("Examination cancelled by administrator.", "danger");
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. EXAM START, RECOVERY, TIMERS & SECURITY GUARDS
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCheck = document.getElementById("rules-agree-checkbox");
+      const beginExamBtn = document.getElementById("confirm-start-exam-btn");
+
+      function openRulesModal() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment access is not currently approved.", "warning"); return;
+        }
+        rulesCheck.checked = false; beginExamBtn.disabled = true;
+        rulesModal.classList.remove("hidden"); rulesModal.classList.add("flex");
+      }
+      function closeRulesModal() { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); }
+      document.getElementById("open-rules-btn").addEventListener("click", openRulesModal);
+      document.getElementById("close-rules-modal-btn").addEventListener("click", closeRulesModal);
+      document.getElementById("cancel-rules-btn").addEventListener("click", closeRulesModal);
+      rulesCheck.addEventListener("change", () => { beginExamBtn.disabled = !rulesCheck.checked; });
+      beginExamBtn.addEventListener("click", () => { if (!rulesCheck.checked) return; closeRulesModal(); initiateExamSession(); });
+
+      async function requestFullscreenSafe() { try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) { await document.documentElement.requestFullscreen(); return true; } return Boolean(document.fullscreenElement); } catch (_) { return false; } }
+      async function exitFullscreenSafe() { try { if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen(); } catch (_) {} }
+
+      function recordIncident(reason) {
+        if (!state.exam.active || state.exam.submitting || state.exam.submitted || state.exam.cancelled || !state.security.activityLogging) return;
+        state.exam.incidents.push({ reason, section: state.exam.section, questionIndex: state.exam.currentIndex, timestamp: new Date().toISOString() });
+        const badge = document.getElementById("integrity-badge");
+        if (badge) { badge.textContent = `Incidents: ${state.exam.incidents.length}`; badge.className = "px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold"; }
+        if (state.security.interruptionWarnings) showToast(`Monitoring notice: ${reason}`, "warning");
+        const user = (auth && auth.currentUser) || state.user;
+        if (user && firebaseReady && db) {
+          db.collection("incidents").add({ uid: user.uid, userId: user.uid, moduleId: MODULE_ID, assessmentId: MODULE_ID, featureKey: EXAM_FEATURE_KEY, reason, incidentsCount: state.exam.incidents.length, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => { if (state.exam.active && document.hidden && state.security.pageVisibility) recordIncident("Page hidden / tab switched"); });
+      window.addEventListener("blur", () => { if (state.exam.active && state.security.focusChange) recordIncident("Window lost focus"); });
+      document.addEventListener("fullscreenchange", () => { if (state.exam.active && state.security.requireFullscreen && !document.fullscreenElement) recordIncident("Exited fullscreen mode"); });
+      ["copy", "cut", "paste", "contextmenu"].forEach((evName) => document.addEventListener(evName, (e) => { if (state.exam.active) { e.preventDefault(); recordIncident(`${evName} action blocked`); } }));
+
+      async function initiateExamSession() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db) { showToast("Sign in and active network connection are required to start.", "warning"); return; }
+        await evaluateStudentAccessAndResults(user);
+        if (!state.isAssessmentApproved || state.assessmentEligibilityState !== "approved") { showToast("Assessment start denied: eligibility or 1-attempt allowance not met.", "warning"); return; }
+        if (state.security.requireFullscreen) await requestFullscreenSafe();
+
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        const startedAtMs = Date.now();
+        const sectionMs = state.sectionMinutes * 60000;
+        const sectionAEndsAtMs = startedAtMs + sectionMs;
+        const sectionBEndsAtMs = sectionAEndsAtMs + sectionMs;
+
+        state.exam = {
+          examState: "active", active: true, submitting: false, submitted: false, cancelled: false,
+          section: "A", sectionALocked: false, currentIndex: 0,
+          sectionAQuestions: buildShuffledMcqs(state.mcqCount),
+          sectionBQuestions: shuffleArray(GAP_BANK).slice(0, state.gapCount),
+          answersA: {}, answersB: {}, startedAtMs, sectionAEndsAtMs, sectionBEndsAtMs, endsAtMs: sectionBEndsAtMs,
+          timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null, incidents: [],
+          sessionDocId, attemptNumber: state.completedAttempts + 1
+        };
+
+        await syncSessionTelemetry({ isInit: true, activityLabel: "exam_started" });
+        startTelemetryHeartbeat();
+        attachSessionStatusListener(sessionDocId);
+        enterExamWorkspaceUI();
+        renderQuestionUI();
+        startCountdownTimer();
+        showToast(`Examination started. Section A: ${state.sectionMinutes} mins.`, "success");
+      }
+
+      function transitionToSectionB(autoTriggered) {
+        if (state.exam.section === "B") return;
+        const now = Date.now();
+        state.exam.section = "B"; state.exam.sectionALocked = true; state.exam.currentIndex = 0;
+        state.exam.sectionBEndsAtMs = now + state.sectionMinutes * 60000;
+        state.exam.endsAtMs = state.exam.sectionBEndsAtMs;
+        renderQuestionUI();
+        syncSessionTelemetry({ activityLabel: autoTriggered ? "auto_transition_section_B" : "manual_transition_section_B" });
+        showToast(autoTriggered ? `Section A time expired. Now in Section B (${state.sectionMinutes} mins).` : `Section A locked. Section B started (${state.sectionMinutes} mins).`, autoTriggered ? "warning" : "info");
+      }
+
+      async function tryRecoverActiveSession(user) {
+        if (!user || !firebaseReady || !db) return;
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        try {
+          const sSnap = await db.collection("examSessions").doc(sessionDocId).get().catch(() => null);
+          if (!sSnap || !sSnap.exists) return;
+          const sData = sSnap.data() || {};
+          if (sData.status !== "in_progress" && sData.status !== "active") return;
+          const localSnap = readLocalSessionSnapshot();
+          const now = Date.now();
+          const endsAtMs = Number(sData.deadline || sData.endsAtMs || 0);
+          if (!endsAtMs || now >= endsAtMs) return;
+
+          state.exam = {
+            examState: "active", active: true, submitting: false, submitted: false, cancelled: false,
+            section: (localSnap && localSnap.section) || sData.section || "A",
+            sectionALocked: Boolean((localSnap && localSnap.sectionALocked) || sData.sectionALocked),
+            currentIndex: Number((localSnap && localSnap.currentIndex) ?? sData.currentIndex ?? 0),
+            sectionAQuestions: (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length) ? localSnap.sectionAQuestions : buildShuffledMcqs(state.mcqCount),
+            sectionBQuestions: (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length) ? localSnap.sectionBQuestions : shuffleArray(GAP_BANK).slice(0, state.gapCount),
+            answersA: Object.assign({}, sData.answersA || {}, (localSnap && localSnap.answersA) || {}),
+            answersB: Object.assign({}, sData.answersB || {}, (localSnap && localSnap.answersB) || {}),
+            startedAtMs: Number(sData.startedAtMs || now),
+            sectionAEndsAtMs: Number(sData.sectionAEndsAtMs || now + state.sectionMinutes * 60000),
+            sectionBEndsAtMs: Number(sData.sectionBEndsAtMs || endsAtMs),
+            endsAtMs, timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null,
+            incidents: Array.isArray(sData.incidents) ? sData.incidents : [],
+            sessionDocId, attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+          };
+          syncSessionTelemetry({ activityLabel: "session_resumed" });
+          startTelemetryHeartbeat();
+          attachSessionStatusListener(sessionDocId);
+          enterExamWorkspaceUI();
+          renderQuestionUI();
+          startCountdownTimer();
+        } catch (_) {}
+      }
+
+      function saveLocalSessionSnapshot() { try { localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({ section: state.exam.section, sectionALocked: state.exam.sectionALocked, currentIndex: state.exam.currentIndex, sectionAQuestions: state.exam.sectionAQuestions, sectionBQuestions: state.exam.sectionBQuestions, answersA: state.exam.answersA, answersB: state.exam.answersB, startedAtMs: state.exam.startedAtMs, sectionAEndsAtMs: state.exam.sectionAEndsAtMs, sectionBEndsAtMs: state.exam.sectionBEndsAtMs, endsAtMs: state.exam.endsAtMs, attemptNumber: state.exam.attemptNumber })); } catch (_) {} }
+      function readLocalSessionSnapshot() { try { const r = localStorage.getItem(LOCAL_SESSION_KEY); return r ? JSON.parse(r) : null; } catch (_) { return null; } }
+      function clearLocalSessionSnapshot() { try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (_) {} }
+
+      function enterExamWorkspaceUI() {
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+      }
+
+      function exitExamWorkspaceUI() {
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved && !state.maintenanceActive) { document.getElementById("notes-gated-container").classList.remove("hidden"); typesetMathSafe(document.getElementById("notes-gated-container")); }
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+        document.getElementById("utme-calc-widget").classList.add("hidden");
+      }
+
+      function startCountdownTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        function tick() {
+          if (!state.exam.active || state.exam.submitted || state.exam.cancelled) { clearInterval(state.exam.timerId); return; }
+          const now = Date.now();
+          const isA = state.exam.section === "A";
+          const remMs = Math.max(0, (isA ? state.exam.sectionAEndsAtMs : state.exam.sectionBEndsAtMs) - now);
+          const remSec = Math.ceil(remMs / 1000);
+          const disp = document.getElementById("exam-timer-display");
+          const lbl = document.getElementById("section-timer-label");
+          if (lbl) lbl.textContent = isA ? "Sec A" : "Sec B";
+          if (disp) disp.textContent = `${String(Math.floor(remSec / 60)).padStart(2, "0")}:${String(remSec % 60).padStart(2, "0")}`;
+          if (remMs <= 0) {
+            if (isA) transitionToSectionB(true);
+            else { clearInterval(state.exam.timerId); finalizeAndSubmitExam(true); }
+          }
+        }
+        tick();
+        state.exam.timerId = setInterval(tick, 500);
+      }
+
+      let gapDebounceTimer = null;
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A";
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex));
+        state.exam.currentIndex = idx;
+        const q = qs[idx];
+        if (!q) return;
+
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length;
+        const globalNum = offset + idx + 1;
+        const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+
+        const secBadge = document.getElementById("exam-section-badge");
+        if (secBadge) secBadge.textContent = isA ? `SECTION A: UTME MCQs (${state.exam.sectionAQuestions.length} Qs • ${state.sectionMinutes}m Limit • +1 / 0)` : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs • ${state.sectionMinutes}m Limit • +1 / 0)`;
+
+        const answeredInSec = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== "").length;
+        const { answeredCount } = countAnsweredTotal();
+        const progEl = document.getElementById("exam-progress-text");
+        if (progEl) progEl.textContent = `Section ${state.exam.section}: ${answeredInSec}/${qs.length} answered • Overall: ${answeredCount}/${totalQs}`;
+
+        const palette = document.getElementById("question-palette");
+        palette.innerHTML = "";
+        qs.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== "";
+          btn.className = `h-7 rounded text-[11px] font-bold transition ${i === idx ? "bg-cyan-600 text-white ring-2 ring-cyan-300" : hasAns ? "bg-emerald-600 text-white" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"}`;
+          btn.textContent = String(offset + i + 1);
+          btn.addEventListener("click", () => { state.exam.currentIndex = i; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "switch_question_palette" }); });
+          palette.appendChild(btn);
+        });
+
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-cyan-700"><span>Question ${globalNum} of ${totalQs} (Section ${state.exam.section}: ${idx + 1}/${qs.length})</span><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span></div><div class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${q.q}</div>`;
+
+        if (isA) {
+          const letters = ["A", "B", "C", "D"];
+          const list = document.createElement("div");
+          list.className = "space-y-2.5";
+          q.options.forEach((optText, oIdx) => {
+            const selected = ans[q.id] === oIdx;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 transition ${selected ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white hover:border-cyan-300"}`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${letters[oIdx]}</span><span class="text-sm sm:text-base pt-0.5 min-w-0">${optText}</span>`;
+            btn.addEventListener("click", () => { state.exam.answersA[q.id] = oIdx; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "select_mcq_answer" }); });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600 mb-1.5">Type your answer (numeric value or concise term; +1 if correct, 0 if incorrect or blank):</label>`;
+          const inp = document.createElement("input");
+          inp.id = "gap-answer-input"; inp.type = "text"; inp.value = ans[q.id] || ""; inp.placeholder = "Enter answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium";
+          inp.addEventListener("input", (e) => {
+            state.exam.answersB[q.id] = e.target.value; saveLocalSessionSnapshot();
+            if (gapDebounceTimer) clearTimeout(gapDebounceTimer);
+            gapDebounceTimer = setTimeout(() => syncSessionTelemetry({ activityLabel: "edit_gap_answer" }), 600);
+          });
+          inp.addEventListener("blur", () => { if (gapDebounceTimer) clearTimeout(gapDebounceTimer); syncSessionTelemetry({ activityLabel: "commit_gap_answer" }); });
+          wrap.appendChild(inp);
+          area.appendChild(wrap);
+        }
+
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        document.getElementById("submit-section-btn").textContent = isA ? `Finish Section A & Start Section B (${state.sectionMinutes}m) →` : "Submit Examination";
+        typesetMathSafe(area);
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => { if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "prev_question" }); } });
+      document.getElementById("next-q-btn").addEventListener("click", () => { const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions; if (state.exam.currentIndex < qs.length - 1) { state.exam.currentIndex += 1; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "next_question" }); } });
+
+      const confirmModal = document.getElementById("confirm-submit-modal");
+      let pendingConfirmCallback = null;
+      function openConfirmDialog(title, body, cb) {
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-body").textContent = body;
+        pendingConfirmCallback = cb;
+        confirmModal.classList.remove("hidden"); confirmModal.classList.add("flex");
+      }
+      document.getElementById("confirm-modal-cancel").addEventListener("click", () => { confirmModal.classList.add("hidden"); confirmModal.classList.remove("flex"); pendingConfirmCallback = null; });
+      document.getElementById("confirm-modal-ok").addEventListener("click", () => { confirmModal.classList.add("hidden"); confirmModal.classList.remove("flex"); if (pendingConfirmCallback) { const fn = pendingConfirmCallback; pendingConfirmCallback = null; fn(); } });
+
+      document.getElementById("submit-section-btn").addEventListener("click", () => {
+        if (state.exam.submitting || state.exam.submitted || state.exam.cancelled) return;
+        if (state.exam.section === "A") {
+          openConfirmDialog("Lock Section A & Start Section B?", `Once you move to Section B, Section A will be locked and your ${state.sectionMinutes}-minute timer for Section B will begin immediately. Proceed?`, () => transitionToSectionB(false));
+        } else {
+          const { answeredCount, totalQuestions } = countAnsweredTotal();
+          openConfirmDialog("Submit Examination?", `You have answered ${answeredCount} of ${totalQuestions} questions. Submit now?`, () => finalizeAndSubmitExam(false));
+        }
+      });
+
+      /* -------------------------------------------------------------------
+       * 9. SEPARATE SECTION GRADING & RESULTS
+       * ------------------------------------------------------------------- */
+      function normalizeGapInput(val) { return String(val || "").toLowerCase().trim().replace(/\s+/g, " "); }
+      function isGapCorrect(rawAnswer, gapItem) {
+        const cleaned = normalizeGapInput(rawAnswer);
+        if (!cleaned) return false;
+        const accepted = Array.isArray(gapItem.acceptedAnswers) ? gapItem.acceptedAnswers : [gapItem.answer];
+        if (accepted.some((cand) => normalizeGapInput(cand) === cleaned)) return true;
+        const numUser = Number(cleaned);
+        if (!Number.isNaN(numUser) && Number.isFinite(numUser)) {
+          return accepted.some((cand) => { const n = Number(String(cand).trim()); return !Number.isNaN(n) && Math.abs(numUser - n) < 1e-6; });
+        }
+        return false;
+      }
+
+      async function finalizeAndSubmitExam(autoSubmitted) {
+        if (state.exam.submitting || state.exam.submitted || state.exam.cancelled) return;
+        state.exam.submitting = true;
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        clearTelemetryTimersAndListeners();
+
+        let sectionAScore = 0, sectionBScore = 0;
+        const sectionATotal = Math.max(1, state.exam.sectionAQuestions.length);
+        const sectionBTotal = Math.max(1, state.exam.sectionBQuestions.length);
+        const topicBreakdown = {};
+        const letters = ["A", "B", "C", "D"];
+
+        const reviewA = state.exam.sectionAQuestions.map((q, idx) => {
+          if (!topicBreakdown[q.topic]) topicBreakdown[q.topic] = { earned: 0, total: 0 };
+          topicBreakdown[q.topic].total += 1;
+          const picked = state.exam.answersA[q.id];
+          const correct = picked !== undefined && picked !== null && picked === q.correctIndex;
+          const earned = correct ? 1 : 0;
+          sectionAScore += earned; topicBreakdown[q.topic].earned += earned;
+          return { num: idx + 1, topic: q.topic, q: q.q, userAnswer: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : "Unanswered", correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`, correct, earned, why: q.why };
+        });
+
+        const reviewB = state.exam.sectionBQuestions.map((g, idx) => {
+          if (!topicBreakdown[g.topic]) topicBreakdown[g.topic] = { earned: 0, total: 0 };
+          topicBreakdown[g.topic].total += 1;
+          const raw = state.exam.answersB[g.id] || "";
+          const correct = String(raw).trim().length > 0 && isGapCorrect(raw, g);
+          const earned = correct ? 1 : 0;
+          sectionBScore += earned; topicBreakdown[g.topic].earned += earned;
+          return { num: state.exam.sectionAQuestions.length + idx + 1, topic: g.topic, q: g.q, userAnswer: String(raw).trim() || "Unanswered", correctAnswer: g.answer, correct, earned, why: g.why };
+        });
+
+        const totalScore = sectionAScore + sectionBScore;
+        const totalMarks = sectionATotal + sectionBTotal;
+        const resultPayload = {
+          uid: state.user ? state.user.uid : "guest", userId: state.user ? state.user.uid : "guest",
+          studentName: getStudentDisplayName(state.user), studentEmail: (state.user && state.user.email) || "",
+          subject: SUBJECT_NAME, topic: TOPIC_NAME, moduleId: MODULE_ID, assessmentId: MODULE_ID, featureKey: EXAM_FEATURE_KEY,
+          attemptNumber: state.exam.attemptNumber,
+          sectionAScore, sectionATotal, sectionAPercentage: Number(((sectionAScore / sectionATotal) * 100).toFixed(2)),
+          sectionBScore, sectionBTotal, sectionBPercentage: Number(((sectionBScore / sectionBTotal) * 100).toFixed(2)),
+          totalScore, score: totalScore, totalMarks, percentage: Number(((totalScore / totalMarks) * 100).toFixed(2)),
+          autoSubmitted: Boolean(autoSubmitted), incidentsCount: state.exam.incidents.length,
+          status: "completed", completed: true, completedAtMs: Date.now(),
+          completedAt: firebaseReady && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+        };
+
+        if (state.user && firebaseReady && db) {
+          try {
+            await db.collection("examResults").doc(`${state.user.uid}_${MODULE_ID}_attempt_${state.exam.attemptNumber}`).set(resultPayload, { merge: false });
+            await db.collection("users").doc(state.user.uid).set({ completedAttemptsByModule: { [MODULE_ID]: state.exam.attemptNumber } }, { merge: true }).catch(() => {});
+            if (state.exam.sessionDocId) await syncSessionTelemetry({ statusOverride: "completed", activityLabel: "exam_submitted" });
+          } catch (_) {}
+        }
+
+        state.exam.submitted = true; state.exam.active = false; state.exam.submitting = false; state.exam.examState = "completed";
+        clearLocalSessionSnapshot(); await exitFullscreenSafe(); exitExamWorkspaceUI();
+        state.latestResultDoc = Object.assign({}, resultPayload, { _reviewA: reviewA, _reviewB: reviewB, _topicBreakdown: topicBreakdown });
+        await evaluateStudentAccessAndResults(state.user);
+        renderResultPanel(state.latestResultDoc);
+      }
+
+      function renderResultPanel(resDoc) {
+        const box = document.getElementById("exam-results-workspace");
+        if (!box || !resDoc) return;
+        box.classList.remove("hidden");
+        const secAScore = Number(resDoc.sectionAScore ?? 0), secATotal = Math.max(1, Number(resDoc.sectionATotal ?? 50));
+        const secBScore = Number(resDoc.sectionBScore ?? 0), secBTotal = Math.max(1, Number(resDoc.sectionBTotal ?? 50));
+        const obtained = Number(resDoc.totalScore ?? (secAScore + secBScore)), total = Math.max(1, Number(resDoc.totalMarks ?? (secATotal + secBTotal)));
+        const pct = Number(resDoc.percentage ?? ((obtained / total) * 100).toFixed(2));
+        box.innerHTML = `
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-xl font-extrabold">Assessment Score &amp; Separate Section Grades</h3><span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">Overall: ${pct}%</span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3 border border-cyan-500/30"><div class="text-xs text-cyan-200 font-semibold">Section A (MCQ)</div><div class="text-lg font-extrabold text-cyan-300 mt-0.5">${secAScore} / ${secATotal}</div></div>
+              <div class="bg-white/10 rounded-xl p-3 border border-indigo-400/30"><div class="text-xs text-indigo-200 font-semibold">Section B (Fill-Gap)</div><div class="text-lg font-extrabold text-indigo-300 mt-0.5">${secBScore} / ${secBTotal}</div></div>
+              <div class="bg-white/10 rounded-xl p-3 border border-emerald-400/40"><div class="text-xs text-emerald-200 font-semibold">Combined Score</div><div class="text-lg font-extrabold text-emerald-300 mt-0.5">${obtained} / ${total}</div></div>
+            </div>
+          </div>
+        `;
+        typesetMathSafe(box);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
