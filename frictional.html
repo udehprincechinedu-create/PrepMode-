@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Friction</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict text selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="physics.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Physics</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">7 Subtopics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">UTME CBT</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Awaiting Sign-In</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="physics.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Types of Friction</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Coefficient &amp; Angles</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Determination of &mu;</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Arithmetic Problems</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Pros, Cons &amp; Reduction</a>
+      <a href="#topic-6" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Viscosity</a>
+      <a href="#topic-7" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Terminal Vel. &amp; Stokes</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">UTME Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Physics: Friction</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="physics.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Definition &amp; Types of Friction</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Coefficient of Friction &amp; Angles</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Determination of &mu;</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Arithmetic Problems on Friction</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Advantages, Disadvantages &amp; Reduction</a>
+      <a href="#topic-6" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Viscosity</a>
+      <a href="#topic-7" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Terminal Velocity &amp; Stokes&rsquo; Law</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="physics.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Physics
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB UTME Physics &bull; Solid Friction &amp; Fluid Viscosity</span>
+          <span>&bull;</span>
+          <span>Module ID: physics_friction</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Friction
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete WAEC and JAMB UTME Physics notes on static, dynamic, and limiting friction, coefficient of friction, angle of friction and repose, experimental determination of &mu;, arithmetic problems, advantages and reduction methods, viscosity, terminal velocity, and Stokes&rsquo; law&mdash;paired with a 100-question proctored UTME CBT assessment.
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q UTME CBT Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">7 Core Subtopics</div>
+          <div class="text-slate-200">Full WAEC/JAMB Scope</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">20m / Section</div>
+          <div class="text-slate-200">40m Total (50 MCQ + 50 Gap)</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">UTME Calculator</div>
+          <div class="text-slate-200">Floating Scientific Keypad</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">1 Attempt Max</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Physics: Friction</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Definition &amp; Types of Friction</a>
+          <a href="#topic-2" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Coefficient of Friction &amp; Angles</a>
+          <a href="#topic-3" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Determination of &mu;</a>
+          <a href="#topic-4" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Arithmetic Problems on Friction</a>
+          <a href="#topic-5" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Advantages, Disadvantages &amp; Reduction</a>
+          <a href="#topic-6" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Viscosity</a>
+          <a href="#topic-7" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. Terminal Velocity &amp; Stokes&rsquo; Law</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="physics.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Physics
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:physics_friction"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Friction</strong> lecture notes requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:physics_friction</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- 1. DEFINITION & TYPES OF FRICTION -->
+          <article id="topic-1" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 1</span>
+              <span>Contact Resistance &bull; Static, Dynamic, Limiting, Rolling &amp; Fluid Friction</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Definition &amp; Types of Friction</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Friction</em> is a tangential contact force that opposes the relative motion (or tendency of relative motion) between two surfaces in contact. It arises from microscopic surface irregularities (asperities) and molecular attraction between the surfaces.
+              </p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Type of Friction</th>
+                      <th>Physical Meaning</th>
+                      <th>Key Property</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Static Friction (F_s)</strong></td>
+                      <td>Opposes the <em>tendency</em> to move when a body is at rest under an applied force.</td>
+                      <td>Self-adjusting force: equals the applied force up to <code class="font-mono">F_L</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Limiting Friction (F_L)</strong></td>
+                      <td>The <strong>maximum</strong> value of static friction just before motion begins.</td>
+                      <td><code class="font-mono">F_L = &mu;_s R</code>; strictly greater than kinetic friction.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Dynamic / Kinetic Friction (F_k)</strong></td>
+                      <td>Opposes actual sliding motion between surfaces already moving past each other.</td>
+                      <td><code class="font-mono">F_k = &mu;_k R</code>; roughly constant and independent of speed.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Rolling Friction</strong></td>
+                      <td>Opposes the rolling motion of a wheel, ball, or cylinder over a surface.</td>
+                      <td>Much smaller than sliding friction due to minimal contact deformation.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Fluid Friction (Viscosity)</strong></td>
+                      <td>Internal resistance between adjacent layers of a fluid (liquid or gas) in motion.</td>
+                      <td>Increases with speed; depends on temperature and fluid nature.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB UTME Examination Points</div>
+                <div>&bull; For the same pair of dry solid surfaces, solid friction is <strong>independent of the area of contact</strong> (for reasonable loads) and directly proportional to the <strong>normal reaction (<code class="font-mono">R</code>)</strong>.</div>
+                <div>&bull; Magnitude ordering: <strong>Limiting friction &gt; Dynamic (sliding) friction &gt; Rolling friction</strong>.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Static friction is always equal to <code class="font-mono">&mu;_s R</code>. <strong>Correction:</strong> Static friction is self-adjusting (<code class="font-mono">0 &le; F_s &le; &mu;_s R</code>). It equals <code class="font-mono">&mu;_s R</code> only at the limiting point just before motion starts.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. COEFFICIENT OF FRICTION, ANGLE OF FRICTION & REPOSE -->
+          <article id="topic-2" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 2</span>
+              <span>Static &amp; Kinetic Coefficients &bull; Angle of Friction &amp; Angle of Repose</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Coefficient of Friction, Angle of Friction &amp; Angle of Repose</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                The <strong>coefficient of friction (<code class="font-mono">&mu;</code>)</strong> is a dimensionless ratio (no SI unit) measuring the roughness between two surfaces in contact.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Fundamental Friction Equations</div>
+                <div><strong>1. Static Friction Inequality:</strong> <code class="font-mono font-bold">F_s &le; &mu;_s R</code> (where <code class="font-mono">R</code> is the normal reaction force).</div>
+                <div><strong>2. Limiting Friction:</strong> <code class="font-mono font-bold text-base">F_L = &mu;_s R &rArr; &mu;_s = F_L / R</code>.</div>
+                <div><strong>3. Kinetic (Dynamic) Friction:</strong> <code class="font-mono font-bold text-base">F_k = &mu;_k R &rArr; &mu;_k = F_k / R</code> (always <code class="font-mono">&mu;_k &lt; &mu;_s</code>).</div>
+                <div><strong>4. Angle of Friction (&lambda;):</strong> The angle between the resultant contact reaction <code class="font-mono">S = &radic;(R&sup2; + F_L&sup2;)</code> and the normal reaction <code class="font-mono">R</code>:
+                  <br /><code class="font-mono font-bold">tan &lambda; = F_L / R = &mu;_s</code></div>
+                <div><strong>5. Angle of Repose (&theta;):</strong> The maximum angle of an inclined plane at which a block placed on it just begins to slide down under gravity alone:
+                  <br /><code class="font-mono font-bold">tan &theta; = (mg sin &theta;) / (mg cos &theta;) = &mu;_s &rArr; &theta; = &lambda;</code></div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation: Angle of Repose &amp; Limiting Friction</div>
+                <div>A wooden block of mass <code class="font-mono">4 kg</code> rests on a rough plank. When the plank is tilted to <code class="font-mono">30&deg;</code> to the horizontal, the block just begins to slide (<code class="font-mono">g = 10 m/s&sup2;</code>). Find (a) the coefficient of static friction <code class="font-mono">&mu;_s</code> and (b) the limiting frictional force <code class="font-mono">F_L</code>.</div>
+                <div>&bull; <strong>(a)</strong> <code class="font-mono">&mu;_s = tan 30&deg; = 1/&radic;3 &approx; 0.577</code>.</div>
+                <div>&bull; <strong>(b)</strong> Normal reaction <code class="font-mono">R = mg cos 30&deg; = 40 &times; 0.866 = 34.64 N</code>; <code class="font-mono">F_L = mg sin 30&deg; = 40 &times; 0.5 = 20 N</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. DETERMINATION OF COEFFICIENT OF FRICTION -->
+          <article id="topic-3" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 3</span>
+              <span>Experimental Methods &bull; Inclined Plane &amp; Spring Balance</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Determination of Coefficient of Friction</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                Two standard laboratory methods are used in WAEC/JAMB Physics to measure <code class="font-mono">&mu;_s</code>:
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Method A &mdash; Inclined Plane Method:</strong> Place the block on a wooden plane hinged at one end. Gradually raise the free end until the block <em>just begins to slide down</em> with a gentle tap. Measure the height <code class="font-mono">h</code> and base length <code class="font-mono">b</code>; then <code class="font-mono font-bold">&mu;_s = tan &theta; = h / b</code>.</li>
+                <li><strong>Method B &mdash; Horizontal Plane / Spring Balance Method:</strong> Pull a block of known weight <code class="font-mono">W (= R)</code> horizontally across a flat surface using a spring balance. Record the reading <code class="font-mono">F_L</code> just as it starts moving (or steady pull <code class="font-mono">F_k</code> for uniform motion). Plot <code class="font-mono">F</code> against <code class="font-mono">R</code>; the slope gives <code class="font-mono">&mu; = F / R</code>.</li>
+              </ul>
+
+              <!-- Labelled SVG Diagram: Inclined Plane Method -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Block on a Rough Inclined Plane (Angle of Repose &theta;)</div>
+                <svg viewBox="0 0 680 220" class="w-full h-auto max-h-56 mx-auto" role="img" aria-label="Block on a rough inclined plane showing mg, mg sin theta, mg cos theta, normal reaction R, and friction F">
+                  <rect x="0" y="0" width="680" height="220" rx="10" fill="#060d1f" />
+                  <!-- Base & Height -->
+                  <line x1="90" y1="185" x2="540" y2="185" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="540" y1="185" x2="540" y2="55" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 3" />
+                  <!-- Inclined Plane -->
+                  <line x1="90" y1="185" x2="540" y2="55" stroke="#34d399" stroke-width="3" />
+                  <text x="160" y="177" font-size="11" font-weight="700" fill="#34d399">&theta;</text>
+                  <text x="315" y="203" font-size="11" fill="#cbd5e1">Base (b)</text>
+                  <text x="550" y="125" font-size="11" fill="#cbd5e1">Height (h)</text>
+
+                  <!-- Block on Incline (rotated slightly around 315,120) -->
+                  <g transform="translate(315,120) rotate(-16.1)">
+                    <rect x="-28" y="-32" width="56" height="32" rx="3" fill="#0e7490" stroke="#22d3ee" stroke-width="2" />
+                    <!-- Normal Reaction R -->
+                    <line x1="0" y1="-32" x2="0" y2="-82" stroke="#22d3ee" stroke-width="2.5" />
+                    <polygon points="0,-82 -5,-72 5,-72" fill="#22d3ee" />
+                    <text x="8" y="-76" font-size="11" font-weight="700" fill="#22d3ee">R</text>
+                    <!-- Friction F up slope -->
+                    <line x1="28" y1="-16" x2="88" y2="-16" stroke="#fbbf24" stroke-width="2.5" />
+                    <polygon points="88,-16 78,-21 78,-11" fill="#fbbf24" />
+                    <text x="64" y="-24" font-size="10.5" font-weight="700" fill="#fbbf24">F_L = &mu;R</text>
+                    <!-- Component mg sin theta down slope -->
+                    <line x1="-28" y1="-16" x2="-88" y2="-16" stroke="#f472b6" stroke-width="2.5" />
+                    <polygon points="-88,-16 -78,-21 -78,-11" fill="#f472b6" />
+                    <text x="-105" y="-24" font-size="10" font-weight="700" fill="#f472b6">mg sin &theta;</text>
+                  </g>
+
+                  <!-- Vertical Weight mg -->
+                  <line x1="311" y1="105" x2="311" y2="178" stroke="#f87171" stroke-width="2.5" />
+                  <polygon points="311,178 306,168 316,168" fill="#f87171" />
+                  <text x="319" y="168" font-size="11" font-weight="700" fill="#f87171">W = mg</text>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. SOLVING ARITHMETIC PROBLEMS ON FRICTIONAL FORCE -->
+          <article id="topic-4" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 4</span>
+              <span>Horizontal Pull &bull; Angled Pull &bull; Inclined Planes &amp; Connected Bodies</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Solving Arithmetic Problems on Frictional Force</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Master Equations for Every Scenario</div>
+                <div><strong>1. Horizontal Pull (P):</strong> <code class="font-mono">R = mg</code>; <code class="font-mono">F_k = &mu;_k mg</code>; net force <code class="font-mono">P &minus; F_k = ma</code>.</div>
+                <div><strong>2. Pull at Angle &theta; Above Horizontal:</strong> <code class="font-mono">R = mg &minus; P sin &theta;</code> (normal reaction <em>decreases</em>, so friction decreases!); <code class="font-mono">P cos &theta; &minus; &mu;_k(mg &minus; P sin &theta;) = ma</code>.</div>
+                <div><strong>3. Push at Angle &theta; Below Horizontal:</strong> <code class="font-mono">R = mg + P sin &theta;</code> (normal reaction <em>increases</em>, so pushing is harder than pulling!).</div>
+                <div><strong>4. Block Sliding Down Rough Incline (&theta;):</strong> <code class="font-mono">mg sin &theta; &minus; &mu;_k mg cos &theta; = ma &rArr; a = g(sin &theta; &minus; &mu;_k cos &theta;)</code>.</div>
+                <div><strong>5. Pulling Block Up Rough Incline (&theta;) with Force P:</strong> <code class="font-mono">P &minus; mg sin &theta; &minus; &mu;_k mg cos &theta; = ma</code>.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation: Angled Pull on a Rough Floor</div>
+                <div>A box of mass <code class="font-mono">10 kg</code> rests on a horizontal floor (<code class="font-mono">&mu;_k = 0.25, g = 10 m/s&sup2;</code>). A boy pulls it with a force of <code class="font-mono">50 N</code> at <code class="font-mono">37&deg;</code> above the horizontal (<code class="font-mono">sin 37&deg; = 0.6, cos 37&deg; = 0.8</code>). Find its acceleration.</div>
+                <div>&bull; Normal reaction: <code class="font-mono">R = mg &minus; P sin 37&deg; = 100 &minus; 50(0.6) = 70 N</code>.</div>
+                <div>&bull; Friction: <code class="font-mono">F_k = 0.25 &times; 70 = 17.5 N</code>.</div>
+                <div>&bull; Net horizontal force: <code class="font-mono">P cos 37&deg; &minus; F_k = 40 &minus; 17.5 = 22.5 N</code> &rArr; <code class="font-mono">a = 22.5 / 10 = 2.25 m/s&sup2;</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. ADVANTAGES, DISADVANTAGES & METHODS OF REDUCING FRICTION -->
+          <article id="topic-5" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 5</span>
+              <span>Practical Applications &amp; Engineering Control</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Advantages, Disadvantages &amp; Methods of Reducing Friction</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Advantages of Friction</th>
+                      <th>Disadvantages of Friction</th>
+                      <th>Methods of Reducing Friction</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Enables walking without slipping.</td>
+                      <td>Causes wear and tear of moving machine parts, shoes, and tyres.</td>
+                      <td><strong>Lubrication:</strong> Applying oil, grease, or graphite.</td>
+                    </tr>
+                    <tr>
+                      <td>Allows car brakes to slow down and stop vehicles.</td>
+                      <td>Wastes useful mechanical energy as unwanted heat (lowers efficiency).</td>
+                      <td><strong>Ball / Roller Bearings:</strong> Converting sliding into rolling friction.</td>
+                    </tr>
+                    <tr>
+                      <td>Holds nails, screws, and knots firmly in place.</td>
+                      <td>Produces unpleasant noise in hinges and unlubricated axles.</td>
+                      <td><strong>Streamlining:</strong> Shaping aircraft/cars to cut fluid drag.</td>
+                    </tr>
+                    <tr>
+                      <td>Makes writing on paper and striking matches possible.</td>
+                      <td>Slows down vehicles, ships, and aeroplanes.</td>
+                      <td><strong>Polishing surfaces, air cushions</strong> (hovercraft), and low-friction materials (PTFE/Teflon).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. VISCOSITY -->
+          <article id="topic-6" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 6</span>
+              <span>Internal Fluid Friction &bull; Temperature Dependence</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Viscosity</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Viscosity</em> is the internal friction between adjacent layers of a fluid (liquid or gas) that opposes their relative motion. The <strong>coefficient of viscosity (<code class="font-mono">&eta;</code>)</strong> has the SI unit <strong>N&middot;s/m&sup2;</strong> (equivalently <strong>Pa&middot;s</strong> or <strong>kg&middot;m&minus;1&middot;s&minus;1</strong>).
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Effect of Temperature on Viscosity</div>
+                <div><strong>&bull; In Liquids:</strong> Viscosity <strong>decreases</strong> as temperature rises (increased kinetic energy weakens cohesive forces between molecules; e.g., warm engine oil flows faster).</div>
+                <div><strong>&bull; In Gases:</strong> Viscosity <strong>increases</strong> as temperature rises (faster random molecular motion increases momentum transfer/collisions between layers).</div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Solid Friction</th>
+                      <th>Fluid Viscosity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Dependence on Speed</strong></td>
+                      <td>Independent of relative speed (at moderate speeds).</td>
+                      <td>Directly proportional to velocity gradient / speed.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Dependence on Area</strong></td>
+                      <td>Independent of area of contact.</td>
+                      <td>Directly proportional to surface area of layers.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Dependence on Normal Reaction</strong></td>
+                      <td>Directly proportional to normal reaction <code class="font-mono">R</code>.</td>
+                      <td>Independent of normal pressure/reaction.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. TERMINAL VELOCITY & STOKES' LAW -->
+          <article id="topic-7" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 7</span>
+              <span>Stokes&rsquo; Drag Formula &bull; Falling Sphere in Viscous Fluid</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Terminal Velocity &amp; Stokes&rsquo; Law</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                When a small sphere of radius <code class="font-mono">r</code> and density <code class="font-mono">&rho;</code> falls through a viscous fluid of density <code class="font-mono">&sigma;</code> and coefficient of viscosity <code class="font-mono">&eta;</code>, three vertical forces act on it: downward <strong>Weight (<code class="font-mono">W</code>)</strong>, upward <strong>Upthrust (<code class="font-mono">U</code>)</strong>, and upward <strong>Viscous Drag (<code class="font-mono">F_v</code>)</strong>.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Stokes&rsquo; Law &amp; Terminal Velocity Derivation</div>
+                <div><strong>1. Stokes&rsquo; Law (Viscous Drag):</strong> <code class="font-mono font-bold text-base">F_v = 6&pi;&eta;rv</code></div>
+                <div><strong>2. Condition for Terminal Velocity (<code class="font-mono">v_t</code>):</strong> Net force = 0 (acceleration <code class="font-mono">a = 0</code>), so:
+                  <br /><code class="font-mono font-bold">W = U + F_v &rArr; (4/3)&pi;r&sup3;&rho;g = (4/3)&pi;r&sup3;&sigma;g + 6&pi;&eta;rv_t</code></div>
+                <div><strong>3. Terminal Velocity Formula:</strong>
+                  <br /><code class="font-mono font-bold text-base">v_t = [2r&sup2;(&rho; &minus; &sigma;)g] / (9&eta;)</code></div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Velocity-Time Graph for Terminal Velocity -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Graph: Velocity vs Time for a Sphere Falling in a Viscous Fluid</div>
+                <svg viewBox="0 0 680 190" class="w-full h-auto max-h-48 mx-auto" role="img" aria-label="Velocity time graph showing speed rising steeply then leveling off at terminal velocity v_t">
+                  <rect x="0" y="0" width="680" height="190" rx="10" fill="#060d1f" />
+                  <!-- Axes -->
+                  <line x1="75" y1="155" x2="625" y2="155" stroke="#94a3b8" stroke-width="2" />
+                  <line x1="75" y1="25" x2="75" y2="155" stroke="#94a3b8" stroke-width="2" />
+                  <text x="20" y="38" font-size="11" fill="#cbd5e1">v (m/s)</text>
+                  <text x="580" y="176" font-size="11" fill="#cbd5e1">time (s)</text>
+
+                  <!-- Asymptote v_t -->
+                  <line x1="75" y1="55" x2="615" y2="55" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="6 4" />
+                  <text x="48" y="59" font-size="11" font-weight="700" fill="#fbbf24">v_t</text>
+                  <text x="360" y="46" font-size="10.5" font-weight="700" fill="#fbbf24">Terminal Velocity (a = 0, W = U + F_v)</text>
+
+                  <!-- Curve -->
+                  <path d="M 75 155 C 125 65, 225 57, 610 56" fill="none" stroke="#22d3ee" stroke-width="3.2" />
+                  <text x="145" y="118" font-size="10.5" fill="#e0f2fe">Decreasing acceleration</text>
+                </svg>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation: Scaling of Terminal Velocity with Radius</div>
+                <div>Two steel spheres of radii <code class="font-mono">r</code> and <code class="font-mono">2r</code> fall through the same viscous oil. Find the ratio of their terminal velocities.</div>
+                <div>&bull; Since <code class="font-mono">v_t &prop; r&sup2;</code>, <code class="font-mono">v_1 / v_2 = r&sup2; / (2r)&sup2; = 1 / 4</code> (the larger sphere falls <strong>4 times faster</strong>!).</div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:physics_friction"
+             moduleId: "physics_friction"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; JAMB UTME Proctored CBT</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Examination Gate &amp; 100-Question UTME CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Qs (50 MCQ + 50 Fill) &bull; 20m / Section (40m Total) &bull; 1 Attempt Max &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Strict 1-Attempt &amp; Timed-Section Policy: Each student is permitted <strong>1 attempt</strong> unless granted additional attempts by the administrator. Section A runs for <strong>20 minutes</strong> and transitions automatically to Section B for <strong>20 minutes</strong> (40 minutes total). A floating JAMB/UTME CBT scientific calculator is built in.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 UTME MCQs (20:00)</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="toggle-calc-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h6m-6 4h2m4 0h.01M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                  </svg>
+                  <span>UTME Calculator</span>
+                </button>
+                <span id="telemetry-live-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold">Live Sync: Online</span>
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base" title="Section Time Remaining">
+                  <span id="section-timer-label" class="text-[10px] uppercase text-cyan-300 mr-1">Sec A</span>
+                  <span id="exam-timer-display">20:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Finish Section A &amp; Start Section B (20m) &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FLOATING JAMB / UTME CBT CALCULATOR WIDGET -->
+  <div id="utme-calc-widget" class="fixed bottom-4 right-4 z-50 hidden w-72 sm:w-80 bg-[#060d1f] text-white rounded-2xl shadow-2xl border-2 border-cyan-500/70 overflow-hidden select-none">
+    <div id="utme-calc-header" class="bg-gradient-to-r from-[#0b162c] to-cyan-950 px-3.5 py-2.5 flex items-center justify-between cursor-move border-b border-cyan-800">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">JAMB / UTME CBT Calc (DEG)</span>
+      </div>
+      <button id="close-calc-btn" type="button" aria-label="Close Calculator" class="w-6 h-6 rounded-md bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+    </div>
+
+    <div class="p-3 space-y-2.5">
+      <div class="bg-[#040a17] border border-cyan-800/80 rounded-xl p-2.5 text-right font-mono">
+        <div id="calc-expr-display" class="text-[11px] text-cyan-400 h-4 truncate"></div>
+        <div id="calc-main-display" class="text-xl font-extrabold text-white truncate">0</div>
+      </div>
+
+      <div class="grid grid-cols-5 gap-1.5 text-xs font-mono font-bold">
+        <button type="button" data-calc-fn="sin" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">sin</button>
+        <button type="button" data-calc-fn="cos" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">cos</button>
+        <button type="button" data-calc-fn="tan" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">tan</button>
+        <button type="button" data-calc-fn="sqrt" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">&radic;x</button>
+        <button type="button" data-calc-fn="sq" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">x&sup2;</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 text-sm font-mono font-bold">
+        <button type="button" data-calc-act="clear" class="py-2.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white transition">AC</button>
+        <button type="button" data-calc-act="back" class="py-2.5 rounded-lg bg-amber-600/90 hover:bg-amber-600 text-white transition">DEL</button>
+        <button type="button" data-calc-fn="pct" class="py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-cyan-200 transition">%</button>
+        <button type="button" data-calc-op="/" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&divide;</button>
+
+        <button type="button" data-calc-num="7" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">7</button>
+        <button type="button" data-calc-num="8" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">8</button>
+        <button type="button" data-calc-num="9" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">9</button>
+        <button type="button" data-calc-op="*" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&times;</button>
+
+        <button type="button" data-calc-num="4" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">4</button>
+        <button type="button" data-calc-num="5" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">5</button>
+        <button type="button" data-calc-num="6" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">6</button>
+        <button type="button" data-calc-op="-" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&minus;</button>
+
+        <button type="button" data-calc-num="1" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">1</button>
+        <button type="button" data-calc-num="2" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">2</button>
+        <button type="button" data-calc-num="3" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">3</button>
+        <button type="button" data-calc-op="+" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">+</button>
+
+        <button type="button" data-calc-fn="sign" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">&plusmn;</button>
+        <button type="button" data-calc-num="0" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">0</button>
+        <button type="button" data-calc-num="." class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">.</button>
+        <button type="button" data-calc-act="eq" class="py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold transition">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Strict 1-Attempt Policy:</strong> You have only <strong>1 attempt</strong> for this assessment unless explicitly granted additional attempts by an administrator.</li>
+        <li><strong>20 Minutes Per Section (40 Minutes Total):</strong> Section A (50 UTME MCQs) has a strict <strong>20-minute</strong> timer and automatically advances to Section B (50 Fill-in-the-Gap). Section B has its own <strong>20-minute</strong> timer and auto-submits when time expires.</li>
+        <li><strong>Separate Grading &amp; Zero Negative Marking:</strong> Section A and Section B are graded independently alongside your combined score. Correct answers award <strong>+1 mark</strong>; wrong or unanswered items award <strong>0 marks</strong>.</li>
+        <li><strong>UTME CBT Calculator &amp; Proctoring:</strong> Use the built-in UTME Calculator button during the exam. Fullscreen, tab/visibility monitoring, live session heartbeats, and clipboard/context-menu guards are active.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Physics &bull; Friction</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="physics.html" class="hover:text-cyan-300 transition">Back to Physics</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "physics_friction";
+      const ASSESSMENT_TITLE = "Friction";
+      const SUBJECT_NAME = "Physics";
+      const TOPIC_NAME = "Friction";
+      const NOTES_FEATURE_KEY = "notes:physics_friction";
+      const EXAM_FEATURE_KEY = "assessment:physics_friction";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+      const HEARTBEAT_INTERVAL_MS = 20000;
+      const DEFAULT_SECTION_MINUTES = 20;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+        firebaseReady = false;
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null, userData: null, maintenanceActive: false, assessmentEnabled: true,
+        isNotesApproved: false, notesEligibilityState: "locked", notesUnsubscribe: null,
+        isAssessmentApproved: false, assessmentEligibilityState: "locked", userUnsubscribe: null,
+        completedAttempts: 0, bonusAttempts: 0, maxAttemptsAllowed: 1,
+        sectionMinutes: DEFAULT_SECTION_MINUTES, durationMinutes: DEFAULT_SECTION_MINUTES * 2,
+        mcqCount: 50, gapCount: 50, resultsReleased: true, resultsWithheld: false, latestResultDoc: null,
+        security: {
+          level: "STANDARD", requireFullscreen: true, fullscreenFailPolicy: "warn_and_log",
+          tabSwitch: true, pageVisibility: true, focusChange: true, copyBlock: true,
+          pasteBlock: true, contextMenuBlock: true, activityLogging: true,
+          autoSubmitOnViolation: false, maxIncidentsAutoSubmit: 5, interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle", active: false, submitting: false, submitted: false, cancelled: false,
+          section: "A", sectionALocked: false, currentIndex: 0,
+          sectionAQuestions: [], sectionBQuestions: [], answersA: {}, answersB: {},
+          startedAtMs: null, sectionAEndsAtMs: null, sectionBEndsAtMs: null, endsAtMs: null,
+          timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null,
+          incidents: [], sessionDocId: null, attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 350); }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot"), lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      function getStudentDisplayName(user) {
+        return (state.userData && (state.userData.fullName || state.userData.name)) || (user && (user.displayName || user.email)) || "Student";
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. PERMISSION-SAFE ADMIN CONFIG SYNC
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig(user) {
+        if (!firebaseReady || !db || !user) { setSyncPill(false, "Awaiting Sign-In"); return; }
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName && typeof g.platformName === "string") document.querySelectorAll(".pm-brand-name").forEach((el) => { el.textContent = g.platformName; });
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) document.documentElement.style.setProperty("--pm-accent", g.accentColor);
+            if (g.announcement) banners.push(`Announcement: ${String(g.announcement)}`);
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) { maintenance = true; banners.push("Maintenance Mode is active."); }
+            if (g.security && typeof g.security === "object") Object.assign(state.security, g.security);
+            if (g.examSecurity && typeof g.examSecurity === "object") Object.assign(state.security, g.examSecurity);
+          }
+          state.maintenanceActive = maintenance;
+          let defaultAttempts = 1, sectionMins = DEFAULT_SECTION_MINUTES, mcqCount = 50, gapCount = 50, enabled = true, resultsReleased = true, resultsWithheld = false;
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false || a.isOpen === false) enabled = false;
+            const rawAttempts = Number(a.maxAttempts ?? a.allowedAttempts ?? a.defaultAttempts ?? 1);
+            if (Number.isFinite(rawAttempts) && rawAttempts >= 1) defaultAttempts = Math.floor(rawAttempts);
+            const rawSecMins = Number(a.sectionDurationMinutes ?? 20);
+            if (Number.isFinite(rawSecMins) && rawSecMins > 0) sectionMins = Math.floor(rawSecMins);
+            const rawMcq = Number(a.mcqCount ?? 50), rawGap = Number(a.gapCount ?? a.fillGapCount ?? 50);
+            if (Number.isFinite(rawMcq) && rawMcq >= 1 && rawMcq <= MCQ_BANK.length) mcqCount = Math.floor(rawMcq);
+            if (Number.isFinite(rawGap) && rawGap >= 1 && rawGap <= GAP_BANK.length) gapCount = Math.floor(rawGap);
+            if (typeof a.resultsReleased === "boolean") resultsReleased = a.resultsReleased;
+            if (typeof a.resultsWithheld === "boolean") resultsWithheld = a.resultsWithheld;
+            if (a.security && typeof a.security === "object") Object.assign(state.security, a.security);
+          }
+          state.assessmentEnabled = enabled; state.sectionMinutes = sectionMins; state.durationMinutes = sectionMins * 2;
+          state.mcqCount = mcqCount; state.gapCount = gapCount; state.resultsReleased = resultsReleased; state.resultsWithheld = resultsWithheld;
+          state.maxAttemptsAllowed = Math.max(1, defaultAttempts + state.bonusAttempts);
+          const metaEl = document.getElementById("assessment-meta-summary");
+          if (metaEl) metaEl.textContent = `${state.mcqCount + state.gapCount} Qs (${state.mcqCount} MCQ + ${state.gapCount} Fill) • ${state.sectionMinutes}m / Section (${state.durationMinutes}m Total) • ${state.maxAttemptsAllowed} Attempt(s) • +1 / 0`;
+          setSyncPill(true, "Live Admin Sync");
+        } catch (_) { setSyncPill(true, "Connected"); }
+        renderBanners(banners);
+      }
+
+      function clearTelemetryTimersAndListeners() {
+        if (state.exam.heartbeatIntervalId) { clearInterval(state.exam.heartbeatIntervalId); state.exam.heartbeatIntervalId = null; }
+        if (state.exam.sessionUnsubscribe) { try { state.exam.sessionUnsubscribe(); } catch (_) {} state.exam.sessionUnsubscribe = null; }
+      }
+
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          clearTelemetryTimersAndListeners();
+          if (state.notesUnsubscribe) state.notesUnsubscribe();
+          if (state.userUnsubscribe) state.userUnsubscribe();
+          if (auth) await auth.signOut();
+        } finally {
+          try { Object.keys(localStorage).forEach((k) => { if (k.startsWith("firebase:")) localStorage.removeItem(k); }); Object.keys(sessionStorage).forEach((k) => { if (k.startsWith("firebase:")) sessionStorage.removeItem(k); }); } catch (_) {}
+          window.location.href = "index.html";
+        }
+      }
+      document.getElementById("sign-out-btn").addEventListener("click", handleSignOut);
+
+      const drawer = document.getElementById("mobile-drawer"), backdrop = document.getElementById("mobile-drawer-backdrop");
+      function openDrawer() { drawer.classList.remove("-translate-x-full"); backdrop.classList.remove("hidden"); }
+      function closeDrawer() { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); }
+      document.getElementById("mobile-menu-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT) EVALUATION
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text"), badgeEl = document.getElementById("notes-eligibility-badge"), heroEl = document.getElementById("hero-notes-status"), reqBtn = document.getElementById("request-notes-btn"), notesContainer = document.getElementById("notes-gated-container");
+        if (textEl) textEl.textContent = messageText;
+        if (nextState === "approved" && state.isNotesApproved === true && !state.maintenanceActive) {
+          if (badgeEl) { badgeEl.textContent = "Notes Unlocked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"; }
+          if (heroEl) { heroEl.textContent = "Unlocked (All 7 Subtopics Active)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5"; }
+          if (notesContainer && !state.exam.active) notesContainer.classList.remove("hidden");
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) { badgeEl.textContent = nextState === "pending" ? "Pending Approval" : nextState === "restricted" ? "Restricted / Inactive" : "Locked"; badgeEl.className = nextState === "pending" ? "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900" : nextState === "restricted" ? "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900" : "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800"; }
+          if (heroEl) { heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5"; }
+        }
+        if (reqBtn) {
+          reqBtn.disabled = !(Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error"));
+          reqBtn.textContent = nextState === "approved" ? "Lecture Notes Approved" : nextState === "pending" ? "Notes Request Pending Approval" : nextState === "error" ? "Retry Notes Request" : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text"), badgeEl = document.getElementById("eligibility-badge"), heroEl = document.getElementById("hero-assess-status"), reqBtn = document.getElementById("request-access-btn"), startBtn = document.getElementById("open-rules-btn");
+        if (statusEl) statusEl.textContent = messageText;
+        if (badgeEl) {
+          badgeEl.textContent = nextState === "approved" ? "Assessment Approved" : nextState === "pending" ? "Pending Approval" : nextState === "exhausted" ? "Attempts Exhausted (1/1 Used)" : nextState === "restricted" ? "Restricted / Closed" : "Locked";
+          badgeEl.className = nextState === "approved" ? "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900" : nextState === "pending" ? "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900" : (nextState === "exhausted" || nextState === "restricted") ? "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900" : "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+        }
+        if (heroEl) {
+          heroEl.textContent = nextState === "approved" ? "Approved (Ready to Begin)" : nextState === "pending" ? "Pending Admin Approval" : nextState === "exhausted" ? "Attempt Limit Reached (Admin Grant Required)" : "Locked (Separate Approval Required)";
+          heroEl.className = nextState === "approved" ? "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5" : nextState === "exhausted" ? "text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5" : "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+        }
+        if (reqBtn) {
+          reqBtn.disabled = !(Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error"));
+          reqBtn.textContent = nextState === "approved" ? "Assessment Access Approved" : nextState === "pending" ? "Request Pending Approval" : nextState === "exhausted" ? "Attempt Used (Ask Admin for Extra Attempt)" : nextState === "error" ? "Retry Status Check" : "Request Assessment Access";
+        }
+        if (startBtn) startBtn.disabled = !state.isAssessmentApproved || nextState !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+      }
+
+      async function fetchUidScopedDocs(collectionName, uid) {
+        const docsMap = new Map();
+        const byUid = await db.collection(collectionName).where("uid", "==", uid).get().catch(() => null);
+        if (byUid) byUid.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        if (docsMap.size === 0) {
+          const byUserId = await db.collection(collectionName).where("userId", "==", uid).get().catch(() => null);
+          if (byUserId) byUserId.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        }
+        return Array.from(docsMap.values());
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false; state.isAssessmentApproved = false;
+        if (!user) { setSyncPill(false, "Awaiting Sign-In"); applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked"); applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked"); return; }
+        if (!firebaseReady || !db) { applyNotesGateUI("Locked — Unable to verify access while offline.", "error"); applyAssessmentGateUI("Locked — Unable to verify eligibility while offline.", "error"); return; }
+        try {
+          await syncAdminConfig(user);
+          const userSnap = await db.collection("users").doc(user.uid).get().catch(() => null);
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+          const suspended = uData.suspended === true || uData.isSuspended === true || uData.restricted === true || uData.accountStatus === "suspended" || uData.accountStatus === "restricted";
+          if (suspended || state.maintenanceActive) { const msg = state.maintenanceActive ? "Locked — Maintenance Mode." : "Restricted — Account suspended."; applyNotesGateUI(msg, "restricted"); applyAssessmentGateUI(msg, "restricted"); return; }
+
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          let hasPendingNotes = false, hasApprovedNotesReq = false, hasPendingExam = false, hasApprovedExamReq = false;
+          const reqDocs = await fetchUidScopedDocs("accessRequests", user.uid);
+          reqDocs.forEach((r) => {
+            if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) { if (r.status === "approved") hasApprovedNotesReq = true; if (r.status === "pending") hasPendingNotes = true; }
+            if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) { if (r.status === "approved") hasApprovedExamReq = true; if (r.status === "pending") hasPendingExam = true; }
+          });
+
+          const notesApproved = approvedFeatures.includes(NOTES_FEATURE_KEY) || hasApprovedNotesReq;
+          state.isNotesApproved = notesApproved;
+          applyNotesGateUI(notesApproved ? "Approved — Physics Lecture Notes (all 7 Friction subtopics) are unlocked." : hasPendingNotes ? "Pending Approval — Awaiting administrator approval." : "Locked — Request lecture notes access and wait for administrator approval.", notesApproved ? "approved" : hasPendingNotes ? "pending" : "locked");
+
+          let completedCount = 0, latestResult = null, latestTs = 0;
+          const resDocs = await fetchUidScopedDocs("examResults", user.uid);
+          resDocs.forEach((d) => {
+            if (d.moduleId === MODULE_ID || d.assessmentId === MODULE_ID || d.featureKey === EXAM_FEATURE_KEY) {
+              if (d.status === "completed" || d.completed === true || typeof d.score === "number" || typeof d.totalScore === "number") completedCount += 1;
+              const t = d.completedAt && typeof d.completedAt.toMillis === "function" ? d.completedAt.toMillis() : Number(d.completedAtMs || 0);
+              if (t >= latestTs) { latestTs = t; latestResult = d; }
+            }
+          });
+          state.completedAttempts = completedCount;
+          state.maxAttemptsAllowed = Math.max(1, Number((uData.maxAttemptsByModule && uData.maxAttemptsByModule[MODULE_ID]) || 1) + Number((uData.bonusAttemptsByModule && uData.bonusAttemptsByModule[MODULE_ID]) || 0));
+
+          const examApproved = approvedFeatures.includes(EXAM_FEATURE_KEY) || hasApprovedExamReq;
+          if (!state.assessmentEnabled) applyAssessmentGateUI("Closed — Assessment is closed.", "restricted");
+          else if (completedCount >= state.maxAttemptsAllowed) applyAssessmentGateUI(`Attempt Limit Reached (${completedCount}/${state.maxAttemptsAllowed} used).`, "exhausted");
+          else if (examApproved) { state.isAssessmentApproved = true; applyAssessmentGateUI(`Approved — ${state.maxAttemptsAllowed - completedCount} attempt(s) available.`, "approved"); }
+          else if (hasPendingExam) applyAssessmentGateUI("Pending Approval — Awaiting administrator approval.", "pending");
+          else applyAssessmentGateUI("Locked — Request assessment access.", "locked");
+
+          if (latestResult && !state.exam.active) { state.latestResultDoc = latestResult; renderResultPanel(latestResult); }
+        } catch (_) { applyNotesGateUI("Unable to verify Lecture Notes status.", "error"); applyAssessmentGateUI("Unable to verify Assessment status.", "error"); }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) { showToast("Please sign in first.", "warning"); return; }
+        try {
+          await db.collection("accessRequests").add({ uid: user.uid, userId: user.uid, studentName: getStudentDisplayName(user), email: user.email || "", subject: SUBJECT_NAME, topic: TOPIC_NAME, moduleId: MODULE_ID, featureKey, requestType, status: "pending", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+          showToast(successMsg, "success"); await evaluateStudentAccessAndResults(user);
+        } catch (err) { showToast(`Could not submit request: ${err.message}`, "warning"); }
+      }
+      document.getElementById("request-notes-btn").addEventListener("click", () => submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted."));
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+      document.getElementById("request-access-btn").addEventListener("click", () => submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment request submitted."));
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const nameEl = document.getElementById("user-display-name"), dotEl = document.getElementById("user-status-dot");
+          if (nameEl) nameEl.textContent = user ? (user.displayName || user.email || "Student") : "Guest";
+          if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${user ? "bg-emerald-400" : "bg-amber-400"}`;
+          await evaluateStudentAccessAndResults(user);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 100 WAEC / JAMB UTME QUESTIONS: FRICTION (50 MCQ + 50 GAP)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: "FR01", topic: "Types of Friction", q: "Which force opposes the relative sliding motion between two surfaces already in contact and moving?", options: ["Dynamic (kinetic) friction", "Static friction", "Limiting friction", "Normal reaction"], ans: 0, why: "Dynamic/kinetic friction acts when surfaces are actively sliding past each other." },
+        { id: "FR02", topic: "Types of Friction", q: "The maximum value of static friction just before a body begins to slide is called:", options: ["Limiting friction", "Kinetic friction", "Rolling friction", "Fluid drag"], ans: 0, why: "Limiting friction F_L = μ_s R is the peak static friction." },
+        { id: "FR03", topic: "Types of Friction", q: "For the same pair of dry solid surfaces, which ordering of friction magnitudes is correct?", options: ["Limiting > Sliding > Rolling", "Rolling > Sliding > Limiting", "Sliding > Limiting > Rolling", "Limiting = Rolling > Sliding"], ans: 0, why: "Rolling friction is smallest; limiting static friction is largest." },
+        { id: "FR04", topic: "Types of Friction", q: "Solid friction between two dry surfaces is independent of:", options: ["Area of contact", "Normal reaction", "Nature of surfaces", "Coefficient of friction"], ans: 0, why: "F = μR depends on μ and R, not on apparent contact area." },
+        { id: "FR05", topic: "Types of Friction", q: "A 10 N horizontal push fails to move a 50 N crate resting on a rough floor (μ_s = 0.4). What is the static friction acting on the crate?", options: ["10 N", "20 N", "50 N", "0 N"], ans: 0, why: "Static friction is self-adjusting up to F_L = 0.4 × 50 = 20 N, so it equals the 10 N push." },
+        { id: "FR06", topic: "Types of Friction", q: "Why is it easier to roll a heavy drum than to slide it across the ground?", options: ["Rolling friction is much smaller than sliding friction", "Rolling increases normal reaction", "Sliding has no friction", "Gravity vanishes when rolling"], ans: 0, why: "Rolling reduces interlocking deformation at the contact zone." },
+        { id: "FR07", topic: "Types of Friction", q: "Static friction is described as a self-adjusting force because it:", options: ["Adjusts to equal the applied force up to its limiting value", "Always equals μ_s R", "Acts in the same direction as motion", "Disappears on inclined planes"], ans: 0, why: "0 ≤ F_s ≤ μ_s R." },
+        { id: "FR08", topic: "Types of Friction", q: "Which of the following statements about kinetic friction is TRUE?", options: ["It is slightly less than limiting friction", "It is always greater than static friction", "It increases rapidly with sliding speed", "It acts perpendicular to the surface"], ans: 0, why: "μ_k < μ_s, so kinetic friction is less than limiting friction." },
+        { id: "FR09", topic: "Types of Friction", q: "The direction of the frictional force acting on a sliding block is always:", options: ["Opposite to the direction of relative motion", "In the same direction as motion", "Vertically downward", "Perpendicular to the plane"], ans: 0, why: "Friction always opposes relative motion." },
+        { id: "FR10", topic: "Types of Friction", q: "Friction between two solid surfaces arises primarily due to:", options: ["Microscopic surface roughness and molecular attraction", "Air pressure alone", "Gravitational lensing", "Electrostatic repulsion"], ans: 0, why: "Microscopic asperities interlock between surfaces in contact." },
+
+        { id: "FR11", topic: "Coefficient & Angles", q: "The SI unit of the coefficient of friction μ is:", options: ["No unit (dimensionless)", "N·m", "N/m", "kg·m/s"], ans: 0, why: "μ = F/R is a ratio of two forces, so it is dimensionless." },
+        { id: "FR12", topic: "Coefficient & Angles", q: "A 5 kg block requires a horizontal pull of 20 N to just start moving on a flat floor (g = 10 m/s²). What is μ_s?", options: ["0.4", "0.2", "2.5", "0.5"], ans: 0, why: "μ_s = F_L / R = 20 / 50 = 0.4." },
+        { id: "FR13", topic: "Coefficient & Angles", q: "If the angle of repose of a block on a rough plank is 45°, the coefficient of static friction is:", options: ["1.0", "0.5", "0.707", "1.732"], ans: 0, why: "μ_s = tan 45° = 1.0." },
+        { id: "FR14", topic: "Coefficient & Angles", q: "The angle of friction λ is the angle between the normal reaction R and the:", options: ["Resultant contact reaction S", "Applied pull P", "Horizontal floor", "Velocity vector"], ans: 0, why: "tan λ = F_L / R = μ_s." },
+        { id: "FR15", topic: "Coefficient & Angles", q: "If μ_s = 0.577 (= 1/√3), the angle of friction λ is:", options: ["30°", "45°", "60°", "15°"], ans: 0, why: "tan 30° = 1/√3 ≈ 0.577." },
+        { id: "FR16", topic: "Coefficient & Angles", q: "A block starts sliding down an inclined plane when its height is 3 m and horizontal base is 4 m. What is μ_s?", options: ["0.75", "0.60", "0.80", "1.33"], ans: 0, why: "μ_s = tan θ = h / b = 3 / 4 = 0.75." },
+        { id: "FR17", topic: "Coefficient & Angles", q: "Which relation connects the angle of friction λ and the angle of repose θ?", options: ["θ = λ", "θ = 2λ", "θ = 90° − λ", "θ = λ / 2"], ans: 0, why: "Both satisfy tan(angle) = μ_s." },
+        { id: "FR18", topic: "Coefficient & Angles", q: "When the normal reaction between two dry surfaces is doubled, the coefficient of friction μ:", options: ["Remains constant", "Doubles", "Halves", "Quadruples"], ans: 0, why: "μ depends only on the nature of the two surfaces." },
+        { id: "FR19", topic: "Coefficient & Angles", q: "A horizontal force of 30 N keeps a 10 kg box moving at constant velocity (g = 10 m/s²). What is μ_k?", options: ["0.3", "0.6", "3.0", "0.15"], ans: 0, why: "μ_k = 30 / 100 = 0.3." },
+        { id: "FR20", topic: "Coefficient & Angles", q: "In the inclined plane experiment to find μ_s, you measure:", options: ["Height h and base b when the block just slides", "Mass of the block only", "Time taken to fall vertically", "Width of the wooden plank"], ans: 0, why: "μ_s = tan θ = h / b." },
+
+        { id: "FR21", topic: "Arithmetic Problems", q: "A 4 kg box on a rough floor (μ_k = 0.25, g = 10 m/s²) is pulled horizontally by 30 N. What is its acceleration?", options: ["5.0 m/s²", "7.5 m/s²", "2.5 m/s²", "10.0 m/s²"], ans: 0, why: "F_k = 0.25 × 40 = 10 N; a = (30 − 10)/4 = 5.0 m/s²." },
+        { id: "FR22", topic: "Arithmetic Problems", q: "Why is it easier to PULL a lawn roller at an upward angle than to PUSH it at a downward angle?", options: ["Pulling reduces the normal reaction and hence friction", "Pulling increases the weight of the roller", "Pushing eliminates friction", "Pulling doubles gravity"], ans: 0, why: "Pulling: R = mg − P sin θ < mg; Pushing: R = mg + P sin θ > mg." },
+        { id: "FR23", topic: "Arithmetic Problems", q: "A 2 kg block slides down a 30° rough incline (μ_k = 0.2, g = 10 m/s², cos 30° = 0.866). Find its acceleration.", options: ["3.27 m/s²", "5.00 m/s²", "1.73 m/s²", "6.73 m/s²"], ans: 0, why: "a = g(sin 30° − μ_k cos 30°) = 10(0.5 − 0.1732) = 3.27 m/s²." },
+        { id: "FR24", topic: "Arithmetic Problems", q: "A car moving at 20 m/s brakes to rest on a dry road (μ = 0.5, g = 10 m/s²). What is its minimum stopping distance?", options: ["40 m", "20 m", "80 m", "10 m"], ans: 0, why: "a = −μg = −5 m/s²; v² = u² + 2as ⇒ 0 = 400 − 10s ⇒ s = 40 m." },
+        { id: "FR25", topic: "Arithmetic Problems", q: "A 10 kg block on a rough horizontal floor (μ_k = 0.2, g = 10 m/s²) is pulled with 50 N at 60° above horizontal. Find R.", options: ["56.7 N", "100.0 N", "75.0 N", "143.3 N"], ans: 0, why: "R = 100 − 50 sin 60° = 100 − 43.3 = 56.7 N." },
+        { id: "FR26", topic: "Arithmetic Problems", q: "What minimum horizontal force pushes a 2 kg book flat against a vertical wall (μ_s = 0.5, g = 10 m/s²) to stop it sliding?", options: ["40 N", "20 N", "10 N", "5 N"], ans: 0, why: "F_s = mg ⇒ μ_s N = 20 ⇒ N = 20 / 0.5 = 40 N." },
+        { id: "FR27", topic: "Arithmetic Problems", q: "A 5 kg mass is pulled horizontally at constant speed by a 15 N force. What is the frictional force acting?", options: ["15 N", "50 N", "35 N", "0 N"], ans: 0, why: "Constant speed ⇒ a = 0 ⇒ F = P = 15 N." },
+        { id: "FR28", topic: "Arithmetic Problems", q: "A block of weight 60 N rests on a horizontal table (μ_s = 0.35). What horizontal force just starts it moving?", options: ["21 N", "18 N", "35 N", "12 N"], ans: 0, why: "F_L = μ_s R = 0.35 × 60 = 21 N." },
+        { id: "FR29", topic: "Arithmetic Problems", q: "Work done against a frictional force of 25 N over a distance of 8 m is:", options: ["200 J", "100 J", "3.125 J", "33 J"], ans: 0, why: "W = F × d = 25 × 8 = 200 J." },
+        { id: "FR30", topic: "Arithmetic Problems", q: "If a 3 kg block moving at 6 m/s stops in 3 s on a rough horizontal floor, the magnitude of friction is:", options: ["6 N", "18 N", "2 N", "3 N"], ans: 0, why: "a = 6/3 = 2 m/s²; F = ma = 3 × 2 = 6 N." },
+
+        { id: "FR31", topic: "Reduction & Pros/Cons", q: "Which of the following is a DISADVANTAGE of friction?", options: ["Wear and tear of engine parts", "Enabling people to walk", "Stopping a bicycle with brakes", "Holding nails in wood"], ans: 0, why: "Friction wears down moving surfaces and wastes energy as heat." },
+        { id: "FR32", topic: "Reduction & Pros/Cons", q: "Ball bearings reduce friction in bicycle hubs by converting:", options: ["Sliding friction into rolling friction", "Rolling friction into static friction", "Solid friction into fluid turbulence", "Limiting friction into gravity"], ans: 0, why: "Rolling friction is much smaller than sliding friction." },
+        { id: "FR33", topic: "Reduction & Pros/Cons", q: "The streamlined shape of an aeroplane or fish is designed primarily to reduce:", options: ["Fluid friction (air/water drag)", "Weight", "Static friction", "Normal reaction"], ans: 0, why: "Streamlining allows smooth laminar flow with minimal drag." },
+        { id: "FR34", topic: "Reduction & Pros/Cons", q: "Which of the following is NOT a method of reducing friction?", options: ["Adding sand to a slippery road", "Lubricating with engine oil", "Using roller bearings", "Polishing rough surfaces"], ans: 0, why: "Adding sand increases friction to prevent slipping." },
+        { id: "FR35", topic: "Reduction & Pros/Cons", q: "Lubricating oil reduces friction between two metal parts by:", options: ["Keeping the metal surfaces separated by a thin fluid film", "Increasing the normal reaction", "Roughening the metal surfaces", "Raising the temperature"], ans: 0, why: "Fluid layers slide over each other much more easily than dry metals." },
+
+        { id: "FR36", topic: "Viscosity", q: "Internal friction between adjacent layers of a flowing fluid is called:", options: ["Viscosity", "Surface tension", "Capillarity", "Upthrust"], ans: 0, why: "Definition of viscosity." },
+        { id: "FR37", topic: "Viscosity", q: "The SI unit of the coefficient of viscosity η is:", options: ["N·s/m² (Pa·s)", "N/m", "N·m²", "kg/m³"], ans: 0, why: "From F_v = 6πηrv, η has units N / (m × m/s) = N·s/m²." },
+        { id: "FR38", topic: "Viscosity", q: "As the temperature of a LIQUID increases, its viscosity:", options: ["Decreases", "Increases", "Remains constant", "Becomes infinite"], ans: 0, why: "Heating weakens intermolecular cohesive forces in liquids." },
+        { id: "FR39", topic: "Viscosity", q: "As the temperature of a GAS increases, its viscosity:", options: ["Increases", "Decreases", "Remains constant", "Drops to zero"], ans: 0, why: "Faster molecular collisions increase momentum transfer between gas layers." },
+        { id: "FR40", topic: "Viscosity", q: "Which of the following liquids has the HIGHEST viscosity at room temperature?", options: ["Glycerine (or honey)", "Water", "Petrol", "Alcohol"], ans: 0, why: "Glycerine/honey flows very slowly due to strong internal friction." },
+
+        { id: "FR41", topic: "Terminal Velocity & Stokes", q: "According to Stokes' law, the viscous drag on a sphere of radius r moving at speed v through fluid η is:", options: ["6πηrv", "6πηr²v", "4/3 πr³ρg", "2πηrv"], ans: 0, why: "Stokes' law: F_v = 6πηrv." },
+        { id: "FR42", topic: "Terminal Velocity & Stokes", q: "At terminal velocity, the net force acting on a sphere falling through a viscous fluid is:", options: ["Zero", "Equal to its weight", "Equal to upthrust", "Maximum downward"], ans: 0, why: "W = U + F_v, so acceleration a = 0." },
+        { id: "FR43", topic: "Terminal Velocity & Stokes", q: "The terminal velocity v_t of a sphere of radius r falling in a viscous fluid is proportional to:", options: ["r²", "r", "1/r", "r³"], ans: 0, why: "v_t = [2r²(ρ − σ)g] / (9η) ⇒ v_t ∝ r²." },
+        { id: "FR44", topic: "Terminal Velocity & Stokes", q: "If the radius of a falling sphere is doubled in the same viscous fluid, its terminal velocity becomes:", options: ["4 times as large", "2 times as large", "Half as large", "Unchanged"], ans: 0, why: "(2r)² = 4r² ⇒ 4 times larger." },
+        { id: "FR45", topic: "Terminal Velocity & Stokes", q: "Which force balance equation holds when a falling sphere reaches terminal velocity?", options: ["Weight = Upthrust + Viscous drag", "Weight = Upthrust − Viscous drag", "Viscous drag = Weight + Upthrust", "Upthrust = Weight + Viscous drag"], ans: 0, why: "Downward weight balances upward upthrust and viscous drag." },
+        { id: "FR46", topic: "Terminal Velocity & Stokes", q: "The terminal velocity v_t of a sphere in a fluid of viscosity η is:", options: ["Inversely proportional to η", "Directly proportional to η", "Independent of η", "Proportional to η²"], ans: 0, why: "v_t = [2r²(ρ − σ)g] / (9η)." },
+        { id: "FR47", topic: "Terminal Velocity & Stokes", q: "A raindrop falls at constant terminal velocity because:", options: ["Air resistance plus upthrust balances its weight", "Gravity stops acting on it", "Its mass drops to zero", "It has reached a vacuum"], ans: 0, why: "Net downward force becomes zero." },
+        { id: "FR48", topic: "Terminal Velocity & Stokes", q: "On a velocity-time graph of a ball dropped into glycerine, terminal velocity is shown by the:", options: ["Horizontal flat portion of the curve", "Initial steep straight line", "Origin (0, 0)", "Negative slope"], ans: 0, why: "Constant velocity corresponds to zero slope (horizontal line)." },
+        { id: "FR49", topic: "Terminal Velocity & Stokes", q: "In the formula v_t = [2r²(ρ − σ)g] / (9η), the symbol σ represents the:", options: ["Density of the fluid", "Density of the sphere", "Surface tension", "Radius of the sphere"], ans: 0, why: "ρ = sphere density, σ = fluid density." },
+        { id: "FR50", topic: "Terminal Velocity & Stokes", q: "Why does a small steel ball fall slower in glycerine than in water?", options: ["Glycerine has a much higher coefficient of viscosity η", "Water has higher density than glycerine", "Gravity is weaker in glycerine", "Stokes' law fails in water"], ans: 0, why: "Since v_t ∝ 1/η, larger η means slower terminal speed." }
+      ];
+
+      const GAP_BANK = [
+        { id: "FG01", topic: "Types of Friction", q: "Friction opposes the relative _____ between two surfaces in contact.", answer: "motion", acceptedAnswers: ["motion", "sliding"], why: "Definition of friction." },
+        { id: "FG02", topic: "Types of Friction", q: "The maximum value of static friction just before motion starts is _____ friction.", answer: "limiting", acceptedAnswers: ["limiting"], why: "F_L = μ_s R." },
+        { id: "FG03", topic: "Types of Friction", q: "Friction acting between two surfaces that are already sliding is called _____ friction.", answer: "dynamic", acceptedAnswers: ["dynamic", "kinetic", "sliding"], why: "F_k = μ_k R." },
+        { id: "FG04", topic: "Types of Friction", q: "Friction acting on a body at rest under an applied force is _____ friction.", answer: "static", acceptedAnswers: ["static"], why: "Self-adjusting force up to F_L." },
+        { id: "FG05", topic: "Types of Friction", q: "The smallest type of solid friction is _____ friction.", answer: "rolling", acceptedAnswers: ["rolling"], why: "Rolling produces minimal contact deformation." },
+        { id: "FG06", topic: "Types of Friction", q: "Dry solid friction is independent of the _____ of contact.", answer: "area", acceptedAnswers: ["area"], why: "F = μR does not depend on apparent area." },
+        { id: "FG07", topic: "Types of Friction", q: "Solid friction is directly proportional to the _____ reaction R.", answer: "normal", acceptedAnswers: ["normal"], why: "F = μR." },
+        { id: "FG08", topic: "Types of Friction", q: "Kinetic friction is always slightly _____ than limiting friction.", answer: "less", acceptedAnswers: ["less", "smaller", "lower"], why: "μ_k < μ_s." },
+        { id: "FG09", topic: "Types of Friction", q: "If a 12 N horizontal push does not move a block whose F_L is 25 N, static friction equals _____ N.", answer: "12", acceptedAnswers: ["12", "12.0"], why: "Self-adjusting static friction balances the 12 N push." },
+        { id: "FG10", topic: "Types of Friction", q: "Internal friction inside a flowing fluid is called _____.", answer: "viscosity", acceptedAnswers: ["viscosity"], why: "Definition of fluid friction." },
+
+        { id: "FG11", topic: "Coefficient & Angles", q: "The ratio F_L / R is the coefficient of _____ friction.", answer: "static", acceptedAnswers: ["static"], why: "μ_s = F_L / R." },
+        { id: "FG12", topic: "Coefficient & Angles", q: "The coefficient of friction μ has _____ SI unit.", answer: "no", acceptedAnswers: ["no", "none", "dimensionless"], why: "Ratio of two forces (N/N)." },
+        { id: "FG13", topic: "Coefficient & Angles", q: "On an inclined plane at the angle of repose θ, μ_s equals _____ θ.", answer: "tan", acceptedAnswers: ["tan", "tangent"], why: "tan θ = μ_s." },
+        { id: "FG14", topic: "Coefficient & Angles", q: "If F_L = 15 N and R = 50 N, the coefficient of static friction is _____.", answer: "0.3", acceptedAnswers: ["0.3", "0.30"], why: "15 / 50 = 0.3." },
+        { id: "FG15", topic: "Coefficient & Angles", q: "If the angle of repose is 45°, μ_s equals _____.", answer: "1", acceptedAnswers: ["1", "1.0"], why: "tan 45° = 1." },
+        { id: "FG16", topic: "Coefficient & Angles", q: "The angle between normal reaction R and resultant contact reaction S is the angle of _____.", answer: "friction", acceptedAnswers: ["friction"], why: "tan λ = F_L / R." },
+        { id: "FG17", topic: "Coefficient & Angles", q: "The angle of repose θ is numerically _____ to the angle of friction λ.", answer: "equal", acceptedAnswers: ["equal"], why: "tan θ = tan λ = μ_s." },
+        { id: "FG18", topic: "Coefficient & Angles", q: "In the inclined plane method, μ_s = height h divided by _____ b.", answer: "base", acceptedAnswers: ["base"], why: "tan θ = h / b." },
+        { id: "FG19", topic: "Coefficient & Angles", q: "If R = 80 N and μ_k = 0.25, the kinetic frictional force is _____ N.", answer: "20", acceptedAnswers: ["20", "20.0"], why: "0.25 × 80 = 20 N." },
+        { id: "FG20", topic: "Coefficient & Angles", q: "The spring balance reads _____ friction when a block is pulled at constant speed.", answer: "kinetic", acceptedAnswers: ["kinetic", "dynamic", "sliding"], why: "Constant speed means F_pull = F_k." },
+
+        { id: "FG21", topic: "Arithmetic Problems", q: "A 5 kg box on a flat floor (μ_k = 0.2, g = 10 m/s²) experiences _____ N of kinetic friction.", answer: "10", acceptedAnswers: ["10", "10.0"], why: "0.2 × 50 = 10 N." },
+        { id: "FG22", topic: "Arithmetic Problems", q: "If a 30 N horizontal pull acts against 10 N friction on a 4 kg block, its acceleration is _____ m/s².", answer: "5", acceptedAnswers: ["5", "5.0"], why: "(30 − 10)/4 = 5 m/s²." },
+        { id: "FG23", topic: "Arithmetic Problems", q: "Pulling a block at an upward angle _____ the normal reaction R.", answer: "reduces", acceptedAnswers: ["reduces", "decreases", "lowers"], why: "R = mg − P sin θ." },
+        { id: "FG24", topic: "Arithmetic Problems", q: "Pushing a block at a downward angle _____ the normal reaction R.", answer: "increases", acceptedAnswers: ["increases", "raises"], why: "R = mg + P sin θ." },
+        { id: "FG25", topic: "Arithmetic Problems", q: "Work done against 20 N friction over 5 m is _____ J.", answer: "100", acceptedAnswers: ["100", "100.0"], why: "20 × 5 = 100 J." },
+        { id: "FG26", topic: "Arithmetic Problems", q: "A 2 kg block on a flat surface (μ_s = 0.5, g = 10 m/s²) needs _____ N horizontally to just move.", answer: "10", acceptedAnswers: ["10", "10.0"], why: "0.5 × 20 = 10 N." },
+        { id: "FG27", topic: "Arithmetic Problems", q: "A car on a rough level road (μ = 0.4, g = 10 m/s²) decelerates at _____ m/s² when braking.", answer: "4", acceptedAnswers: ["4", "4.0"], why: "a = μg = 4 m/s²." },
+        { id: "FG28", topic: "Arithmetic Problems", q: "On a rough horizontal floor, R equals _____ when no vertical external pull acts.", answer: "mg", acceptedAnswers: ["mg", "weight", "w"], why: "Normal reaction balances weight." },
+        { id: "FG29", topic: "Arithmetic Problems", q: "Energy wasted by solid friction is converted mainly into _____ energy.", answer: "heat", acceptedAnswers: ["heat", "thermal"], why: "Work against friction generates heat." },
+        { id: "FG30", topic: "Arithmetic Problems", q: "For a block of weight 40 N pushed at 30° downward with 20 N, R equals _____ N.", answer: "50", acceptedAnswers: ["50", "50.0"], why: "40 + 20 sin 30° = 40 + 10 = 50 N." },
+
+        { id: "FG31", topic: "Reduction & Pros/Cons", q: "Applying oil or grease to reduce friction is called _____.", answer: "lubrication", acceptedAnswers: ["lubrication"], why: "Separates dry metal surfaces." },
+        { id: "FG32", topic: "Reduction & Pros/Cons", q: "Ball _____ reduce friction by changing sliding into rolling.", answer: "bearings", acceptedAnswers: ["bearings"], why: "Used in wheel hubs and axles." },
+        { id: "FG33", topic: "Reduction & Pros/Cons", q: "Shaping aircraft and cars smoothly to cut fluid drag is called _____.", answer: "streamlining", acceptedAnswers: ["streamlining"], why: "Reduces air resistance." },
+        { id: "FG34", topic: "Reduction & Pros/Cons", q: "A hovercraft glides smoothly with very little friction on an air _____.", answer: "cushion", acceptedAnswers: ["cushion"], why: "Air separates hull from ground/water." },
+        { id: "FG35", topic: "Reduction & Pros/Cons", q: "Vehicle _____ rely on friction to slow down and stop safely.", answer: "brakes", acceptedAnswers: ["brakes"], why: "Practical advantage of friction." },
+
+        { id: "FG36", topic: "Viscosity", q: "The SI unit of coefficient of viscosity η is N·s/m² or _____.", answer: "pa·s", acceptedAnswers: ["pa·s", "pas", "pa s", "pascal-second"], why: "Pascal-second." },
+        { id: "FG37", topic: "Viscosity", q: "When temperature rises, the viscosity of a liquid _____.", answer: "decreases", acceptedAnswers: ["decreases", "falls", "reduces"], why: "Cohesive forces weaken." },
+        { id: "FG38", topic: "Viscosity", q: "When temperature rises, the viscosity of a gas _____.", answer: "increases", acceptedAnswers: ["increases", "rises"], why: "Molecular collisions increase." },
+        { id: "FG39", topic: "Viscosity", q: "Unlike solid friction, viscosity depends on the relative _____ of the fluid layers.", answer: "speed", acceptedAnswers: ["speed", "velocity"], why: "Stokes' law shows F_v ∝ v." },
+        { id: "FG40", topic: "Viscosity", q: "Honey flows much slower than water because honey has a higher _____.", answer: "viscosity", acceptedAnswers: ["viscosity"], why: "Stronger internal resistance." },
+
+        { id: "FG41", topic: "Terminal Velocity & Stokes", q: "According to Stokes' law, F_v = 6π _____ rv.", answer: "η", acceptedAnswers: ["η", "eta"], why: "Coefficient of viscosity." },
+        { id: "FG42", topic: "Terminal Velocity & Stokes", q: "The constant maximum speed reached by a falling sphere in a fluid is _____ velocity.", answer: "terminal", acceptedAnswers: ["terminal"], why: "Acceleration drops to zero." },
+        { id: "FG43", topic: "Terminal Velocity & Stokes", q: "At terminal velocity, the acceleration of the falling sphere is _____ m/s².", answer: "0", acceptedAnswers: ["0", "zero"], why: "W = U + F_v." },
+        { id: "FG44", topic: "Terminal Velocity & Stokes", q: "At terminal velocity, Weight = _____ + Viscous drag.", answer: "upthrust", acceptedAnswers: ["upthrust", "buoyancy"], why: "Vertical force balance." },
+        { id: "FG45", topic: "Terminal Velocity & Stokes", q: "Terminal velocity v_t is proportional to the _____ of the sphere's radius r.", answer: "square", acceptedAnswers: ["square"], why: "v_t ∝ r²." },
+        { id: "FG46", topic: "Terminal Velocity & Stokes", q: "In v_t = [2r²(ρ − σ)g] / (_____ η), the missing integer is 9.", answer: "9", acceptedAnswers: ["9", "nine"], why: "(4/3) / 6 = 4/18 = 2/9." },
+        { id: "FG47", topic: "Terminal Velocity & Stokes", q: "If a sphere's radius triples in the same fluid, its terminal velocity increases by a factor of _____.", answer: "9", acceptedAnswers: ["9", "nine"], why: "3² = 9." },
+        { id: "FG48", topic: "Terminal Velocity & Stokes", q: "In Stokes' law, viscous drag F_v is directly proportional to the radius _____.", answer: "r", acceptedAnswers: ["r"], why: "F_v = 6πηrv." },
+        { id: "FG49", topic: "Terminal Velocity & Stokes", q: "On a velocity-time graph, terminal velocity is a _____ line parallel to the time axis.", answer: "horizontal", acceptedAnswers: ["horizontal", "flat"], why: "Constant velocity has zero slope." },
+        { id: "FG50", topic: "Terminal Velocity & Stokes", q: "The upward force exerted by a fluid on an immersed sphere is called _____.", answer: "upthrust", acceptedAnswers: ["upthrust", "buoyant force"], why: "Archimedes' principle." }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+        return copy;
+      }
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return { id: item.id, topic: item.topic, q: item.q, options: shuffled.map((p) => p.text), correctIndex: shuffled.findIndex((p) => p.isCorrect), why: item.why };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. FLOATING JAMB / UTME CBT SCIENTIFIC CALCULATOR (DEGREES MODE)
+       * ------------------------------------------------------------------- */
+      (function initUtmeCalculator() {
+        const widget = document.getElementById("utme-calc-widget"), header = document.getElementById("utme-calc-header"), toggleBtn = document.getElementById("toggle-calc-btn"), closeBtn = document.getElementById("close-calc-btn"), mainDisp = document.getElementById("calc-main-display"), exprDisp = document.getElementById("calc-expr-display");
+        let currentInput = "0", prevValue = null, pendingOp = null, resetNext = false;
+        function updateDisplay() { if (mainDisp) mainDisp.textContent = currentInput; if (exprDisp) exprDisp.textContent = prevValue !== null && pendingOp ? `${prevValue} ${pendingOp}` : ""; }
+        function formatNum(num) { return !Number.isFinite(num) ? "Error" : String(Number(num.toPrecision(10))); }
+        function computeBinary(a, b, op) { switch (op) { case "+": return a + b; case "-": return a - b; case "*": return a * b; case "/": return b === 0 ? NaN : a / b; default: return b; } }
+        if (toggleBtn) toggleBtn.addEventListener("click", () => widget.classList.toggle("hidden"));
+        if (closeBtn) closeBtn.addEventListener("click", () => widget.classList.add("hidden"));
+        widget.querySelectorAll("[data-calc-num]").forEach((btn) => btn.addEventListener("click", () => {
+          const ch = btn.getAttribute("data-calc-num");
+          if (currentInput === "Error" || resetNext) { currentInput = ch === "." ? "0." : ch; resetNext = false; }
+          else if (ch === ".") { if (!currentInput.includes(".")) currentInput += "."; }
+          else currentInput = currentInput === "0" ? ch : currentInput + ch;
+          updateDisplay();
+        }));
+        widget.querySelectorAll("[data-calc-op]").forEach((btn) => btn.addEventListener("click", () => {
+          const op = btn.getAttribute("data-calc-op"), val = parseFloat(currentInput); if (!Number.isFinite(val)) return;
+          if (prevValue !== null && pendingOp && !resetNext) { const res = computeBinary(prevValue, val, pendingOp); prevValue = res; currentInput = formatNum(res); } else prevValue = val;
+          pendingOp = op; resetNext = true; updateDisplay();
+        }));
+        widget.querySelectorAll("[data-calc-act]").forEach((btn) => btn.addEventListener("click", () => {
+          const act = btn.getAttribute("data-calc-act");
+          if (act === "clear") { currentInput = "0"; prevValue = null; pendingOp = null; resetNext = false; }
+          else if (act === "back") { currentInput = (resetNext || currentInput === "Error" || currentInput.length <= 1) ? "0" : currentInput.slice(0, -1); resetNext = false; }
+          else if (act === "eq" && prevValue !== null && pendingOp) { const val = parseFloat(currentInput); if (Number.isFinite(val)) { currentInput = formatNum(computeBinary(prevValue, val, pendingOp)); prevValue = null; pendingOp = null; resetNext = true; } }
+          updateDisplay();
+        }));
+        widget.querySelectorAll("[data-calc-fn]").forEach((btn) => btn.addEventListener("click", () => {
+          const fn = btn.getAttribute("data-calc-fn"), val = parseFloat(currentInput); if (!Number.isFinite(val)) return;
+          const rad = (val * Math.PI) / 180;
+          let res = val;
+          if (fn === "sin") res = Math.sin(rad); else if (fn === "cos") res = Math.cos(rad); else if (fn === "tan") res = Math.abs(Math.cos(rad)) < 1e-12 ? NaN : Math.tan(rad); else if (fn === "sqrt") res = val < 0 ? NaN : Math.sqrt(val); else if (fn === "sq") res = val * val; else if (fn === "pct") res = val / 100; else if (fn === "sign") res = -val;
+          currentInput = formatNum(res); resetNext = true; updateDisplay();
+        }));
+        let dragging = false, sx = 0, sy = 0, ol = 0, ot = 0;
+        header.addEventListener("mousedown", (e) => { if (e.target.id === "close-calc-btn") return; dragging = true; const r = widget.getBoundingClientRect(); widget.style.right = "auto"; widget.style.bottom = "auto"; widget.style.left = `${r.left}px`; widget.style.top = `${r.top}px`; sx = e.clientX; sy = e.clientY; ol = r.left; ot = r.top; });
+        window.addEventListener("mousemove", (e) => { if (!dragging) return; widget.style.left = `${Math.min(Math.max(8, window.innerWidth - widget.offsetWidth - 8), Math.max(8, ol + e.clientX - sx))}px`; widget.style.top = `${Math.min(Math.max(8, window.innerHeight - widget.offsetHeight - 8), Math.max(8, ot + e.clientY - sy))}px`; });
+        window.addEventListener("mouseup", () => { dragging = false; });
+      })();
+
+      /* -------------------------------------------------------------------
+       * 7. CBT ENGINE, PROCTORING, TIMERS & SEPARATE GRADING
+       * ------------------------------------------------------------------- */
+      function countAnsweredTotal() {
+        const a = Object.values(state.exam.answersA || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const b = Object.values(state.exam.answersB || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const total = Math.max(1, (state.exam.sectionAQuestions.length || state.mcqCount) + (state.exam.sectionBQuestions.length || state.gapCount));
+        return { answeredCount: a + b, unansweredCount: Math.max(0, total - a - b), totalQuestions: total };
+      }
+
+      const rulesModal = document.getElementById("rules-modal"), rulesCheck = document.getElementById("rules-agree-checkbox"), beginExamBtn = document.getElementById("confirm-start-exam-btn");
+      document.getElementById("open-rules-btn").addEventListener("click", () => {
+        if (!state.isAssessmentApproved) { showToast("Assessment access not approved.", "warning"); return; }
+        rulesCheck.checked = false; beginExamBtn.disabled = true; rulesModal.classList.remove("hidden"); rulesModal.classList.add("flex");
+      });
+      document.getElementById("close-rules-modal-btn").addEventListener("click", () => { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); });
+      document.getElementById("cancel-rules-btn").addEventListener("click", () => { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); });
+      rulesCheck.addEventListener("change", () => { beginExamBtn.disabled = !rulesCheck.checked; });
+      beginExamBtn.addEventListener("click", () => {
+        if (!rulesCheck.checked) return;
+        rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex");
+        const now = Date.now(), secMs = state.sectionMinutes * 60000;
+        state.exam = {
+          examState: "active", active: true, submitting: false, submitted: false, cancelled: false,
+          section: "A", sectionALocked: false, currentIndex: 0,
+          sectionAQuestions: buildShuffledMcqs(state.mcqCount), sectionBQuestions: shuffleArray(GAP_BANK).slice(0, state.gapCount),
+          answersA: {}, answersB: {}, startedAtMs: now, sectionAEndsAtMs: now + secMs, sectionBEndsAtMs: now + secMs * 2, endsAtMs: now + secMs * 2,
+          timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null, incidents: [], sessionDocId: `${state.user ? state.user.uid : "guest"}_${MODULE_ID}`, attemptNumber: state.completedAttempts + 1
+        };
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+        renderQuestionUI(); startCountdownTimer();
+      });
+
+      function startCountdownTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        state.exam.timerId = setInterval(() => {
+          if (!state.exam.active || state.exam.submitted) { clearInterval(state.exam.timerId); return; }
+          const isA = state.exam.section === "A", remMs = Math.max(0, (isA ? state.exam.sectionAEndsAtMs : state.exam.sectionBEndsAtMs) - Date.now()), remSec = Math.ceil(remMs / 1000);
+          document.getElementById("section-timer-label").textContent = isA ? "Sec A" : "Sec B";
+          document.getElementById("exam-timer-display").textContent = `${String(Math.floor(remSec / 60)).padStart(2, "0")}:${String(remSec % 60).padStart(2, "0")}`;
+          if (remMs <= 0) { if (isA) transitionToSectionB(); else finalizeAndSubmitExam(); }
+        }, 500);
+      }
+
+      function transitionToSectionB() {
+        state.exam.section = "B"; state.exam.sectionALocked = true; state.exam.currentIndex = 0;
+        state.exam.sectionBEndsAtMs = Date.now() + state.sectionMinutes * 60000;
+        renderQuestionUI(); showToast("Now in Section B (20 mins).", "info");
+      }
+
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A", qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions, ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex)); state.exam.currentIndex = idx;
+        const q = qs[idx]; if (!q) return;
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length, totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+        document.getElementById("exam-section-badge").textContent = isA ? `SECTION A: UTME MCQs (${state.exam.sectionAQuestions.length} Qs)` : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs)`;
+        const { answeredCount } = countAnsweredTotal();
+        document.getElementById("exam-progress-text").textContent = `Answered: ${answeredCount} / ${totalQs}`;
+        const palette = document.getElementById("question-palette"); palette.innerHTML = "";
+        qs.forEach((item, i) => {
+          const btn = document.createElement("button"); btn.type = "button";
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== "";
+          btn.className = `h-7 rounded text-[11px] font-bold ${i === idx ? "bg-cyan-600 text-white" : hasAns ? "bg-emerald-600 text-white" : "bg-white border border-slate-300 text-slate-700"}`;
+          btn.textContent = String(offset + i + 1);
+          btn.addEventListener("click", () => { state.exam.currentIndex = i; renderQuestionUI(); });
+          palette.appendChild(btn);
+        });
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `<div class="flex items-center justify-between text-xs font-bold text-cyan-700"><span>Question ${offset + idx + 1} of ${totalQs}</span><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span></div><div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>`;
+        if (isA) {
+          const letters = ["A", "B", "C", "D"], list = document.createElement("div"); list.className = "space-y-2.5";
+          q.options.forEach((optText, oIdx) => {
+            const selected = ans[q.id] === oIdx, btn = document.createElement("button"); btn.type = "button";
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 ${selected ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white"}`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${selected ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${letters[oIdx]}</span><span>${optText}</span>`;
+            btn.addEventListener("click", () => { state.exam.answersA[q.id] = oIdx; renderQuestionUI(); });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const inp = document.createElement("input"); inp.type = "text"; inp.value = ans[q.id] || ""; inp.placeholder = "Type your answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base";
+          inp.addEventListener("input", (e) => { state.exam.answersB[q.id] = e.target.value; });
+          area.appendChild(inp);
+        }
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        document.getElementById("submit-section-btn").textContent = isA ? `Finish Section A & Start Section B (${state.sectionMinutes}m) →` : "Submit Examination";
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => { if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestionUI(); } });
+      document.getElementById("next-q-btn").addEventListener("click", () => { const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions; if (state.exam.currentIndex < qs.length - 1) { state.exam.currentIndex += 1; renderQuestionUI(); } });
+      document.getElementById("submit-section-btn").addEventListener("click", () => { if (state.exam.section === "A") transitionToSectionB(); else finalizeAndSubmitExam(); });
+
+      function normalizeGapInput(val) { return String(val || "").toLowerCase().trim().replace(/\s+/g, " "); }
+      function isGapCorrect(raw, item) { const c = normalizeGapInput(raw); return Boolean(c) && (item.acceptedAnswers || [item.answer]).some((a) => normalizeGapInput(a) === c); }
+
+      function finalizeAndSubmitExam() {
+        if (state.exam.submitted) return;
+        state.exam.submitted = true; state.exam.active = false;
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        let secA = 0, secB = 0; const letters = ["A", "B", "C", "D"];
+        const reviewA = state.exam.sectionAQuestions.map((q, i) => {
+          const picked = state.exam.answersA[q.id], ok = picked === q.correctIndex; if (ok) secA++;
+          return { num: i + 1, topic: q.topic, q: q.q, userAnswer: picked !== undefined ? `${letters[picked]}. ${q.options[picked]}` : "Unanswered", correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`, correct: ok, earned: ok ? 1 : 0, why: q.why };
+        });
+        const reviewB = state.exam.sectionBQuestions.map((g, i) => {
+          const raw = state.exam.answersB[g.id] || "", ok = isGapCorrect(raw, g); if (ok) secB++;
+          return { num: state.exam.sectionAQuestions.length + i + 1, topic: g.topic, q: g.q, userAnswer: raw.trim() || "Unanswered", correctAnswer: g.answer, correct: ok, earned: ok ? 1 : 0, why: g.why };
+        });
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved) document.getElementById("notes-gated-container").classList.remove("hidden");
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+        renderResultPanel({ sectionAScore: secA, sectionATotal: state.exam.sectionAQuestions.length, sectionBScore: secB, sectionBTotal: state.exam.sectionBQuestions.length, totalScore: secA + secB, totalMarks: state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length, _reviewA: reviewA, _reviewB: reviewB });
+      }
+
+      function renderResultPanel(r) {
+        const box = document.getElementById("exam-results-workspace"); if (!box || !r) return;
+        box.classList.remove("hidden");
+        const pct = Number(((r.totalScore / Math.max(1, r.totalMarks)) * 100).toFixed(2));
+        box.innerHTML = `<div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-xl font-extrabold">Assessment Score &amp; Separate Section Grades</h3><span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">Overall: ${pct}%</span></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center"><div class="bg-white/10 rounded-xl p-3 border border-cyan-500/30"><div class="text-xs text-cyan-200">Section A (MCQ)</div><div class="text-lg font-extrabold text-cyan-300">${r.sectionAScore} / ${r.sectionATotal}</div></div><div class="bg-white/10 rounded-xl p-3 border border-indigo-400/30"><div class="text-xs text-indigo-200">Section B (Fill-Gap)</div><div class="text-lg font-extrabold text-indigo-300">${r.sectionBScore} / ${r.sectionBTotal}</div></div><div class="bg-white/10 rounded-xl p-3 border border-emerald-400/40"><div class="text-xs text-emerald-200">Overall Score</div><div class="text-lg font-extrabold text-emerald-300">${r.totalScore} / ${r.totalMarks}</div></div></div></div>`;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
