@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Equilibrium of Forces</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict text selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="physics.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Physics</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">5 Subtopics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">UTME CBT</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Awaiting Sign-In</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="physics.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Particles &amp; Coplanar</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Resolution &amp; Resultant</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Triangle, Polygon &amp; Lami</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Moments &amp; Couples</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">CG &amp; Stability</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">UTME Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Physics: Equilibrium of Forces</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="physics.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Equilibrium of Particles &amp; Coplanar Forces</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Resolution, Resultant &amp; Equilibrant</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Triangle Law, Polygon Law &amp; Lami's Theorem</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Moments, Couples, Torque &amp; Rigid Bodies</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Centre of Gravity &amp; Stability</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="physics.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Physics
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB UTME Physics &bull; Statics &amp; Rotational Balance</span>
+          <span>&bull;</span>
+          <span>Module ID: physics_equilibrium_of_forces</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Equilibrium of Forces
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete WAEC and JAMB UTME Physics notes on equilibrium of particles and coplanar forces, resolution and composition of forces, triangle and polygon laws, Lami&rsquo;s theorem, moments, couples and torque, rigid-body equilibrium conditions, centre of gravity, and stability&mdash;paired with a 100-question proctored UTME CBT assessment.
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q UTME CBT Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">5 Core Subtopics</div>
+          <div class="text-slate-200">Full WAEC/JAMB Scope</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">20m / Section</div>
+          <div class="text-slate-200">40m Total (50 MCQ + 50 Gap)</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">UTME Calculator</div>
+          <div class="text-slate-200">Floating Scientific Keypad</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">1 Attempt Max</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Physics: Equilibrium of Forces</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Equilibrium of Particles &amp; Coplanar Forces</a>
+          <a href="#topic-2" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Resolution, Resultant &amp; Equilibrant</a>
+          <a href="#topic-3" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Triangle Law, Polygon Law &amp; Lami's Theorem</a>
+          <a href="#topic-4" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Moments, Couples, Torque &amp; Rigid Bodies</a>
+          <a href="#topic-5" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Centre of Gravity &amp; Stability</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="physics.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Physics
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:physics_equilibrium_of_forces"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Equilibrium of Forces</strong> lecture notes requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:physics_equilibrium_of_forces</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- 1. EQUILIBRIUM OF PARTICLES & COPLANAR FORCES -->
+          <article id="topic-1" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 1</span>
+              <span>Translational Balance &bull; Concurrent &amp; Non-Concurrent Systems</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Equilibrium of Particles &amp; Coplanar Forces</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A body or particle is said to be in <strong>equilibrium</strong> when the net (resultant) force acting on it is zero, causing zero linear acceleration (<code class="font-mono">&Sigma;F = 0</code>). A body in equilibrium is either <em>at rest</em> (<strong>static equilibrium</strong>) or moving with <em>constant velocity in a straight line</em> (<strong>dynamic equilibrium</strong>).
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Key Principles &amp; Classifications</div>
+                <div><strong>1. Equilibrium of a Particle:</strong> A particle has negligible dimensions, so all forces act through the same point (no rotation). The sole necessary and sufficient condition is <code class="font-mono font-bold">&Sigma;F = 0</code>, i.e., <code class="font-mono">&Sigma;F_x = 0</code> and <code class="font-mono">&Sigma;F_y = 0</code>.</div>
+                <div><strong>2. Coplanar Forces:</strong> Forces whose lines of action all lie in the <em>same plane</em> (e.g., all drawn on a single sheet of paper or acting in a vertical plane).</div>
+                <div><strong>3. Concurrent Forces:</strong> Forces whose lines of action meet or intersect at a single common point.</div>
+                <div><strong>4. Non-Concurrent Forces:</strong> Forces whose lines of action do not meet at a single point (e.g., parallel forces on a beam or forces forming a couple). They can cause both translation and rotation.</div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Force System / Type</th>
+                      <th>Definition</th>
+                      <th>Example in Physics</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Static Equilibrium</strong></td>
+                      <td>Body remains permanently at rest (<code class="font-mono">v = 0, a = 0</code>).</td>
+                      <td>A book resting on a table; a hanging traffic light.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Dynamic Equilibrium</strong></td>
+                      <td>Body moves at constant velocity (<code class="font-mono">v = const &ne; 0, a = 0</code>).</td>
+                      <td>A parachutist falling at terminal velocity; a car cruising at steady speed.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Concurrent Coplanar Forces</strong></td>
+                      <td>Lie in the same plane and intersect at one point.</td>
+                      <td>Tension strings supporting a single hanging mass.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Non-Concurrent Coplanar Forces</strong></td>
+                      <td>Lie in the same plane but do not meet at one point.</td>
+                      <td>Forces acting along a seesaw or a simply supported beam.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB UTME Examination Points</div>
+                <div>&bull; For a particle under <strong>two forces</strong> to be in equilibrium, the two forces must be <em>equal in magnitude</em>, <em>opposite in direction</em>, and act along the <em>same line of action</em> (collinear).</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> A moving object cannot be in equilibrium. <strong>Correction:</strong> Any object moving at <em>constant velocity</em> has <code class="font-mono">a = 0</code> and therefore <code class="font-mono">&Sigma;F = 0</code> (dynamic equilibrium).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. RESOLUTION & COMPOSITION OF FORCES, RESULTANT & EQUILIBRANT -->
+          <article id="topic-2" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 2</span>
+              <span>Vector Addition &bull; Parallelogram Law &amp; Rectangular Components</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Resolution &amp; Composition of Forces, Resultant &amp; Equilibrant</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Resolution of Forces</strong> is the splitting of a single force into two mutually perpendicular components (usually horizontal <code class="font-mono">F_x</code> and vertical <code class="font-mono">F_y</code>). <strong>Composition of Forces</strong> is the reverse process: combining two or more forces into a single equivalent force called the <strong>resultant (<code class="font-mono">R</code>)</strong>.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Formulas for Resultant, Components &amp; Equilibrant</div>
+                <div><strong>1. Rectangular Components (Force F at angle &theta; to x-axis):</strong>
+                  <br /><code class="font-mono font-bold">F_x = F cos &theta;</code> &nbsp;|&nbsp; <code class="font-mono font-bold">F_y = F sin &theta;</code></div>
+                <div><strong>2. Composition of Multiple Forces:</strong> Sum all x-components (<code class="font-mono">R_x = &Sigma;F_x</code>) and all y-components (<code class="font-mono">R_y = &Sigma;F_y</code>):
+                  <br /><code class="font-mono font-bold text-base">R = &radic;(R_x&sup2; + R_y&sup2;)</code> &nbsp; at direction &nbsp; <code class="font-mono font-bold">tan &theta; = R_y / R_x</code></div>
+                <div><strong>3. Parallelogram Law (Two forces P and Q inclined at angle &theta;):</strong>
+                  <br /><code class="font-mono font-bold">R = &radic;(P&sup2; + Q&sup2; + 2PQ cos &theta;)</code></div>
+                <div><strong>4. Equilibrant (E):</strong> The single force that balances a system of forces and brings the body into equilibrium. It is <strong>equal in magnitude</strong> to the resultant <code class="font-mono">R</code> but acts in the <strong>exact opposite direction</strong> (<code class="font-mono font-bold">E = &minus;R</code>, angle <code class="font-mono">&theta; + 180&deg;</code>).</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation: Resultant &amp; Equilibrant of Two Forces</div>
+                <div>Two forces of <code class="font-mono">6 N</code> due East and <code class="font-mono">8 N</code> due North act simultaneously on a body. Find (a) the resultant force and (b) the equilibrant force.</div>
+                <div>&bull; <strong>(a)</strong> <code class="font-mono">R = &radic;(6&sup2; + 8&sup2;) = &radic;100 = 10 N</code> at <code class="font-mono">&theta; = tan&minus;1(8/6) = 53.1&deg;</code> North of East.</div>
+                <div>&bull; <strong>(b)</strong> Equilibrant <code class="font-mono">E = 10 N</code> at <code class="font-mono">53.1&deg;</code> South of West (opposite direction to <code class="font-mono">R</code>).</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB UTME Examination Points</div>
+                <div>&bull; When two forces <code class="font-mono">P</code> and <code class="font-mono">Q</code> act at <code class="font-mono">0&deg;</code>, <code class="font-mono">R_max = P + Q</code>. At <code class="font-mono">180&deg;</code>, <code class="font-mono">R_min = |P &minus; Q|</code>. Any resultant must satisfy <code class="font-mono">|P &minus; Q| &le; R &le; P + Q</code>.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Confusing the resultant with the equilibrant. <strong>Correction:</strong> The <em>resultant</em> has the same effect as all forces combined; the <em>equilibrant</em> cancels the resultant so net force is zero.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. TRIANGLE LAW, POLYGON LAW & LAMI'S THEOREM -->
+          <article id="topic-3" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 3</span>
+              <span>Graphical &amp; Trigonometric Equilibrium Methods</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Triangle Law of Forces, Polygon Law of Forces &amp; Lami&rsquo;s Theorem</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                When three or more coplanar concurrent forces hold a particle in equilibrium, their vectors form a <strong>closed geometric figure</strong> when drawn head-to-tail in order.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Statements of the Three Laws</div>
+                <div><strong>1. Triangle Law of Forces:</strong> If three coplanar concurrent forces acting at a point are in equilibrium, they can be represented in magnitude and direction by the three sides of a triangle taken in order (closed vector triangle).</div>
+                <div><strong>2. Polygon Law of Forces:</strong> If any number of coplanar concurrent forces acting at a point are in equilibrium, they can be represented in magnitude and direction by the sides of a closed polygon taken in order. (If the polygon fails to close, the closing side drawn from start to finish represents the resultant.)</div>
+                <div><strong>3. Lami&rsquo;s Theorem:</strong> If three coplanar concurrent forces <code class="font-mono">F_1, F_2, F_3</code> keep a particle in equilibrium, each force is directly proportional to the sine of the angle between the other two forces:
+                  <br /><code class="font-mono font-bold text-base">F_1 / sin &alpha; = F_2 / sin &beta; = F_3 / sin &gamma;</code></div>
+              </div>
+
+              <!-- Labelled SVG Diagram: Vector Triangle & Lami's Theorem -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagrams: (a) Triangle Law of Forces &amp; (b) Lami&rsquo;s Theorem</div>
+                <svg viewBox="0 0 680 220" class="w-full h-auto max-h-56 mx-auto" role="img" aria-label="Triangle law of forces closed vector triangle and Lami theorem three concurrent forces at equilibrium">
+                  <rect x="0" y="0" width="680" height="220" rx="10" fill="#060d1f" />
+                  <!-- Left: Closed Vector Triangle -->
+                  <text x="85" y="25" font-size="11.5" font-weight="700" fill="#22d3ee">(a) Closed Vector Triangle</text>
+                  <line x1="70" y1="175" x2="260" y2="175" stroke="#fbbf24" stroke-width="3" />
+                  <polygon points="175,175 162,169 162,181" fill="#fbbf24" />
+                  <text x="155" y="195" font-size="11" font-weight="700" fill="#fbbf24">F&#8321;</text>
+
+                  <line x1="260" y1="175" x2="170" y2="55" stroke="#34d399" stroke-width="3" />
+                  <polygon points="210,108 212,122 223,115" fill="#34d399" />
+                  <text x="228" y="115" font-size="11" font-weight="700" fill="#34d399">F&#8322;</text>
+
+                  <line x1="170" y1="55" x2="70" y2="175" stroke="#f472b6" stroke-width="3" />
+                  <polygon points="116,120 128,116 121,105" fill="#f472b6" />
+                  <text x="92" y="108" font-size="11" font-weight="700" fill="#f472b6">F&#8323;</text>
+
+                  <!-- Divider -->
+                  <line x1="340" y1="20" x2="340" y2="200" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
+
+                  <!-- Right: Lami's Theorem -->
+                  <text x="435" y="25" font-size="11.5" font-weight="700" fill="#22d3ee">(b) Lami&rsquo;s Theorem (Point O)</text>
+                  <circle cx="510" cy="120" r="4" fill="#ffffff" />
+                  <text x="518" y="124" font-size="10.5" fill="#e2e8f0">O</text>
+
+                  <!-- F1 up-left -->
+                  <line x1="510" y1="120" x2="415" y2="65" stroke="#fbbf24" stroke-width="3" />
+                  <polygon points="415,65 428,65 422,76" fill="#fbbf24" />
+                  <text x="392" y="62" font-size="11" font-weight="700" fill="#fbbf24">F&#8321;</text>
+
+                  <!-- F2 up-right -->
+                  <line x1="510" y1="120" x2="605" y2="65" stroke="#34d399" stroke-width="3" />
+                  <polygon points="605,65 592,65 598,76" fill="#34d399" />
+                  <text x="610" y="62" font-size="11" font-weight="700" fill="#34d399">F&#8322;</text>
+
+                  <!-- F3 straight down -->
+                  <line x1="510" y1="120" x2="510" y2="202" stroke="#f472b6" stroke-width="3" />
+                  <polygon points="510,202 504,189 516,189" fill="#f472b6" />
+                  <text x="520" y="200" font-size="11" font-weight="700" fill="#f472b6">F&#8323; (W)</text>
+
+                  <!-- Angles -->
+                  <text x="505" y="88" font-size="11" font-weight="700" fill="#e0f2fe">&gamma;</text>
+                  <text x="542" y="148" font-size="11" font-weight="700" fill="#e0f2fe">&alpha;</text>
+                  <text x="468" y="148" font-size="11" font-weight="700" fill="#e0f2fe">&beta;</text>
+                </svg>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation: Lami&rsquo;s Theorem</div>
+                <div>A mass of weight <code class="font-mono">100 N</code> hangs in equilibrium from two strings inclined at <code class="font-mono">30&deg;</code> and <code class="font-mono">60&deg;</code> to the horizontal ceiling. Find the tensions <code class="font-mono">T_1</code> and <code class="font-mono">T_2</code>.</div>
+                <div>&bull; Angle between <code class="font-mono">T_1</code> and <code class="font-mono">T_2</code> is <code class="font-mono">90&deg;</code>. Angle opposite <code class="font-mono">T_1</code> is <code class="font-mono">90&deg; + 60&deg; = 150&deg;</code>. Angle opposite <code class="font-mono">T_2</code> is <code class="font-mono">90&deg; + 30&deg; = 120&deg;</code>.</div>
+                <div>&bull; <code class="font-mono">T_1 / sin 150&deg; = T_2 / sin 120&deg; = 100 / sin 90&deg;</code></div>
+                <div>&bull; <code class="font-mono">T_1 = 100 &times; 0.5 = 50 N</code>; <code class="font-mono">T_2 = 100 &times; 0.866 = 86.6 N</code>.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Applying Lami&rsquo;s theorem to four forces. <strong>Correction:</strong> Lami&rsquo;s theorem applies strictly to <strong>three</strong> coplanar concurrent forces in equilibrium.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. MOMENTS, COUPLES, TORQUE & RIGID BODIES -->
+          <article id="topic-4" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 4</span>
+              <span>Rotational Turning Effects &bull; Rigid-Body Conditions</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Moment of a Force, Principle of Moments, Couples &amp; Torque</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Moment of a Force (Torque)</strong> is the turning effect of a force about a fixed point (fulcrum/pivot). It is measured as the product of the force and the <strong>perpendicular distance</strong> from the pivot to the line of action of the force.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Formulas &amp; Conditions for Equilibrium of Rigid Bodies</div>
+                <div><strong>1. Moment of a Force:</strong> <code class="font-mono font-bold">M = F &times; d_&perp;</code> (SI unit: <strong>N&middot;m</strong>, vector quantity).</div>
+                <div><strong>2. Principle of Moments:</strong> For a body in rotational equilibrium about any pivot, the sum of clockwise moments equals the sum of anticlockwise moments:
+                  <br /><code class="font-mono font-bold">&Sigma;M_clockwise = &Sigma;M_anticlockwise</code></div>
+                <div><strong>3. Couple &amp; Torque of a Couple:</strong> A <em>couple</em> consists of two <strong>equal and opposite parallel forces</strong> whose lines of action do not coincide. Its net linear force is zero (<code class="font-mono">&Sigma;F = 0</code>), so it produces <em>pure rotation</em> with torque:
+                  <br /><code class="font-mono font-bold">&tau; = F &times; d</code> (where <code class="font-mono">d</code> is the perpendicular distance between the two forces).</div>
+                <div><strong>4. Complete Conditions for Equilibrium of a Rigid Body (Coplanar):</strong>
+                  <br />&bull; <strong>Translational:</strong> <code class="font-mono">&Sigma;F_x = 0</code> and <code class="font-mono">&Sigma;F_y = 0</code> (forces upward = forces downward; left = right).
+                  <br />&bull; <strong>Rotational:</strong> <code class="font-mono">&Sigma;M = 0</code> (sum of clockwise moments = sum of anticlockwise moments about any point).</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Calculation: Uniform Metre Rule Balance</div>
+                <div>A uniform metre rule of mass <code class="font-mono">0.1 kg</code> (weight <code class="font-mono">1.0 N</code> acting at the <code class="font-mono">50 cm</code> mark) is pivoted at the <code class="font-mono">40 cm</code> mark. A mass hanging at the <code class="font-mono">10 cm</code> mark balances it horizontally. Find the weight of the hanging mass.</div>
+                <div>&bull; Taking moments about the <code class="font-mono">40 cm</code> pivot: Anticlockwise moment = <code class="font-mono">W &times; (40 &minus; 10) = 30W</code>. Clockwise moment = <code class="font-mono">1.0 &times; (50 &minus; 40) = 10 N&middot;cm</code>.</div>
+                <div>&bull; Equating: <code class="font-mono">30W = 10 &rArr; W = 0.33 N</code>.</div>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB UTME Examination Points</div>
+                <div>&bull; A couple <strong>cannot</strong> be balanced by a single force; it can only be balanced by an equal and opposite couple.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> Forgetting to include the weight of a uniform beam when taking moments. <strong>Correction:</strong> Always act the beam&rsquo;s own weight vertically downwards at its <em>midpoint</em> (<code class="font-mono">50 cm</code> mark for a metre rule).</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. CENTRE OF GRAVITY & STABILITY -->
+          <article id="topic-5" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 5</span>
+              <span>Centre of Gravity &bull; Stable, Unstable &amp; Neutral Equilibrium</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Centre of Gravity &amp; Stability</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Centre of Gravity (CG)</strong> is the single point through which the entire weight of a body appears to act vertically downwards, regardless of the body&rsquo;s orientation. For an <em>irregular lamina</em>, the CG is found experimentally using the <strong>plumb-line method</strong> (suspending the lamina freely from two or more holes and finding the intersection of the vertical plumb lines).
+              </p>
+
+              <!-- Labelled SVG Diagram: Three States of Stability -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagrams: Three States of Equilibrium (Cone / Sphere)</div>
+                <svg viewBox="0 0 680 185" class="w-full h-auto max-h-48 mx-auto" role="img" aria-label="Stable, unstable, and neutral equilibrium shown with cones and a sphere">
+                  <rect x="0" y="0" width="680" height="185" rx="10" fill="#060d1f" />
+                  <!-- Floor line -->
+                  <line x1="30" y1="145" x2="650" y2="145" stroke="#94a3b8" stroke-width="2" />
+
+                  <!-- 1. Stable -->
+                  <polygon points="115,50 65,145 165,145" fill="#0e7490" stroke="#22d3ee" stroke-width="2" />
+                  <circle cx="115" cy="120" r="4" fill="#fbbf24" />
+                  <text x="124" y="124" font-size="10" font-weight="700" fill="#fbbf24">CG</text>
+                  <text x="64" y="168" font-size="11" font-weight="700" fill="#34d399">Stable Equilibrium</text>
+
+                  <!-- 2. Unstable -->
+                  <polygon points="340,145 290,50 390,50" fill="#9a3412" stroke="#fb923c" stroke-width="2" />
+                  <circle cx="340" cy="76" r="4" fill="#fbbf24" />
+                  <text x="349" y="80" font-size="10" font-weight="700" fill="#fbbf24">CG</text>
+                  <text x="282" y="168" font-size="11" font-weight="700" fill="#fb923c">Unstable Equilibrium</text>
+
+                  <!-- 3. Neutral -->
+                  <circle cx="560" cy="105" r="40" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+                  <circle cx="560" cy="105" r="4" fill="#fbbf24" />
+                  <text x="569" y="109" font-size="10" font-weight="700" fill="#fbbf24">CG</text>
+                  <text x="504" y="168" font-size="11" font-weight="700" fill="#60a5fa">Neutral Equilibrium</text>
+                </svg>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>State of Stability</th>
+                      <th>When Slightly Displaced</th>
+                      <th>Change in CG Height</th>
+                      <th>Restoring Moment &amp; Example</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Stable Equilibrium</strong></td>
+                      <td>Returns to its original position.</td>
+                      <td>CG <strong>rises</strong> (PE increases).</td>
+                      <td>Restoring moment returns it. E.g., cone on its flat base, racing car.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Unstable Equilibrium</strong></td>
+                      <td>Moves further away / topples over.</td>
+                      <td>CG <strong>falls</strong> (PE decreases).</td>
+                      <td>Overturning moment increases tilt. E.g., cone balanced on its apex.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Neutral Equilibrium</strong></td>
+                      <td>Remains at rest in the new position.</td>
+                      <td>CG height <strong>stays constant</strong>.</td>
+                      <td>Zero net moment. E.g., sphere or cylinder resting on its curved side.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="exam-tip-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-emerald-950">WAEC / JAMB UTME Examination Points</div>
+                <div>&bull; Stability of a body is increased by: (1) <strong>lowering the centre of gravity</strong> (heavy base), and (2) <strong>widening the base area</strong> of support.</div>
+              </div>
+
+              <div class="pitfall-box text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-amber-950">Common Examination Misconceptions</div>
+                <div>&bull; <strong>Misconception:</strong> The CG must always lie inside the solid material of an object. <strong>Correction:</strong> For hollow objects like a uniform ring, boomerang, or L-shaped bracket, the CG can lie in empty space outside the material.</div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:physics_equilibrium_of_forces"
+             moduleId: "physics_equilibrium_of_forces"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; JAMB UTME Proctored CBT</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Examination Gate &amp; 100-Question UTME CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Qs (50 MCQ + 50 Fill) &bull; 20m / Section (40m Total) &bull; 1 Attempt Max &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Strict 1-Attempt &amp; Timed-Section Policy: Each student is permitted <strong>1 attempt</strong> unless granted additional attempts by the administrator. Section A runs for <strong>20 minutes</strong> and transitions automatically to Section B for <strong>20 minutes</strong> (40 minutes total). A floating JAMB/UTME CBT scientific calculator is built in.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 UTME MCQs (20:00)</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="toggle-calc-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h6m-6 4h2m4 0h.01M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                  </svg>
+                  <span>UTME Calculator</span>
+                </button>
+                <span id="telemetry-live-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold">Live Sync: Online</span>
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base" title="Section Time Remaining">
+                  <span id="section-timer-label" class="text-[10px] uppercase text-cyan-300 mr-1">Sec A</span>
+                  <span id="exam-timer-display">20:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Palette -->
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+
+            <!-- Question Card -->
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <!-- Navigation & Submit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Finish Section A &amp; Start Section B (20m) &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULTS / WITHHELD WORKSPACE -->
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div><!-- /Main Content Column -->
+    </div>
+  </main>
+
+  <!-- FLOATING JAMB / UTME CBT CALCULATOR WIDGET -->
+  <div id="utme-calc-widget" class="fixed bottom-4 right-4 z-50 hidden w-72 sm:w-80 bg-[#060d1f] text-white rounded-2xl shadow-2xl border-2 border-cyan-500/70 overflow-hidden select-none">
+    <div id="utme-calc-header" class="bg-gradient-to-r from-[#0b162c] to-cyan-950 px-3.5 py-2.5 flex items-center justify-between cursor-move border-b border-cyan-800">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">JAMB / UTME CBT Calc (DEG)</span>
+      </div>
+      <button id="close-calc-btn" type="button" aria-label="Close Calculator" class="w-6 h-6 rounded-md bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+    </div>
+
+    <div class="p-3 space-y-2.5">
+      <div class="bg-[#040a17] border border-cyan-800/80 rounded-xl p-2.5 text-right font-mono">
+        <div id="calc-expr-display" class="text-[11px] text-cyan-400 h-4 truncate"></div>
+        <div id="calc-main-display" class="text-xl font-extrabold text-white truncate">0</div>
+      </div>
+
+      <div class="grid grid-cols-5 gap-1.5 text-xs font-mono font-bold">
+        <button type="button" data-calc-fn="sin" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">sin</button>
+        <button type="button" data-calc-fn="cos" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">cos</button>
+        <button type="button" data-calc-fn="tan" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">tan</button>
+        <button type="button" data-calc-fn="sqrt" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">&radic;x</button>
+        <button type="button" data-calc-fn="sq" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">x&sup2;</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 text-sm font-mono font-bold">
+        <button type="button" data-calc-act="clear" class="py-2.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white transition">AC</button>
+        <button type="button" data-calc-act="back" class="py-2.5 rounded-lg bg-amber-600/90 hover:bg-amber-600 text-white transition">DEL</button>
+        <button type="button" data-calc-fn="pct" class="py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-cyan-200 transition">%</button>
+        <button type="button" data-calc-op="/" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&divide;</button>
+
+        <button type="button" data-calc-num="7" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">7</button>
+        <button type="button" data-calc-num="8" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">8</button>
+        <button type="button" data-calc-num="9" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">9</button>
+        <button type="button" data-calc-op="*" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&times;</button>
+
+        <button type="button" data-calc-num="4" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">4</button>
+        <button type="button" data-calc-num="5" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">5</button>
+        <button type="button" data-calc-num="6" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">6</button>
+        <button type="button" data-calc-op="-" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&minus;</button>
+
+        <button type="button" data-calc-num="1" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">1</button>
+        <button type="button" data-calc-num="2" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">2</button>
+        <button type="button" data-calc-num="3" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">3</button>
+        <button type="button" data-calc-op="+" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">+</button>
+
+        <button type="button" data-calc-fn="sign" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">&plusmn;</button>
+        <button type="button" data-calc-num="0" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">0</button>
+        <button type="button" data-calc-num="." class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">.</button>
+        <button type="button" data-calc-act="eq" class="py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold transition">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Strict 1-Attempt Policy:</strong> You have only <strong>1 attempt</strong> for this assessment unless explicitly granted additional attempts by an administrator.</li>
+        <li><strong>20 Minutes Per Section (40 Minutes Total):</strong> Section A (50 UTME MCQs) has a strict <strong>20-minute</strong> timer and automatically advances to Section B (50 Fill-in-the-Gap) when its 20 minutes elapse. Section B has its own <strong>20-minute</strong> timer and auto-submits when time expires.</li>
+        <li><strong>Separate Grading &amp; Zero Negative Marking:</strong> Section A and Section B are graded independently alongside your combined score. Correct answers award <strong>+1 mark</strong>; wrong or unanswered items award <strong>0 marks</strong>.</li>
+        <li><strong>UTME CBT Calculator &amp; Proctoring:</strong> Use the built-in UTME Calculator button during the exam. Fullscreen, tab/visibility monitoring, live session heartbeats, and clipboard/context-menu guards are active.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Physics &bull; Equilibrium of Forces</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="physics.html" class="hover:text-cyan-300 transition">Back to Physics</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "physics_equilibrium_of_forces";
+      const ASSESSMENT_TITLE = "Equilibrium of Forces";
+      const SUBJECT_NAME = "Physics";
+      const TOPIC_NAME = "Equilibrium of Forces";
+      const NOTES_FEATURE_KEY = "notes:physics_equilibrium_of_forces";
+      const EXAM_FEATURE_KEY = "assessment:physics_equilibrium_of_forces";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+      const HEARTBEAT_INTERVAL_MS = 20000;
+      const DEFAULT_SECTION_MINUTES = 20;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+        firebaseReady = false;
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null,
+        userData: null,
+        maintenanceActive: false,
+        assessmentEnabled: true,
+        isNotesApproved: false,
+        notesEligibilityState: "locked",
+        notesUnsubscribe: null,
+        isAssessmentApproved: false,
+        assessmentEligibilityState: "locked",
+        userUnsubscribe: null,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        maxAttemptsAllowed: 1,
+        sectionMinutes: DEFAULT_SECTION_MINUTES,
+        durationMinutes: DEFAULT_SECTION_MINUTES * 2,
+        mcqCount: 50,
+        gapCount: 50,
+        resultsReleased: true,
+        resultsWithheld: false,
+        latestResultDoc: null,
+        security: {
+          level: "STANDARD",
+          requireFullscreen: true,
+          fullscreenFailPolicy: "warn_and_log",
+          tabSwitch: true,
+          pageVisibility: true,
+          focusChange: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmitOnViolation: false,
+          maxIncidentsAutoSubmit: 5,
+          interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle",
+          active: false,
+          submitting: false,
+          submitted: false,
+          cancelled: false,
+          section: "A",
+          sectionALocked: false,
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          startedAtMs: null,
+          sectionAEndsAtMs: null,
+          sectionBEndsAtMs: null,
+          endsAtMs: null,
+          timerId: null,
+          heartbeatIntervalId: null,
+          sessionUnsubscribe: null,
+          incidents: [],
+          sessionDocId: null,
+          attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 350);
+        }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot");
+        const lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      function getStudentDisplayName(user) {
+        return (
+          (state.userData && (state.userData.fullName || state.userData.name)) ||
+          (user && (user.displayName || user.email)) ||
+          "Student"
+        );
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. PERMISSION-SAFE ADMIN CONFIG SYNC
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig(user) {
+        if (!firebaseReady || !db || !user) {
+          setSyncPill(false, "Awaiting Sign-In");
+          return;
+        }
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName && typeof g.platformName === "string") {
+              document.querySelectorAll(".pm-brand-name").forEach((el) => { el.textContent = g.platformName; });
+            }
+            if (g.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(g.accentColor)) {
+              document.documentElement.style.setProperty("--pm-accent", g.accentColor);
+            }
+            if (g.announcement) banners.push(`Announcement: ${String(g.announcement)}`);
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) {
+              maintenance = true;
+              banners.push("Maintenance Mode is active: protected learning and assessment actions are paused.");
+            }
+            if (g.security && typeof g.security === "object") Object.assign(state.security, g.security);
+            if (g.examSecurity && typeof g.examSecurity === "object") Object.assign(state.security, g.examSecurity);
+          }
+
+          state.maintenanceActive = maintenance;
+          let defaultAttempts = 1;
+          let sectionMins = DEFAULT_SECTION_MINUTES;
+          let mcqCount = 50;
+          let gapCount = 50;
+          let enabled = true;
+          let resultsReleased = true;
+          let resultsWithheld = false;
+
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false || a.isOpen === false) enabled = false;
+            const rawAttempts = Number(a.maxAttempts ?? a.allowedAttempts ?? a.defaultAttempts ?? 1);
+            if (Number.isFinite(rawAttempts) && rawAttempts >= 1) defaultAttempts = Math.floor(rawAttempts);
+            const rawSecMins = Number(a.sectionDurationMinutes ?? 20);
+            if (Number.isFinite(rawSecMins) && rawSecMins > 0) sectionMins = Math.floor(rawSecMins);
+            const rawMcq = Number(a.mcqCount ?? 50);
+            const rawGap = Number(a.gapCount ?? a.fillGapCount ?? 50);
+            if (Number.isFinite(rawMcq) && rawMcq >= 1 && rawMcq <= MCQ_BANK.length) mcqCount = Math.floor(rawMcq);
+            if (Number.isFinite(rawGap) && rawGap >= 1 && rawGap <= GAP_BANK.length) gapCount = Math.floor(rawGap);
+            if (typeof a.resultsReleased === "boolean") resultsReleased = a.resultsReleased;
+            if (typeof a.releaseResults === "boolean") resultsReleased = a.releaseResults;
+            if (typeof a.resultsWithheld === "boolean") resultsWithheld = a.resultsWithheld;
+            if (typeof a.withholdResults === "boolean") resultsWithheld = a.withholdResults;
+            if (a.security && typeof a.security === "object") Object.assign(state.security, a.security);
+          }
+
+          state.assessmentEnabled = enabled;
+          state.sectionMinutes = sectionMins;
+          state.durationMinutes = sectionMins * 2;
+          state.mcqCount = mcqCount;
+          state.gapCount = gapCount;
+          state.resultsReleased = resultsReleased;
+          state.resultsWithheld = resultsWithheld;
+          state.maxAttemptsAllowed = Math.max(1, defaultAttempts + state.bonusAttempts);
+
+          const totalQs = state.mcqCount + state.gapCount;
+          const metaEl = document.getElementById("assessment-meta-summary");
+          if (metaEl) {
+            metaEl.textContent = `${totalQs} Qs (${state.mcqCount} MCQ + ${state.gapCount} Fill) • ${state.sectionMinutes}m / Section (${state.durationMinutes}m Total) • ${state.maxAttemptsAllowed} Attempt(s) • +1 / 0`;
+          }
+          setSyncPill(true, "Live Admin Sync");
+        } catch (err) {
+          console.warn("[PrepMode] Admin config sync fallback:", err);
+          setSyncPill(true, "Connected");
+        }
+        renderBanners(banners);
+      }
+
+      function clearTelemetryTimersAndListeners() {
+        if (state.exam.heartbeatIntervalId) { clearInterval(state.exam.heartbeatIntervalId); state.exam.heartbeatIntervalId = null; }
+        if (state.exam.sessionUnsubscribe) { try { state.exam.sessionUnsubscribe(); } catch (_) {} state.exam.sessionUnsubscribe = null; }
+      }
+
+      async function handleSignOut() {
+        try {
+          if (state.exam.timerId) clearInterval(state.exam.timerId);
+          clearTelemetryTimersAndListeners();
+          if (state.notesUnsubscribe) state.notesUnsubscribe();
+          if (state.userUnsubscribe) state.userUnsubscribe();
+          if (auth) await auth.signOut();
+        } catch (err) {
+          console.error("[PrepMode] Sign out error:", err);
+        } finally {
+          try {
+            Object.keys(localStorage).forEach((k) => { if (k.startsWith("firebase:")) localStorage.removeItem(k); });
+            Object.keys(sessionStorage).forEach((k) => { if (k.startsWith("firebase:")) sessionStorage.removeItem(k); });
+          } catch (_) {}
+          state.user = null;
+          state.userData = null;
+          state.isNotesApproved = false;
+          state.isAssessmentApproved = false;
+          window.location.href = "index.html";
+        }
+      }
+      document.getElementById("sign-out-btn").addEventListener("click", handleSignOut);
+
+      /* Mobile Drawer */
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      function openDrawer() { drawer.classList.remove("-translate-x-full"); backdrop.classList.remove("hidden"); }
+      function closeDrawer() { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); }
+      document.getElementById("mobile-menu-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT) EVALUATION
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text");
+        const badgeEl = document.getElementById("notes-eligibility-badge");
+        const heroEl = document.getElementById("hero-notes-status");
+        const reqBtn = document.getElementById("request-notes-btn");
+        const notesContainer = document.getElementById("notes-gated-container");
+
+        if (textEl) textEl.textContent = messageText;
+        if (nextState === "approved" && state.isNotesApproved === true && !state.maintenanceActive) {
+          if (badgeEl) { badgeEl.textContent = "Notes Unlocked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"; }
+          if (heroEl) { heroEl.textContent = "Unlocked (All 5 Subtopics Active)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5"; }
+          if (notesContainer && !state.exam.active) notesContainer.classList.remove("hidden");
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) {
+            if (nextState === "pending") { badgeEl.textContent = "Pending Approval"; badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900"; }
+            else if (nextState === "restricted") { badgeEl.textContent = "Restricted / Inactive"; badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900"; }
+            else { badgeEl.textContent = "Locked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800"; }
+          }
+          if (heroEl) {
+            heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)";
+            heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+          }
+        }
+        if (reqBtn) {
+          reqBtn.disabled = !(Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error"));
+          reqBtn.textContent = nextState === "approved" ? "Lecture Notes Approved" : nextState === "pending" ? "Notes Request Pending Approval" : nextState === "error" ? "Retry Notes Request" : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text");
+        const badgeEl = document.getElementById("eligibility-badge");
+        const heroEl = document.getElementById("hero-assess-status");
+        const reqBtn = document.getElementById("request-access-btn");
+        const startBtn = document.getElementById("open-rules-btn");
+
+        if (statusEl) statusEl.textContent = messageText;
+        if (badgeEl) {
+          if (nextState === "approved") { badgeEl.textContent = "Assessment Approved"; badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"; }
+          else if (nextState === "pending") { badgeEl.textContent = "Pending Approval"; badgeEl.className = "px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900"; }
+          else if (nextState === "exhausted") { badgeEl.textContent = "Attempts Exhausted (1/1 Used)"; badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900"; }
+          else if (nextState === "restricted") { badgeEl.textContent = "Restricted / Closed"; badgeEl.className = "px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-bold text-rose-900"; }
+          else { badgeEl.textContent = "Locked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800"; }
+        }
+        if (heroEl) {
+          if (nextState === "approved") { heroEl.textContent = "Approved (Ready to Begin)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5"; }
+          else if (nextState === "pending") { heroEl.textContent = "Pending Admin Approval"; heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5"; }
+          else if (nextState === "exhausted") { heroEl.textContent = "Attempt Limit Reached (Admin Grant Required)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5"; }
+          else { heroEl.textContent = "Locked (Separate Approval Required)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5"; }
+        }
+        if (reqBtn) {
+          reqBtn.disabled = !(Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error"));
+          reqBtn.textContent = nextState === "approved" ? "Assessment Access Approved" : nextState === "pending" ? "Request Pending Approval" : nextState === "exhausted" ? "Attempt Used (Ask Admin for Extra Attempt)" : nextState === "error" ? "Retry Status Check" : "Request Assessment Access";
+        }
+        if (startBtn) {
+          startBtn.disabled = !state.isAssessmentApproved || nextState !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+        }
+      }
+
+      async function fetchUidScopedDocs(collectionName, uid) {
+        const docsMap = new Map();
+        const byUid = await db.collection(collectionName).where("uid", "==", uid).get().catch(() => null);
+        if (byUid) byUid.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        if (docsMap.size === 0) {
+          const byUserId = await db.collection(collectionName).where("userId", "==", uid).get().catch(() => null);
+          if (byUserId) byUserId.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        }
+        return Array.from(docsMap.values());
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false;
+        state.isAssessmentApproved = false;
+        if (!user) {
+          setSyncPill(false, "Awaiting Sign-In");
+          applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked");
+          applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked");
+          return;
+        }
+        if (!firebaseReady || !db) {
+          applyNotesGateUI("Locked — Unable to verify access while offline. Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Locked — Unable to verify eligibility while offline. Tap Refresh Status.", "error");
+          return;
+        }
+        applyNotesGateUI("Checking Lecture Notes permission...", "locked");
+        applyAssessmentGateUI("Checking Assessment eligibility & attempts...", "locked");
+
+        try {
+          await syncAdminConfig(user);
+          const userSnap = await db.collection("users").doc(user.uid).get().catch(() => null);
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+
+          const suspended = uData.suspended === true || uData.isSuspended === true || uData.restricted === true || uData.accountStatus === "suspended" || uData.accountStatus === "restricted" || uData.status === "suspended";
+          const activeAccount = !suspended && (uData.accountStatus === "active" || uData.accountStatus === undefined);
+          if (!activeAccount || state.maintenanceActive) {
+            const msg = state.maintenanceActive ? "Locked — Platform is currently in Maintenance Mode." : "Restricted — Your student account is inactive, suspended, or restricted.";
+            applyNotesGateUI(msg, "restricted");
+            applyAssessmentGateUI(msg, "restricted");
+            return;
+          }
+
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          const hasNotesFeat = approvedFeatures.includes(NOTES_FEATURE_KEY);
+          const hasExamFeat = approvedFeatures.includes(EXAM_FEATURE_KEY);
+          const moduleBonus = (uData.bonusAttemptsByModule && typeof uData.bonusAttemptsByModule === "object" ? Number(uData.bonusAttemptsByModule[MODULE_ID] || 0) : 0) || Number(uData.bonusAttempts || 0);
+          state.bonusAttempts = Number.isFinite(moduleBonus) && moduleBonus >= 0 ? Math.floor(moduleBonus) : 0;
+
+          let hasPendingNotes = false, hasApprovedNotesReq = false, hasPendingExam = false, hasApprovedExamReq = false;
+          const reqDocs = await fetchUidScopedDocs("accessRequests", user.uid);
+          reqDocs.forEach((r) => {
+            if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) {
+              if (r.status === "approved") hasApprovedNotesReq = true;
+              if (r.status === "pending") hasPendingNotes = true;
+            }
+            if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) {
+              if (r.status === "approved") hasApprovedExamReq = true;
+              if (r.status === "pending") hasPendingExam = true;
+            }
+          });
+
+          const notesApproved = hasNotesFeat || hasApprovedNotesReq;
+          state.isNotesApproved = notesApproved;
+          if (notesApproved) applyNotesGateUI("Approved — Physics Lecture Notes (all 5 Equilibrium of Forces subtopics) are unlocked.", "approved");
+          else if (hasPendingNotes) applyNotesGateUI("Pending Approval — Your Lecture Notes request is awaiting administrator approval.", "pending");
+          else applyNotesGateUI("Locked — Request lecture notes access and wait for administrator approval.", "locked");
+
+          let completedCount = 0, latestResult = null, latestTs = 0;
+          const resDocs = await fetchUidScopedDocs("examResults", user.uid);
+          resDocs.forEach((d) => {
+            if (d.moduleId === MODULE_ID || d.assessmentId === MODULE_ID || d.featureKey === EXAM_FEATURE_KEY) {
+              if (d.status === "completed" || d.completed === true || typeof d.score === "number" || typeof d.totalScore === "number") completedCount += 1;
+              const t = d.completedAt && typeof d.completedAt.toMillis === "function" ? d.completedAt.toMillis() : Number(d.completedAtMs || 0);
+              if (t >= latestTs) { latestTs = t; latestResult = d; }
+            }
+          });
+
+          const profileCompleted = Number((uData.completedAttemptsByModule && uData.completedAttemptsByModule[MODULE_ID]) || 0);
+          if (Number.isFinite(profileCompleted) && profileCompleted > completedCount) completedCount = Math.floor(profileCompleted);
+
+          state.completedAttempts = completedCount;
+          const profileMax = Number((uData.maxAttemptsByModule && uData.maxAttemptsByModule[MODULE_ID]) || 1);
+          state.maxAttemptsAllowed = Math.max(1, (Number.isFinite(profileMax) ? Math.floor(profileMax) : 1) + state.bonusAttempts);
+
+          const examApproved = hasExamFeat || hasApprovedExamReq;
+          if (!state.assessmentEnabled) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Closed — This assessment is currently closed by the administrator.", "restricted");
+          } else if (completedCount >= state.maxAttemptsAllowed) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI(`Attempt Limit Reached (${completedCount}/${state.maxAttemptsAllowed} used). Only 1 attempt is permitted unless additional attempts are granted by an administrator.`, "exhausted");
+          } else if (examApproved) {
+            state.isAssessmentApproved = true;
+            const remaining = Math.max(0, state.maxAttemptsAllowed - completedCount);
+            applyAssessmentGateUI(`Approved — ${remaining} of ${state.maxAttemptsAllowed} permitted attempt(s) available (${state.sectionMinutes}m per section / ${state.durationMinutes}m total).`, "approved");
+          } else if (hasPendingExam) {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Pending Approval — Your Assessment access request is awaiting administrator approval.", "pending");
+          } else {
+            state.isAssessmentApproved = false;
+            applyAssessmentGateUI("Locked — Request assessment access and wait for administrator approval.", "locked");
+          }
+
+          if (latestResult && !state.exam.active) { state.latestResultDoc = latestResult; renderResultPanel(latestResult); }
+          if (!state.exam.active && state.isAssessmentApproved) await tryRecoverActiveSession(user);
+        } catch (err) {
+          console.error("[PrepMode] Access evaluation error:", err);
+          applyNotesGateUI("Unable to verify Lecture Notes status — Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Unable to verify Assessment status — Tap Refresh Status.", "error");
+        }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) { showToast("Please sign in first to request access.", "warning"); return; }
+        if (state.maintenanceActive) { showToast("Platform is in Maintenance Mode.", "warning"); return; }
+        const studentName = getStudentDisplayName(user);
+        try {
+          const existing = await fetchUidScopedDocs("accessRequests", user.uid);
+          const alreadyOpen = existing.some((d) => d.featureKey === featureKey && (d.status === "pending" || d.status === "approved"));
+          if (!alreadyOpen) {
+            await db.collection("accessRequests").add({
+              uid: user.uid, userId: user.uid, studentName, userName: studentName,
+              email: user.email || "", userEmail: user.email || "",
+              subject: SUBJECT_NAME, topic: TOPIC_NAME, moduleId: MODULE_ID,
+              featureKey, requestType, status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+          showToast(successMsg, "success");
+          await evaluateStudentAccessAndResults(user);
+        } catch (err) {
+          showToast(`Could not submit access request: ${err.message || "please try again."}`, "warning");
+        }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted for administrator review."));
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+      document.getElementById("request-access-btn").addEventListener("click", () => submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment access request submitted for administrator review."));
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+
+      function attachLiveListeners(user) {
+        if (state.notesUnsubscribe) { state.notesUnsubscribe(); state.notesUnsubscribe = null; }
+        if (state.userUnsubscribe) { state.userUnsubscribe(); state.userUnsubscribe = null; }
+        if (!user || !firebaseReady || !db) return;
+        state.notesUnsubscribe = db.collection("accessRequests").where("uid", "==", user.uid).onSnapshot(() => { if (!state.exam.active) evaluateStudentAccessAndResults(user); }, () => {});
+        state.userUnsubscribe = db.collection("users").doc(user.uid).onSnapshot(() => { if (!state.exam.active) evaluateStudentAccessAndResults(user); }, () => {});
+      }
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const nameEl = document.getElementById("user-display-name");
+          const dotEl = document.getElementById("user-status-dot");
+          if (!user) {
+            if (nameEl) nameEl.textContent = "Guest";
+            if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
+            if (state.notesUnsubscribe) state.notesUnsubscribe();
+            if (state.userUnsubscribe) state.userUnsubscribe();
+            await evaluateStudentAccessAndResults(null);
+            return;
+          }
+          if (nameEl) nameEl.textContent = user.displayName || user.email || "Student";
+          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
+          await evaluateStudentAccessAndResults(user);
+          attachLiveListeners(user);
+        });
+      } else {
+        setSyncPill(false, "Firebase Unavailable");
+        applyNotesGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in when connected to Firebase to verify access.", "locked");
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 100 WAEC/JAMB QUESTIONS: EQUILIBRIUM OF FORCES (50 MCQ + 50 GAP)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        // Subtopic 1: Equilibrium of Particles & Coplanar Forces (EF01 - EF10)
+        { id: "EF01", topic: "Particles & Coplanar Forces", q: "A particle is in equilibrium when the resultant of all forces acting on it is:", options: ["Zero", "Constant and non-zero", "Equal to its weight", "Perpendicular to its velocity"], ans: 0, why: "Translational equilibrium requires ΣF = 0." },
+        { id: "EF02", topic: "Particles & Coplanar Forces", q: "A parachutist falling vertically at constant terminal velocity is an example of:", options: ["Dynamic equilibrium", "Static equilibrium", "Unstable equilibrium", "Rotational equilibrium"], ans: 0, why: "Moving with constant velocity (a = 0, ΣF = 0) defines dynamic equilibrium." },
+        { id: "EF03", topic: "Particles & Coplanar Forces", q: "Forces whose lines of action all lie in the same plane are called:", options: ["Coplanar forces", "Collinear forces", "Concurrent forces", "Parallel forces"], ans: 0, why: "Coplanar forces share a common plane." },
+        { id: "EF04", topic: "Particles & Coplanar Forces", q: "Forces whose lines of action intersect at a single common point are known as:", options: ["Concurrent forces", "Non-concurrent forces", "Couples", "Normal reactions"], ans: 0, why: "Concurrent forces meet at a single point." },
+        { id: "EF05", topic: "Particles & Coplanar Forces", q: "For a body held in equilibrium by exactly two forces, the forces must be:", options: ["Equal, opposite, and collinear", "Equal and perpendicular", "Parallel and in the same direction", "Unequal and opposite"], ans: 0, why: "To have zero net force and zero net torque, two forces must be equal, opposite, and share the same line of action." },
+        { id: "EF06", topic: "Particles & Coplanar Forces", q: "Which of the following is in static equilibrium?", options: ["A book resting flat on a table", "A car accelerating on a straight road", "A satellite orbiting Earth at constant speed", "A stone thrown vertically upward at its peak"], ans: 0, why: "A book at rest has v = 0 and a = 0." },
+        { id: "EF07", topic: "Particles & Coplanar Forces", q: "A stone at the highest point of its vertical throw is NOT in equilibrium because:", options: ["Gravity still acts downward on it (a = g)", "Its velocity is zero", "Its kinetic energy is maximum", "Air resistance equals zero"], ans: 0, why: "Net force mg still acts downward, so ΣF ≠ 0." },
+        { id: "EF08", topic: "Particles & Coplanar Forces", q: "Which set of conditions guarantees translational equilibrium of a particle in a plane?", options: ["ΣFx = 0 and ΣFy = 0", "ΣFx = 0 only", "ΣM = 0 only", "ΣFx = ΣFy ≠ 0"], ans: 0, why: "Both perpendicular net force components must vanish." },
+        { id: "EF09", topic: "Particles & Coplanar Forces", q: "A car cruising along a straight level highway at a steady 80 km/h is in equilibrium because:", options: ["Engine thrust balances total resistive forces", "No forces act on the car", "Its acceleration is 80 km/h²", "Friction is zero"], ans: 0, why: "Forward thrust equals air drag plus rolling friction, giving ΣF = 0." },
+        { id: "EF10", topic: "Particles & Coplanar Forces", q: "Non-concurrent coplanar forces acting on a rigid body can cause:", options: ["Both translation and rotation", "Pure translation only", "No motion whatsoever", "Only vertical motion"], ans: 0, why: "Because they do not meet at one point, they can produce a net torque as well as net force." },
+
+        // Subtopic 2: Resolution & Composition, Resultant & Equilibrant (EF11 - EF20)
+        { id: "EF11", topic: "Resolution & Resultant", q: "A force of 20 N is inclined at 60° to the horizontal. Its horizontal component is:", options: ["10 N", "17.3 N", "20 N", "14.1 N"], ans: 0, why: "Fx = 20 cos 60° = 20 × 0.5 = 10 N." },
+        { id: "EF12", topic: "Resolution & Resultant", q: "Two perpendicular forces of 9 N and 12 N act on a body. What is the magnitude of their resultant?", options: ["15 N", "21 N", "3 N", "10.5 N"], ans: 0, why: "R = √(9² + 12²) = √225 = 15 N." },
+        { id: "EF13", topic: "Resolution & Resultant", q: "The equilibrant of a system of forces is:", options: ["Equal in magnitude and opposite in direction to the resultant", "Equal in magnitude and in the same direction as the resultant", "Always perpendicular to the resultant", "Half the magnitude of the resultant"], ans: 0, why: "E = −R balances the resultant to yield zero net force." },
+        { id: "EF14", topic: "Resolution & Resultant", q: "Two forces of 5 N and 12 N act at a point. Which of the following CANNOT be the magnitude of their resultant?", options: ["6 N", "7 N", "13 N", "17 N"], ans: 0, why: "Resultant must lie between |12 − 5| = 7 N and 12 + 5 = 17 N." },
+        { id: "EF15", topic: "Resolution & Resultant", q: "Two equal forces F act at an angle of 120° to each other. The magnitude of their resultant is:", options: ["F", "2F", "F√2", "F√3"], ans: 0, why: "R = √(F² + F² + 2F² cos 120°) = √(2F² − F²) = F." },
+        { id: "EF16", topic: "Resolution & Resultant", q: "A force of 50 N acts at 30° above the positive x-axis. Its vertical component is:", options: ["25 N", "43.3 N", "50 N", "30 N"], ans: 0, why: "Fy = 50 sin 30° = 25 N." },
+        { id: "EF17", topic: "Resolution & Resultant", q: "The maximum resultant of two forces is 18 N and the minimum is 4 N. What are the magnitudes of the two forces?", options: ["11 N and 7 N", "12 N and 6 N", "10 N and 8 N", "14 N and 4 N"], ans: 0, why: "P + Q = 18 and P − Q = 4 ⇒ P = 11 N, Q = 7 N." },
+        { id: "EF18", topic: "Resolution & Resultant", q: "Forces of 6 N East and 8 N North act at a point. The equilibrant is 10 N directed at:", options: ["53.1° South of West", "53.1° North of East", "36.9° North of West", "143.1° East of North"], ans: 0, why: "Resultant is at 53.1° N of E, so equilibrant is opposite: 53.1° S of W." },
+        { id: "EF19", topic: "Resolution & Resultant", q: "Using the parallelogram law, the resultant of P and Q inclined at angle θ is:", options: ["√(P² + Q² + 2PQ cos θ)", "√(P² + Q² − 2PQ cos θ)", "√(P² + Q² + 2PQ sin θ)", "P + Q cos θ"], ans: 0, why: "Standard parallelogram law of vector addition." },
+        { id: "EF20", topic: "Resolution & Resultant", q: "If the horizontal component of a force is 12 N and the vertical component is 5 N, the direction θ with the horizontal satisfies:", options: ["tan θ = 5/12", "tan θ = 12/5", "sin θ = 5/12", "cos θ = 5/13"], ans: 0, why: "tan θ = Fy / Fx = 5 / 12." },
+
+        // Subtopic 3: Triangle Law, Polygon Law & Lami's Theorem (EF21 - EF30)
+        { id: "EF21", topic: "Triangle, Polygon & Lami", q: "Three coplanar concurrent forces in equilibrium can be represented in magnitude and direction by:", options: ["The three sides of a closed triangle taken in order", "Three parallel lines of equal length", "Two sides of a triangle and its diagonal", "Three perpendicular axes"], ans: 0, why: "This is the statement of the triangle law of forces." },
+        { id: "EF22", topic: "Triangle, Polygon & Lami", q: "If a polygon of coplanar forces does NOT close when drawn head-to-tail, the line drawn from the starting point to the ending point represents the:", options: ["Resultant force", "Equilibrant force", "Couple", "Moment"], ans: 0, why: "The vector from tail of first to head of last is the resultant." },
+        { id: "EF23", topic: "Triangle, Polygon & Lami", q: "Lami's theorem is applicable only when the body is in equilibrium under:", options: ["Three coplanar concurrent forces", "Two collinear forces", "Four non-concurrent forces", "Any number of parallel forces"], ans: 0, why: "Lami's theorem strictly relates three concurrent coplanar forces." },
+        { id: "EF24", topic: "Triangle, Polygon & Lami", q: "Three forces F1, F2, F3 act at a point in equilibrium with angles α, β, γ opposite them respectively. Lami's theorem states:", options: ["F1/sin α = F2/sin β = F3/sin γ", "F1/cos α = F2/cos β = F3/cos γ", "F1 sin α = F2 sin β = F3 sin γ", "F1 + F2 + F3 = sin α"], ans: 0, why: "Each force is proportional to the sine of the angle between the other two." },
+        { id: "EF25", topic: "Triangle, Polygon & Lami", q: "A 100 N weight is suspended by two identical strings making 60° with each other. The tension in each string is:", options: ["57.7 N", "50.0 N", "100.0 N", "86.6 N"], ans: 0, why: "Angle opposite each T is 150°, opposite W is 60°: T = 100 sin 150° / sin 60° = 50 / 0.866 ≈ 57.7 N." },
+        { id: "EF26", topic: "Triangle, Polygon & Lami", q: "Which of the following triplets of forces CAN keep a particle in equilibrium?", options: ["3 N, 4 N, 5 N", "2 N, 3 N, 7 N", "1 N, 2 N, 4 N", "5 N, 6 N, 12 N"], ans: 0, why: "For a closed triangle, sum of any two sides must exceed the third: 3 + 4 > 5." },
+        { id: "EF27", topic: "Triangle, Polygon & Lami", q: "A mass of weight 60 N hangs from a ceiling by two strings inclined at 30° and 60° to the ceiling. The tension in the string at 60° is:", options: ["52.0 N", "30.0 N", "60.0 N", "42.4 N"], ans: 0, why: "T2 = 60 sin 120° / sin 90° = 60 × 0.866 ≈ 52.0 N." },
+        { id: "EF28", topic: "Triangle, Polygon & Lami", q: "When three equal forces hold a particle in equilibrium, the angle between any two adjacent forces is:", options: ["120°", "90°", "60°", "180°"], ans: 0, why: "360° / 3 = 120° for an equilateral triangle of forces." },
+        { id: "EF29", topic: "Triangle, Polygon & Lami", q: "In the polygon law of forces, the closing side drawn from the END point back to the START point represents the:", options: ["Equilibrant force", "Resultant force", "Torque", "Work done"], ans: 0, why: "Drawing it back to the origin closes the loop and gives the equilibrant." },
+        { id: "EF30", topic: "Triangle, Polygon & Lami", q: "A picture of weight 40 N hangs symmetrically from a nail by two strings each at 30° to the horizontal. What is the tension in each string?", options: ["40 N", "20 N", "34.6 N", "80 N"], ans: 0, why: "2T sin 30° = 40 ⇒ 2T(0.5) = 40 ⇒ T = 40 N." },
+
+        // Subtopic 4: Moments, Couples, Torque & Rigid Bodies (EF31 - EF40)
+        { id: "EF31", topic: "Moments & Couples", q: "The SI unit of moment of a force (torque) is:", options: ["N·m", "N/m", "kg·m/s", "J/s"], ans: 0, why: "Moment = Force × perpendicular distance (N × m)." },
+        { id: "EF32", topic: "Moments & Couples", q: "A force of 15 N acts at a perpendicular distance of 0.4 m from a pivot. The moment about the pivot is:", options: ["6.0 N·m", "37.5 N·m", "3.75 N·m", "15.4 N·m"], ans: 0, why: "M = 15 × 0.4 = 6.0 N·m." },
+        { id: "EF33", topic: "Moments & Couples", q: "A uniform metre rule balances at the 50 cm mark. If a 20 N weight is hung at the 20 cm mark, what weight at the 80 cm mark restores balance?", options: ["20 N", "10 N", "30 N", "40 N"], ans: 0, why: "20 × (50−20) = W × (80−50) ⇒ 600 = 30W ⇒ W = 20 N." },
+        { id: "EF34", topic: "Moments & Couples", q: "A couple consists of two forces that are:", options: ["Equal, opposite, parallel, and non-collinear", "Equal, opposite, and collinear", "Unequal and parallel", "Perpendicular to each other"], ans: 0, why: "A couple produces pure rotation with zero net force." },
+        { id: "EF35", topic: "Moments & Couples", q: "Two opposite forces of 25 N each act tangentially on opposite sides of a steering wheel of diameter 0.4 m. The torque of the couple is:", options: ["10 N·m", "20 N·m", "5 N·m", "50 N·m"], ans: 0, why: "τ = F × d = 25 × 0.4 = 10 N·m." },
+        { id: "EF36", topic: "Moments & Couples", q: "The net linear force produced by a couple is:", options: ["Zero", "2F", "F", "F × d"], ans: 0, why: "+F + (−F) = 0, so a couple causes no translation." },
+        { id: "EF37", topic: "Moments & Couples", q: "A couple can ONLY be balanced by:", options: ["An equal and opposite couple", "A single force at the pivot", "A single force twice as large", "Increasing the mass of the body"], ans: 0, why: "A single force cannot cancel a pure torque without introducing a net linear force." },
+        { id: "EF38", topic: "Moments & Couples", q: "The complete conditions for equilibrium of a rigid body under coplanar forces are:", options: ["ΣFx = 0, ΣFy = 0, and ΣM = 0", "ΣFx = 0 and ΣFy = 0 only", "ΣM = 0 only", "Resultant force equals resultant torque"], ans: 0, why: "Both translational and rotational equilibrium must hold." },
+        { id: "EF39", topic: "Moments & Couples", q: "A uniform beam of weight 100 N and length 4 m is supported at both ends. The upward reaction at each support is:", options: ["50 N", "100 N", "25 N", "200 N"], ans: 0, why: "By symmetry, each end carries half the weight: 100 / 2 = 50 N." },
+        { id: "EF40", topic: "Moments & Couples", q: "A uniform metre rule pivoted at the 40 cm mark is balanced by a 4 N weight at the 10 cm mark. What is the weight of the metre rule?", options: ["12 N", "4 N", "8 N", "1.33 N"], ans: 0, why: "4 × (40−10) = W × (50−40) ⇒ 120 = 10W ⇒ W = 12 N." },
+
+        // Subtopic 5: Centre of Gravity & Stability (EF41 - EF50)
+        { id: "EF41", topic: "CG & Stability", q: "The centre of gravity of a body is the point through which:", options: ["Its entire weight appears to act", "Its volume is zero", "All upward reactions act", "External forces never act"], ans: 0, why: "Standard definition of centre of gravity." },
+        { id: "EF42", topic: "CG & Stability", q: "The centre of gravity of a uniform triangular lamina lies at the intersection of its:", options: ["Medians", "Perpendicular bisectors", "Angle bisectors", "Diagonals"], ans: 0, why: "The centroid is at 1/3 the height from the base along the medians." },
+        { id: "EF43", topic: "CG & Stability", q: "Which apparatus is used to determine the centre of gravity of an irregular flat lamina?", options: ["Plumb line and retort stand", "Vernier calliper", "Spring balance only", "Micrometer screw gauge"], ans: 0, why: "Intersecting vertical plumb lines from two suspension holes locate the CG." },
+        { id: "EF44", topic: "CG & Stability", q: "A cone resting on its flat circular base is in:", options: ["Stable equilibrium", "Unstable equilibrium", "Neutral equilibrium", "Dynamic equilibrium"], ans: 0, why: "Slightly tilting it raises its CG, and it returns to its base." },
+        { id: "EF45", topic: "CG & Stability", q: "A body is in unstable equilibrium when a slight displacement causes its centre of gravity to:", options: ["Fall (PE decreases)", "Rise (PE increases)", "Remain at the same height", "Move outside the universe"], ans: 0, why: "Lowering the CG releases potential energy and topples the body." },
+        { id: "EF46", topic: "CG & Stability", q: "A smooth sphere resting on a horizontal table is in:", options: ["Neutral equilibrium", "Stable equilibrium", "Unstable equilibrium", "Static instability"], ans: 0, why: "Rolling it neither raises nor lowers its CG." },
+        { id: "EF47", topic: "CG & Stability", q: "Racing cars are built with a very wide wheelbase and low ground clearance in order to:", options: ["Increase stability by lowering CG and widening the base", "Increase air resistance", "Decrease friction with the road", "Make the car heavier"], ans: 0, why: "Low CG + wide base maximizes resistance to overturning." },
+        { id: "EF48", topic: "CG & Stability", q: "A uniform cone balanced precariously on its sharp apex is in:", options: ["Unstable equilibrium", "Stable equilibrium", "Neutral equilibrium", "Dynamic equilibrium"], ans: 0, why: "Any slight tilt lowers its CG and causes it to fall." },
+        { id: "EF49", topic: "CG & Stability", q: "For which of the following objects does the centre of gravity lie OUTSIDE the solid material?", options: ["A uniform circular ring", "A solid steel sphere", "A uniform wooden cube", "A solid brass cylinder"], ans: 0, why: "A uniform ring's CG is at the empty geometric centre." },
+        { id: "EF50", topic: "CG & Stability", q: "A body on a tilted surface will topple over as soon as the vertical line through its centre of gravity:", options: ["Falls outside its base of support", "Passes through the middle of its base", "Rises above the pivot", "Becomes horizontal"], ans: 0, why: "Once the line of action of weight falls outside the base, a net overturning moment acts." }
+      ];
+
+      const GAP_BANK = [
+        // Subtopic 1: Particles & Coplanar Forces (EG01 - EG10)
+        { id: "EG01", topic: "Particles & Coplanar Forces", q: "A body moving with constant velocity in a straight line is in _____ equilibrium.", answer: "dynamic", acceptedAnswers: ["dynamic"], why: "Constant velocity means a = 0 and ΣF = 0." },
+        { id: "EG02", topic: "Particles & Coplanar Forces", q: "A body remaining permanently at rest is in _____ equilibrium.", answer: "static", acceptedAnswers: ["static"], why: "At rest with zero net force is static equilibrium." },
+        { id: "EG03", topic: "Particles & Coplanar Forces", q: "Forces whose lines of action all lie in the same plane are called _____ forces.", answer: "coplanar", acceptedAnswers: ["coplanar"], why: "Coplanar = same plane." },
+        { id: "EG04", topic: "Particles & Coplanar Forces", q: "Forces whose lines of action meet at a single point are called _____ forces.", answer: "concurrent", acceptedAnswers: ["concurrent"], why: "Concurrent forces intersect at one common point." },
+        { id: "EG05", topic: "Particles & Coplanar Forces", q: "For a particle in equilibrium, the vector sum of all forces acting on it is _____.", answer: "0", acceptedAnswers: ["0", "zero"], why: "ΣF = 0." },
+        { id: "EG06", topic: "Particles & Coplanar Forces", q: "Two forces keeping a body in equilibrium must be equal, opposite, and _____.", answer: "collinear", acceptedAnswers: ["collinear", "along the same line"], why: "Same line of action ensures zero moment." },
+        { id: "EG07", topic: "Particles & Coplanar Forces", q: "A parachutist falling at terminal velocity has _____ acceleration.", answer: "0", acceptedAnswers: ["0", "zero"], why: "Weight equals upward drag, so a = 0." },
+        { id: "EG08", topic: "Particles & Coplanar Forces", q: "For translational equilibrium in the x-y plane, ΣFx = 0 and ΣFy = _____.", answer: "0", acceptedAnswers: ["0", "zero"], why: "Both perpendicular components must sum to zero." },
+        { id: "EG09", topic: "Particles & Coplanar Forces", q: "Forces acting in the same plane that do not meet at a single point are called _____ forces.", answer: "non-concurrent", acceptedAnswers: ["non-concurrent", "nonconcurrent"], why: "Non-concurrent forces can produce moments." },
+        { id: "EG10", topic: "Particles & Coplanar Forces", q: "A body in equilibrium has zero net _____ force.", answer: "resultant", acceptedAnswers: ["resultant", "net", "external"], why: "Resultant force R = 0." },
+
+        // Subtopic 2: Resolution & Resultant (EG11 - EG20)
+        { id: "EG11", topic: "Resolution & Resultant", q: "The single force that produces the same effect as two or more forces combined is the _____.", answer: "resultant", acceptedAnswers: ["resultant"], why: "Definition of resultant force." },
+        { id: "EG12", topic: "Resolution & Resultant", q: "The single force that balances a system of forces to produce equilibrium is the _____.", answer: "equilibrant", acceptedAnswers: ["equilibrant"], why: "E = −R balances the system." },
+        { id: "EG13", topic: "Resolution & Resultant", q: "For a force F at angle θ to the horizontal, the horizontal component is F _____ θ.", answer: "cos", acceptedAnswers: ["cos", "cosine"], why: "Fx = F cos θ." },
+        { id: "EG14", topic: "Resolution & Resultant", q: "For a force F at angle θ to the horizontal, the vertical component is F _____ θ.", answer: "sin", acceptedAnswers: ["sin", "sine"], why: "Fy = F sin θ." },
+        { id: "EG15", topic: "Resolution & Resultant", q: "Two perpendicular forces of 3 N and 4 N have a resultant of _____ N.", answer: "5", acceptedAnswers: ["5", "5.0"], why: "√(3² + 4²) = 5 N." },
+        { id: "EG16", topic: "Resolution & Resultant", q: "The equilibrant makes an angle of _____ degrees with the resultant.", answer: "180", acceptedAnswers: ["180", "180°"], why: "It acts in the exact opposite direction." },
+        { id: "EG17", topic: "Resolution & Resultant", q: "The maximum resultant of 8 N and 5 N is _____ N.", answer: "13", acceptedAnswers: ["13", "13.0"], why: "8 + 5 = 13 N when acting in the same direction." },
+        { id: "EG18", topic: "Resolution & Resultant", q: "The minimum resultant of 8 N and 5 N is _____ N.", answer: "3", acceptedAnswers: ["3", "3.0"], why: "8 − 5 = 3 N when acting in opposite directions." },
+        { id: "EG19", topic: "Resolution & Resultant", q: "If a 10 N force acts at 30° above the horizontal, its vertical component is _____ N.", answer: "5", acceptedAnswers: ["5", "5.0"], why: "10 sin 30° = 5 N." },
+        { id: "EG20", topic: "Resolution & Resultant", q: "Splitting a single force into two perpendicular components is called _____ of forces.", answer: "resolution", acceptedAnswers: ["resolution"], why: "Definition of resolution of forces." },
+
+        // Subtopic 3: Triangle, Polygon & Lami (EG21 - EG30)
+        { id: "EG21", topic: "Triangle, Polygon & Lami", q: "Three coplanar concurrent forces in equilibrium form a closed _____ when drawn head-to-tail.", answer: "triangle", acceptedAnswers: ["triangle"], why: "Triangle law of forces." },
+        { id: "EG22", topic: "Triangle, Polygon & Lami", q: "Four or more coplanar concurrent forces in equilibrium form a closed _____ when drawn head-to-tail.", answer: "polygon", acceptedAnswers: ["polygon"], why: "Polygon law of forces." },
+        { id: "EG23", topic: "Triangle, Polygon & Lami", q: "Lami's theorem states that each of three forces in equilibrium is proportional to the _____ of the angle between the other two.", answer: "sine", acceptedAnswers: ["sine", "sin"], why: "F1/sin α = F2/sin β = F3/sin γ." },
+        { id: "EG24", topic: "Triangle, Polygon & Lami", q: "Lami's theorem applies to exactly _____ concurrent coplanar forces.", answer: "3", acceptedAnswers: ["3", "three"], why: "Strictly a 3-force theorem." },
+        { id: "EG25", topic: "Triangle, Polygon & Lami", q: "When three equal forces keep a particle in equilibrium, the angle between any two of them is _____ degrees.", answer: "120", acceptedAnswers: ["120", "120°"], why: "360° / 3 = 120°." },
+        { id: "EG26", topic: "Triangle, Polygon & Lami", q: "The sum of the three angles around a point in Lami's theorem is _____ degrees.", answer: "360", acceptedAnswers: ["360", "360°"], why: "Full angle around a point is 360°." },
+        { id: "EG27", topic: "Triangle, Polygon & Lami", q: "In the triangle law of forces, the forces must be drawn taken in _____.", answer: "order", acceptedAnswers: ["order"], why: "Head-to-tail in order around the triangle." },
+        { id: "EG28", topic: "Triangle, Polygon & Lami", q: "A 20 N weight hung by two strings each at 30° to the horizontal creates a tension of _____ N in each string.", answer: "20", acceptedAnswers: ["20", "20.0"], why: "2T sin 30° = 20 ⇒ T = 20 N." },
+        { id: "EG29", topic: "Triangle, Polygon & Lami", q: "In a closed vector triangle of forces, the net resultant is _____.", answer: "0", acceptedAnswers: ["0", "zero"], why: "A closed loop returns to the starting point." },
+        { id: "EG30", topic: "Triangle, Polygon & Lami", q: "If a force polygon does not close, the closing side from start to finish gives the _____.", answer: "resultant", acceptedAnswers: ["resultant"], why: "Vector sum of the forces." },
+
+        // Subtopic 4: Moments, Couples & Rigid Bodies (EG31 - EG40)
+        { id: "EG31", topic: "Moments & Couples", q: "The turning effect of a force about a pivot is called its _____.", answer: "moment", acceptedAnswers: ["moment", "torque"], why: "M = F × d⊥." },
+        { id: "EG32", topic: "Moments & Couples", q: "The SI unit of torque is the _____.", answer: "newton-metre", acceptedAnswers: ["newton-metre", "newton metre", "n·m", "nm", "n m"], why: "N·m." },
+        { id: "EG33", topic: "Moments & Couples", q: "Moment of a force equals force multiplied by the _____ distance from the pivot.", answer: "perpendicular", acceptedAnswers: ["perpendicular"], why: "M = F × d⊥." },
+        { id: "EG34", topic: "Moments & Couples", q: "According to the principle of moments, the sum of clockwise moments equals the sum of _____ moments.", answer: "anticlockwise", acceptedAnswers: ["anticlockwise", "counterclockwise"], why: "Rotational equilibrium condition." },
+        { id: "EG35", topic: "Moments & Couples", q: "Two equal and opposite parallel forces not acting along the same line form a _____.", answer: "couple", acceptedAnswers: ["couple"], why: "Definition of a couple." },
+        { id: "EG36", topic: "Moments & Couples", q: "A couple produces pure _____ motion with zero linear acceleration.", answer: "rotational", acceptedAnswers: ["rotational", "rotation", "turning"], why: "Net force is zero." },
+        { id: "EG37", topic: "Moments & Couples", q: "The torque of a couple of two 10 N forces separated by 0.5 m is _____ N·m.", answer: "5", acceptedAnswers: ["5", "5.0"], why: "τ = F × d = 10 × 0.5 = 5 N·m." },
+        { id: "EG38", topic: "Moments & Couples", q: "A force of 20 N acting at 0.3 m perpendicular distance from a pivot produces a moment of _____ N·m.", answer: "6", acceptedAnswers: ["6", "6.0"], why: "20 × 0.3 = 6 N·m." },
+        { id: "EG39", topic: "Moments & Couples", q: "The centre of gravity of a uniform metre rule is at the _____ cm mark.", answer: "50", acceptedAnswers: ["50", "50.0"], why: "Midpoint of a 100 cm uniform rule." },
+        { id: "EG40", topic: "Moments & Couples", q: "For a rigid body in complete equilibrium, both the net force and the net _____ must be zero.", answer: "moment", acceptedAnswers: ["moment", "torque"], why: "ΣF = 0 and ΣM = 0." },
+
+        // Subtopic 5: CG & Stability (EG41 - EG50)
+        { id: "EG41", topic: "CG & Stability", q: "The point through which the entire weight of a body appears to act is its centre of _____.", answer: "gravity", acceptedAnswers: ["gravity"], why: "Definition of CG." },
+        { id: "EG42", topic: "CG & Stability", q: "The CG of an irregular lamina is found experimentally using a _____ line.", answer: "plumb", acceptedAnswers: ["plumb", "plumb-line"], why: "Plumb-line method." },
+        { id: "EG43", topic: "CG & Stability", q: "When a body in _____ equilibrium is slightly tilted, it returns to its original position.", answer: "stable", acceptedAnswers: ["stable"], why: "CG rises on displacement and restoring moment acts." },
+        { id: "EG44", topic: "CG & Stability", q: "When a body in _____ equilibrium is slightly displaced, it topples over.", answer: "unstable", acceptedAnswers: ["unstable"], why: "CG falls on displacement." },
+        { id: "EG45", topic: "CG & Stability", q: "When a body in _____ equilibrium is displaced, its CG height stays constant.", answer: "neutral", acceptedAnswers: ["neutral"], why: "E.g., a sphere rolling on a flat table." },
+        { id: "EG46", topic: "CG & Stability", q: "To increase stability, the centre of gravity of a body should be as _____ as possible.", answer: "low", acceptedAnswers: ["low"], why: "A lower CG increases stability." },
+        { id: "EG47", topic: "CG & Stability", q: "To increase stability, the base area of a body should be as _____ as possible.", answer: "wide", acceptedAnswers: ["wide", "large", "broad"], why: "A wider base increases stability." },
+        { id: "EG48", topic: "CG & Stability", q: "A cone balanced on its apex is in _____ equilibrium.", answer: "unstable", acceptedAnswers: ["unstable"], why: "Very high CG and tiny base." },
+        { id: "EG49", topic: "CG & Stability", q: "A sphere resting on a horizontal surface is in _____ equilibrium.", answer: "neutral", acceptedAnswers: ["neutral"], why: "CG height does not change when rolled." },
+        { id: "EG50", topic: "CG & Stability", q: "The CG of a uniform circular ring is located at its geometric _____.", answer: "centre", acceptedAnswers: ["centre", "center"], why: "Empty space at the middle of the ring." }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return {
+            id: item.id, topic: item.topic, q: item.q,
+            options: shuffled.map((p) => p.text),
+            correctIndex: shuffled.findIndex((p) => p.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. FLOATING JAMB / UTME CBT SCIENTIFIC CALCULATOR (DEGREES MODE)
+       * ------------------------------------------------------------------- */
+      (function initUtmeCalculator() {
+        const widget = document.getElementById("utme-calc-widget");
+        const header = document.getElementById("utme-calc-header");
+        const toggleBtn = document.getElementById("toggle-calc-btn");
+        const closeBtn = document.getElementById("close-calc-btn");
+        const mainDisp = document.getElementById("calc-main-display");
+        const exprDisp = document.getElementById("calc-expr-display");
+
+        let currentInput = "0", prevValue = null, pendingOp = null, resetNext = false;
+        function updateDisplay() {
+          if (mainDisp) mainDisp.textContent = currentInput;
+          if (exprDisp) exprDisp.textContent = prevValue !== null && pendingOp ? `${prevValue} ${pendingOp}` : "";
+        }
+        function formatNum(num) { return !Number.isFinite(num) ? "Error" : String(Number(num.toPrecision(10))); }
+        function computeBinary(a, b, op) {
+          switch (op) { case "+": return a + b; case "-": return a - b; case "*": return a * b; case "/": return b === 0 ? NaN : a / b; default: return b; }
+        }
+        if (toggleBtn) toggleBtn.addEventListener("click", () => widget.classList.toggle("hidden"));
+        if (closeBtn) closeBtn.addEventListener("click", () => widget.classList.add("hidden"));
+        widget.querySelectorAll("[data-calc-num]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ch = btn.getAttribute("data-calc-num");
+            if (currentInput === "Error" || resetNext) { currentInput = ch === "." ? "0." : ch; resetNext = false; }
+            else if (ch === ".") { if (!currentInput.includes(".")) currentInput += "."; }
+            else { currentInput = currentInput === "0" ? ch : currentInput + ch; }
+            updateDisplay();
+          });
+        });
+        widget.querySelectorAll("[data-calc-op]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const op = btn.getAttribute("data-calc-op"), val = parseFloat(currentInput);
+            if (!Number.isFinite(val)) return;
+            if (prevValue !== null && pendingOp && !resetNext) { const res = computeBinary(prevValue, val, pendingOp); prevValue = res; currentInput = formatNum(res); }
+            else prevValue = val;
+            pendingOp = op; resetNext = true; updateDisplay();
+          });
+        });
+        widget.querySelectorAll("[data-calc-act]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-calc-act");
+            if (act === "clear") { currentInput = "0"; prevValue = null; pendingOp = null; resetNext = false; }
+            else if (act === "back") { if (resetNext || currentInput === "Error") { currentInput = "0"; resetNext = false; } else currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : "0"; }
+            else if (act === "eq") {
+              const val = parseFloat(currentInput);
+              if (prevValue !== null && pendingOp && Number.isFinite(val)) { currentInput = formatNum(computeBinary(prevValue, val, pendingOp)); prevValue = null; pendingOp = null; resetNext = true; }
+            }
+            updateDisplay();
+          });
+        });
+        widget.querySelectorAll("[data-calc-fn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const fn = btn.getAttribute("data-calc-fn"), val = parseFloat(currentInput);
+            if (!Number.isFinite(val)) return;
+            const rad = (val * Math.PI) / 180;
+            let res = val;
+            if (fn === "sin") res = Math.sin(rad);
+            else if (fn === "cos") res = Math.cos(rad);
+            else if (fn === "tan") res = Math.abs(Math.cos(rad)) < 1e-12 ? NaN : Math.tan(rad);
+            else if (fn === "sqrt") res = val < 0 ? NaN : Math.sqrt(val);
+            else if (fn === "sq") res = val * val;
+            else if (fn === "pct") res = val / 100;
+            else if (fn === "sign") res = -val;
+            currentInput = formatNum(res); resetNext = true; updateDisplay();
+          });
+        });
+
+        let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        function onPointerDown(e) {
+          if (e.target && e.target.id === "close-calc-btn") return;
+          dragging = true;
+          const pt = e.touches ? e.touches[0] : e;
+          const rect = widget.getBoundingClientRect();
+          widget.style.right = "auto"; widget.style.bottom = "auto";
+          widget.style.left = `${rect.left}px`; widget.style.top = `${rect.top}px`;
+          startX = pt.clientX; startY = pt.clientY; origLeft = rect.left; origTop = rect.top;
+        }
+        function onPointerMove(e) {
+          if (!dragging) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const dx = pt.clientX - startX, dy = pt.clientY - startY;
+          widget.style.left = `${Math.min(Math.max(8, window.innerWidth - widget.offsetWidth - 8), Math.max(8, origLeft + dx))}px`;
+          widget.style.top = `${Math.min(Math.max(8, window.innerHeight - widget.offsetHeight - 8), Math.max(8, origTop + dy))}px`;
+        }
+        function onPointerUp() { dragging = false; }
+        header.addEventListener("mousedown", onPointerDown);
+        header.addEventListener("touchstart", onPointerDown, { passive: true });
+        window.addEventListener("mousemove", onPointerMove);
+        window.addEventListener("touchmove", onPointerMove, { passive: true });
+        window.addEventListener("mouseup", onPointerUp);
+        window.addEventListener("touchend", onPointerUp);
+      })();
+
+      /* -------------------------------------------------------------------
+       * 7. TELEMETRY, HEARTBEAT & LIVE PROCTORING
+       * ------------------------------------------------------------------- */
+      function countAnsweredTotal() {
+        const aCount = Object.values(state.exam.answersA || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const bCount = Object.values(state.exam.answersB || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== "").length;
+        const totalQuestions = Math.max(1, (state.exam.sectionAQuestions.length || state.mcqCount) + (state.exam.sectionBQuestions.length || state.gapCount));
+        return { aCount, bCount, answeredCount: aCount + bCount, unansweredCount: Math.max(0, totalQuestions - (aCount + bCount)), totalQuestions };
+      }
+
+      function getGlobalCurrentQuestionNumber() {
+        return (state.exam.section === "A" ? 0 : state.exam.sectionAQuestions.length) + state.exam.currentIndex + 1;
+      }
+
+      function syncSessionTelemetry(opts = {}) {
+        saveLocalSessionSnapshot();
+        const user = (auth && auth.currentUser) || state.user;
+        const sessionId = state.exam.sessionDocId;
+        if (!user || !firebaseReady || !db || !sessionId) return Promise.resolve();
+        if (!opts.isInit && !opts.statusOverride && (!state.exam.active || state.exam.cancelled || state.exam.submitted)) return Promise.resolve();
+
+        const { answeredCount, unansweredCount, totalQuestions } = countAnsweredTotal();
+        const nowMs = Date.now(), tsNow = firebase.firestore.FieldValue.serverTimestamp();
+        const payload = {
+          uid: user.uid, userId: user.uid, studentName: getStudentDisplayName(user),
+          assessmentId: MODULE_ID, assessmentTitle: ASSESSMENT_TITLE, subject: SUBJECT_NAME, topic: TOPIC_NAME,
+          currentSection: state.exam.section === "B" ? "Section B" : "Section A",
+          currentQuestion: getGlobalCurrentQuestionNumber(), totalQuestions, answeredCount, unansweredCount,
+          lastHeartbeat: tsNow, connectionStatus: "Online", status: opts.statusOverride || "in_progress",
+          section: state.exam.section, sectionALocked: Boolean(state.exam.sectionALocked),
+          currentIndex: state.exam.currentIndex, answersA: state.exam.answersA, answersB: state.exam.answersB, updatedAt: tsNow
+        };
+        if (opts.isInit) {
+          payload.startedAt = tsNow; payload.startedAtMs = state.exam.startedAtMs || nowMs;
+          payload.durationMinutes = state.durationMinutes; payload.sectionDurationMinutes = state.sectionMinutes;
+          payload.deadline = state.exam.endsAtMs || (nowMs + state.durationMinutes * 60000);
+          payload.sectionAEndsAtMs = state.exam.sectionAEndsAtMs; payload.sectionBEndsAtMs = state.exam.sectionBEndsAtMs;
+          payload.endsAtMs = payload.deadline; payload.attemptNumber = state.exam.attemptNumber;
+          payload.lastActivity = tsNow; payload.lastActivityType = "exam_started";
+        } else if (!opts.isHeartbeat) {
+          payload.lastActivity = tsNow;
+          if (opts.activityLabel) payload.lastActivityType = opts.activityLabel;
+        }
+        const livePill = document.getElementById("telemetry-live-pill");
+        if (livePill && !state.exam.cancelled && !state.exam.submitted) livePill.textContent = "Live Sync: Online";
+        return db.collection("examSessions").doc(sessionId).set(payload, { merge: true }).catch(() => {
+          if (livePill) livePill.textContent = "Live Sync: Retrying";
+        });
+      }
+
+      function startTelemetryHeartbeat() {
+        if (state.exam.heartbeatIntervalId) clearInterval(state.exam.heartbeatIntervalId);
+        state.exam.heartbeatIntervalId = setInterval(() => {
+          if (!state.exam.active || state.exam.submitted || state.exam.cancelled) { clearTelemetryTimersAndListeners(); return; }
+          syncSessionTelemetry({ isHeartbeat: true });
+        }, HEARTBEAT_INTERVAL_MS);
+      }
+
+      function attachSessionStatusListener(sessionId) {
+        if (state.exam.sessionUnsubscribe) { try { state.exam.sessionUnsubscribe(); } catch (_) {} state.exam.sessionUnsubscribe = null; }
+        if (!firebaseReady || !db || !sessionId) return;
+        state.exam.sessionUnsubscribe = db.collection("examSessions").doc(sessionId).onSnapshot((docSnap) => {
+          if (!docSnap || !docSnap.exists) return;
+          const data = docSnap.data() || {};
+          if (data.status === "cancelled" && state.exam.active && !state.exam.cancelled && !state.exam.submitted) {
+            handleAdminCancelledExam(data.cancelReason || "This examination session was cancelled by an administrator.");
+          }
+        }, () => {});
+      }
+
+      async function handleAdminCancelledExam(reasonMessage) {
+        if (state.exam.cancelled || state.exam.submitted) return;
+        state.exam.cancelled = true; state.exam.active = false; state.exam.submitting = false; state.exam.examState = "cancelled";
+        if (state.exam.timerId) { clearInterval(state.exam.timerId); state.exam.timerId = null; }
+        clearTelemetryTimersAndListeners(); clearLocalSessionSnapshot();
+        await exitFullscreenSafe(); exitExamWorkspaceUI();
+        const box = document.getElementById("exam-results-workspace");
+        if (box) {
+          box.classList.remove("hidden");
+          box.innerHTML = `<div class="p-5 sm:p-6 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 space-y-2"><div class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Session Terminated by Administrator</div><h3 class="text-lg sm:text-xl font-extrabold">Examination Cancelled</h3><p class="text-xs sm:text-sm leading-relaxed">${reasonMessage}</p></div>`;
+        }
+        showToast("Examination cancelled by administrator.", "danger");
+        const user = (auth && auth.currentUser) || state.user;
+        if (user) await evaluateStudentAccessAndResults(user);
+      }
+
+      function handlePageUnload() {
+        if (state.exam.heartbeatIntervalId) { clearInterval(state.exam.heartbeatIntervalId); state.exam.heartbeatIntervalId = null; }
+        if (state.exam.timerId) { clearInterval(state.exam.timerId); state.exam.timerId = null; }
+      }
+      window.addEventListener("beforeunload", handlePageUnload);
+      window.addEventListener("pagehide", handlePageUnload);
+
+      /* -------------------------------------------------------------------
+       * 8. SECURITY, RULES MODAL, TIMERS & EXAM WORKSPACE
+       * ------------------------------------------------------------------- */
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCheck = document.getElementById("rules-agree-checkbox");
+      const beginExamBtn = document.getElementById("confirm-start-exam-btn");
+
+      function openRulesModal() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment access is not currently approved.", "warning"); return;
+        }
+        rulesCheck.checked = false; beginExamBtn.disabled = true;
+        rulesModal.classList.remove("hidden"); rulesModal.classList.add("flex");
+      }
+      function closeRulesModal() { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); }
+      document.getElementById("open-rules-btn").addEventListener("click", openRulesModal);
+      document.getElementById("close-rules-modal-btn").addEventListener("click", closeRulesModal);
+      document.getElementById("cancel-rules-btn").addEventListener("click", closeRulesModal);
+      rulesCheck.addEventListener("change", () => { beginExamBtn.disabled = !rulesCheck.checked; });
+      beginExamBtn.addEventListener("click", () => { if (!rulesCheck.checked) return; closeRulesModal(); initiateExamSession(); });
+
+      async function requestFullscreenSafe() {
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) { await document.documentElement.requestFullscreen(); return true; }
+          return Boolean(document.fullscreenElement);
+        } catch (_) { return false; }
+      }
+      async function exitFullscreenSafe() { try { if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen(); } catch (_) {} }
+
+      function recordIncident(reason) {
+        if (!state.exam.active || state.exam.submitting || state.exam.submitted || state.exam.cancelled || !state.security.activityLogging) return;
+        state.exam.incidents.push({ reason, section: state.exam.section, questionIndex: state.exam.currentIndex, timestamp: new Date().toISOString() });
+        const badge = document.getElementById("integrity-badge");
+        if (badge) { badge.textContent = `Incidents: ${state.exam.incidents.length}`; badge.className = "px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-bold"; }
+        if (state.security.interruptionWarnings) showToast(`Monitoring notice: ${reason}`, "warning");
+        const user = (auth && auth.currentUser) || state.user;
+        if (user && firebaseReady && db) {
+          db.collection("incidents").add({ uid: user.uid, userId: user.uid, moduleId: MODULE_ID, assessmentId: MODULE_ID, featureKey: EXAM_FEATURE_KEY, reason, incidentsCount: state.exam.incidents.length, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+          if (state.exam.sessionDocId) db.collection("examSessions").doc(state.exam.sessionDocId).set({ incidents: state.exam.incidents, incidentsCount: state.exam.incidents.length, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+        }
+        if (state.security.autoSubmitOnViolation && state.exam.incidents.length >= Number(state.security.maxIncidentsAutoSubmit || 5)) {
+          showToast("Security violation limit reached. Submitting examination automatically.", "danger");
+          finalizeAndSubmitExam(true);
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => { if (state.exam.active && document.hidden && state.security.pageVisibility) recordIncident("Page hidden / tab switched"); });
+      window.addEventListener("blur", () => { if (state.exam.active && state.security.focusChange) recordIncident("Window lost focus"); });
+      document.addEventListener("fullscreenchange", () => { if (state.exam.active && state.security.requireFullscreen && !document.fullscreenElement) recordIncident("Exited fullscreen mode"); });
+      ["copy", "cut", "paste", "contextmenu"].forEach((evName) => {
+        document.addEventListener(evName, (e) => {
+          if (!state.exam.active) return;
+          const block = ((evName === "copy" || evName === "cut") && state.security.copyBlock) || (evName === "paste" && state.security.pasteBlock) || (evName === "contextmenu" && state.security.contextMenuBlock);
+          if (block) { e.preventDefault(); recordIncident(`${evName} action blocked`); }
+        });
+      });
+
+      async function initiateExamSession() {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user || !firebaseReady || !db) { showToast("Sign in and active network connection are required to start.", "warning"); return; }
+        await evaluateStudentAccessAndResults(user);
+        if (!state.isAssessmentApproved || state.assessmentEligibilityState !== "approved" || state.maintenanceActive || !state.assessmentEnabled) {
+          showToast("Assessment start denied: eligibility or 1-attempt allowance not met.", "warning"); return;
+        }
+        if (state.security.requireFullscreen) {
+          const fsOk = await requestFullscreenSafe();
+          if (!fsOk && state.security.fullscreenFailPolicy === "block_start") { showToast("Fullscreen is required before starting.", "danger"); return; }
+        }
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        const userRef = db.collection("users").doc(user.uid);
+        let reservedAttempt = state.completedAttempts + 1;
+        try {
+          await db.runTransaction(async (tx) => {
+            const uSnap = await tx.get(userRef);
+            const uData = uSnap.exists ? (uSnap.data() || {}) : {};
+            if (uData.suspended === true || uData.isSuspended === true || uData.accountStatus === "suspended" || uData.accountStatus === "restricted") throw new Error("Student account is restricted or suspended.");
+            const approvedList = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+            if (!approvedList.includes(EXAM_FEATURE_KEY)) throw new Error("Assessment permission is not approved on student profile.");
+            const usedAttempts = Math.max(state.completedAttempts, Number((uData.completedAttemptsByModule && uData.completedAttemptsByModule[MODULE_ID]) ?? 0));
+            const bonus = Number((uData.bonusAttemptsByModule && uData.bonusAttemptsByModule[MODULE_ID]) ?? uData.bonusAttempts ?? 0);
+            const allowedTotal = Math.max(1, Number(uData.maxAttemptsByModule?.[MODULE_ID] ?? 1) + (bonus > 0 ? bonus : 0));
+            if (usedAttempts >= allowedTotal) throw new Error("Your permitted attempt has already been used.");
+            reservedAttempt = usedAttempts + 1;
+          });
+        } catch (txErr) {
+          await exitFullscreenSafe();
+          showToast(`Cannot start exam: ${txErr.message || "attempt limit reached."}`, "danger");
+          await evaluateStudentAccessAndResults(user); return;
+        }
+
+        const startedAtMs = Date.now(), sectionMs = state.sectionMinutes * 60000;
+        const sectionAEndsAtMs = startedAtMs + sectionMs, sectionBEndsAtMs = sectionAEndsAtMs + sectionMs;
+        state.exam = {
+          examState: "active", active: true, submitting: false, submitted: false, cancelled: false,
+          section: "A", sectionALocked: false, currentIndex: 0,
+          sectionAQuestions: buildShuffledMcqs(state.mcqCount),
+          sectionBQuestions: shuffleArray(GAP_BANK).slice(0, state.gapCount),
+          answersA: {}, answersB: {}, startedAtMs, sectionAEndsAtMs, sectionBEndsAtMs, endsAtMs: sectionBEndsAtMs,
+          timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null, incidents: [], sessionDocId, attemptNumber: reservedAttempt
+        };
+        await syncSessionTelemetry({ isInit: true, activityLabel: "exam_started" });
+        startTelemetryHeartbeat(); attachSessionStatusListener(sessionDocId);
+        enterExamWorkspaceUI(); renderQuestionUI(); startCountdownTimer();
+        showToast(`Examination started (Attempt ${reservedAttempt}). Section A: ${state.sectionMinutes} mins.`, "success");
+      }
+
+      function transitionToSectionB(autoTriggered) {
+        if (state.exam.section === "B") return;
+        state.exam.section = "B"; state.exam.sectionALocked = true; state.exam.currentIndex = 0;
+        state.exam.sectionBEndsAtMs = Date.now() + state.sectionMinutes * 60000;
+        state.exam.endsAtMs = state.exam.sectionBEndsAtMs;
+        renderQuestionUI();
+        syncSessionTelemetry({ activityLabel: autoTriggered ? "auto_transition_section_B" : "manual_transition_section_B" });
+        showToast(autoTriggered ? `Section A time (20m) expired. Now in Section B (${state.sectionMinutes} mins).` : `Section A locked. Section B started (${state.sectionMinutes} mins).`, autoTriggered ? "warning" : "info");
+      }
+
+      async function tryRecoverActiveSession(user) {
+        if (!user || !firebaseReady || !db) return;
+        const sessionDocId = `${user.uid}_${MODULE_ID}`;
+        try {
+          const sSnap = await db.collection("examSessions").doc(sessionDocId).get().catch(() => null);
+          if (!sSnap || !sSnap.exists) return;
+          const sData = sSnap.data() || {};
+          if (sData.status !== "in_progress" && sData.status !== "active") return;
+          const now = Date.now(), endsAtMs = Number(sData.deadline || sData.endsAtMs || 0), localSnap = readLocalSessionSnapshot();
+          const recoveredA = (localSnap && Array.isArray(localSnap.sectionAQuestions) && localSnap.sectionAQuestions.length) ? localSnap.sectionAQuestions : buildShuffledMcqs(state.mcqCount);
+          const recoveredB = (localSnap && Array.isArray(localSnap.sectionBQuestions) && localSnap.sectionBQuestions.length) ? localSnap.sectionBQuestions : shuffleArray(GAP_BANK).slice(0, state.gapCount);
+          if (!endsAtMs || now >= endsAtMs) {
+            state.exam = {
+              examState: "active", active: true, submitting: false, submitted: false, cancelled: false,
+              section: "B", sectionALocked: true, currentIndex: Number(sData.currentIndex || 0),
+              sectionAQuestions: recoveredA, sectionBQuestions: recoveredB,
+              answersA: Object.assign({}, sData.answersA || {}, (localSnap && localSnap.answersA) || {}),
+              answersB: Object.assign({}, sData.answersB || {}, (localSnap && localSnap.answersB) || {}),
+              startedAtMs: Number(sData.startedAtMs || now), sectionAEndsAtMs: Number(sData.sectionAEndsAtMs || now),
+              sectionBEndsAtMs: now, endsAtMs: now, timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null,
+              incidents: Array.isArray(sData.incidents) ? sData.incidents : [], sessionDocId, attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+            };
+            await finalizeAndSubmitExam(true); return;
+          }
+          let recoveredSection = (localSnap && localSnap.section) || sData.section || "A";
+          let sectionALocked = Boolean((localSnap && localSnap.sectionALocked) || sData.sectionALocked);
+          const secAEnd = Number(sData.sectionAEndsAtMs || (Number(sData.startedAtMs || now) + state.sectionMinutes * 60000));
+          let secBEnd = Number(sData.sectionBEndsAtMs || endsAtMs);
+          if (recoveredSection === "A" && now >= secAEnd) { recoveredSection = "B"; sectionALocked = true; secBEnd = Math.max(secBEnd, now + state.sectionMinutes * 60000); }
+          state.exam = {
+            examState: "active", active: true, submitting: false, submitted: false, cancelled: false,
+            section: recoveredSection, sectionALocked, currentIndex: Number((localSnap && localSnap.currentIndex) ?? sData.currentIndex ?? 0),
+            sectionAQuestions: recoveredA, sectionBQuestions: recoveredB,
+            answersA: Object.assign({}, sData.answersA || {}, (localSnap && localSnap.answersA) || {}),
+            answersB: Object.assign({}, sData.answersB || {}, (localSnap && localSnap.answersB) || {}),
+            startedAtMs: Number(sData.startedAtMs || now), sectionAEndsAtMs: secAEnd, sectionBEndsAtMs: secBEnd, endsAtMs: secBEnd,
+            timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null,
+            incidents: Array.isArray(sData.incidents) ? sData.incidents : [], sessionDocId, attemptNumber: Number(sData.attemptNumber || state.completedAttempts + 1)
+          };
+          syncSessionTelemetry({ activityLabel: "session_resumed" });
+          startTelemetryHeartbeat(); attachSessionStatusListener(sessionDocId);
+          enterExamWorkspaceUI(); renderQuestionUI(); startCountdownTimer();
+          showToast("Active examination session restored.", "info");
+        } catch (_) {}
+      }
+
+      function saveLocalSessionSnapshot() {
+        try {
+          localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+            section: state.exam.section, sectionALocked: state.exam.sectionALocked, currentIndex: state.exam.currentIndex,
+            sectionAQuestions: state.exam.sectionAQuestions, sectionBQuestions: state.exam.sectionBQuestions,
+            answersA: state.exam.answersA, answersB: state.exam.answersB, startedAtMs: state.exam.startedAtMs,
+            sectionAEndsAtMs: state.exam.sectionAEndsAtMs, sectionBEndsAtMs: state.exam.sectionBEndsAtMs,
+            endsAtMs: state.exam.endsAtMs, attemptNumber: state.exam.attemptNumber
+          }));
+        } catch (_) {}
+      }
+      function readLocalSessionSnapshot() { try { const r = localStorage.getItem(LOCAL_SESSION_KEY); return r ? JSON.parse(r) : null; } catch (_) { return null; } }
+      function clearLocalSessionSnapshot() { try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (_) {} }
+
+      function enterExamWorkspaceUI() {
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+      }
+      function exitExamWorkspaceUI() {
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved && !state.maintenanceActive) document.getElementById("notes-gated-container").classList.remove("hidden");
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+        document.getElementById("utme-calc-widget").classList.add("hidden");
+      }
+
+      function startCountdownTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        function tick() {
+          if (!state.exam.active || state.exam.submitted || state.exam.cancelled) { clearInterval(state.exam.timerId); return; }
+          const now = Date.now(), isA = state.exam.section === "A";
+          const remMs = Math.max(0, (isA ? state.exam.sectionAEndsAtMs : state.exam.sectionBEndsAtMs) - now);
+          const remSec = Math.ceil(remMs / 1000);
+          const secLbl = document.getElementById("section-timer-label"), disp = document.getElementById("exam-timer-display");
+          if (secLbl) secLbl.textContent = isA ? "Sec A" : "Sec B";
+          if (disp) disp.textContent = `${String(Math.floor(remSec / 60)).padStart(2, "0")}:${String(remSec % 60).padStart(2, "0")}`;
+          if (remMs <= 0) {
+            if (isA) transitionToSectionB(true);
+            else { clearInterval(state.exam.timerId); showToast("Section B time (20m) expired. Submitting examination automatically.", "warning"); finalizeAndSubmitExam(true); }
+          }
+        }
+        tick(); state.exam.timerId = setInterval(tick, 500);
+      }
+
+      let gapDebounceTimer = null;
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A";
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex));
+        state.exam.currentIndex = idx;
+        const q = qs[idx]; if (!q) return;
+
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length;
+        const totalQs = state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length;
+        const secBadge = document.getElementById("exam-section-badge");
+        if (secBadge) secBadge.textContent = isA ? `SECTION A: UTME MCQs (${state.exam.sectionAQuestions.length} Qs • ${state.sectionMinutes}m Limit • +1 / 0)` : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs • ${state.sectionMinutes}m Limit • +1 / 0)`;
+        const answeredInSec = Object.keys(ans).filter((k) => ans[k] !== undefined && String(ans[k]).trim() !== "").length;
+        const { answeredCount } = countAnsweredTotal();
+        const progEl = document.getElementById("exam-progress-text");
+        if (progEl) progEl.textContent = `Section ${state.exam.section}: ${answeredInSec}/${qs.length} answered • Overall: ${answeredCount}/${totalQs}`;
+
+        const palette = document.getElementById("question-palette"); palette.innerHTML = "";
+        qs.forEach((item, i) => {
+          const btn = document.createElement("button"); btn.type = "button";
+          const hasAns = ans[item.id] !== undefined && String(ans[item.id]).trim() !== "";
+          btn.className = `h-7 rounded text-[11px] font-bold transition ${i === idx ? "bg-cyan-600 text-white ring-2 ring-cyan-300" : hasAns ? "bg-emerald-600 text-white" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"}`;
+          btn.textContent = String(offset + i + 1);
+          btn.addEventListener("click", () => { state.exam.currentIndex = i; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "switch_question_palette" }); });
+          palette.appendChild(btn);
+        });
+
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `<div class="flex items-center justify-between text-xs font-bold text-cyan-700"><span>Question ${offset + idx + 1} of ${totalQs} (Section ${state.exam.section}: ${idx + 1}/${qs.length})</span><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span></div><div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>`;
+
+        if (isA) {
+          const letters = ["A", "B", "C", "D"], list = document.createElement("div"); list.className = "space-y-2.5";
+          q.options.forEach((optText, oIdx) => {
+            const selected = ans[q.id] === oIdx;
+            const btn = document.createElement("button"); btn.type = "button";
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 transition ${selected ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white hover:border-cyan-300"}`;
+            btn.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${letters[oIdx]}</span><span class="text-sm sm:text-base pt-0.5">${optText}</span>`;
+            btn.addEventListener("click", () => { state.exam.answersA[q.id] = oIdx; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "select_mcq_answer" }); });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<label for="gap-answer-input" class="block text-xs font-bold text-slate-600 mb-1.5">Type your answer clearly (+1 if correct, 0 if incorrect or blank):</label>`;
+          const inp = document.createElement("input"); inp.id = "gap-answer-input"; inp.type = "text"; inp.value = ans[q.id] || ""; inp.placeholder = "Enter answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-medium";
+          inp.addEventListener("input", (e) => {
+            state.exam.answersB[q.id] = e.target.value; saveLocalSessionSnapshot();
+            if (gapDebounceTimer) clearTimeout(gapDebounceTimer);
+            gapDebounceTimer = setTimeout(() => syncSessionTelemetry({ activityLabel: "edit_gap_answer" }), 600);
+          });
+          inp.addEventListener("blur", () => { if (gapDebounceTimer) clearTimeout(gapDebounceTimer); syncSessionTelemetry({ activityLabel: "commit_gap_answer" }); });
+          wrap.appendChild(inp); area.appendChild(wrap);
+        }
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        const subBtn = document.getElementById("submit-section-btn");
+        if (subBtn) subBtn.textContent = isA ? `Finish Section A & Start Section B (${state.sectionMinutes}m) →` : "Submit Examination";
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => { if (state.exam.currentIndex > 0) { state.exam.currentIndex -= 1; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "prev_question" }); } });
+      document.getElementById("next-q-btn").addEventListener("click", () => {
+        const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        if (state.exam.currentIndex < qs.length - 1) { state.exam.currentIndex += 1; renderQuestionUI(); syncSessionTelemetry({ activityLabel: "next_question" }); }
+      });
+
+      const confirmModal = document.getElementById("confirm-submit-modal");
+      let pendingConfirmCallback = null;
+      function openConfirmDialog(title, body, cb) {
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-body").textContent = body;
+        pendingConfirmCallback = cb; confirmModal.classList.remove("hidden"); confirmModal.classList.add("flex");
+      }
+      document.getElementById("confirm-modal-cancel").addEventListener("click", () => { confirmModal.classList.add("hidden"); confirmModal.classList.remove("flex"); pendingConfirmCallback = null; });
+      document.getElementById("confirm-modal-ok").addEventListener("click", () => {
+        confirmModal.classList.add("hidden"); confirmModal.classList.remove("flex");
+        if (pendingConfirmCallback) { const fn = pendingConfirmCallback; pendingConfirmCallback = null; fn(); }
+      });
+      document.getElementById("submit-section-btn").addEventListener("click", () => {
+        if (state.exam.submitting || state.exam.submitted || state.exam.cancelled) return;
+        if (state.exam.section === "A") openConfirmDialog("Lock Section A & Start Section B?", `Once you move to Section B (Fill-in-the-Gap), Section A will be locked and your ${state.sectionMinutes}-minute timer for Section B will begin immediately. Proceed?`, () => transitionToSectionB(false));
+        else { const { answeredCount, totalQuestions } = countAnsweredTotal(); openConfirmDialog("Submit Examination?", `You have answered ${answeredCount} of ${totalQuestions} questions. Remember: you have only 1 attempt unless granted extra attempts by the administrator. Submit now?`, () => finalizeAndSubmitExam(false)); }
+      });
+
+      /* -------------------------------------------------------------------
+       * 9. SEPARATE SECTION GRADING & RESULTS PANEL
+       * ------------------------------------------------------------------- */
+      function normalizeGapInput(val) { return String(val || "").toLowerCase().trim().replace(/\s+/g, " "); }
+      function isGapCorrect(rawAnswer, gapItem) {
+        const cleaned = normalizeGapInput(rawAnswer); if (!cleaned) return false;
+        const accepted = Array.isArray(gapItem.acceptedAnswers) ? gapItem.acceptedAnswers : [gapItem.answer];
+        return accepted.some((cand) => normalizeGapInput(cand) === cleaned);
+      }
+
+      async function finalizeAndSubmitExam(autoSubmitted) {
+        if (state.exam.submitting || state.exam.submitted || state.exam.cancelled) return;
+        state.exam.submitting = true;
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        clearTelemetryTimersAndListeners();
+
+        let sectionAScore = 0; const sectionATotal = Math.max(1, state.exam.sectionAQuestions.length);
+        const topicBreakdown = {}; const letters = ["A", "B", "C", "D"];
+        const reviewA = state.exam.sectionAQuestions.map((q, idx) => {
+          if (!topicBreakdown[q.topic]) topicBreakdown[q.topic] = { earned: 0, total: 0 };
+          topicBreakdown[q.topic].total += 1;
+          const picked = state.exam.answersA[q.id], answered = picked !== undefined && picked !== null;
+          const correct = answered && picked === q.correctIndex, earned = correct ? 1 : 0;
+          sectionAScore += earned; topicBreakdown[q.topic].earned += earned;
+          return { num: idx + 1, topic: q.topic, q: q.q, userAnswer: answered ? `${letters[picked]}. ${q.options[picked]}` : "Unanswered", correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`, correct, earned, why: q.why };
+        });
+
+        let sectionBScore = 0; const sectionBTotal = Math.max(1, state.exam.sectionBQuestions.length);
+        const reviewB = state.exam.sectionBQuestions.map((g, idx) => {
+          if (!topicBreakdown[g.topic]) topicBreakdown[g.topic] = { earned: 0, total: 0 };
+          topicBreakdown[g.topic].total += 1;
+          const raw = state.exam.answersB[g.id] || "", answered = String(raw).trim().length > 0;
+          const correct = answered && isGapCorrect(raw, g), earned = correct ? 1 : 0;
+          sectionBScore += earned; topicBreakdown[g.topic].earned += earned;
+          return { num: state.exam.sectionAQuestions.length + idx + 1, topic: g.topic, q: g.q, userAnswer: answered ? String(raw).trim() : "Unanswered", correctAnswer: g.answer, correct, earned, why: g.why };
+        });
+
+        const sectionAPercentage = Number(((sectionAScore / sectionATotal) * 100).toFixed(2));
+        const sectionBPercentage = Number(((sectionBScore / sectionBTotal) * 100).toFixed(2));
+        const totalScore = Math.max(0, sectionAScore + sectionBScore), totalMarks = Math.max(1, sectionATotal + sectionBTotal);
+        const percentage = Number(((totalScore / totalMarks) * 100).toFixed(2));
+
+        const user = (auth && auth.currentUser) || state.user;
+        const resultPayload = {
+          uid: user ? user.uid : "guest", userId: user ? user.uid : "guest", studentName: getStudentDisplayName(user), studentEmail: (user && user.email) || "",
+          subject: SUBJECT_NAME, topic: TOPIC_NAME, moduleId: MODULE_ID, assessmentId: MODULE_ID, featureKey: EXAM_FEATURE_KEY, attemptNumber: state.exam.attemptNumber,
+          sectionAScore, sectionATotal, sectionAPercentage, sectionBScore, sectionBTotal, sectionBPercentage,
+          mcqScore: sectionAScore, gapScore: sectionBScore, totalScore, score: totalScore, totalMarks, percentage,
+          autoSubmitted: Boolean(autoSubmitted), incidentsCount: state.exam.incidents.length, status: "completed", completed: true,
+          completedAtMs: Date.now(), completedAt: firebaseReady && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+        };
+
+        if (user && firebaseReady && db) {
+          try {
+            await db.collection("examResults").doc(`${user.uid}_${MODULE_ID}_attempt_${state.exam.attemptNumber}`).set(resultPayload, { merge: false });
+            await db.collection("users").doc(user.uid).set({ completedAttemptsByModule: { [MODULE_ID]: state.exam.attemptNumber } }, { merge: true }).catch(() => {});
+            if (state.exam.sessionDocId) {
+              await syncSessionTelemetry({ statusOverride: "completed", activityLabel: "exam_submitted" });
+              await db.collection("examSessions").doc(state.exam.sessionDocId).set({ status: "completed", submittedAtMs: Date.now(), submittedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            }
+            showToast("Examination submitted and recorded.", "success");
+          } catch (_) {
+            showToast("Submitted locally; please refresh to verify server record.", "warning");
+          }
+        }
+        state.exam.submitted = true; state.exam.active = false; state.exam.submitting = false; state.exam.examState = "completed";
+        clearLocalSessionSnapshot(); await exitFullscreenSafe(); exitExamWorkspaceUI();
+        state.latestResultDoc = Object.assign({}, resultPayload, { _reviewA: reviewA, _reviewB: reviewB, _topicBreakdown: topicBreakdown });
+        await evaluateStudentAccessAndResults(user); renderResultPanel(state.latestResultDoc);
+      }
+
+      function renderResultPanel(resDoc) {
+        const box = document.getElementById("exam-results-workspace"); if (!box || !resDoc) return;
+        box.classList.remove("hidden");
+        const isWithheld = resDoc.withheld === true || resDoc.isWithheld === true || resDoc.resultWithheld === true || state.resultsWithheld === true;
+        const isReleased = !isWithheld && (resDoc.released === true || resDoc.resultsReleased === true || (resDoc.released === undefined && resDoc.resultsReleased === undefined && state.resultsReleased === true));
+        if (!isReleased) {
+          box.innerHTML = `<div class="p-5 sm:p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 space-y-2"><div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Result Status: Withheld / Pending Release</div><h3 class="text-lg sm:text-xl font-extrabold">Your Assessment Has Been Submitted</h3><p class="text-xs sm:text-sm leading-relaxed">Your submission for <strong>Equilibrium of Forces</strong> is on file, and your score or corrections are currently withheld by the administrator.</p></div>`;
+          return;
+        }
+        const secAScore = Number(resDoc.sectionAScore ?? resDoc.mcqScore ?? 0), secATotal = Math.max(1, Number(resDoc.sectionATotal ?? 50));
+        const secAPct = resDoc.sectionAPercentage !== undefined ? Number(resDoc.sectionAPercentage) : Number(((secAScore / secATotal) * 100).toFixed(2));
+        const secBScore = Number(resDoc.sectionBScore ?? resDoc.gapScore ?? 0), secBTotal = Math.max(1, Number(resDoc.sectionBTotal ?? 50));
+        const secBPct = resDoc.sectionBPercentage !== undefined ? Number(resDoc.sectionBPercentage) : Number(((secBScore / secBTotal) * 100).toFixed(2));
+        const obtained = Number(resDoc.totalScore ?? resDoc.score ?? (secAScore + secBScore)), total = Math.max(1, Number(resDoc.totalMarks ?? (secATotal + secBTotal)));
+        const pct = resDoc.percentage !== undefined ? Number(resDoc.percentage) : Number(((obtained / total) * 100).toFixed(2));
+
+        let breakdownHtml = "";
+        if (resDoc._topicBreakdown) {
+          breakdownHtml = `<div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2"><div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Subtopic Mastery Breakdown (+1 per correct answer, zero negative marking)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${Object.entries(resDoc._topicBreakdown).map(([tName, st]) => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><span class="font-bold text-slate-800">${tName}</span><span class="font-mono font-bold text-emerald-700">${st.earned}/${st.total} (${st.total > 0 ? Math.round((st.earned / st.total) * 100) : 0}%)</span></div>`).join("")}</div></div>`;
+        }
+        let correctionsHtml = "";
+        if (resDoc._reviewA && resDoc._reviewB) {
+          correctionsHtml = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2"><h4 class="font-extrabold text-slate-900">Section A (UTME MCQ) Corrections</h4><span class="px-2.5 py-1 rounded-md bg-cyan-100 text-cyan-900 font-mono text-xs font-bold">${secAScore} / ${secATotal} (${secAPct}%)</span></div><div class="space-y-2.5">${resDoc._reviewA.map((item) => `<div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1"><div class="flex items-center justify-between gap-2 font-bold"><span>Q${item.num} [${item.topic}]: ${item.q}</span><span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span></div><div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Correct: <strong class="text-emerald-800">${item.correctAnswer}</strong></div><div class="text-xs text-slate-600">Worked Solution: ${item.why}</div></div>`).join("")}</div></div>
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 pt-2"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2"><h4 class="font-extrabold text-slate-900">Section B (Fill-in-the-Gap) Corrections</h4><span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-900 font-mono text-xs font-bold">${secBScore} / ${secBTotal} (${secBPct}%)</span></div><div class="space-y-2.5">${resDoc._reviewB.map((item) => `<div class="p-3.5 rounded-xl border ${item.correct ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} text-xs sm:text-sm space-y-1"><div class="flex items-center justify-between gap-2 font-bold"><span>Q${item.num} [${item.topic}]: ${item.q}</span><span class="px-2 py-0.5 rounded font-mono text-xs ${item.correct ? "bg-emerald-200 text-emerald-950" : "bg-slate-200 text-slate-800"}">+${item.earned}</span></div><div>Your Answer: <strong>${item.userAnswer}</strong> &bull; Accepted Answer: <strong class="text-emerald-800">${item.correctAnswer}</strong></div><div class="text-xs text-slate-600">Worked Solution: ${item.why}</div></div>`).join("")}</div></div>
+          `;
+        }
+        box.innerHTML = `<div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-xl font-extrabold">Assessment Score &amp; Separate Section Grades</h3><span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">Overall: ${pct}%</span></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center"><div class="bg-white/10 rounded-xl p-3 border border-cyan-500/30"><div class="text-xs text-cyan-200 font-semibold">Section A (MCQ Grade)</div><div class="text-lg font-extrabold text-cyan-300 mt-0.5">${secAScore} / ${secATotal}</div><div class="text-xs font-mono text-cyan-100">${secAPct}%</div></div><div class="bg-white/10 rounded-xl p-3 border border-indigo-400/30"><div class="text-xs text-indigo-200 font-semibold">Section B (Fill-Gap Grade)</div><div class="text-lg font-extrabold text-indigo-300 mt-0.5">${secBScore} / ${secBTotal}</div><div class="text-xs font-mono text-indigo-100">${secBPct}%</div></div><div class="bg-white/10 rounded-xl p-3 border border-emerald-400/40"><div class="text-xs text-emerald-200 font-semibold">Combined Overall Score</div><div class="text-lg font-extrabold text-emerald-300 mt-0.5">${obtained} / ${total}</div><div class="text-xs font-mono text-emerald-100">${pct}%</div></div></div></div>${breakdownHtml}${correctionsHtml}`;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
