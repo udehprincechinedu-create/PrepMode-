@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Work, Energy and Power</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict text selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="physics.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Physics</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">8 Subtopics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">UTME CBT</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Awaiting Sign-In</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="physics.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Work &amp; Power</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">KE &amp; PE</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Conservation</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">F-x Graphs &amp; Sim 1</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Sources &amp; Renewables</a>
+      <a href="#topic-6" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Environment &amp; Crises</a>
+      <a href="#topic-7" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">HEP/Nuclear/Solar &amp; Sim 2</a>
+      <a href="#topic-8" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Arithmetic Problems</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">UTME Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Physics: Work, Energy &amp; Power</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="physics.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Definition of Work, Energy &amp; Power</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Forms of Energy, KE &amp; PE</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Conservation &amp; Work-Energy Theorem</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Force-Distance Graphs + Sim 1</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Sources &amp; Renewable Energy</a>
+      <a href="#topic-6" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Environment, Warming &amp; Crises</a>
+      <a href="#topic-7" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Dams/HEP, Nuclear &amp; Solar + Sim 2</a>
+      <a href="#topic-8" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">8. Arithmetic Problems</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="physics.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Physics
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB UTME Physics &bull; Mechanics, Energy Resources &amp; Environment</span>
+          <span>&bull;</span>
+          <span>Module ID: physics_work_energy_power</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Work, Energy and Power
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Comprehensive WAEC &amp; JAMB UTME Physics notes covering work, energy, power, KE &amp; PE, conservation of energy, work-energy theorem, force-distance graphs, renewable &amp; non-renewable energy, global warming, hydroelectric dams, nuclear &amp; solar energy&mdash;plus two interactive 2D Canvas simulations and a 100-question proctored UTME CBT assessment with live telemetry.
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q UTME CBT Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">8 Subtopics + 2 Sims</div>
+          <div class="text-slate-200">Full WAEC/JAMB Scope</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">20m / Section</div>
+          <div class="text-slate-200">40m Total (50 MCQ + 50 Gap)</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Live Telemetry</div>
+          <div class="text-slate-200">20s Heartbeat &amp; Proctor</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">1 Attempt Max</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Work, Energy &amp; Power</div>
+        </div>
+        <nav class="space-y-1 text-xs font-medium text-slate-700">
+          <a href="#notes-gate-section" class="block px-3 py-2 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Work, Energy &amp; Power</a>
+          <a href="#topic-2" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Forms of Energy, KE &amp; PE</a>
+          <a href="#topic-3" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Conservation &amp; Work-Energy</a>
+          <a href="#topic-4" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. F-x Graphs &amp; Sim 1</a>
+          <a href="#topic-5" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Sources &amp; Renewable Energy</a>
+          <a href="#topic-6" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Environment &amp; Energy Crises</a>
+          <a href="#topic-7" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. HEP, Nuclear, Solar &amp; Sim 2</a>
+          <a href="#topic-8" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">8. Arithmetic Problems</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="physics.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Physics
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:physics_work_energy_power"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Work, Energy and Power</strong> lecture notes and interactive 2D simulations requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:physics_work_energy_power</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- SUBTOPIC 1: DEFINITION OF WORK, ENERGY AND POWER -->
+          <article id="topic-1" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 1</span>
+              <span>Scalar Quantities &bull; SI Units &bull; Horsepower &amp; kWh</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Definition of Work, Energy and Power</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Core Definitions &amp; Master Equations</div>
+                <div><strong>1. Work (W):</strong> Done when a force causes a displacement in its own direction. <code class="font-mono font-bold text-base">W = F d cos &theta;</code> (SI unit: <strong>Joule, J</strong> = 1 N&middot;m = kg&middot;m&sup2;/s&sup2;). Scalar quantity.</div>
+                <div><strong>2. Energy (E):</strong> The capacity or ability to do work. SI unit: <strong>Joule (J)</strong>. Commercial electrical unit: <strong>1 kWh = 3.6 &times; 10&sup6; J</strong>.</div>
+                <div><strong>3. Power (P):</strong> The time rate of doing work or transferring energy: <code class="font-mono font-bold text-base">P = W / t = E / t = F v</code> (SI unit: <strong>Watt, W</strong> = 1 J/s). <strong>1 horsepower (hp) &approx; 746 W</strong>.</div>
+              </div>
+
+              <!-- Inline SVG Diagram: Work at an Angle -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Work Done by a Force Applied at Angle &theta;</div>
+                <svg viewBox="0 0 680 165" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Block pulled by force F at angle theta over displacement d">
+                  <rect x="0" y="0" width="680" height="165" rx="10" fill="#060d1f" />
+                  <line x1="40" y1="125" x2="640" y2="125" stroke="#94a3b8" stroke-width="2" />
+                  <!-- Start block -->
+                  <rect x="85" y="75" width="76" height="50" rx="5" fill="#0e7490" stroke="#22d3ee" stroke-width="2" />
+                  <text x="115" y="104" font-size="12" font-weight="700" fill="#fff">m</text>
+                  <!-- Dashed final block -->
+                  <rect x="440" y="75" width="76" height="50" rx="5" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4" />
+                  <!-- Force vector F -->
+                  <line x1="161" y1="100" x2="275" y2="40" stroke="#fbbf24" stroke-width="3" />
+                  <polygon points="275,40 264,40 269,49" fill="#fbbf24" />
+                  <text x="278" y="38" font-size="12" font-weight="700" fill="#fbbf24">F</text>
+                  <!-- Horizontal component -->
+                  <line x1="161" y1="100" x2="275" y2="100" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3" />
+                  <text x="215" y="116" font-size="11" font-weight="700" fill="#34d399">F cos &theta;</text>
+                  <text x="195" y="92" font-size="11" font-weight="700" fill="#fbbf24">&theta;</text>
+                  <!-- Displacement arrow d -->
+                  <line x1="123" y1="145" x2="478" y2="145" stroke="#22d3ee" stroke-width="2.5" />
+                  <polygon points="478,145 468,140 468,150" fill="#22d3ee" />
+                  <text x="270" y="140" font-size="11" font-weight="700" fill="#22d3ee">Displacement (d) &rarr; W = Fd cos &theta;</text>
+                </svg>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Angle &theta;</th>
+                      <th>Sign of Work</th>
+                      <th>Physical Example</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>0&deg; &le; &theta; &lt; 90&deg;</strong></td><td>Positive Work (<code class="font-mono">W &gt; 0</code>)</td><td>Lifting a load upward; pulling a crate forward.</td></tr>
+                    <tr><td><strong>&theta; = 90&deg;</strong></td><td>Zero Work (<code class="font-mono">W = 0</code>)</td><td>Carrying a suitcase horizontally; centripetal force on a satellite.</td></tr>
+                    <tr><td><strong>90&deg; &lt; &theta; &le; 180&deg;</strong></td><td>Negative Work (<code class="font-mono">W &lt; 0</code>)</td><td>Friction slowing a moving car; gravity on a rising ball.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <!-- SUBTOPIC 2: FORMS OF ENERGY, KE & PE -->
+          <article id="topic-2" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 2</span>
+              <span>Energy Forms &bull; Mechanical, Gravitational &amp; Elastic Potential Energy</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Forms of Energy, Kinetic Energy &amp; Potential Energy</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                Major forms of energy include: <strong>mechanical</strong> (kinetic + potential), <strong>thermal (heat)</strong>, <strong>chemical</strong> (batteries, food, fuels), <strong>electrical</strong>, <strong>nuclear</strong>, <strong>radiant/light</strong>, and <strong>sound</strong> energy.
+              </p>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Mechanical Energy Equations</div>
+                <div><strong>1. Kinetic Energy (KE):</strong> Energy possessed by a body due to its motion: <code class="font-mono font-bold text-base">KE = &frac12;mv&sup2;</code>. Doubling speed <em>quadruples</em> KE!</div>
+                <div><strong>2. Gravitational Potential Energy (PE):</strong> Energy due to position in a gravitational field: <code class="font-mono font-bold text-base">PE = mgh</code>.</div>
+                <div><strong>3. Elastic Potential Energy (E_e):</strong> Energy stored in a stretched or compressed spring obeying Hooke&rsquo;s law (<code class="font-mono">F = kx</code>): <code class="font-mono font-bold text-base">E_e = &frac12;Fe = &frac12;kx&sup2;</code>.</div>
+                <div><strong>4. Total Mechanical Energy:</strong> <code class="font-mono font-bold">E_m = KE + PE</code>.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Example: Kinetic &amp; Elastic Energy</div>
+                <div>A <code class="font-mono">2 kg</code> body moves at <code class="font-mono">6 m/s</code>. Its KE is <code class="font-mono">&frac12;(2)(6&sup2;) = 36 J</code>. If this body is stopped by compressing a spring of force constant <code class="font-mono">k = 200 N/m</code>: <code class="font-mono">&frac12;kx&sup2; = 36 &rArr; 100x&sup2; = 36 &rArr; x = 0.6 m</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SUBTOPIC 3: CONSERVATION OF ENERGY & WORK-ENERGY THEOREM -->
+          <article id="topic-3" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 3</span>
+              <span>Conservation Law &bull; Work-Energy Theorem &bull; Efficiency</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Conservation of Energy, Transformation &amp; Work-Energy Relationship</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Law of Conservation of Energy:</strong> Energy can neither be created nor destroyed, only transformed from one form to another. In the absence of friction or air resistance, total mechanical energy remains constant: <code class="font-mono font-bold">PE_1 + KE_1 = PE_2 + KE_2</code>.
+              </p>
+
+              <!-- Inline SVG Diagram: Simple Pendulum Transformation -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Simple Pendulum KE &harr; PE Transformation</div>
+                <svg viewBox="0 0 680 175" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Pendulum showing maximum PE at extremes and maximum KE at lowest point">
+                  <rect x="0" y="0" width="680" height="175" rx="10" fill="#060d1f" />
+                  <line x1="250" y1="20" x2="430" y2="20" stroke="#94a3b8" stroke-width="3" />
+                  <!-- Strings -->
+                  <line x1="340" y1="20" x2="220" y2="108" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" />
+                  <line x1="340" y1="20" x2="340" y2="132" stroke="#22d3ee" stroke-width="2.5" />
+                  <line x1="340" y1="20" x2="460" y2="108" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" />
+                  <!-- Bobs -->
+                  <circle cx="220" cy="108" r="14" fill="#fbbf24" />
+                  <circle cx="340" cy="132" r="14" fill="#34d399" />
+                  <circle cx="460" cy="108" r="14" fill="#fbbf24" />
+                  <text x="105" y="112" font-size="11" font-weight="700" fill="#fbbf24">Max PE, KE = 0</text>
+                  <text x="275" y="162" font-size="11" font-weight="700" fill="#34d399">Max KE, Min PE (v = &radic;2gh)</text>
+                  <text x="482" y="112" font-size="11" font-weight="700" fill="#fbbf24">Max PE, KE = 0</text>
+                </svg>
+              </div>
+
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Work-Energy Theorem &amp; Efficiency</div>
+                <div><strong>&bull; Work-Energy Theorem:</strong> <code class="font-mono font-bold">W_net = &Delta;KE = &frac12;mv&sup2; &minus; &frac12;mu&sup2;</code>.</div>
+                <div><strong>&bull; Efficiency (&eta;):</strong> <code class="font-mono font-bold">&eta; = (Useful Energy Output / Total Energy Input) &times; 100% = (P_out / P_in) &times; 100%</code>. Always less than 100% in real machines because of friction and heat losses.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SUBTOPIC 4: FORCE-DISTANCE GRAPHS + INTERACTIVE SIMULATION 1 -->
+          <article id="topic-4" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 4 + Interactive Lab 1</span>
+              <span>Area Under F-x Graph &bull; Live 2D Energy Conservation Simulator</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Force-Distance Graphs</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                On a <strong>Force-Distance (F-x) graph</strong>, the <strong>work done</strong> equals the total <strong>area under the curve</strong> between the initial and final positions:
+                <strong>Rectangle</strong> (<code class="font-mono">F &times; d</code>) for constant force; <strong>Triangle</strong> (<code class="font-mono">&frac12; &times; F_max &times; x</code>) for a spring obeying Hooke&rsquo;s law; <strong>Trapezium</strong> (<code class="font-mono">&frac12;(a + b)h</code>) for linearly varying force.
+              </p>
+
+              <!-- INTERACTIVE 2D CANVAS SIMULATION 1 -->
+              <div class="bg-[#060d1f] text-white rounded-2xl p-4 sm:p-5 border border-cyan-800 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Interactive 2D Simulation 1</div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">Inclined Plane Work, KE, PE &amp; Thermal Energy Simulator</h3>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button id="sim1-play-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 text-xs font-extrabold transition">Play</button>
+                    <button id="sim1-pause-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-navy-950 text-xs font-extrabold transition">Pause</button>
+                    <button id="sim1-reset-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">Reset</button>
+                  </div>
+                </div>
+
+                <canvas id="sim1-canvas" height="260" class="rounded-xl bg-[#040a17] border border-cyan-900/70"></canvas>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <label class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                    <div class="flex justify-between mb-1"><span>Mass (m)</span><span id="sim1-mass-val" class="font-mono text-cyan-300 font-bold">5 kg</span></div>
+                    <input id="sim1-mass" type="range" min="1" max="15" step="1" value="5" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                    <div class="flex justify-between mb-1"><span>Incline Angle (&theta;)</span><span id="sim1-angle-val" class="font-mono text-cyan-300 font-bold">25&deg;</span></div>
+                    <input id="sim1-angle" type="range" min="10" max="45" step="1" value="25" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                    <div class="flex justify-between mb-1"><span>Applied Force (P)</span><span id="sim1-force-val" class="font-mono text-cyan-300 font-bold">0 N</span></div>
+                    <input id="sim1-force" type="range" min="0" max="60" step="2" value="0" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                    <div class="flex justify-between mb-1"><span>Friction (&mu;_k)</span><span id="sim1-mu-val" class="font-mono text-cyan-300 font-bold">0.15</span></div>
+                    <input id="sim1-mu" type="range" min="0" max="0.45" step="0.05" value="0.15" class="w-full accent-cyan-400" />
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                  <div class="bg-[#0b162c] p-2.5 rounded-lg border border-cyan-800/50">PE: <span id="sim1-pe-read" class="text-amber-300 font-bold">0.0 J</span></div>
+                  <div class="bg-[#0b162c] p-2.5 rounded-lg border border-cyan-800/50">KE: <span id="sim1-ke-read" class="text-emerald-300 font-bold">0.0 J</span></div>
+                  <div class="bg-[#0b162c] p-2.5 rounded-lg border border-cyan-800/50">Thermal: <span id="sim1-th-read" class="text-rose-300 font-bold">0.0 J</span></div>
+                  <div class="bg-[#0b162c] p-2.5 rounded-lg border border-cyan-800/50">W_net: <span id="sim1-w-read" class="text-cyan-300 font-bold">0.0 J</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SUBTOPIC 5: SOURCES, RENEWABLE VS NON-RENEWABLE & SOCIETAL DEVELOPMENT -->
+          <article id="topic-5" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 5</span>
+              <span>Energy Resources &bull; Diversification &bull; Nigeria/West Africa</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Sources of Energy, Renewable vs Non-Renewable &amp; Utilisation</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Renewable Energy Sources</th>
+                      <th>Non-Renewable Energy Sources</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Naturally replenished rapidly on human timescales.</td>
+                      <td>Finite reserves; depleted once extracted and burned.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Examples:</strong> Solar, Wind, Hydroelectric (water), Biomass, Geothermal, Tidal &amp; Wave.</td>
+                      <td><strong>Examples:</strong> Coal, Crude Oil (Petroleum), Natural Gas, Nuclear fuels (Uranium).</td>
+                    </tr>
+                    <tr>
+                      <td>Low greenhouse gas emissions during operation.</td>
+                      <td>Major source of CO&sub2;, SO&sub2;, soot, and thermal pollution.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>
+                <strong>Energy Production, Societal Development &amp; Diversification:</strong> Reliable electricity drives industrialisation, healthcare, agriculture, transport, and digital infrastructure. In Nigeria and West Africa, relying solely on gas or hydro exposes the grid to disruptions&mdash;<strong>energy diversification</strong> combines hydro (e.g., Kainji, Jebba, Shiroro), solar, natural gas, wind, and biomass to improve energy security.
+              </p>
+            </div>
+          </article>
+
+          <!-- SUBTOPIC 6: ENVIRONMENTAL EFFECTS, GLOBAL WARMING & ENERGY CRISES -->
+          <article id="topic-6" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 6</span>
+              <span>Greenhouse Effect &bull; Acid Rain &bull; Energy Crises</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Environmental Effects, Global Warming &amp; Energy Crises</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                <li><strong>Environmental Effects of Fossil Fuels:</strong> Air pollution, smog, respiratory illness, oil spills, deforestation (firewood/charcoal), and <strong>acid rain</strong> (from SO&sub2; and NO_x reacting with rainwater).</li>
+                <li><strong>Greenhouse Effect &amp; Global Warming:</strong> Greenhouse gases (<strong>CO&sub2;, CH&sub4; (methane), N&sub2;O, water vapour</strong>) trap outgoing infrared radiation. Excess emissions enhance this effect, causing global warming, melting polar ice caps, rising sea levels, and extreme weather.</li>
+                <li><strong>Energy Crises:</strong> Occur when demand exceeds reliable supply (fuel shortages, grid collapses, rising prices). Mitigated by <strong>energy conservation</strong> (LEDs, efficient appliances, public transport) and transitioning to renewable energy.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- SUBTOPIC 7: DAMS/HEP, NUCLEAR, SOLAR + INTERACTIVE SIMULATION 2 -->
+          <article id="topic-7" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 7 + Interactive Lab 2</span>
+              <span>Kainji HEP &bull; Fission vs Fusion &bull; Solar Panels &amp; Collectors</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Dams &amp; Hydroelectric Power, Nuclear Energy &amp; Solar Energy</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Energy Conversion Chains</div>
+                <div><strong>1. Hydroelectric Power (e.g., Kainji Dam):</strong> Stored water <strong>Gravitational PE &rarr; KE (penstock) &rarr; Rotational Mechanical Energy (turbine) &rarr; Electrical Energy (generator)</strong>.</div>
+                <div><strong>2. Nuclear Energy (<code class="font-mono font-bold">E = mc&sup2;</code>):</strong> <em>Fission</em> splits heavy nuclei (e.g., U-235) in reactors using <strong>control rods</strong> (boron/cadmium to absorb neutrons) and <strong>moderators</strong> (water/graphite to slow neutrons). <em>Fusion</em> joins light nuclei (hydrogen &rarr; helium) in the Sun.</div>
+                <div><strong>3. Solar Energy:</strong> <em>Solar thermal collectors</em> absorb sunlight directly as heat (water heaters, dryers). <em>Photovoltaic (PV) solar panels</em> convert sunlight directly into <strong>DC electrical energy</strong> via semiconductors (silicon).</div>
+              </div>
+
+              <!-- Inline SVG Diagram: HEP Dam Cross-Section -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: Hydroelectric Power (HEP) Dam Cross-Section</div>
+                <svg viewBox="0 0 680 175" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="HEP dam cross section showing reservoir, dam wall, penstock, turbine, and generator">
+                  <rect x="0" y="0" width="680" height="175" rx="10" fill="#060d1f" />
+                  <!-- Reservoir water -->
+                  <rect x="20" y="45" width="230" height="80" fill="#0284c7" opacity="0.65" />
+                  <text x="55" y="72" font-size="11" font-weight="700" fill="#e0f2fe">Reservoir (High PE)</text>
+                  <!-- Dam concrete wall -->
+                  <polygon points="240,35 280,35 320,145 240,145" fill="#64748b" />
+                  <text x="242" y="28" font-size="10.5" fill="#cbd5e1">Dam Wall</text>
+                  <!-- Penstock pipe -->
+                  <line x1="250" y1="85" x2="430" y2="128" stroke="#22d3ee" stroke-width="10" />
+                  <text x="315" y="92" font-size="10.5" font-weight="700" fill="#22d3ee">Penstock (KE)</text>
+                  <!-- Turbine & Generator -->
+                  <circle cx="445" cy="130" r="18" fill="#fbbf24" />
+                  <text x="431" y="134" font-size="9.5" font-weight="700" fill="#060d1f">Turb.</text>
+                  <rect x="495" y="108" width="90" height="40" rx="5" fill="#10b981" />
+                  <text x="508" y="132" font-size="10.5" font-weight="700" fill="#060d1f">Generator</text>
+                  <line x1="463" y1="130" x2="495" y2="130" stroke="#fff" stroke-width="3" />
+                  <!-- Outflow -->
+                  <rect x="445" y="148" width="210" height="16" fill="#0284c7" opacity="0.5" />
+                  <text x="505" y="98" font-size="10.5" font-weight="700" fill="#34d399">&rarr; Grid (Electrical)</text>
+                </svg>
+              </div>
+
+              <!-- INTERACTIVE 2D CANVAS SIMULATION 2: F-x GRAPH & WORK-ENERGY LAB -->
+              <div class="bg-[#060d1f] text-white rounded-2xl p-4 sm:p-5 border border-cyan-800 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Interactive 2D Simulation 2</div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">Force-Distance (F-x) Graph &amp; Work-Energy Theorem Lab</h3>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <button type="button" data-fx-mode="constant" class="fx-mode-btn px-3 py-1.5 rounded-lg bg-cyan-500 text-navy-950 font-extrabold transition">Constant</button>
+                    <button type="button" data-fx-mode="spring" class="fx-mode-btn px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-bold transition">Linear Spring</button>
+                    <button type="button" data-fx-mode="trapezoid" class="fx-mode-btn px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-bold transition">Trapezium</button>
+                  </div>
+                </div>
+
+                <canvas id="sim2-canvas" height="240" class="rounded-xl bg-[#040a17] border border-cyan-900/70"></canvas>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <label class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                    <div class="flex justify-between mb-1"><span>Max Force (F_max)</span><span id="sim2-fmax-val" class="font-mono text-cyan-300 font-bold">40 N</span></div>
+                    <input id="sim2-fmax" type="range" min="10" max="100" step="2" value="40" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                    <div class="flex justify-between mb-1"><span>Displacement (x)</span><span id="sim2-dist-val" class="font-mono text-cyan-300 font-bold">10 m</span></div>
+                    <input id="sim2-dist" type="range" min="2" max="20" step="1" value="10" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                    <div class="flex justify-between mb-1"><span>Object Mass (m)</span><span id="sim2-mass-val" class="font-mono text-cyan-300 font-bold">2 kg</span></div>
+                    <input id="sim2-mass" type="range" min="1" max="10" step="1" value="2" class="w-full accent-cyan-400" />
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+                  <div class="bg-[#0b162c] p-2.5 rounded-lg border border-cyan-800/50">Area Under Graph (Work Done W): <span id="sim2-work-read" class="text-amber-300 font-bold">400.0 J</span></div>
+                  <div class="bg-[#0b162c] p-2.5 rounded-lg border border-cyan-800/50">Resulting Velocity v = &radic;(2W/m): <span id="sim2-vel-read" class="text-emerald-300 font-bold">20.00 m/s</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SUBTOPIC 8: SOLVING ARITHMETIC PROBLEMS -->
+          <article id="topic-8" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Subtopic 8</span>
+              <span>Worked Multi-Step WAEC &amp; JAMB UTME Calculations</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Solving Arithmetic Problems on Work, Energy and Power</h2>
+
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Problem 1: Water Pump Power &amp; Efficiency</div>
+                <div>An electric pump of efficiency <code class="font-mono">80%</code> lifts <code class="font-mono">400 kg</code> of water through a vertical height of <code class="font-mono">15 m</code> in <code class="font-mono">20 s</code> (<code class="font-mono">g = 10 m/s&sup2;</code>). Find the electrical input power.</div>
+                <div>&bull; Useful output power: <code class="font-mono">P_out = mgh / t = (400 &times; 10 &times; 15) / 20 = 3000 W = 3 kW</code>.</div>
+                <div>&bull; Input power: <code class="font-mono">P_in = P_out / 0.80 = 3000 / 0.80 = 3750 W (3.75 kW)</code>.</div>
+              </div>
+
+              <div class="worked-example text-xs sm:text-sm space-y-1.5">
+                <div class="font-bold text-cyan-950">Worked Problem 2: Stopping Distance via Work-Energy Theorem</div>
+                <div>A <code class="font-mono">1000 kg</code> car travelling at <code class="font-mono">20 m/s</code> is brought to rest by a constant braking force of <code class="font-mono">4000 N</code>. Find the stopping distance.</div>
+                <div>&bull; <code class="font-mono">F &times; d = &frac12;mv&sup2; &rArr; 4000d = &frac12;(1000)(20&sup2;) = 200,000 J &rArr; d = 50 m</code>.</div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:physics_work_energy_power"
+             moduleId: "physics_work_energy_power"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; JAMB UTME Proctored CBT</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Examination Gate &amp; 100-Question UTME CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Qs (50 MCQ + 50 Fill) &bull; 20m / Section (40m Total) &bull; 1 Attempt Max &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Strict 1-Attempt &amp; Timed-Section Policy: Each student is permitted <strong>1 attempt</strong> unless granted additional attempts by the administrator. Section A runs for <strong>20 minutes</strong> and transitions automatically to Section B for <strong>20 minutes</strong> (40 minutes total). Live telemetry syncs every 20 seconds.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 UTME MCQs (20:00)</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="toggle-calc-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h6m-6 4h2m4 0h.01M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                  </svg>
+                  <span>UTME Calculator</span>
+                </button>
+                <span id="telemetry-live-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold">Live Sync: Online</span>
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base" title="Section Time Remaining">
+                  <span id="section-timer-label" class="text-[10px] uppercase text-cyan-300 mr-1">Sec A</span>
+                  <span id="exam-timer-display">20:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Finish Section A &amp; Start Section B (20m) &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FLOATING JAMB / UTME CBT CALCULATOR WIDGET -->
+  <div id="utme-calc-widget" class="fixed bottom-4 right-4 z-50 hidden w-72 sm:w-80 bg-[#060d1f] text-white rounded-2xl shadow-2xl border-2 border-cyan-500/70 overflow-hidden select-none">
+    <div id="utme-calc-header" class="bg-gradient-to-r from-[#0b162c] to-cyan-950 px-3.5 py-2.5 flex items-center justify-between cursor-move border-b border-cyan-800">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">JAMB / UTME CBT Calc (DEG)</span>
+      </div>
+      <button id="close-calc-btn" type="button" aria-label="Close Calculator" class="w-6 h-6 rounded-md bg-white/10 hover:bg-rose-600 text-white font-bold text-sm flex items-center justify-center transition">&times;</button>
+    </div>
+
+    <div class="p-3 space-y-2.5">
+      <div class="bg-[#040a17] border border-cyan-800/80 rounded-xl p-2.5 text-right font-mono">
+        <div id="calc-expr-display" class="text-[11px] text-cyan-400 h-4 truncate"></div>
+        <div id="calc-main-display" class="text-xl font-extrabold text-white truncate">0</div>
+      </div>
+
+      <div class="grid grid-cols-5 gap-1.5 text-xs font-mono font-bold">
+        <button type="button" data-calc-fn="sin" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">sin</button>
+        <button type="button" data-calc-fn="cos" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">cos</button>
+        <button type="button" data-calc-fn="tan" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">tan</button>
+        <button type="button" data-calc-fn="sqrt" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">&radic;x</button>
+        <button type="button" data-calc-fn="sq" class="py-2 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 transition">x&sup2;</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 text-sm font-mono font-bold">
+        <button type="button" data-calc-act="clear" class="py-2.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white transition">AC</button>
+        <button type="button" data-calc-act="back" class="py-2.5 rounded-lg bg-amber-600/90 hover:bg-amber-600 text-white transition">DEL</button>
+        <button type="button" data-calc-fn="pct" class="py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-cyan-200 transition">%</button>
+        <button type="button" data-calc-op="/" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&divide;</button>
+
+        <button type="button" data-calc-num="7" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">7</button>
+        <button type="button" data-calc-num="8" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">8</button>
+        <button type="button" data-calc-num="9" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">9</button>
+        <button type="button" data-calc-op="*" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&times;</button>
+
+        <button type="button" data-calc-num="4" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">4</button>
+        <button type="button" data-calc-num="5" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">5</button>
+        <button type="button" data-calc-num="6" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">6</button>
+        <button type="button" data-calc-op="-" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">&minus;</button>
+
+        <button type="button" data-calc-num="1" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">1</button>
+        <button type="button" data-calc-num="2" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">2</button>
+        <button type="button" data-calc-num="3" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">3</button>
+        <button type="button" data-calc-op="+" class="py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-navy-950 font-extrabold transition">+</button>
+
+        <button type="button" data-calc-fn="sign" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">&plusmn;</button>
+        <button type="button" data-calc-num="0" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">0</button>
+        <button type="button" data-calc-num="." class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">.</button>
+        <button type="button" data-calc-act="eq" class="py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold transition">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Strict 1-Attempt Policy:</strong> You have only <strong>1 attempt</strong> for this assessment unless explicitly granted additional attempts by an administrator.</li>
+        <li><strong>20 Minutes Per Section (40 Minutes Total):</strong> Section A (50 UTME MCQs) has a strict <strong>20-minute</strong> timer and automatically advances to Section B (50 Fill-in-the-Gap). Section B has its own <strong>20-minute</strong> timer and auto-submits when time expires.</li>
+        <li><strong>Separate Grading &amp; Zero Negative Marking:</strong> Section A and Section B are graded independently alongside your combined score. Correct answers award <strong>+1 mark</strong>; wrong or unanswered items award <strong>0 marks</strong>.</li>
+        <li><strong>Live Telemetry &amp; Proctoring:</strong> Fullscreen, tab/visibility monitoring, 20-second live session heartbeats, and clipboard/context-menu guards are active.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and live telemetry monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Physics &bull; Work, Energy and Power</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="physics.html" class="hover:text-cyan-300 transition">Back to Physics</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "physics_work_energy_power";
+      const ASSESSMENT_TITLE = "Work, Energy and Power";
+      const SUBJECT_NAME = "Physics";
+      const TOPIC_NAME = "Work, Energy and Power";
+      const NOTES_FEATURE_KEY = "notes:physics_work_energy_power";
+      const EXAM_FEATURE_KEY = "assessment:physics_work_energy_power";
+      const LOCAL_SESSION_KEY = "prepmode_session_physics_work_energy_power";
+      const HEARTBEAT_INTERVAL_MS = 20000;
+      const DEFAULT_SECTION_MINUTES = 20;
+
+      let auth = null, db = null, firebaseReady = false;
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. APPLICATION STATE & HELPERS
+       * ------------------------------------------------------------------- */
+      const state = {
+        user: null, userData: null, maintenanceActive: false, assessmentEnabled: true,
+        isNotesApproved: false, notesEligibilityState: "locked",
+        isAssessmentApproved: false, assessmentEligibilityState: "locked",
+        completedAttempts: 0, bonusAttempts: 0, maxAttemptsAllowed: 1,
+        sectionMinutes: DEFAULT_SECTION_MINUTES, durationMinutes: DEFAULT_SECTION_MINUTES * 2,
+        mcqCount: 50, gapCount: 50, latestResultDoc: null,
+        exam: {
+          examState: "idle", active: false, submitted: false, cancelled: false,
+          section: "A", currentIndex: 0,
+          sectionAQuestions: [], sectionBQuestions: [], answersA: {}, answersB: {},
+          startedAtMs: null, sectionAEndsAtMs: null, sectionBEndsAtMs: null,
+          timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null,
+          incidents: [], sessionDocId: null, attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const c = document.getElementById("toast-container"); if (!c) return;
+        const s = { info: "bg-slate-900 text-white border-cyan-400", success: "bg-emerald-900 text-white border-emerald-400", warning: "bg-amber-900 text-amber-50 border-amber-400", danger: "bg-rose-900 text-white border-rose-400" };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${s[type] || s.info}`;
+        el.textContent = msg; c.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 350); }, 4200);
+      }
+
+      function setSyncPill(ok, text) {
+        const d = document.getElementById("sync-dot"), l = document.getElementById("sync-label");
+        if (d) d.className = `w-2 h-2 rounded-full ${ok ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (l) l.textContent = text;
+      }
+
+      function getStudentDisplayName(user) {
+        return (state.userData && (state.userData.fullName || state.userData.name)) || (user && (user.displayName || user.email)) || "Student";
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. ADMIN CONFIG SYNC & LIVE TELEMETRY
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig(user) {
+        if (!firebaseReady || !db || !user) { setSyncPill(false, "Awaiting Sign-In"); return; }
+        try {
+          const [gSnap, aSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+          const banners = [];
+          let maint = false;
+          if (gSnap && gSnap.exists) {
+            const g = gSnap.data() || {};
+            if (g.announcement) banners.push(`Announcement: ${String(g.announcement)}`);
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) { maint = true; banners.push("Maintenance Mode is active."); }
+          }
+          state.maintenanceActive = maint;
+          if (aSnap && aSnap.exists) {
+            const a = aSnap.data() || {};
+            if (a.enabled === false || a.active === false) state.assessmentEnabled = false;
+            const rawSec = Number(a.sectionDurationMinutes ?? 20);
+            if (Number.isFinite(rawSec) && rawSec > 0) { state.sectionMinutes = Math.floor(rawSec); state.durationMinutes = state.sectionMinutes * 2; }
+          }
+          const bBox = document.getElementById("platform-banners");
+          if (bBox) { if (banners.length) { bBox.classList.remove("hidden"); bBox.innerHTML = banners.map(t => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${t}</div>`).join(""); } else bBox.classList.add("hidden"); }
+          setSyncPill(true, "Live Admin Sync");
+        } catch (_) { setSyncPill(true, "Connected"); }
+      }
+
+      async function syncSessionTelemetry(status = "active") {
+        if (!firebaseReady || !db || !state.user || !state.exam.sessionDocId) return;
+        const { answeredCount, totalQuestions } = countAnsweredTotal();
+        const payload = {
+          uid: state.user.uid, studentName: getStudentDisplayName(state.user), email: state.user.email || "",
+          moduleId: MODULE_ID, assessmentTitle: ASSESSMENT_TITLE, status,
+          section: state.exam.section, answeredCount, totalQuestions,
+          incidentCount: state.exam.incidents.length,
+          lastHeartbeatAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastHeartbeatMs: Date.now()
+        };
+        try {
+          await db.collection("examSessions").doc(state.exam.sessionDocId).set(payload, { merge: true });
+          const p = document.getElementById("telemetry-live-pill");
+          if (p) { p.textContent = "Live Sync: Online"; p.className = "px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold"; }
+        } catch (_) {
+          const p = document.getElementById("telemetry-live-pill");
+          if (p) { p.textContent = "Live Sync: Retrying"; p.className = "px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold"; }
+        }
+      }
+
+      function clearTelemetry() {
+        if (state.exam.heartbeatIntervalId) { clearInterval(state.exam.heartbeatIntervalId); state.exam.heartbeatIntervalId = null; }
+        if (state.exam.sessionUnsubscribe) { try { state.exam.sessionUnsubscribe(); } catch (_) {} state.exam.sessionUnsubscribe = null; }
+      }
+
+      function logProctorIncident(type, detail) {
+        if (!state.exam.active) return;
+        state.exam.incidents.push({ type, detail, ts: Date.now() });
+        const b = document.getElementById("integrity-badge");
+        if (b) b.textContent = `Incidents: ${state.exam.incidents.length}`;
+        syncSessionTelemetry("active");
+      }
+
+      document.addEventListener("visibilitychange", () => { if (document.hidden && state.exam.active) { logProctorIncident("tab_switch", "Visibility hidden"); showToast("Warning: Tab switch detected and logged.", "warning"); } });
+
+      /* -------------------------------------------------------------------
+       * 4. GATE 1 (NOTES) & GATE 2 (ASSESSMENT)
+       * ------------------------------------------------------------------- */
+      function applyNotesGateUI(msg, st) {
+        state.notesEligibilityState = st;
+        const txt = document.getElementById("notes-eligibility-text"), bdg = document.getElementById("notes-eligibility-badge"), hero = document.getElementById("hero-notes-status"), btn = document.getElementById("request-notes-btn"), box = document.getElementById("notes-gated-container");
+        if (txt) txt.textContent = msg;
+        if (st === "approved" && state.isNotesApproved && !state.maintenanceActive) {
+          if (bdg) { bdg.textContent = "Notes Unlocked"; bdg.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"; }
+          if (hero) { hero.textContent = "Unlocked (8 Subtopics + 2 Sims)"; hero.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5"; }
+          if (box && !state.exam.active) { box.classList.remove("hidden"); drawSim1(); drawSim2(); }
+        } else {
+          if (box) box.classList.add("hidden");
+          if (bdg) bdg.textContent = st === "pending" ? "Pending Approval" : "Locked";
+          if (hero) hero.textContent = st === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)";
+        }
+        if (btn) btn.disabled = !(Boolean(state.user) && !state.maintenanceActive && (st === "locked" || st === "error"));
+      }
+
+      function applyAssessmentGateUI(msg, st) {
+        state.assessmentEligibilityState = st;
+        const txt = document.getElementById("eligibility-status-text"), bdg = document.getElementById("eligibility-badge"), hero = document.getElementById("hero-assess-status"), req = document.getElementById("request-access-btn"), start = document.getElementById("open-rules-btn");
+        if (txt) txt.textContent = msg;
+        if (bdg) bdg.textContent = st === "approved" ? "Assessment Approved" : st === "pending" ? "Pending Approval" : st === "exhausted" ? "Attempts Exhausted" : "Locked";
+        if (hero) hero.textContent = st === "approved" ? "Approved (Ready to Begin)" : st === "pending" ? "Pending Admin Approval" : "Locked (Separate Approval Required)";
+        if (req) req.disabled = !(Boolean(state.user) && !state.maintenanceActive && (st === "locked" || st === "error"));
+        if (start) start.disabled = !state.isAssessmentApproved || st !== "approved" || state.maintenanceActive || !state.assessmentEnabled;
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false; state.isAssessmentApproved = false;
+        if (!user) { applyNotesGateUI("Locked — Sign in to request lecture notes access.", "locked"); applyAssessmentGateUI("Locked — Sign in to request assessment access.", "locked"); return; }
+        if (!firebaseReady || !db) return;
+        try {
+          await syncAdminConfig(user);
+          const uSnap = await db.collection("users").doc(user.uid).get().catch(() => null);
+          const uData = uSnap && uSnap.exists ? (uSnap.data() || {}) : {};
+          state.userData = uData;
+          const approved = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          let nPending = false, nAppr = false, ePending = false, eAppr = false;
+          const rSnap = await db.collection("accessRequests").where("uid", "==", user.uid).get().catch(() => null);
+          if (rSnap) rSnap.forEach(d => {
+            const r = d.data() || {};
+            if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) { if (r.status === "approved") nAppr = true; if (r.status === "pending") nPending = true; }
+            if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) { if (r.status === "approved") eAppr = true; if (r.status === "pending") ePending = true; }
+          });
+          state.isNotesApproved = approved.includes(NOTES_FEATURE_KEY) || nAppr;
+          applyNotesGateUI(state.isNotesApproved ? "Approved — Lecture notes & 2D simulations unlocked." : nPending ? "Pending Approval — Awaiting admin approval." : "Locked — Request lecture notes access.", state.isNotesApproved ? "approved" : nPending ? "pending" : "locked");
+
+          let done = 0, latest = null, lts = 0;
+          const resSnap = await db.collection("examResults").where("uid", "==", user.uid).get().catch(() => null);
+          if (resSnap) resSnap.forEach(d => {
+            const x = d.data() || {};
+            if (x.moduleId === MODULE_ID) { done++; const t = Number(x.completedAtMs || 0); if (t >= lts) { lts = t; latest = x; } }
+          });
+          state.completedAttempts = done;
+          state.isAssessmentApproved = approved.includes(EXAM_FEATURE_KEY) || eAppr;
+          if (done >= state.maxAttemptsAllowed) applyAssessmentGateUI(`Attempt Limit Reached (${done}/${state.maxAttemptsAllowed} used).`, "exhausted");
+          else if (state.isAssessmentApproved) applyAssessmentGateUI(`Approved — ${state.maxAttemptsAllowed - done} attempt(s) available.`, "approved");
+          else if (ePending) applyAssessmentGateUI("Pending Approval — Awaiting admin approval.", "pending");
+          else applyAssessmentGateUI("Locked — Request assessment access.", "locked");
+          if (latest && !state.exam.active) renderResultPanel(latest);
+        } catch (_) {}
+      }
+
+      async function submitAccessRequest(featureKey, requestType, okMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) { showToast("Please sign in first.", "warning"); return; }
+        try {
+          await db.collection("accessRequests").add({ uid: user.uid, userId: user.uid, studentName: getStudentDisplayName(user), email: user.email || "", subject: SUBJECT_NAME, topic: TOPIC_NAME, moduleId: MODULE_ID, featureKey, requestType, status: "pending", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+          showToast(okMsg, "success"); await evaluateStudentAccessAndResults(user);
+        } catch (err) { showToast(`Request failed: ${err.message}`, "warning"); }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted."));
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+      document.getElementById("request-access-btn").addEventListener("click", () => submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment request submitted."));
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+      document.getElementById("sign-out-btn").addEventListener("click", async () => { clearTelemetry(); if (auth) await auth.signOut(); window.location.href = "index.html"; });
+
+      const drawer = document.getElementById("mobile-drawer"), backdrop = document.getElementById("mobile-drawer-backdrop");
+      document.getElementById("mobile-menu-btn").addEventListener("click", () => { drawer.classList.remove("-translate-x-full"); backdrop.classList.remove("hidden"); });
+      const closeDrawer = () => { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); };
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach(a => a.addEventListener("click", closeDrawer));
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          const n = document.getElementById("user-display-name"), d = document.getElementById("user-status-dot");
+          if (n) n.textContent = user ? (user.displayName || user.email || "Student") : "Guest";
+          if (d) d.className = `w-2 h-2 rounded-full ${user ? "bg-emerald-400" : "bg-amber-400"}`;
+          await evaluateStudentAccessAndResults(user);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. INTERACTIVE 2D CANVAS SIMULATIONS (SIM 1 & SIM 2)
+       * ------------------------------------------------------------------- */
+      let sim1Raf = null, sim1Playing = false, sim1S = 0, sim1V = 0;
+      const s1Mass = document.getElementById("sim1-mass"), s1Angle = document.getElementById("sim1-angle"), s1Force = document.getElementById("sim1-force"), s1Mu = document.getElementById("sim1-mu");
+      function drawSim1() {
+        const c = document.getElementById("sim1-canvas"); if (!c) return;
+        const w = c.clientWidth || 640, h = 260; c.width = w; c.height = h;
+        const ctx = c.getContext("2d"); ctx.clearRect(0, 0, w, h);
+        const m = Number(s1Mass.value), deg = Number(s1Angle.value), P = Number(s1Force.value), mu = Number(s1Mu.value);
+        document.getElementById("sim1-mass-val").textContent = `${m} kg`;
+        document.getElementById("sim1-angle-val").textContent = `${deg}°`;
+        document.getElementById("sim1-force-val").textContent = `${P} N`;
+        document.getElementById("sim1-mu-val").textContent = mu.toFixed(2);
+        const rad = deg * Math.PI / 180, L = 10;
+        const x0 = 60, y0 = 215, rampLen = Math.min(w - 140, 420), x1 = x0 + rampLen * Math.cos(rad), y1 = y0 - rampLen * Math.sin(rad);
+        // Ground & ramp
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, y0); ctx.lineTo(w - 20, y0); ctx.stroke();
+        ctx.fillStyle = "rgba(14,116,144,0.22)"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        // Block position
+        const frac = Math.min(1, Math.max(0, sim1S / L)), bx = x0 + frac * (x1 - x0), by = y0 - frac * (y0 - y1);
+        ctx.save(); ctx.translate(bx, by); ctx.rotate(-rad);
+        ctx.fillStyle = "#06b6d4"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.fillRect(-16, -24, 32, 24); ctx.strokeRect(-16, -24, 32, 24);
+        ctx.restore();
+        const g = 10, height = sim1S * Math.sin(rad), pe = m * g * height, ke = 0.5 * m * sim1V * sim1V, th = mu * m * g * Math.cos(rad) * sim1S, wnet = (P - m * g * Math.sin(rad) - mu * m * g * Math.cos(rad)) * sim1S;
+        document.getElementById("sim1-pe-read").textContent = `${pe.toFixed(1)} J`;
+        document.getElementById("sim1-ke-read").textContent = `${ke.toFixed(1)} J`;
+        document.getElementById("sim1-th-read").textContent = `${th.toFixed(1)} J`;
+        document.getElementById("sim1-w-read").textContent = `${wnet.toFixed(1)} J`;
+        // Energy Bars
+        const bx0 = w - 120, maxE = Math.max(100, pe + ke + th + 20);
+        const bars = [{ label: "PE", val: pe, col: "#fbbf24" }, { label: "KE", val: ke, col: "#34d399" }, { label: "TH", val: th, col: "#fb7185" }];
+        bars.forEach((b, i) => {
+          const bh = Math.min(120, (b.val / maxE) * 120);
+          ctx.fillStyle = b.col; ctx.fillRect(bx0 + i * 32, 195 - bh, 22, bh);
+          ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 10px monospace"; ctx.fillText(b.label, bx0 + i * 32 + 4, 210);
+        });
+      }
+      function stepSim1() {
+        if (!sim1Playing) return;
+        const m = Number(s1Mass.value), deg = Number(s1Angle.value), P = Number(s1Force.value), mu = Number(s1Mu.value), rad = deg * Math.PI / 180;
+        const a = (P - m * 10 * Math.sin(rad) - mu * m * 10 * Math.cos(rad)) / m;
+        sim1V = Math.max(0, sim1V + a * 0.04); sim1S = Math.min(10, Math.max(0, sim1S + sim1V * 0.04));
+        if (sim1S >= 10) sim1Playing = false;
+        drawSim1();
+        if (sim1Playing) sim1Raf = requestAnimationFrame(stepSim1);
+      }
+      document.getElementById("sim1-play-btn").addEventListener("click", () => { if (!sim1Playing) { sim1Playing = true; stepSim1(); } });
+      document.getElementById("sim1-pause-btn").addEventListener("click", () => { sim1Playing = false; if (sim1Raf) cancelAnimationFrame(sim1Raf); });
+      document.getElementById("sim1-reset-btn").addEventListener("click", () => { sim1Playing = false; sim1S = 0; sim1V = 0; drawSim1(); });
+      [s1Mass, s1Angle, s1Force, s1Mu].forEach(el => el.addEventListener("input", drawSim1));
+
+      let fxMode = "constant";
+      const s2F = document.getElementById("sim2-fmax"), s2D = document.getElementById("sim2-dist"), s2M = document.getElementById("sim2-mass");
+      function drawSim2() {
+        const c = document.getElementById("sim2-canvas"); if (!c) return;
+        const w = c.clientWidth || 640, h = 240; c.width = w; c.height = h;
+        const ctx = c.getContext("2d"); ctx.clearRect(0, 0, w, h);
+        const Fm = Number(s2F.value), D = Number(s2D.value), m = Number(s2M.value);
+        document.getElementById("sim2-fmax-val").textContent = `${Fm} N`;
+        document.getElementById("sim2-dist-val").textContent = `${D} m`;
+        document.getElementById("sim2-mass-val").textContent = `${m} kg`;
+        const padL = 55, padB = 38, padT = 24, padR = 30, gw = w - padL - padR, gh = h - padT - padB;
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + gh); ctx.lineTo(padL + gw, padT + gh); ctx.stroke();
+        const xEnd = padL + (D / 20) * gw, yTop = padT + gh - (Fm / 100) * gh;
+        let work = 0;
+        ctx.fillStyle = "rgba(34,211,238,0.28)"; ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(padL, padT + gh);
+        if (fxMode === "constant") { ctx.lineTo(padL, yTop); ctx.lineTo(xEnd, yTop); ctx.lineTo(xEnd, padT + gh); work = Fm * D; }
+        else if (fxMode === "spring") { ctx.lineTo(xEnd, yTop); ctx.lineTo(xEnd, padT + gh); work = 0.5 * Fm * D; }
+        else { const xMid1 = padL + (D * 0.25 / 20) * gw, xMid2 = padL + (D * 0.75 / 20) * gw; ctx.lineTo(xMid1, yTop); ctx.lineTo(xMid2, yTop); ctx.lineTo(xEnd, padT + gh); work = 0.75 * Fm * D; }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 11px monospace"; ctx.fillText("Force F (N)", 8, 18); ctx.fillText("Displacement x (m)", w - 135, h - 10);
+        const v = Math.sqrt((2 * work) / m);
+        document.getElementById("sim2-work-read").textContent = `${work.toFixed(1)} J`;
+        document.getElementById("sim2-vel-read").textContent = `${v.toFixed(2)} m/s`;
+      }
+      document.querySelectorAll(".fx-mode-btn").forEach(btn => btn.addEventListener("click", () => {
+        fxMode = btn.getAttribute("data-fx-mode");
+        document.querySelectorAll(".fx-mode-btn").forEach(b => { b.className = b === btn ? "fx-mode-btn px-3 py-1.5 rounded-lg bg-cyan-500 text-navy-950 font-extrabold transition" : "fx-mode-btn px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-bold transition"; });
+        drawSim2();
+      }));
+      [s2F, s2D, s2M].forEach(el => el.addEventListener("input", drawSim2));
+      window.addEventListener("resize", () => { drawSim1(); drawSim2(); });
+
+      /* -------------------------------------------------------------------
+       * 6. 100 WAEC / JAMB UTME QUESTIONS: WORK, ENERGY & POWER
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: "WE01", topic: "Work & Power", q: "Work is said to be done in Physics when:", options: ["A force moves a body through a distance in the direction of the force", "A force is applied to an immovable wall", "A student holds a book stationary", "Energy is stored without displacement"], ans: 0, why: "W = Fd cos θ requires displacement along the force component." },
+        { id: "WE02", topic: "Work & Power", q: "Which of the following is the SI unit of work and energy?", options: ["Joule (J)", "Watt (W)", "Newton (N)", "Pascal (Pa)"], ans: 0, why: "1 J = 1 N·m." },
+        { id: "WE03", topic: "Work & Power", q: "The SI unit of power is the Watt, which is equivalent to:", options: ["1 J/s", "1 N·m", "1 kg·m/s", "1 J·s"], ans: 0, why: "Power P = W / t." },
+        { id: "WE04", topic: "Work & Power", q: "A force of 50 N acts at 60° above the horizontal to pull a box 10 m horizontally. Work done is:", options: ["250 J", "500 J", "433 J", "50 J"], ans: 0, why: "W = 50 × 10 × cos 60° = 250 J." },
+        { id: "WE05", topic: "Work & Power", q: "How much work is done by a man carrying a 20 kg bag horizontally at constant speed for 15 m?", options: ["0 J", "300 J", "3000 J", "150 J"], ans: 0, why: "Upward force is at 90° to horizontal displacement (cos 90° = 0)." },
+        { id: "WE06", topic: "Work & Power", q: "One kilowatt-hour (1 kWh) equals:", options: ["3.6 × 10⁶ J", "3.6 × 10³ J", "1.0 × 10⁶ J", "746 J"], ans: 0, why: "1000 W × 3600 s = 3.6 × 10⁶ J." },
+        { id: "WE07", topic: "Work & Power", q: "One horsepower (1 hp) is approximately equal to:", options: ["746 W", "1000 W", "500 W", "100 W"], ans: 0, why: "Standard mechanical conversion." },
+        { id: "WE08", topic: "Work & Power", q: "A car moves at a steady 20 m/s against a total resistance of 1500 N. The engine power developed is:", options: ["30 kW", "75 W", "15 kW", "300 kW"], ans: 0, why: "P = Fv = 1500 × 20 = 30,000 W = 30 kW." },
+        { id: "WE09", topic: "Work & Power", q: "Work done by friction on a sliding box is:", options: ["Negative", "Positive", "Zero", "Infinite"], ans: 0, why: "Friction opposes displacement (θ = 180°)." },
+        { id: "WE10", topic: "Work & Power", q: "Which of these is a SCALAR quantity?", options: ["Work", "Force", "Velocity", "Acceleration"], ans: 0, why: "Work, energy, and power are all scalars." },
+
+        { id: "WE11", topic: "KE & PE", q: "A 4 kg ball moves at 5 m/s. Its kinetic energy is:", options: ["50 J", "20 J", "100 J", "10 J"], ans: 0, why: "KE = ½ × 4 × 25 = 50 J." },
+        { id: "WE12", topic: "KE & PE", q: "If the speed of a moving body is doubled, its kinetic energy becomes:", options: ["4 times as large", "2 times as large", "Half as large", "Unchanged"], ans: 0, why: "KE ∝ v² ⇒ (2v)² = 4v²." },
+        { id: "WE13", topic: "KE & PE", q: "A 2 kg mass is lifted to a height of 15 m (g = 10 m/s²). Its gravitational PE is:", options: ["300 J", "30 J", "150 J", "75 J"], ans: 0, why: "PE = mgh = 2 × 10 × 15 = 300 J." },
+        { id: "WE14", topic: "KE & PE", q: "The elastic potential energy stored in a spring of constant k stretched by x is:", options: ["½kx²", "kx", "½mv²", "mgh"], ans: 0, why: "Area under F-x triangle." },
+        { id: "WE15", topic: "KE & PE", q: "A spring of constant 400 N/m is compressed by 0.1 m. Energy stored is:", options: ["2 J", "20 J", "4 J", "40 J"], ans: 0, why: "½ × 400 × 0.01 = 2 J." },
+        { id: "WE16", topic: "KE & PE", q: "Which form of energy is stored in food, coal, and batteries?", options: ["Chemical energy", "Nuclear energy", "Sound energy", "Radiant energy"], ans: 0, why: "Stored in chemical bonds." },
+        { id: "WE17", topic: "KE & PE", q: "Two bodies have equal mass but speeds in ratio 1:3. Their kinetic energies are in ratio:", options: ["1:9", "1:3", "3:1", "9:1"], ans: 0, why: "KE ∝ v² ⇒ 1²:3² = 1:9." },
+        { id: "WE18", topic: "KE & PE", q: "If a body's velocity is zero, its kinetic energy is:", options: ["Zero", "Maximum", "Equal to mgh", "Negative"], ans: 0, why: "½m(0)² = 0." },
+
+        { id: "WE19", topic: "Conservation", q: "At the highest point of a swinging simple pendulum, its:", options: ["PE is maximum and KE is zero", "KE is maximum and PE is zero", "Both KE and PE are zero", "Total energy is zero"], ans: 0, why: "Momentarily at rest at maximum height." },
+        { id: "WE20", topic: "Conservation", q: "A stone falls freely from 20 m (g = 10 m/s²). Neglecting air resistance, its speed on hitting the ground is:", options: ["20 m/s", "10 m/s", "40 m/s", "14.1 m/s"], ans: 0, why: "v = √(2gh) = √(400) = 20 m/s." },
+        { id: "WE21", topic: "Conservation", q: "According to the work-energy theorem, the net work done on a body equals its change in:", options: ["Kinetic energy", "Gravitational potential energy", "Mass", "Momentum"], ans: 0, why: "W_net = ΔKE." },
+        { id: "WE22", topic: "Conservation", q: "A machine takes in 500 J of energy and delivers 350 J of useful work. Its efficiency is:", options: ["70%", "35%", "85%", "50%"], ans: 0, why: "(350 / 500) × 100% = 70%." },
+        { id: "WE23", topic: "Conservation", q: "Why is the efficiency of any real machine always less than 100%?", options: ["Part of the input energy is wasted as heat due to friction", "Energy is destroyed in gears", "Output force is always zero", "Power decreases with mass"], ans: 0, why: "Friction converts useful work into unwanted thermal energy." },
+        { id: "WE24", topic: "Conservation", q: "An electric motor transforms electrical energy primarily into:", options: ["Mechanical energy", "Nuclear energy", "Chemical energy", "Light energy"], ans: 0, why: "Rotational kinetic energy." },
+
+        { id: "WE25", topic: "Force-Distance Graphs", q: "The area under a Force-Distance (F-x) graph represents:", options: ["Work done", "Power", "Acceleration", "Momentum"], ans: 0, why: "Integral of F dx." },
+        { id: "WE26", topic: "Force-Distance Graphs", q: "A constant force of 25 N pushes a body from x = 2 m to x = 8 m. Work done is:", options: ["150 J", "200 J", "50 J", "250 J"], ans: 0, why: "25 × (8 − 2) = 150 J." },
+        { id: "WE27", topic: "Force-Distance Graphs", q: "A force increases uniformly from 0 to 40 N over 6 m. The work done is:", options: ["120 J", "240 J", "40 J", "60 J"], ans: 0, why: "Triangle area = ½ × 40 × 6 = 120 J." },
+        { id: "WE28", topic: "Force-Distance Graphs", q: "The slope of a Hooke's law Force-Extension graph gives the:", options: ["Spring (force) constant k", "Work done", "Potential energy", "Efficiency"], ans: 0, why: "F = kx ⇒ slope = F/x = k." },
+
+        { id: "WE29", topic: "Energy Sources", q: "Which of the following is a RENEWABLE energy source?", options: ["Solar energy", "Crude oil", "Coal", "Natural gas"], ans: 0, why: "Continuously replenished by the Sun." },
+        { id: "WE30", topic: "Energy Sources", q: "Which of the following is a NON-RENEWABLE energy source?", options: ["Coal", "Wind", "Hydroelectric power", "Tidal energy"], ans: 0, why: "Finite fossil reserve." },
+        { id: "WE31", topic: "Energy Sources", q: "Combining hydro, solar, gas, and wind power in a country's grid is called:", options: ["Energy diversification", "Nuclear fission", "Global warming", "Thermal pollution"], ans: 0, why: "Improves grid resilience and security." },
+        { id: "WE32", topic: "Energy Sources", q: "Energy derived from organic plant and animal waste is called:", options: ["Biomass", "Geothermal", "Nuclear", "Tidal"], ans: 0, why: "Organic renewable source." },
+        { id: "WE33", topic: "Energy Sources", q: "Heat extracted from hot rocks deep inside the Earth is:", options: ["Geothermal energy", "Solar energy", "Biomass", "Hydro energy"], ans: 0, why: "Geo = Earth, thermal = heat." },
+
+        { id: "WE34", topic: "Environment & Crises", q: "Which gas is the primary contributor to the enhanced greenhouse effect from burning fossil fuels?", options: ["Carbon dioxide (CO₂)", "Oxygen (O₂)", "Nitrogen (N₂)", "Argon (Ar)"], ans: 0, why: "CO₂ traps outgoing infrared radiation." },
+        { id: "WE35", topic: "Environment & Crises", q: "Acid rain is caused mainly by atmospheric emissions of:", options: ["Sulphur dioxide (SO₂) and nitrogen oxides", "Helium and neon", "Oxygen and hydrogen", "Water vapour alone"], ans: 0, why: "Form sulphuric and nitric acids with rain." },
+        { id: "WE36", topic: "Environment & Crises", q: "A major consequence of global warming is:", options: ["Rising sea levels and extreme weather", "Cooling of the oceans", "Expansion of polar ice caps", "Elimination of droughts"], ans: 0, why: "Thermal expansion and melting ice." },
+        { id: "WE37", topic: "Environment & Crises", q: "An energy crisis occurs when:", options: ["Energy demand exceeds reliable supply", "Solar panels are installed", "Electricity is generated cleanly", "Dams are full of water"], ans: 0, why: "Shortfall leads to outages and high prices." },
+        { id: "WE38", topic: "Environment & Crises", q: "Which practice best conserves energy in homes?", options: ["Using LED bulbs and switching off unused appliances", "Leaving air conditioners on all day", "Using incandescent filament bulbs", "Burning firewood indoors"], ans: 0, why: "Reduces electricity waste." },
+
+        { id: "WE39", topic: "HEP, Nuclear & Solar", q: "In a hydroelectric dam (such as Kainji Dam), the energy transformation chain is:", options: ["PE → KE → Mechanical → Electrical", "Chemical → Heat → Electrical", "Nuclear → KE → Sound", "Light → Chemical → Electrical"], ans: 0, why: "Water falls through penstock to spin turbines." },
+        { id: "WE40", topic: "HEP, Nuclear & Solar", q: "In a nuclear power reactor, control rods are made of boron or cadmium to:", options: ["Absorb excess neutrons and control the chain reaction", "Speed up neutrons", "Convert steam to water", "Cool the turbine"], ans: 0, why: "Controls rate of fission." },
+        { id: "WE41", topic: "HEP, Nuclear & Solar", q: "Splitting a heavy uranium-235 nucleus into lighter nuclei releasing energy is:", options: ["Nuclear fission", "Nuclear fusion", "Combustion", "Photosynthesis"], ans: 0, why: "Fission = splitting." },
+        { id: "WE42", topic: "HEP, Nuclear & Solar", q: "The Sun produces its energy by:", options: ["Nuclear fusion", "Nuclear fission", "Burning coal", "Hydroelectric dams"], ans: 0, why: "Hydrogen nuclei fuse into helium." },
+        { id: "WE43", topic: "HEP, Nuclear & Solar", q: "Einstein's mass-energy equivalence formula is:", options: ["E = mc²", "E = ½mv²", "E = mgh", "E = Pt"], ans: 0, why: "c is the speed of light." },
+        { id: "WE44", topic: "HEP, Nuclear & Solar", q: "A photovoltaic (PV) solar panel converts sunlight directly into:", options: ["Direct current (DC) electrical energy", "Thermal energy only", "Sound energy", "Nuclear energy"], ans: 0, why: "Semiconductor photoelectric effect." },
+        { id: "WE45", topic: "HEP, Nuclear & Solar", q: "A solar thermal collector is designed mainly to:", options: ["Absorb solar radiation to heat water or air", "Split uranium nuclei", "Store hydroelectricity", "Produce wind"], ans: 0, why: "Direct solar heating." },
+
+        { id: "WE46", topic: "Arithmetic Problems", q: "A 500 kg lift rises 12 m in 10 s (g = 10 m/s²). The minimum power needed is:", options: ["6 kW", "60 kW", "600 W", "5 kW"], ans: 0, why: "(500 × 10 × 12) / 10 = 6000 W = 6 kW." },
+        { id: "WE47", topic: "Arithmetic Problems", q: "A 1000 kg car at 10 m/s stops in 25 m. The average braking force is:", options: ["2000 N", "4000 N", "1000 N", "500 N"], ans: 0, why: "F = ½mv² / d = 50,000 / 25 = 2000 N." },
+        { id: "WE48", topic: "Arithmetic Problems", q: "A crane lifts a 200 kg load 10 m high using 25,000 J of input energy (g = 10 m/s²). Its efficiency is:", options: ["80%", "75%", "90%", "50%"], ans: 0, why: "(20,000 / 25,000) × 100% = 80%." },
+        { id: "WE49", topic: "Arithmetic Problems", q: "An electric iron rated 1000 W is used for 3 hours. Energy consumed in kWh is:", options: ["3 kWh", "3000 kWh", "0.33 kWh", "10 kWh"], ans: 0, why: "1 kW × 3 h = 3 kWh." },
+        { id: "WE50", topic: "Arithmetic Problems", q: "A pump rated 2 kW has 75% efficiency. Its useful output power is:", options: ["1.5 kW", "2.5 kW", "0.5 kW", "1.0 kW"], ans: 0, why: "0.75 × 2 kW = 1.5 kW." }
+      ];
+
+      const GAP_BANK = [
+        { id: "WG01", topic: "Work & Power", q: "Work done W = F d _____ θ.", answer: "cos", acceptedAnswers: ["cos", "cosine"], why: "Component of force along displacement." },
+        { id: "WG02", topic: "Work & Power", q: "The SI unit of work and energy is the _____.", answer: "joule", acceptedAnswers: ["joule", "j", "joules"], why: "1 J = 1 N·m." },
+        { id: "WG03", topic: "Work & Power", q: "The SI unit of power is the _____.", answer: "watt", acceptedAnswers: ["watt", "w", "watts"], why: "1 W = 1 J/s." },
+        { id: "WG04", topic: "Work & Power", q: "When force is perpendicular to displacement (θ = 90°), work done is _____ J.", answer: "0", acceptedAnswers: ["0", "zero"], why: "cos 90° = 0." },
+        { id: "WG05", topic: "Work & Power", q: "1 horsepower (hp) equals approximately _____ watts.", answer: "746", acceptedAnswers: ["746"], why: "Standard conversion." },
+        { id: "WG06", topic: "Work & Power", q: "Power P = Force × _____.", answer: "velocity", acceptedAnswers: ["velocity", "speed", "v"], why: "P = Fv." },
+        { id: "WG07", topic: "Work & Power", q: "1 kilowatt-hour (kWh) equals 3.6 × 10⁶ _____.", answer: "joules", acceptedAnswers: ["joules", "j", "joule"], why: "1000 × 3600 = 3.6 × 10⁶ J." },
+        { id: "WG08", topic: "Work & Power", q: "Work is done by friction when θ = 180°, so the work is _____.", answer: "negative", acceptedAnswers: ["negative"], why: "cos 180° = −1." },
+        { id: "WG09", topic: "Work & Power", q: "A 10 N force moves a box 4 m in its direction, doing _____ J of work.", answer: "40", acceptedAnswers: ["40", "40.0"], why: "10 × 4 = 40 J." },
+        { id: "WG10", topic: "Work & Power", q: "Doing 100 J of work in 5 s requires a power of _____ W.", answer: "20", acceptedAnswers: ["20", "20.0"], why: "100 / 5 = 20 W." },
+
+        { id: "WG11", topic: "KE & PE", q: "Energy possessed by a moving body is _____ energy.", answer: "kinetic", acceptedAnswers: ["kinetic"], why: "KE = ½mv²." },
+        { id: "WG12", topic: "KE & PE", q: "Energy possessed due to position above the ground is gravitational _____ energy.", answer: "potential", acceptedAnswers: ["potential"], why: "PE = mgh." },
+        { id: "WG13", topic: "KE & PE", q: "A 2 kg mass moving at 3 m/s has a KE of _____ J.", answer: "9", acceptedAnswers: ["9", "9.0"], why: "½ × 2 × 9 = 9 J." },
+        { id: "WG14", topic: "KE & PE", q: "If velocity is doubled, KE increases by a factor of _____.", answer: "4", acceptedAnswers: ["4", "four"], why: "2² = 4." },
+        { id: "WG15", topic: "KE & PE", q: "A 3 kg mass lifted 5 m high (g = 10 m/s²) gains _____ J of PE.", answer: "150", acceptedAnswers: ["150", "150.0"], why: "3 × 10 × 5 = 150 J." },
+        { id: "WG16", topic: "KE & PE", q: "Elastic potential energy stored in a spring is _____ kx².", answer: "0.5", acceptedAnswers: ["0.5", "1/2", "half"], why: "½kx²." },
+        { id: "WG17", topic: "KE & PE", q: "Batteries and fuels store _____ energy.", answer: "chemical", acceptedAnswers: ["chemical"], why: "Released in reactions." },
+        { id: "WG18", topic: "KE & PE", q: "Total mechanical energy equals KE + _____.", answer: "pe", acceptedAnswers: ["pe", "potential energy", "potential"], why: "Sum of kinetic and potential." },
+
+        { id: "WG19", topic: "Conservation", q: "Energy can neither be created nor _____.", answer: "destroyed", acceptedAnswers: ["destroyed"], why: "Law of conservation of energy." },
+        { id: "WG20", topic: "Conservation", q: "At the lowest point of a pendulum swing, _____ energy is maximum.", answer: "kinetic", acceptedAnswers: ["kinetic", "ke"], why: "All PE converts to KE." },
+        { id: "WG21", topic: "Conservation", q: "The work-energy theorem states W_net = change in _____.", answer: "ke", acceptedAnswers: ["ke", "kinetic energy"], why: "W_net = ΔKE." },
+        { id: "WG22", topic: "Conservation", q: "Useful output divided by total input × 100% equals _____.", answer: "efficiency", acceptedAnswers: ["efficiency"], why: "Always < 100% for real machines." },
+        { id: "WG23", topic: "Conservation", q: "A stone dropped from 5 m (g = 10 m/s²) hits the ground at _____ m/s.", answer: "10", acceptedAnswers: ["10", "10.0"], why: "√(2 × 10 × 5) = 10 m/s." },
+        { id: "WG24", topic: "Conservation", q: "If input energy is 200 J and useful output is 150 J, efficiency is _____%.", answer: "75", acceptedAnswers: ["75", "75.0"], why: "(150 / 200) × 100 = 75%." },
+
+        { id: "WG25", topic: "Force-Distance Graphs", q: "The area under a Force-Distance graph equals the _____ done.", answer: "work", acceptedAnswers: ["work"], why: "Area = F × d." },
+        { id: "WG26", topic: "Force-Distance Graphs", q: "The area of a triangle on an F-x graph is ½ × base × _____.", answer: "height", acceptedAnswers: ["height", "force"], why: "Used for linear spring force." },
+        { id: "WG27", topic: "Force-Distance Graphs", q: "The slope of a Hooke's law F-x graph is the spring constant _____.", answer: "k", acceptedAnswers: ["k"], why: "F = kx." },
+        { id: "WG28", topic: "Force-Distance Graphs", q: "A force rising linearly from 0 to 20 N over 5 m does _____ J of work.", answer: "50", acceptedAnswers: ["50", "50.0"], why: "½ × 20 × 5 = 50 J." },
+
+        { id: "WG29", topic: "Energy Sources", q: "Energy sources that replenish naturally are called _____ sources.", answer: "renewable", acceptedAnswers: ["renewable"], why: "e.g., solar, wind, hydro." },
+        { id: "WG30", topic: "Energy Sources", q: "Coal, crude oil, and natural gas are _____ fuels.", answer: "fossil", acceptedAnswers: ["fossil"], why: "Non-renewable ancient organic fuels." },
+        { id: "WG31", topic: "Energy Sources", q: "Using a mix of hydro, solar, gas, and wind power is energy _____.", answer: "diversification", acceptedAnswers: ["diversification"], why: "Strengthens energy security." },
+        { id: "WG32", topic: "Energy Sources", q: "Heat energy from deep inside the Earth is called _____ energy.", answer: "geothermal", acceptedAnswers: ["geothermal"], why: "Geo = Earth." },
+        { id: "WG33", topic: "Energy Sources", q: "Energy from plant and animal waste is called _____.", answer: "biomass", acceptedAnswers: ["biomass"], why: "Organic renewable energy." },
+
+        { id: "WG34", topic: "Environment & Crises", q: "The main greenhouse gas from burning fossil fuels is _____ dioxide.", answer: "carbon", acceptedAnswers: ["carbon"], why: "CO₂ traps infrared heat." },
+        { id: "WG35", topic: "Environment & Crises", q: "SO₂ and NO_x reacting with rainwater produce _____ rain.", answer: "acid", acceptedAnswers: ["acid"], why: "Harms plants and aquatic life." },
+        { id: "WG36", topic: "Environment & Crises", q: "Trapping of heat by atmospheric gases is the _____ effect.", answer: "greenhouse", acceptedAnswers: ["greenhouse"], why: "Leads to global warming." },
+        { id: "WG37", topic: "Environment & Crises", q: "When demand exceeds supply of energy, an energy _____ occurs.", answer: "crisis", acceptedAnswers: ["crisis"], why: "Causes shortages/blackouts." },
+        { id: "WG38", topic: "Environment & Crises", q: "Switching off unused lights is a form of energy _____.", answer: "conservation", acceptedAnswers: ["conservation"], why: "Reduces waste." },
+
+        { id: "WG39", topic: "HEP, Nuclear & Solar", q: "In a hydroelectric dam, falling water spins a _____.", answer: "turbine", acceptedAnswers: ["turbine"], why: "Drives the electrical generator." },
+        { id: "WG40", topic: "HEP, Nuclear & Solar", q: "Splitting a heavy nucleus into lighter nuclei is nuclear _____.", answer: "fission", acceptedAnswers: ["fission"], why: "Used in nuclear power plants." },
+        { id: "WG41", topic: "HEP, Nuclear & Solar", q: "Joining light hydrogen nuclei in the Sun is nuclear _____.", answer: "fusion", acceptedAnswers: ["fusion"], why: "Powers stars." },
+        { id: "WG42", topic: "HEP, Nuclear & Solar", q: "In Einstein's formula E = mc², c is the speed of _____.", answer: "light", acceptedAnswers: ["light"], why: "c ≈ 3 × 10⁸ m/s." },
+        { id: "WG43", topic: "HEP, Nuclear & Solar", q: "Control rods in a nuclear reactor absorb excess _____.", answer: "neutrons", acceptedAnswers: ["neutrons", "neutron"], why: "Prevents runaway reaction." },
+        { id: "WG44", topic: "HEP, Nuclear & Solar", q: "Solar panels convert sunlight directly into _____ energy.", answer: "electrical", acceptedAnswers: ["electrical", "electric"], why: "Photovoltaic effect." },
+        { id: "WG45", topic: "HEP, Nuclear & Solar", q: "Solar thermal _____ absorb sunlight to heat water.", answer: "collectors", acceptedAnswers: ["collectors", "collector"], why: "Thermal solar heaters." },
+
+        { id: "WG46", topic: "Arithmetic Problems", q: "A 100 kg mass lifted 10 m in 5 s (g = 10 m/s²) requires _____ W of power.", answer: "2000", acceptedAnswers: ["2000", "2000.0"], why: "(100 × 10 × 10) / 5 = 2000 W." },
+        { id: "WG47", topic: "Arithmetic Problems", q: "A 2 kW heater running for 4 hours uses _____ kWh of energy.", answer: "8", acceptedAnswers: ["8", "8.0"], why: "2 × 4 = 8 kWh." },
+        { id: "WG48", topic: "Arithmetic Problems", q: "A 500 N force moving a car at 10 m/s produces _____ W of power.", answer: "5000", acceptedAnswers: ["5000", "5000.0"], why: "500 × 10 = 5000 W." },
+        { id: "WG49", topic: "Arithmetic Problems", q: "A 400 W motor at 50% efficiency outputs _____ W of useful power.", answer: "200", acceptedAnswers: ["200", "200.0"], why: "0.5 × 400 = 200 W." },
+        { id: "WG50", topic: "Arithmetic Problems", q: "If a 10 kg body has 500 J of KE, its speed is _____ m/s.", answer: "10", acceptedAnswers: ["10", "10.0"], why: "√(2 × 500 / 10) = 10 m/s." }
+      ];
+
+      function shuffleArray(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+        return c;
+      }
+      function buildShuffledMcqs(n) {
+        return shuffleArray(MCQ_BANK).slice(0, n).map(item => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const sh = shuffleArray(pairs);
+          return { id: item.id, topic: item.topic, q: item.q, options: sh.map(p => p.text), correctIndex: sh.findIndex(p => p.isCorrect), why: item.why };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. FLOATING JAMB / UTME CBT SCIENTIFIC CALCULATOR (DEGREES MODE)
+       * ------------------------------------------------------------------- */
+      (function initCalc() {
+        const w = document.getElementById("utme-calc-widget"), h = document.getElementById("utme-calc-header"), md = document.getElementById("calc-main-display"), ed = document.getElementById("calc-expr-display");
+        let cur = "0", prev = null, op = null, rst = false;
+        const upd = () => { md.textContent = cur; ed.textContent = prev !== null && op ? `${prev} ${op}` : ""; };
+        const fmt = n => !Number.isFinite(n) ? "Error" : String(Number(n.toPrecision(10)));
+        const bin = (a, b, o) => o === "+" ? a + b : o === "-" ? a - b : o === "*" ? a * b : o === "/" ? (b === 0 ? NaN : a / b) : b;
+        document.getElementById("toggle-calc-btn").addEventListener("click", () => w.classList.toggle("hidden"));
+        document.getElementById("close-calc-btn").addEventListener("click", () => w.classList.add("hidden"));
+        w.querySelectorAll("[data-calc-num]").forEach(b => b.addEventListener("click", () => { const ch = b.getAttribute("data-calc-num"); cur = (cur === "Error" || rst) ? (ch === "." ? "0." : ch) : (ch === "." && cur.includes(".") ? cur : (cur === "0" && ch !== "." ? ch : cur + ch)); rst = false; upd(); }));
+        w.querySelectorAll("[data-calc-op]").forEach(b => b.addEventListener("click", () => { const o = b.getAttribute("data-calc-op"), v = parseFloat(cur); if (!Number.isFinite(v)) return; if (prev !== null && op && !rst) { prev = bin(prev, v, op); cur = fmt(prev); } else prev = v; op = o; rst = true; upd(); }));
+        w.querySelectorAll("[data-calc-act]").forEach(b => b.addEventListener("click", () => { const a = b.getAttribute("data-calc-act"); if (a === "clear") { cur = "0"; prev = null; op = null; rst = false; } else if (a === "back") { cur = (rst || cur === "Error" || cur.length <= 1) ? "0" : cur.slice(0, -1); rst = false; } else if (a === "eq" && prev !== null && op) { cur = fmt(bin(prev, parseFloat(cur), op)); prev = null; op = null; rst = true; } upd(); }));
+        w.querySelectorAll("[data-calc-fn]").forEach(b => b.addEventListener("click", () => { const fn = b.getAttribute("data-calc-fn"), v = parseFloat(cur), r = v * Math.PI / 180; if (!Number.isFinite(v)) return; cur = fmt(fn === "sin" ? Math.sin(r) : fn === "cos" ? Math.cos(r) : fn === "tan" ? (Math.abs(Math.cos(r)) < 1e-12 ? NaN : Math.tan(r)) : fn === "sqrt" ? (v < 0 ? NaN : Math.sqrt(v)) : fn === "sq" ? v * v : fn === "pct" ? v / 100 : -v); rst = true; upd(); }));
+        let drag = false, sx = 0, sy = 0, ol = 0, ot = 0;
+        h.addEventListener("mousedown", e => { if (e.target.id === "close-calc-btn") return; drag = true; const r = w.getBoundingClientRect(); w.style.right = "auto"; w.style.bottom = "auto"; w.style.left = `${r.left}px`; w.style.top = `${r.top}px`; sx = e.clientX; sy = e.clientY; ol = r.left; ot = r.top; });
+        window.addEventListener("mousemove", e => { if (!drag) return; w.style.left = `${Math.min(Math.max(8, window.innerWidth - w.offsetWidth - 8), Math.max(8, ol + e.clientX - sx))}px`; w.style.top = `${Math.min(Math.max(8, window.innerHeight - w.offsetHeight - 8), Math.max(8, ot + e.clientY - sy))}px`; });
+        window.addEventListener("mouseup", () => { drag = false; });
+      })();
+
+      /* -------------------------------------------------------------------
+       * 8. CBT ENGINE, TIMERS, TELEMETRY HEARTBEAT & GRADING
+       * ------------------------------------------------------------------- */
+      function countAnsweredTotal() {
+        const a = Object.values(state.exam.answersA || {}).filter(v => v !== undefined && String(v).trim() !== "").length;
+        const b = Object.values(state.exam.answersB || {}).filter(v => v !== undefined && String(v).trim() !== "").length;
+        const total = Math.max(1, (state.exam.sectionAQuestions.length || state.mcqCount) + (state.exam.sectionBQuestions.length || state.gapCount));
+        return { answeredCount: a + b, totalQuestions: total };
+      }
+
+      const rulesModal = document.getElementById("rules-modal"), rulesCheck = document.getElementById("rules-agree-checkbox"), beginBtn = document.getElementById("confirm-start-exam-btn");
+      document.getElementById("open-rules-btn").addEventListener("click", () => { if (!state.isAssessmentApproved) return; rulesCheck.checked = false; beginBtn.disabled = true; rulesModal.classList.remove("hidden"); rulesModal.classList.add("flex"); });
+      document.getElementById("close-rules-modal-btn").addEventListener("click", () => { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); });
+      document.getElementById("cancel-rules-btn").addEventListener("click", () => { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); });
+      rulesCheck.addEventListener("change", () => { beginBtn.disabled = !rulesCheck.checked; });
+      beginBtn.addEventListener("click", () => {
+        if (!rulesCheck.checked) return;
+        rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex");
+        const now = Date.now(), secMs = state.sectionMinutes * 60000;
+        state.exam = {
+          examState: "active", active: true, submitted: false, cancelled: false,
+          section: "A", currentIndex: 0,
+          sectionAQuestions: buildShuffledMcqs(state.mcqCount), sectionBQuestions: shuffleArray(GAP_BANK).slice(0, state.gapCount),
+          answersA: {}, answersB: {}, startedAtMs: now, sectionAEndsAtMs: now + secMs, sectionBEndsAtMs: now + secMs * 2,
+          timerId: null, heartbeatIntervalId: null, sessionUnsubscribe: null, incidents: [],
+          sessionDocId: `${state.user ? state.user.uid : "guest"}_${MODULE_ID}`, attemptNumber: state.completedAttempts + 1
+        };
+        document.body.classList.add("exam-locked");
+        document.getElementById("main-navbar").classList.add("hidden");
+        document.getElementById("desktop-sidebar").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("exam-results-workspace").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+        renderQuestionUI();
+        startTimer();
+        syncSessionTelemetry("active");
+        state.exam.heartbeatIntervalId = setInterval(() => syncSessionTelemetry("active"), HEARTBEAT_INTERVAL_MS);
+      });
+
+      function startTimer() {
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        state.exam.timerId = setInterval(() => {
+          if (!state.exam.active || state.exam.submitted) { clearInterval(state.exam.timerId); return; }
+          const isA = state.exam.section === "A", remMs = Math.max(0, (isA ? state.exam.sectionAEndsAtMs : state.exam.sectionBEndsAtMs) - Date.now()), rem = Math.ceil(remMs / 1000);
+          document.getElementById("section-timer-label").textContent = isA ? "Sec A" : "Sec B";
+          document.getElementById("exam-timer-display").textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
+          if (remMs <= 0) { if (isA) transitionToSectionB(); else finalizeAndSubmitExam(); }
+        }, 500);
+      }
+
+      function transitionToSectionB() {
+        state.exam.section = "B"; state.exam.currentIndex = 0; state.exam.sectionBEndsAtMs = Date.now() + state.sectionMinutes * 60000;
+        renderQuestionUI(); syncSessionTelemetry("active"); showToast("Section B started (20 minutes).", "info");
+      }
+
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A", qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions, ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = Math.max(0, Math.min(qs.length - 1, state.exam.currentIndex)); state.exam.currentIndex = idx;
+        const q = qs[idx]; if (!q) return;
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length, { answeredCount, totalQuestions } = countAnsweredTotal();
+        document.getElementById("exam-section-badge").textContent = isA ? `SECTION A: UTME MCQs (${state.exam.sectionAQuestions.length} Qs)` : `SECTION B: FILL IN THE GAP (${state.exam.sectionBQuestions.length} Qs)`;
+        document.getElementById("exam-progress-text").textContent = `Answered: ${answeredCount} / ${totalQuestions}`;
+        const pal = document.getElementById("question-palette"); pal.innerHTML = "";
+        qs.forEach((it, i) => {
+          const b = document.createElement("button"); b.type = "button";
+          const ok = ans[it.id] !== undefined && String(ans[it.id]).trim() !== "";
+          b.className = `h-7 rounded text-[11px] font-bold ${i === idx ? "bg-cyan-600 text-white" : ok ? "bg-emerald-600 text-white" : "bg-white border border-slate-300 text-slate-700"}`;
+          b.textContent = String(offset + i + 1); b.addEventListener("click", () => { state.exam.currentIndex = i; renderQuestionUI(); });
+          pal.appendChild(b);
+        });
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `<div class="flex items-center justify-between text-xs font-bold text-cyan-700"><span>Question ${offset + idx + 1} of ${totalQuestions}</span><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900">${q.topic}</span></div><div class="text-base sm:text-lg font-bold text-slate-900">${q.q}</div>`;
+        if (isA) {
+          const L = ["A", "B", "C", "D"], list = document.createElement("div"); list.className = "space-y-2.5";
+          q.options.forEach((t, oi) => {
+            const sel = ans[q.id] === oi, b = document.createElement("button"); b.type = "button";
+            b.className = `w-full text-left p-3.5 rounded-xl border-2 flex items-start gap-3 ${sel ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 bg-white"}`;
+            b.innerHTML = `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${sel ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-700"}">${L[oi]}</span><span>${t}</span>`;
+            b.addEventListener("click", () => { state.exam.answersA[q.id] = oi; renderQuestionUI(); });
+            list.appendChild(b);
+          });
+          area.appendChild(list);
+        } else {
+          const inp = document.createElement("input"); inp.type = "text"; inp.value = ans[q.id] || ""; inp.placeholder = "Type your answer...";
+          inp.className = "w-full rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base";
+          inp.addEventListener("input", e => { state.exam.answersB[q.id] = e.target.value; });
+          area.appendChild(inp);
+        }
+        document.getElementById("prev-q-btn").disabled = idx === 0;
+        document.getElementById("next-q-btn").disabled = idx >= qs.length - 1;
+        document.getElementById("submit-section-btn").textContent = isA ? `Finish Section A & Start Section B (${state.sectionMinutes}m) →` : "Submit Examination";
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => { if (state.exam.currentIndex > 0) { state.exam.currentIndex--; renderQuestionUI(); } });
+      document.getElementById("next-q-btn").addEventListener("click", () => { const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions; if (state.exam.currentIndex < qs.length - 1) { state.exam.currentIndex++; renderQuestionUI(); } });
+      document.getElementById("submit-section-btn").addEventListener("click", () => { if (state.exam.section === "A") transitionToSectionB(); else finalizeAndSubmitExam(); });
+
+      function norm(v) { return String(v || "").toLowerCase().trim().replace(/\s+/g, " "); }
+      function okGap(raw, it) { const c = norm(raw); return Boolean(c) && (it.acceptedAnswers || [it.answer]).some(a => norm(a) === c); }
+
+      function finalizeAndSubmitExam() {
+        if (state.exam.submitted) return;
+        state.exam.submitted = true; state.exam.active = false;
+        if (state.exam.timerId) clearInterval(state.exam.timerId);
+        clearTelemetry();
+        let secA = 0, secB = 0;
+        state.exam.sectionAQuestions.forEach(q => { if (state.exam.answersA[q.id] === q.correctIndex) secA++; });
+        state.exam.sectionBQuestions.forEach(g => { if (okGap(state.exam.answersB[g.id], g)) secB++; });
+        document.body.classList.remove("exam-locked");
+        document.getElementById("main-navbar").classList.remove("hidden");
+        document.getElementById("desktop-sidebar").classList.remove("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved) document.getElementById("notes-gated-container").classList.remove("hidden");
+        document.getElementById("assessment-gate-box").classList.remove("hidden");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+        syncSessionTelemetry("completed");
+        renderResultPanel({ sectionAScore: secA, sectionATotal: state.exam.sectionAQuestions.length, sectionBScore: secB, sectionBTotal: state.exam.sectionBQuestions.length, totalScore: secA + secB, totalMarks: state.exam.sectionAQuestions.length + state.exam.sectionBQuestions.length });
+      }
+
+      function renderResultPanel(r) {
+        const box = document.getElementById("exam-results-workspace"); if (!box || !r) return;
+        box.classList.remove("hidden");
+        const pct = Number(((r.totalScore / Math.max(1, r.totalMarks)) * 100).toFixed(2));
+        box.innerHTML = `<div class="p-5 sm:p-6 rounded-2xl bg-[#060d1f] text-white space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-xl font-extrabold">Assessment Score &amp; Separate Section Grades</h3><span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold">Overall: ${pct}%</span></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center"><div class="bg-white/10 rounded-xl p-3 border border-cyan-500/30"><div class="text-xs text-cyan-200">Section A (MCQ)</div><div class="text-lg font-extrabold text-cyan-300">${r.sectionAScore} / ${r.sectionATotal}</div></div><div class="bg-white/10 rounded-xl p-3 border border-indigo-400/30"><div class="text-xs text-indigo-200">Section B (Fill-Gap)</div><div class="text-lg font-extrabold text-indigo-300">${r.sectionBScore} / ${r.sectionBTotal}</div></div><div class="bg-white/10 rounded-xl p-3 border border-emerald-400/40"><div class="text-xs text-emerald-200">Overall Score</div><div class="text-lg font-extrabold text-emerald-300">${r.totalScore} / ${r.totalMarks}</div></div></div></div>`;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
