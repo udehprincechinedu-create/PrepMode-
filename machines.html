@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PrepMode — WAEC &amp; JAMB Physics | Simple Machines</title>
+
+  <!-- Fonts: Cursive Brand + Clean Academic Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind theme tokens matching PrepMode visual design system
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            brand: ['"Dancing Script"', 'Pacifico', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#040a17',
+              900: '#060d1f',
+              800: '#0b162c',
+              700: '#122447'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDK v10 (10.12.2) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pm-accent: #06b6d4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.9rem, 0.35vw + 0.85rem, 1rem);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.25; }
+    h3 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.3; }
+
+    svg { max-width: 100%; width: 100%; height: auto; display: block; }
+    canvas { max-width: 100%; width: 100%; display: block; }
+
+    .brand-cursive {
+      font-family: 'Dancing Script', 'Pacifico', cursive !important;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lecture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -3px rgba(6, 13, 31, 0.06);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .concept-box {
+      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .worked-example {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0e7490;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .pitfall-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .exam-tip-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .sim-box {
+      background: #060d1f;
+      border: 1px solid #164e63;
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      color: #f8fafc;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+    }
+    .table-wrap table { width: 100%; min-width: 580px; border-collapse: collapse; }
+    .table-wrap th {
+      background-color: #060d1f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .table-wrap td {
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.83rem;
+      vertical-align: top;
+    }
+    .table-wrap tr:nth-child(even) td { background-color: #f8fafc; }
+
+    /* Restrict selection during active proctored exam except answer inputs */
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.exam-locked input,
+    body.exam-locked textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PLATFORM ANNOUNCEMENT / MAINTENANCE BANNERS -->
+  <div id="platform-banners" class="bg-cyan-950 text-cyan-50 text-xs sm:text-sm hidden"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#060d1f] text-white shadow-lg border-b border-cyan-900/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open Topic Menu" class="lg:hidden p-2 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow shrink-0">P</span>
+          <div class="truncate">
+            <span class="pm-brand-name brand-cursive text-2xl sm:text-3xl text-cyan-300 leading-none block">PrepMode</span>
+            <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider block -mt-0.5">WAEC &amp; JAMB Physics</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="physics.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 transition">&larr; Back to Physics</a>
+        <a href="#notes-gate-section" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">Lecture Notes</a>
+        <a href="#topic-1" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-200 transition">15 Topics</a>
+        <a href="#assessment-hub" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 transition">Assessment</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="sync-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-cyan-800/70 text-[11px] text-cyan-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Awaiting Sign-In</span>
+        </div>
+        <div id="user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0b162c] border border-slate-700 text-xs text-slate-200">
+          <span id="user-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="user-display-name" class="max-w-[140px] truncate">Guest</span>
+        </div>
+        <button id="sign-out-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Strip -->
+    <div class="lg:hidden bg-[#0b162c] border-t border-cyan-900/50 px-3 py-2 overflow-x-auto flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <a href="physics.html" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="px-2.5 py-1 rounded-full bg-white/10 text-cyan-200">Notes Gate</a>
+      <a href="#topic-1" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">1. Defn</a>
+      <a href="#topic-2" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">2. Energy</a>
+      <a href="#topic-3" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">3. MA</a>
+      <a href="#topic-4" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">4. VR</a>
+      <a href="#topic-5" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">5. Efficiency</a>
+      <a href="#topic-6" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">6. Types</a>
+      <a href="#topic-7" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">7. Levers</a>
+      <a href="#topic-8" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">8. Pulleys</a>
+      <a href="#topic-9" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">9. Inclined Plane</a>
+      <a href="#topic-10" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">10. Wheel &amp; Axle</a>
+      <a href="#topic-11" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">11. Screw Jack</a>
+      <a href="#topic-12" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">12. Gears</a>
+      <a href="#topic-13" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">13. Hydraulic Jack</a>
+      <a href="#topic-14" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">14. Improving η</a>
+      <a href="#topic-15" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">15. Problems</a>
+      <a href="#assessment-hub" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold">Assessment</a>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 z-50 hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#060d1f] text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+      <div>
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <p class="text-xs text-slate-300">Physics: Simple Machines</p>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close Menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">&times;</button>
+    </div>
+    <nav class="p-3 overflow-y-auto flex-1 space-y-1 text-sm">
+      <a href="physics.html" class="drawer-link block px-3 py-2 rounded-lg bg-cyan-950 text-cyan-200 font-semibold mb-2">&larr; Back to Physics</a>
+      <a href="#notes-gate-section" class="drawer-link block px-3 py-2 rounded-lg bg-white/5 text-cyan-300 font-bold">0. Lecture Notes Access Gate</a>
+      <a href="#topic-1" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">1. Definition of Simple Machines</a>
+      <a href="#topic-2" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">2. Mechanical Energy &amp; Conservation</a>
+      <a href="#topic-3" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">3. Mechanical Advantage (MA)</a>
+      <a href="#topic-4" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">4. Velocity Ratio (VR)</a>
+      <a href="#topic-5" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">5. Efficiency of Machines</a>
+      <a href="#topic-6" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">6. Types of Simple Machines</a>
+      <a href="#topic-7" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">7. Levers &amp; Simulator</a>
+      <a href="#topic-8" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">8. Pulleys &amp; Simulator</a>
+      <a href="#topic-9" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">9. Inclined Planes &amp; Simulator</a>
+      <a href="#topic-10" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">10. Wheel and Axle</a>
+      <a href="#topic-11" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">11. Screw Jack</a>
+      <a href="#topic-12" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">12. Gears</a>
+      <a href="#topic-13" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">13. Hydraulic Jack</a>
+      <a href="#topic-14" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">14. Improving Efficiency</a>
+      <a href="#topic-15" class="drawer-link block px-3 py-2 rounded-lg hover:bg-cyan-900/40 text-slate-200">15. Numerical Problems</a>
+      <div class="pt-3 mt-3 border-t border-cyan-900">
+        <a href="#assessment-hub" class="drawer-link block px-3 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-center">Go to Assessment Gate</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="bg-gradient-to-br from-[#060d1f] via-[#0b162c] to-[#0e4f6e] text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cyan-900/80">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="physics.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-cyan-200 text-xs font-bold transition">
+          &larr; Back to Physics
+        </a>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-semibold">
+          <span>WAEC &amp; JAMB Physics &bull; Work, Energy &amp; Machines</span>
+          <span>&bull;</span>
+          <span>Module ID: physics_simple_machines</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+        <span class="pm-brand-name brand-cursive text-3xl sm:text-5xl lg:text-6xl text-cyan-300 mr-1">PrepMode</span>
+        Simple Machines
+      </h1>
+      <p class="mt-3 sm:mt-4 text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed">
+        Complete WAEC and JAMB Physics lecture notes covering simple machines, mechanical energy &amp; conservation, MA, VR, efficiency, levers, pulleys, inclined planes, wheel &amp; axle, screw jack, gears, hydraulic jack, efficiency improvements, and worked numerical problems—with 3 interactive simulators and a 100-question proctored assessment.
+      </p>
+
+      <!-- DUAL INDEPENDENT ACCESS STATUS PILLS IN HERO -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <div class="bg-[#060d1f]/80 border border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Gate 1: Lecture Notes</div>
+            <div id="hero-notes-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Admin Approval Required)</div>
+          </div>
+          <a href="#notes-gate-section" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Notes Gate
+          </a>
+        </div>
+        <div class="bg-[#060d1f]/80 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Gate 2: 100-Q Proctored Assessment</div>
+            <div id="hero-assess-status" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">Locked (Separate Approval Required)</div>
+          </div>
+          <a href="#assessment-hub" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-navy-950 font-extrabold text-xs shrink-0 transition">
+            Exam Gate
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">15 Study Sections</div>
+          <div class="text-slate-200">+ 3 Live Simulators</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">100 Questions</div>
+          <div class="text-slate-200">50 MCQ + 50 Fill-Gap</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Separate Grading</div>
+          <div class="text-slate-200">Sec A &amp; Sec B + Overall</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+          <div class="text-cyan-300 font-extrabold text-base sm:text-lg">Zero Negative Mark</div>
+          <div class="text-slate-200">+1 Right &bull; 0 Wrong / Blank</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- DESKTOP STICKY SIDEBAR -->
+      <aside id="desktop-sidebar" class="hidden lg:block w-72 shrink-0 sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="pb-3 mb-3 border-b border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-700">Syllabus Index</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">Physics: Simple Machines</div>
+        </div>
+        <nav class="space-y-0.5 text-xs font-medium text-slate-700 max-h-[60vh] overflow-y-auto pr-1">
+          <a href="#notes-gate-section" class="block px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-900 font-bold">0. Lecture Notes Access Gate</a>
+          <a href="#topic-1" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">1. Definition of Simple Machines</a>
+          <a href="#topic-2" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">2. Mechanical Energy &amp; Conservation</a>
+          <a href="#topic-3" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">3. Mechanical Advantage (MA)</a>
+          <a href="#topic-4" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">4. Velocity Ratio (VR)</a>
+          <a href="#topic-5" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">5. Efficiency of Machines</a>
+          <a href="#topic-6" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">6. Types of Simple Machines</a>
+          <a href="#topic-7" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">7. Levers &amp; Simulator</a>
+          <a href="#topic-8" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">8. Pulleys &amp; Simulator</a>
+          <a href="#topic-9" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">9. Inclined Planes &amp; Simulator</a>
+          <a href="#topic-10" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">10. Wheel and Axle</a>
+          <a href="#topic-11" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">11. Screw Jack</a>
+          <a href="#topic-12" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">12. Gears</a>
+          <a href="#topic-13" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">13. Hydraulic Jack</a>
+          <a href="#topic-14" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">14. Improving Efficiency</a>
+          <a href="#topic-15" class="block px-3 py-1.5 rounded-lg hover:bg-cyan-50 hover:text-cyan-800 transition">15. Numerical Problems</a>
+        </nav>
+        <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+          <a href="#assessment-hub" class="block w-full py-2.5 px-3 rounded-xl bg-[#060d1f] hover:bg-cyan-900 text-white text-center text-xs font-bold shadow transition">
+            Assessment Access Gate &rarr;
+          </a>
+          <a href="physics.html" class="block w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center text-xs font-bold transition">
+            &larr; Back to Physics
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT COLUMN -->
+      <div class="flex-1 min-w-0 space-y-8">
+
+        <!-- ===============================================================
+             GATE 1: LECTURE NOTES ACCESS GATE CARD
+             featureKey: "notes:physics_simple_machines"
+             =============================================================== -->
+        <section id="notes-gate-section" class="lecture-card p-5 sm:p-8 border-2 border-cyan-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-cyan-300 text-xs font-bold uppercase tracking-wider">Gate 1 &bull; Lecture Notes Access</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Lecture Notes Access Gate
+              </h2>
+            </div>
+            <div id="notes-eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Access to the comprehensive <strong>Simple Machines</strong> lecture notes and interactive simulators requires sign-in and administrator approval (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">notes:physics_simple_machines</code>). Unlocking Lecture Notes does <strong>not</strong> unlock the Assessment &mdash; Assessment access is controlled independently below.
+          </p>
+
+          <div id="notes-gate-box" class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#060d1f] text-white border border-cyan-800 space-y-3">
+            <div class="flex items-start gap-3">
+              <div id="notes-lock-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lecture Notes Permission Status</div>
+                <div id="notes-eligibility-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request lecture notes access
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="request-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Lecture Notes Access
+              </button>
+              <button id="refresh-notes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             NOTES-GATED CONTAINER (HIDDEN UNTIL notes approved === true)
+             =============================================================== -->
+        <div id="notes-gated-container" class="hidden space-y-8">
+
+          <!-- 1. DEFINITION OF SIMPLE MACHINES -->
+          <article id="topic-1" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 1</span>
+              <span>Fundamentals &bull; Work Input &amp; Work Output</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Definition of Simple Machines</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> A <em>simple machine</em> is a mechanical device with few or no moving parts that enables a small force (the <strong>effort</strong>, <code class="font-mono">E</code>) applied at one point to overcome a larger resisting force (the <strong>load</strong>, <code class="font-mono">L</code>) at another point, or to change the direction or speed of application of a force.
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div class="font-extrabold text-cyan-950 uppercase text-xs">Key Functions &amp; Work Terms</div>
+                <div>&bull; <strong>Force Amplification:</strong> Allows a small effort to lift or move a heavy load (e.g., car jack, crowbar).</div>
+                <div>&bull; <strong>Changing Direction of Force:</strong> Reverses or redirects applied force to a more convenient direction (e.g., single fixed pulley drawing water from a well).</div>
+                <div>&bull; <strong>Increasing Speed / Distance:</strong> Produces a larger output distance or speed for a smaller effort movement (e.g., broom, human forearm, bicycle gears).</div>
+                <div>&bull; <strong>Work Input (<code class="font-mono">W_in</code>):</strong> <code class="font-mono">W_in = Effort &times; Distance moved by Effort = E &times; d_E</code> (Joules, J).</div>
+                <div>&bull; <strong>Work Output (<code class="font-mono">W_out</code>):</strong> <code class="font-mono">W_out = Load &times; Distance moved by Load = L &times; d_L</code> (Joules, J).</div>
+              </div>
+              <div class="pitfall-box text-xs sm:text-sm">
+                <strong>Common Misconception:</strong> A machine creates or multiplies energy. <strong>Correction:</strong> A machine can multiply <em>force</em> or <em>speed</em>, but it can <strong>never</strong> produce more work output than work input (<code class="font-mono">W_out &le; W_in</code>).
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. MECHANICAL ENERGY AND CONSERVATION -->
+          <article id="topic-2" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 2</span>
+              <span>Work &amp; Energy Principles</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Mechanical Energy and Conservation of Mechanical Energy</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Mechanical Energy (<code class="font-mono">E_m</code>)</strong> is the sum of a body's <strong>kinetic energy (KE)</strong> and <strong>potential energy (PE)</strong>.
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1.5 text-slate-900">
+                <div>&bull; <strong>Kinetic Energy (KE):</strong> Energy possessed by a body due to motion: <code class="font-mono font-bold">KE = &frac12;mv&sup2;</code>.</div>
+                <div>&bull; <strong>Gravitational Potential Energy (PE):</strong> Energy possessed by a body due to position/height above a reference level: <code class="font-mono font-bold">PE = mgh</code>.</div>
+                <div>&bull; <strong>Law of Conservation of Mechanical Energy:</strong> In an isolated system where only conservative forces act (no friction or air resistance), total mechanical energy remains constant: <code class="font-mono font-bold">KE + PE = constant</code>.</div>
+              </div>
+              <p>
+                In an <strong>ideal (frictionless) machine</strong>, all work input is converted into useful work output (<code class="font-mono">W_in = W_out</code>). In a <strong>real machine</strong>, part of the input mechanical energy is dissipated as <strong>heat and sound</strong> due to friction between moving parts and air resistance, so total energy is conserved even though useful mechanical energy decreases.
+              </p>
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Example: Conservation of Mechanical Energy</div>
+                <div>A <strong>2 kg</strong> mass is lifted vertically by a pulley system to a height of <strong>5 m</strong> (<code class="font-mono">g = 10 m/s&sup2;</code>). What is its gain in PE, and what minimum work input is required?</div>
+                <div>&bull; <code class="font-mono">PE = mgh = 2 &times; 10 &times; 5 = 100 J</code>. Minimum work input required (ideal machine) = <strong>100 J</strong>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. MECHANICAL ADVANTAGE -->
+          <article id="topic-3" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 3</span>
+              <span>Force Ratio</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Mechanical Advantage (MA)</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Mechanical Advantage (MA)</em>—also called the <strong>force ratio</strong>—is the ratio of the load overcome by a machine to the effort applied. Because it is a ratio of two forces, MA has <strong>no unit</strong>.
+              </p>
+              <div class="concept-box text-xs sm:text-sm text-slate-900">
+                <code class="font-mono font-bold text-base">MA = Load (L) / Effort (E)</code>
+                <div class="mt-1">Note: If <code class="font-mono">MA &gt; 1</code>, the machine acts as a <strong>force multiplier</strong>. If <code class="font-mono">MA &lt; 1</code>, it is a speed/distance multiplier.</div>
+              </div>
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Example</div>
+                <div>An effort of <strong>50 N</strong> is used to lift a load of <strong>250 N</strong> using a lever. Find the mechanical advantage.</div>
+                <div>&bull; <code class="font-mono">MA = L / E = 250 / 50 = 5</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. VELOCITY RATIO -->
+          <article id="topic-4" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 4</span>
+              <span>Distance Ratio</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Velocity Ratio (VR)</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Velocity Ratio (VR)</em> is the ratio of the distance moved by the effort to the distance moved by the load in the same time interval. It is dimensionless (<strong>no unit</strong>) and depends purely on the <strong>geometry</strong> of the machine—not on friction.
+              </p>
+              <div class="concept-box text-xs sm:text-sm text-slate-900">
+                <code class="font-mono font-bold text-base">VR = Distance moved by Effort (d_E) / Distance moved by Load (d_L)</code>
+              </div>
+              <div class="worked-example text-xs sm:text-sm space-y-1">
+                <div class="font-bold text-cyan-950">Worked Example</div>
+                <div>In a pulley system, the effort moves <strong>8 m</strong> while the load rises by <strong>2 m</strong>. Calculate the velocity ratio.</div>
+                <div>&bull; <code class="font-mono">VR = d_E / d_L = 8 / 2 = 4</code>.</div>
+              </div>
+              <div class="exam-tip-box text-xs sm:text-sm">
+                <strong>WAEC/JAMB Key Point:</strong> In an ideal (frictionless) machine, <code class="font-mono">MA = VR</code>. In a real machine with friction, <code class="font-mono">MA &lt; VR</code>.
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. EFFICIENCY OF MACHINES -->
+          <article id="topic-5" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 5</span>
+              <span>Energy Conversion Effectiveness</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Efficiency of Machines (&eta;)</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>
+                <strong>Definition:</strong> <em>Efficiency (&eta;)</em> of a machine is the ratio of useful work output to total work input, usually expressed as a percentage.
+              </p>
+              <div class="concept-box text-xs sm:text-sm space-y-1 text-slate-900">
+                <div><code class="font-mono font-bold">&eta; = (Work Output / Work Input) &times; 100%</code></div>
+                <div>Since <code class="font-mono">W_out / W_in = (L &times; d_L) / (E &times; d_E) = (L/E) &divide; (d_E/d_L) = MA / VR</code>:</div>
+                <div><code class="font-mono font-bold">&eta; = (MA / VR) &times; 100%</code></div>
+              </div>
+              <p>
+                <strong>Why is Efficiency Always Less Than 100% in Real Machines?</strong> Because part of the work input is always wasted in:
+              </p>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Overcoming <strong>friction</strong> between moving parts (converted to heat and sound).</li>
+                <li>Lifting the <strong>weight of the moving parts</strong> of the machine itself (e.g., movable pulley blocks).</li>
+                <li>Overcoming <strong>air resistance</strong> or stretching ropes/cables.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- 6. TYPES OF SIMPLE MACHINES -->
+          <article id="topic-6" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 6</span>
+              <span>Classification &amp; Summary Table</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Types of Simple Machines</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Simple Machine</th>
+                      <th>Velocity Ratio (VR) Formula</th>
+                      <th>Typical Uses</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Lever</strong></td><td><code class="font-mono">Effort Arm / Load Arm</code></td><td>Crowbar, scissors, wheelbarrow, tongs</td></tr>
+                    <tr><td><strong>Pulley System</strong></td><td><code class="font-mono">n</code> (supporting rope segments)</td><td>Cranes, flagpoles, well buckets</td></tr>
+                    <tr><td><strong>Inclined Plane</strong></td><td><code class="font-mono">l / h = 1 / sin &theta;</code></td><td>Ramps, staircases, loading planks</td></tr>
+                    <tr><td><strong>Wheel and Axle</strong></td><td><code class="font-mono">R / r</code></td><td>Windlass, steering wheel, screwdriver</td></tr>
+                    <tr><td><strong>Screw Jack</strong></td><td><code class="font-mono">2&pi;r / p</code></td><td>Car jack, vice, bolt and nut</td></tr>
+                    <tr><td><strong>Gears</strong></td><td><code class="font-mono">N_driven / N_driver</code></td><td>Bicycles, clocks, car transmissions</td></tr>
+                    <tr><td><strong>Hydraulic Jack</strong></td><td><code class="font-mono">A / a = R&sup2; / r&sup2;</code></td><td>Car lifts, hydraulic brakes/presses</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. LEVERS + INTERACTIVE SIMULATOR -->
+          <article id="topic-7" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 7</span>
+              <span>Classes of Levers &amp; Interactive Torque Simulator</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Levers</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>A <em>lever</em> is a rigid bar that pivots about a fixed point called the <strong>fulcrum (F)</strong>. By the principle of moments, for an ideal lever in equilibrium: <code class="font-mono">E &times; Effort arm = L &times; Load arm</code>, giving <code class="font-mono font-bold">VR = Effort arm / Load arm</code>.</p>
+
+              <!-- Labelled SVG: 3 Classes of Levers -->
+              <div class="bg-[#060d1f] border border-cyan-900 rounded-xl p-3.5 text-white">
+                <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Labelled Diagram: First, Second, and Third Class Levers</div>
+                <svg viewBox="0 0 680 170" class="w-full h-auto max-h-44 mx-auto" role="img" aria-label="Three classes of levers">
+                  <rect x="0" y="0" width="680" height="170" rx="10" fill="#060d1f" />
+                  <!-- 1st Class -->
+                  <text x="115" y="26" font-size="11" font-weight="700" fill="#22d3ee" text-anchor="middle">1st Class (L - F - E)</text>
+                  <line x1="35" y1="95" x2="195" y2="95" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+                  <polygon points="115,98 103,120 127,120" fill="#fbbf24"/>
+                  <circle cx="50" cy="82" r="10" fill="#f87171"/>
+                  <text x="50" y="64" font-size="10" fill="#fca5a5" text-anchor="middle">Load</text>
+                  <text x="180" y="64" font-size="10" fill="#34d399" text-anchor="middle">Effort</text>
+                  <line x1="180" y1="70" x2="180" y2="92" stroke="#34d399" stroke-width="3"/>
+                  <text x="115" y="146" font-size="9.5" fill="#94a3b8" text-anchor="middle">Crowbar, Scissors, Seesaw</text>
+
+                  <!-- 2nd Class -->
+                  <text x="340" y="26" font-size="11" font-weight="700" fill="#22d3ee" text-anchor="middle">2nd Class (F - L - E)</text>
+                  <line x1="260" y1="95" x2="420" y2="95" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+                  <polygon points="270,98 258,120 282,120" fill="#fbbf24"/>
+                  <circle cx="340" cy="82" r="10" fill="#f87171"/>
+                  <text x="340" y="64" font-size="10" fill="#fca5a5" text-anchor="middle">Load</text>
+                  <text x="405" y="64" font-size="10" fill="#34d399" text-anchor="middle">Effort</text>
+                  <line x1="405" y1="90" x2="405" y2="68" stroke="#34d399" stroke-width="3"/>
+                  <text x="340" y="146" font-size="9.5" fill="#94a3b8" text-anchor="middle">Wheelbarrow, Nutcracker</text>
+
+                  <!-- 3rd Class -->
+                  <text x="565" y="26" font-size="11" font-weight="700" fill="#22d3ee" text-anchor="middle">3rd Class (F - E - L)</text>
+                  <line x1="485" y1="95" x2="645" y2="95" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+                  <polygon points="495,98 483,120 507,120" fill="#fbbf24"/>
+                  <circle cx="630" cy="82" r="10" fill="#f87171"/>
+                  <text x="630" y="64" font-size="10" fill="#fca5a5" text-anchor="middle">Load</text>
+                  <text x="560" y="64" font-size="10" fill="#34d399" text-anchor="middle">Effort</text>
+                  <line x1="560" y1="90" x2="560" y2="68" stroke="#34d399" stroke-width="3"/>
+                  <text x="565" y="146" font-size="9.5" fill="#94a3b8" text-anchor="middle">Tongs, Forearm, Broom</text>
+                </svg>
+              </div>
+
+              <!-- INTERACTIVE SIMULATOR 1: LEVER & TORQUE BALANCE -->
+              <div class="sim-box space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Interactive Simulator 1: Lever &amp; Torque Balance</div>
+                  <div id="lever-sim-status" class="text-xs font-mono px-2.5 py-0.5 rounded bg-cyan-900 text-cyan-100">Balanced</div>
+                </div>
+                <svg id="lever-sim-svg" viewBox="0 0 600 130" class="w-full h-auto max-h-36 bg-[#0b162c] rounded-xl border border-cyan-900/60">
+                  <g id="lever-beam-group" transform="rotate(0, 300, 75)">
+                    <line x1="60" y1="75" x2="540" y2="75" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
+                    <rect id="lever-load-box" x="90" y="42" width="32" height="30" rx="4" fill="#ef4444" />
+                    <text id="lever-load-label" x="106" y="61" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">L</text>
+                    <rect id="lever-effort-box" x="478" y="47" width="28" height="25" rx="4" fill="#10b981" />
+                    <text id="lever-effort-label" x="492" y="63" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">E</text>
+                  </g>
+                  <polygon id="lever-fulcrum-tri" points="300,78 286,108 314,108" fill="#fbbf24" />
+                </svg>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Effort Arm: <strong id="lever-ea-val" class="text-cyan-300">3.0 m</strong></span>
+                    <input id="lever-ea-slider" type="range" min="1" max="5" step="0.5" value="3" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Load Arm: <strong id="lever-la-val" class="text-cyan-300">1.5 m</strong></span>
+                    <input id="lever-la-slider" type="range" min="0.5" max="4" step="0.5" value="1.5" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Load (L): <strong id="lever-l-val" class="text-rose-300">120 N</strong></span>
+                    <input id="lever-l-slider" type="range" min="20" max="300" step="10" value="120" class="w-full accent-rose-400" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs bg-white/5 rounded-xl p-2.5 border border-white/10">
+                  <div><div class="text-slate-400">Velocity Ratio (VR)</div><div id="lever-vr-out" class="font-mono font-bold text-cyan-300 text-sm">2.00</div></div>
+                  <div><div class="text-slate-400">Ideal Effort (E)</div><div id="lever-e-out" class="font-mono font-bold text-emerald-300 text-sm">60.0 N</div></div>
+                  <div><div class="text-slate-400">Ideal MA</div><div id="lever-ma-out" class="font-mono font-bold text-amber-300 text-sm">2.00</div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. PULLEYS + INTERACTIVE SIMULATOR -->
+          <article id="topic-8" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 8</span>
+              <span>Block and Tackle &amp; Interactive Pulley Simulator</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pulleys</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>A <em>pulley</em> is a grooved wheel rotating about an axle. For a <strong>block and tackle</strong> pulley system, the velocity ratio equals the number of rope segments supporting the lower movable block (which equals the total number of pulleys <code class="font-mono">n</code> in a standard system): <code class="font-mono font-bold">VR = n</code>.</p>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li><strong>Single Fixed Pulley:</strong> <code class="font-mono">VR = 1</code>. Changes direction of force only.</li>
+                <li><strong>Single Movable Pulley:</strong> <code class="font-mono">VR = 2</code>. Halves the required ideal effort.</li>
+              </ul>
+
+              <!-- INTERACTIVE SIMULATOR 2: PULLEY SYSTEM -->
+              <div class="sim-box space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Interactive Simulator 2: Block &amp; Tackle Pulley System</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Pulleys / Ropes (n): <strong id="pulley-n-val" class="text-cyan-300">4</strong></span>
+                    <input id="pulley-n-slider" type="range" min="1" max="5" step="1" value="4" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Load (L): <strong id="pulley-l-val" class="text-rose-300">400 N</strong></span>
+                    <input id="pulley-l-slider" type="range" min="50" max="1000" step="50" value="400" class="w-full accent-rose-400" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Efficiency (&eta;): <strong id="pulley-eff-val" class="text-amber-300">80%</strong></span>
+                    <input id="pulley-eff-slider" type="range" min="40" max="100" step="5" value="80" class="w-full accent-amber-400" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs bg-white/5 rounded-xl p-2.5 border border-white/10">
+                  <div><div class="text-slate-400">Velocity Ratio (VR)</div><div id="pulley-vr-out" class="font-mono font-bold text-cyan-300 text-sm">4</div></div>
+                  <div><div class="text-slate-400">Actual MA</div><div id="pulley-ma-out" class="font-mono font-bold text-amber-300 text-sm">3.20</div></div>
+                  <div><div class="text-slate-400">Effort Needed (E)</div><div id="pulley-e-out" class="font-mono font-bold text-emerald-300 text-sm">125.0 N</div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. INCLINED PLANES + INTERACTIVE SIMULATOR -->
+          <article id="topic-9" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 9</span>
+              <span>Ramps &amp; Interactive Inclined Plane Simulator</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Inclined Planes</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>An <em>inclined plane</em> is a flat surface tilted at an angle <code class="font-mono">&theta;</code> to the horizontal. For a ramp of length <code class="font-mono">l</code> and vertical height <code class="font-mono">h</code>, <code class="font-mono font-bold">VR = l / h = 1 / sin &theta;</code>.</p>
+
+              <!-- INTERACTIVE SIMULATOR 3: INCLINED PLANE -->
+              <div class="sim-box space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Interactive Simulator 3: Inclined Plane</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Ramp Angle (&theta;): <strong id="inc-ang-val" class="text-cyan-300">30&deg;</strong></span>
+                    <input id="inc-ang-slider" type="range" min="10" max="60" step="5" value="30" class="w-full accent-cyan-400" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Load Weight (L): <strong id="inc-l-val" class="text-rose-300">500 N</strong></span>
+                    <input id="inc-l-slider" type="range" min="100" max="1000" step="50" value="500" class="w-full accent-rose-400" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="text-slate-300">Efficiency (&eta;): <strong id="inc-eff-val" class="text-amber-300">75%</strong></span>
+                    <input id="inc-eff-slider" type="range" min="40" max="100" step="5" value="75" class="w-full accent-amber-400" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs bg-white/5 rounded-xl p-2.5 border border-white/10">
+                  <div><div class="text-slate-400">VR = 1 / sin &theta;</div><div id="inc-vr-out" class="font-mono font-bold text-cyan-300 text-sm">2.00</div></div>
+                  <div><div class="text-slate-400">Actual MA</div><div id="inc-ma-out" class="font-mono font-bold text-amber-300 text-sm">1.50</div></div>
+                  <div><div class="text-slate-400">Effort Needed (E)</div><div id="inc-e-out" class="font-mono font-bold text-emerald-300 text-sm">333.3 N</div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10. WHEEL AND AXLE -->
+          <article id="topic-10" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 10</span>
+              <span>Concentric Cylinders</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Wheel and Axle</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>A <em>wheel and axle</em> consists of a large wheel of radius <code class="font-mono">R</code> rigidly attached to a smaller axle of radius <code class="font-mono">r</code>. In one complete revolution, effort moves <code class="font-mono">2&pi;R</code> and load moves <code class="font-mono">2&pi;r</code>, so:</p>
+              <div class="concept-box text-xs sm:text-sm text-slate-900">
+                <code class="font-mono font-bold text-base">VR = 2&pi;R / 2&pi;r = R / r</code>
+              </div>
+              <div class="worked-example text-xs sm:text-sm">
+                <strong>Worked Example:</strong> A windlass has wheel radius <strong>40 cm</strong> and axle radius <strong>8 cm</strong>. Then <code class="font-mono">VR = 40 / 8 = 5</code>.
+              </div>
+            </div>
+          </article>
+
+          <!-- 11. SCREW JACK -->
+          <article id="topic-11" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 11</span>
+              <span>Pitch &amp; Rotational Leverage</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Screw Jack</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>A <em>screw jack</em> converts rotational motion of a handle (length <code class="font-mono">r</code>) into vertical motion through the <strong>pitch</strong> (<code class="font-mono">p</code>)—the axial distance between two successive threads. In one complete turn of the handle, effort moves <code class="font-mono">2&pi;r</code> while the load rises by <code class="font-mono">p</code>:</p>
+              <div class="concept-box text-xs sm:text-sm text-slate-900">
+                <code class="font-mono font-bold text-base">VR = 2&pi;r / p</code>
+              </div>
+              <div class="worked-example text-xs sm:text-sm">
+                <strong>Worked Example:</strong> A screw jack has pitch <strong>0.5 cm</strong> and handle length <strong>35 cm</strong> (<code class="font-mono">&pi; = 22/7</code>). <code class="font-mono">VR = (2 &times; (22/7) &times; 35) / 0.5 = 220 / 0.5 = 440</code>.
+              </div>
+            </div>
+          </article>
+
+          <!-- 12. GEARS -->
+          <article id="topic-12" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 12</span>
+              <span>Toothed Wheels &amp; Speed/Torque</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Gears</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p><em>Gears</em> are toothed wheels that mesh together to transmit rotary motion and torque. When a <strong>driver gear</strong> turns a <strong>driven gear</strong>:</p>
+              <div class="concept-box text-xs sm:text-sm text-slate-900">
+                <code class="font-mono font-bold text-base">VR = Number of teeth on driven gear / Number of teeth on driver gear</code>
+              </div>
+              <div class="worked-example text-xs sm:text-sm">
+                <strong>Worked Example:</strong> A driver gear with <strong>12 teeth</strong> drives a wheel with <strong>36 teeth</strong>. <code class="font-mono">VR = 36 / 12 = 3</code> (output torque increases while speed decreases).
+              </div>
+            </div>
+          </article>
+
+          <!-- 13. HYDRAULIC JACK -->
+          <article id="topic-13" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 13</span>
+              <span>Pascal's Principle</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Hydraulic Jack</h2>
+            <div class="mt-4 space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <p>A <em>hydraulic jack</em> operates on <strong>Pascal's principle</strong>: pressure applied to an enclosed incompressible fluid is transmitted equally in all directions (<code class="font-mono">P = F_1 / a = F_2 / A</code>).</p>
+              <div class="concept-box text-xs sm:text-sm text-slate-900">
+                <code class="font-mono font-bold text-base">VR = A / a = R&sup2; / r&sup2; = D&sup2; / d&sup2;</code>
+              </div>
+              <div class="worked-example text-xs sm:text-sm">
+                <strong>Worked Example:</strong> A hydraulic press has small piston radius <strong>2 cm</strong> and large piston radius <strong>10 cm</strong>. <code class="font-mono">VR = R&sup2;/r&sup2; = 100/4 = 25</code>.
+              </div>
+            </div>
+          </article>
+
+          <!-- 14. WAYS OF IMPROVING EFFICIENCY -->
+          <article id="topic-14" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 14</span>
+              <span>Maintenance &amp; Friction Reduction</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Ways of Improving Efficiency of Machines</h2>
+            <div class="mt-4 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>Lubrication:</strong> Applying oil or grease between rubbing surfaces reduces sliding friction.</li>
+                <li><strong>Ball Bearings / Roller Bearings:</strong> Replaces sliding friction with much smaller rolling friction.</li>
+                <li><strong>Polishing / Smoothing Surfaces:</strong> Reduces microscopic interlocking between contact surfaces.</li>
+                <li><strong>Lighter Moving Parts:</strong> Using lightweight alloys reduces energy wasted lifting the machine's own parts.</li>
+                <li><strong>Streamlining:</strong> Reduces fluid/air drag on fast-moving parts.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- 15. NUMERICAL PROBLEMS -->
+          <article id="topic-15" class="lecture-card p-5 sm:p-8">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-700 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-900">Topic 15</span>
+              <span>Multi-Step WAEC &amp; JAMB Practice</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Numerical Problems Involving Simple Machines</h2>
+            <div class="mt-4 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div class="worked-example space-y-1">
+                <div class="font-bold text-cyan-950">Problem 1: Pulley System Efficiency</div>
+                <div>A block and tackle system of <strong>5 pulleys</strong> is used to raise a load of <strong>600 N</strong> with an effort of <strong>150 N</strong>. Calculate MA, VR, and efficiency.</div>
+                <div>&bull; <code class="font-mono">MA = 600 / 150 = 4</code>; <code class="font-mono">VR = 5</code>; <code class="font-mono">&eta; = (4 / 5) &times; 100% = 80%</code>.</div>
+              </div>
+              <div class="worked-example space-y-1">
+                <div class="font-bold text-cyan-950">Problem 2: Inclined Plane</div>
+                <div>An effort of <strong>200 N</strong> pushes a <strong>500 N</strong> box up an inclined plane of angle <strong>30&deg;</strong> (<code class="font-mono">sin 30&deg; = 0.5</code>). Find efficiency.</div>
+                <div>&bull; <code class="font-mono">VR = 1 / 0.5 = 2</code>; <code class="font-mono">MA = 500 / 200 = 2.5</code> (impossible in real machine—check friction!). If effort is <strong>312.5 N</strong>, <code class="font-mono">MA = 500 / 312.5 = 1.6</code>, <code class="font-mono">&eta; = (1.6 / 2) &times; 100% = 80%</code>.</div>
+              </div>
+              <div class="worked-example space-y-1">
+                <div class="font-bold text-cyan-950">Problem 3: Screw Jack</div>
+                <div>A screw jack of pitch <strong>0.4 cm</strong> and handle radius <strong>28 cm</strong> (<code class="font-mono">&pi; = 22/7</code>) lifts a car weighing <strong>8800 N</strong> at <strong>50% efficiency</strong>. Find effort needed.</div>
+                <div>&bull; <code class="font-mono">VR = (2 &times; 22/7 &times; 28) / 0.4 = 176 / 0.4 = 440</code>.</div>
+                <div>&bull; <code class="font-mono">MA = 0.5 &times; 440 = 220</code> &rArr; <code class="font-mono">E = L / MA = 8800 / 220 = 40 N</code>.</div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /#notes-gated-container -->
+
+        <!-- ===============================================================
+             GATE 2: ASSESSMENT HUB, ACTIVE EXAM & RESULTS
+             featureKey: "assessment:physics_simple_machines"
+             moduleId: "physics_simple_machines"
+             =============================================================== -->
+        <section id="assessment-hub" class="lecture-card p-5 sm:p-8 border-2 border-emerald-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-[#060d1f] text-emerald-300 text-xs font-bold uppercase tracking-wider">Gate 2 &bull; Proctored Assessment</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                Physics Examination Gate &amp; 100-Question CBT
+              </h2>
+            </div>
+            <div id="eligibility-badge" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+              Locked
+            </div>
+          </div>
+
+          <div id="assessment-gate-box" class="p-4 sm:p-6 rounded-2xl bg-[#060d1f] text-white border border-emerald-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Assessment Eligibility &amp; Attempt Status</div>
+                <div id="eligibility-status-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                  Locked &mdash; Sign in and request assessment access
+                </div>
+              </div>
+              <div id="assessment-meta-summary" class="text-xs text-cyan-200 font-mono bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
+                100 Questions (50 MCQ + 50 Fill) &bull; 60m &bull; Separate Grading &bull; +1 / 0
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="request-access-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Request Assessment Access
+              </button>
+              <button id="open-rules-btn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-navy-950 text-xs sm:text-sm font-extrabold shadow transition">
+                Start Assessment
+              </button>
+              <button id="refresh-eligibility-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Browser security note: Fullscreen, tab/visibility monitoring, live session heartbeat telemetry, and clipboard/context-menu guards are active during examinations.
+            </p>
+          </div>
+
+          <!-- ACTIVE PROCTORED EXAM WORKSPACE -->
+          <div id="active-exam-workspace" class="hidden mt-5 space-y-4">
+            <div class="bg-[#060d1f] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-cyan-800">
+              <div>
+                <div id="exam-section-badge" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">SECTION A: 50 MCQs</div>
+                <div id="exam-progress-text" class="text-xs text-slate-300 mt-0.5">Answered: 0 / 100</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="telemetry-live-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold">Live Sync: Online</span>
+                <span id="integrity-badge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Incidents: 0</span>
+                <div class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-sm sm:text-base">
+                  <span id="exam-timer-display">60:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="question-palette" class="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-100 border border-slate-200"></div>
+            <div id="question-render-area" class="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">&larr; Previous</button>
+                <button id="next-q-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-900 text-xs sm:text-sm font-bold">Next &rarr;</button>
+              </div>
+              <button id="submit-section-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow">
+                Switch to Section B
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULTS / WITHHELD WORKSPACE -->
+          <div id="exam-results-workspace" class="hidden mt-5 space-y-4"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- EXAMINATION RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Examination Rules &amp; Proctoring Notice</h3>
+        <button id="close-rules-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">&times;</button>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+        <li><strong>Separate Section Grading &amp; Zero Negative Marking:</strong> Section A (MCQ) and Section B (Fill-in-the-Gap) are graded independently (+1 right, 0 wrong or blank).</li>
+        <li><strong>Attempts &amp; Session Integrity:</strong> Default allowance is 1 attempt unless additional attempts are granted by an administrator.</li>
+        <li><strong>Fullscreen &amp; Monitoring:</strong> Starting requests fullscreen and logs tab switching, visibility changes, focus loss, and blocked copy/paste/context-menu events.</li>
+      </ul>
+      <label class="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer pt-1">
+        <input id="rules-agree-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-cyan-600" />
+        <span>I have read and agree to abide by the PrepMode examination rules and monitoring policy.</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-rules-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-start-exam-btn" type="button" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold">
+          Enter Fullscreen &amp; Begin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-xs sm:text-sm text-slate-700"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#060d1f] text-slate-300 py-8 px-4 sm:px-6 mt-12 border-t border-cyan-900/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="pm-brand-name brand-cursive text-2xl text-cyan-300">PrepMode</span>
+        <span>&bull; WAEC &amp; JAMB Physics &bull; Simple Machines</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="physics.html" class="hover:text-cyan-300 transition">Back to Physics</a>
+        <a href="#notes-gate-section" class="hover:text-cyan-300 transition">Notes Gate</a>
+        <a href="#assessment-hub" class="hover:text-cyan-300 transition">Assessment Gate</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. INTERACTIVE SIMULATORS LOGIC
+       * ------------------------------------------------------------------- */
+      function initSimulators() {
+        // Lever Simulator
+        const lea = document.getElementById("lever-ea-slider");
+        const lla = document.getElementById("lever-la-slider");
+        const ll = document.getElementById("lever-l-slider");
+        function updateLever() {
+          if (!lea || !lla || !ll) return;
+          const ea = parseFloat(lea.value);
+          const la = parseFloat(lla.value);
+          const load = parseFloat(ll.value);
+          const vr = ea / la;
+          const effort = load / vr;
+          document.getElementById("lever-ea-val").textContent = ea.toFixed(1) + " m";
+          document.getElementById("lever-la-val").textContent = la.toFixed(1) + " m";
+          document.getElementById("lever-l-val").textContent = load.toFixed(0) + " N";
+          document.getElementById("lever-vr-out").textContent = vr.toFixed(2);
+          document.getElementById("lever-ma-out").textContent = vr.toFixed(2);
+          document.getElementById("lever-e-out").textContent = effort.toFixed(1) + " N";
+        }
+        [lea, lla, ll].forEach((el) => el && el.addEventListener("input", updateLever));
+        updateLever();
+
+        // Pulley Simulator
+        const pn = document.getElementById("pulley-n-slider");
+        const pl = document.getElementById("pulley-l-slider");
+        const peff = document.getElementById("pulley-eff-slider");
+        function updatePulley() {
+          if (!pn || !pl || !peff) return;
+          const n = parseInt(pn.value, 10);
+          const load = parseFloat(pl.value);
+          const eff = parseFloat(peff.value);
+          const ma = (eff / 100) * n;
+          const effort = load / ma;
+          document.getElementById("pulley-n-val").textContent = n;
+          document.getElementById("pulley-l-val").textContent = load.toFixed(0) + " N";
+          document.getElementById("pulley-eff-val").textContent = eff.toFixed(0) + "%";
+          document.getElementById("pulley-vr-out").textContent = n;
+          document.getElementById("pulley-ma-out").textContent = ma.toFixed(2);
+          document.getElementById("pulley-e-out").textContent = effort.toFixed(1) + " N";
+        }
+        [pn, pl, peff].forEach((el) => el && el.addEventListener("input", updatePulley));
+        updatePulley();
+
+        // Inclined Plane Simulator
+        const ia = document.getElementById("inc-ang-slider");
+        const il = document.getElementById("inc-l-slider");
+        const ieff = document.getElementById("inc-eff-slider");
+        function updateInclined() {
+          if (!ia || !il || !ieff) return;
+          const deg = parseFloat(ia.value);
+          const rad = (deg * Math.PI) / 180;
+          const load = parseFloat(il.value);
+          const eff = parseFloat(ieff.value);
+          const vr = 1 / Math.sin(rad);
+          const ma = (eff / 100) * vr;
+          const effort = load / ma;
+          document.getElementById("inc-ang-val").textContent = deg.toFixed(0) + "°";
+          document.getElementById("inc-l-val").textContent = load.toFixed(0) + " N";
+          document.getElementById("inc-eff-val").textContent = eff.toFixed(0) + "%";
+          document.getElementById("inc-vr-out").textContent = vr.toFixed(2);
+          document.getElementById("inc-ma-out").textContent = ma.toFixed(2);
+          document.getElementById("inc-e-out").textContent = effort.toFixed(1) + " N";
+        }
+        [ia, il, ieff].forEach((el) => el && el.addEventListener("input", updateInclined));
+        updateInclined();
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. PREPMODE FIREBASE CONFIGURATION (COMPAT v10.12.2)
+       * ------------------------------------------------------------------- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA4XnxiI5bcymIIk6EPscKLBldxi61TqnA",
+        authDomain: "prepmode-8606d.firebaseapp.com",
+        projectId: "prepmode-8606d",
+        storageBucket: "prepmode-8606d.firebasestorage.app",
+        messagingSenderId: "368292500686",
+        appId: "1:368292500686:web:05a482c90d2b7be1b86c9f",
+        measurementId: "G-ZZ3V5C9KX7"
+      };
+
+      const MODULE_ID = "physics_simple_machines";
+      const ASSESSMENT_TITLE = "Simple Machines";
+      const SUBJECT_NAME = "Physics";
+      const TOPIC_NAME = "Simple Machines";
+      const NOTES_FEATURE_KEY = "notes:physics_simple_machines";
+      const EXAM_FEATURE_KEY = "assessment:physics_simple_machines";
+      const LOCAL_SESSION_KEY = `prepmode_session_${MODULE_ID}`;
+      const HEARTBEAT_INTERVAL_MS = 20000;
+
+      let auth = null;
+      let db = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (err) {
+        console.error("[PrepMode] Firebase initialization error:", err);
+      }
+
+      const state = {
+        user: null,
+        userData: null,
+        maintenanceActive: false,
+        assessmentEnabled: true,
+        isNotesApproved: false,
+        notesEligibilityState: "locked",
+        notesUnsubscribe: null,
+        isAssessmentApproved: false,
+        assessmentEligibilityState: "locked",
+        userUnsubscribe: null,
+        completedAttempts: 0,
+        bonusAttempts: 0,
+        maxAttemptsAllowed: 1,
+        durationMinutes: 60,
+        mcqCount: 50,
+        gapCount: 50,
+        resultsReleased: true,
+        resultsWithheld: false,
+        latestResultDoc: null,
+        security: {
+          level: "STANDARD",
+          requireFullscreen: true,
+          fullscreenFailPolicy: "warn_and_log",
+          tabSwitch: true,
+          pageVisibility: true,
+          focusChange: true,
+          copyBlock: true,
+          pasteBlock: true,
+          contextMenuBlock: true,
+          activityLogging: true,
+          autoSubmitOnViolation: false,
+          maxIncidentsAutoSubmit: 5,
+          interruptionWarnings: true
+        },
+        exam: {
+          examState: "idle",
+          active: false,
+          submitting: false,
+          submitted: false,
+          cancelled: false,
+          section: "A",
+          currentIndex: 0,
+          sectionAQuestions: [],
+          sectionBQuestions: [],
+          answersA: {},
+          answersB: {},
+          startedAtMs: null,
+          endsAtMs: null,
+          timerId: null,
+          heartbeatIntervalId: null,
+          sessionUnsubscribe: null,
+          incidents: [],
+          sessionDocId: null,
+          attemptNumber: 1
+        }
+      };
+
+      function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          info: "bg-slate-900 text-white border-cyan-400",
+          success: "bg-emerald-900 text-white border-emerald-400",
+          warning: "bg-amber-900 text-amber-50 border-amber-400",
+          danger: "bg-rose-900 text-white border-rose-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 350); }, 4200);
+      }
+
+      function setSyncPill(connected, text) {
+        const dot = document.getElementById("sync-dot");
+        const lbl = document.getElementById("sync-label");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`;
+        if (lbl) lbl.textContent = text;
+      }
+
+      function renderBanners(items) {
+        const box = document.getElementById("platform-banners");
+        if (!box) return;
+        const valid = (items || []).filter(Boolean);
+        if (!valid.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+        box.classList.remove("hidden");
+        box.innerHTML = valid.map((txt) => `<div class="max-w-7xl mx-auto px-4 py-2 border-b border-cyan-800/60 font-medium">${txt}</div>`).join("");
+      }
+
+      function getStudentDisplayName(user) {
+        return (state.userData && (state.userData.fullName || state.userData.name)) || (user && (user.displayName || user.email)) || "Student";
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. 100-QUESTION SIMPLE MACHINES BANK (50 MCQs + 50 FILL-IN-THE-GAP)
+       * ------------------------------------------------------------------- */
+      const MCQ_BANK = [
+        { id: "SM01", topic: "Definition", q: "A simple machine is best defined as a device that:", options: ["Allows a smaller effort to overcome a larger load or changes force direction", "Creates energy out of nothing", "Always has efficiency above 100%", "Has no moving parts and does no work"], ans: 0, why: "Simple machines multiply force, speed, or change force direction." },
+        { id: "SM02", topic: "Work Input/Output", q: "Work input on a machine equals:", options: ["Effort × distance moved by effort", "Load × distance moved by load", "Load / Effort", "Effort / Load"], ans: 0, why: "W_in = E × d_E." },
+        { id: "SM03", topic: "Work Input/Output", q: "Work output of a machine equals:", options: ["Load × distance moved by load", "Effort × distance moved by effort", "MA × VR", "Velocity ratio × effort"], ans: 0, why: "W_out = L × d_L." },
+        { id: "SM04", topic: "Mechanical Energy", q: "Which expression gives the kinetic energy of a mass m moving at velocity v?", options: ["½mv²", "mgh", "mv", "ma"], ans: 0, why: "KE = ½mv²." },
+        { id: "SM05", topic: "Mechanical Energy", q: "Gravitational potential energy of a body of mass m at height h is:", options: ["mgh", "½mv²", "mg/h", "mh/g"], ans: 0, why: "PE = mgh." },
+        { id: "SM06", topic: "Conservation", q: "In an ideal frictionless machine:", options: ["Work output equals work input", "Work output exceeds work input", "Efficiency is 0%", "VR is always zero"], ans: 0, why: "By conservation of mechanical energy, W_out = W_in when there is no friction." },
+        { id: "SM07", topic: "Mechanical Advantage", q: "Mechanical Advantage (MA) is defined as:", options: ["Load / Effort", "Effort / Load", "Effort distance / Load distance", "Load distance / Effort distance"], ans: 0, why: "MA = L / E." },
+        { id: "SM08", topic: "Mechanical Advantage", q: "An effort of 40 N lifts a load of 200 N. What is the MA?", options: ["5", "0.2", "160", "8000"], ans: 0, why: "MA = 200 / 40 = 5." },
+        { id: "SM09", topic: "Mechanical Advantage", q: "What is the SI unit of Mechanical Advantage?", options: ["It has no unit (dimensionless)", "Newton (N)", "Joule (J)", "Metre (m)"], ans: 0, why: "MA is the ratio of two forces (N/N), so units cancel." },
+        { id: "SM10", topic: "Velocity Ratio", q: "Velocity Ratio (VR) is defined as:", options: ["Distance moved by effort / Distance moved by load", "Distance moved by load / Distance moved by effort", "Load / Effort", "Effort × Load"], ans: 0, why: "VR = d_E / d_L." },
+        { id: "SM11", topic: "Velocity Ratio", q: "If effort moves 6 m while the load rises 1.5 m, VR is:", options: ["4", "9", "0.25", "7.5"], ans: 0, why: "VR = 6 / 1.5 = 4." },
+        { id: "SM12", topic: "Velocity Ratio", q: "Velocity ratio depends solely on the:", options: ["Geometry of the machine", "Friction between parts", "Weight of the operator", "Room temperature"], ans: 0, why: "VR is a purely geometric distance ratio." },
+        { id: "SM13", topic: "Efficiency", q: "The efficiency η of a machine in terms of MA and VR is:", options: ["(MA / VR) × 100%", "(VR / MA) × 100%", "(MA × VR) × 100%", "(MA − VR) × 100%"], ans: 0, why: "η = (MA / VR) × 100%." },
+        { id: "SM14", topic: "Efficiency", q: "A machine has MA = 3.2 and VR = 4. Its efficiency is:", options: ["80%", "125%", "72%", "60%"], ans: 0, why: "η = (3.2 / 4) × 100% = 80%." },
+        { id: "SM15", topic: "Efficiency", q: "Efficiency of a real machine is always less than 100% mainly because of:", options: ["Friction and weight of moving parts", "Gravity disappearing", "Infinite velocity ratio", "Zero work input"], ans: 0, why: "Energy is dissipated overcoming friction and moving machine parts." },
+        { id: "SM16", topic: "Levers", q: "In a first-class lever, which component is positioned between the other two?", options: ["Fulcrum", "Load", "Effort", "Wheel"], ans: 0, why: "1st class levers have L - F - E arrangement." },
+        { id: "SM17", topic: "Levers", q: "Which of the following is a second-class lever?", options: ["Wheelbarrow", "Scissors", "Human forearm", "Crowbar"], ans: 0, why: "In a wheelbarrow, the load is between fulcrum and effort." },
+        { id: "SM18", topic: "Levers", q: "Which of the following is a third-class lever?", options: ["Tongs", "Nutcracker", "Bottle opener", "Seesaw"], ans: 0, why: "In tongs, the effort is applied between the fulcrum and load." },
+        { id: "SM19", topic: "Levers", q: "For a lever, Velocity Ratio equals:", options: ["Effort arm / Load arm", "Load arm / Effort arm", "Effort × Load", "Fulcrum height"], ans: 0, why: "VR = d_E / d_L = Effort arm / Load arm." },
+        { id: "SM20", topic: "Levers", q: "A lever has effort arm 1.8 m and load arm 0.6 m. What is its VR?", options: ["3", "0.33", "2.4", "1.08"], ans: 0, why: "VR = 1.8 / 0.6 = 3." },
+        { id: "SM21", topic: "Pulleys", q: "The velocity ratio of a single fixed pulley is:", options: ["1", "2", "3", "4"], ans: 0, why: "A single fixed pulley only changes the direction of effort." },
+        { id: "SM22", topic: "Pulleys", q: "The velocity ratio of a single movable pulley is:", options: ["2", "1", "0.5", "4"], ans: 0, why: "Two rope segments support the movable pulley." },
+        { id: "SM23", topic: "Pulleys", q: "In a block and tackle system with 5 pulleys, the velocity ratio is:", options: ["5", "2.5", "10", "1"], ans: 0, why: "VR equals the number of supporting rope segments, n = 5." },
+        { id: "SM24", topic: "Pulleys", q: "A block and tackle system (VR = 4) has efficiency 75%. What is its MA?", options: ["3", "4", "5.33", "2.5"], ans: 0, why: "MA = 0.75 × 4 = 3." },
+        { id: "SM25", topic: "Pulleys", q: "For a pulley system with MA = 3 lifting a 300 N load, effort required is:", options: ["100 N", "900 N", "300 N", "50 N"], ans: 0, why: "E = L / MA = 300 / 3 = 100 N." },
+        { id: "SM26", topic: "Inclined Planes", q: "The velocity ratio of an inclined plane of length l and height h is:", options: ["l / h", "h / l", "l × h", "sin θ"], ans: 0, why: "VR = l / h = 1 / sin θ." },
+        { id: "SM27", topic: "Inclined Planes", q: "An inclined plane makes an angle of 30° with the horizontal. Its VR is:", options: ["2", "0.5", "1.73", "1"], ans: 0, why: "VR = 1 / sin 30° = 1 / 0.5 = 2." },
+        { id: "SM28", topic: "Inclined Planes", q: "A ramp is 6 m long and 1.5 m high. Its velocity ratio is:", options: ["4", "9", "0.25", "7.5"], ans: 0, why: "VR = 6 / 1.5 = 4." },
+        { id: "SM29", topic: "Inclined Planes", q: "As the angle of inclination θ decreases, the VR of an inclined plane:", options: ["Increases", "Decreases", "Stays 1", "Becomes zero"], ans: 0, why: "Smaller θ gives smaller sin θ and larger 1/sin θ." },
+        { id: "SM30", topic: "Wheel & Axle", q: "For a wheel of radius R and axle of radius r, VR is:", options: ["R / r", "r / R", "2πR", "R² / r²"], ans: 0, why: "VR = 2πR / 2πr = R / r." },
+        { id: "SM31", topic: "Wheel & Axle", q: "A wheel and axle has wheel radius 50 cm and axle radius 10 cm. Its VR is:", options: ["5", "0.2", "40", "60"], ans: 0, why: "VR = 50 / 10 = 5." },
+        { id: "SM32", topic: "Wheel & Axle", q: "Which everyday device works on the principle of a wheel and axle?", options: ["Windlass", "Inclined ramp", "Pulley block", "Hydraulic brake"], ans: 0, why: "A windlass lifts water using a wheel handle attached to an axle." },
+        { id: "SM33", topic: "Screw Jack", q: "The distance between two consecutive threads of a screw is called the:", options: ["Pitch", "Radius", "Diameter", "Fulcrum"], ans: 0, why: "Pitch (p) is the axial advance per revolution." },
+        { id: "SM34", topic: "Screw Jack", q: "The velocity ratio of a screw jack of handle length r and pitch p is:", options: ["2πr / p", "πr / p", "p / 2πr", "r / p"], ans: 0, why: "VR = 2πr / p." },
+        { id: "SM35", topic: "Screw Jack", q: "A screw jack has pitch 0.5 cm and handle length 35 cm (π = 22/7). Its VR is:", options: ["440", "220", "110", "880"], ans: 0, why: "(2 × 22/7 × 35) / 0.5 = 220 / 0.5 = 440." },
+        { id: "SM36", topic: "Screw Jack", q: "Screw jacks usually have low efficiency (often < 50%) because of:", options: ["Large friction between threads", "Zero velocity ratio", "No handle", "Air resistance"], ans: 0, why: "High thread friction dissipates much of the work input." },
+        { id: "SM37", topic: "Gears", q: "For a pair of meshing gears, velocity ratio equals:", options: ["Teeth on driven / Teeth on driver", "Teeth on driver / Teeth on driven", "Sum of teeth", "Product of teeth"], ans: 0, why: "VR = N_driven / N_driver." },
+        { id: "SM38", topic: "Gears", q: "A driver gear with 10 teeth turns a driven gear with 40 teeth. What is the VR?", options: ["4", "0.25", "30", "50"], ans: 0, why: "VR = 40 / 10 = 4." },
+        { id: "SM39", topic: "Gears", q: "When a small driver gear turns a large driven gear, the output:", options: ["Rotates slower with greater torque", "Rotates faster with less torque", "Stops immediately", "Has zero efficiency"], ans: 0, why: "VR > 1 multiplies torque and reduces rotational speed." },
+        { id: "SM40", topic: "Hydraulic Jack", q: "A hydraulic jack operates on which physical principle?", options: ["Pascal's principle", "Archimedes' principle", "Hooke's law", "Boyle's law"], ans: 0, why: "Pressure is transmitted equally throughout an enclosed fluid." },
+        { id: "SM41", topic: "Hydraulic Jack", q: "If small piston radius is r and large piston radius is R, hydraulic jack VR is:", options: ["R² / r²", "R / r", "r² / R²", "2πR / r"], ans: 0, why: "VR = A / a = πR² / πr² = R² / r²." },
+        { id: "SM42", topic: "Hydraulic Jack", q: "A hydraulic press has piston radii 2 cm and 10 cm. Its velocity ratio is:", options: ["25", "5", "12", "0.04"], ans: 0, why: "VR = 10² / 2² = 100 / 4 = 25." },
+        { id: "SM43", topic: "Hydraulic Jack", q: "An ideal hydraulic jack with VR = 20 has 10 N applied to the small piston. Load lifted is:", options: ["200 N", "2 N", "30 N", "100 N"], ans: 0, why: "L = MA × E = 20 × 10 = 200 N." },
+        { id: "SM44", topic: "Improving Efficiency", q: "Which of the following improves the efficiency of a machine?", options: ["Lubricating moving parts", "Increasing friction", "Using heavier pulleys", "Roughening contact surfaces"], ans: 0, why: "Lubrication reduces friction and energy lost as heat." },
+        { id: "SM45", topic: "Improving Efficiency", q: "Ball bearings improve machine efficiency by:", options: ["Replacing sliding friction with rolling friction", "Increasing sliding friction", "Stopping all rotation", "Doubling gravity"], ans: 0, why: "Rolling friction is much smaller than sliding friction." },
+        { id: "SM46", topic: "Improving Efficiency", q: "Using lighter alloys for movable pulley blocks improves efficiency because:", options: ["Less work is wasted lifting the machine itself", "Gravity increases", "VR becomes negative", "Air drag increases"], ans: 0, why: "Lighter moving parts reduce parasitic work." },
+        { id: "SM47", topic: "Numerical", q: "A machine lifts a 450 N load with a 150 N effort. If VR = 5, efficiency is:", options: ["60%", "80%", "75%", "45%"], ans: 0, why: "MA = 3; η = (3/5) × 100% = 60%." },
+        { id: "SM48", topic: "Numerical", q: "A machine of efficiency 80% has VR = 5. What effort lifts a 400 N load?", options: ["100 N", "80 N", "125 N", "50 N"], ans: 0, why: "MA = 0.8 × 5 = 4; E = 400 / 4 = 100 N." },
+        { id: "SM49", topic: "Numerical", q: "Work input to a machine is 500 J and useful work output is 375 J. Efficiency is:", options: ["75%", "80%", "65%", "133%"], ans: 0, why: "η = (375 / 500) × 100% = 75%." },
+        { id: "SM50", topic: "Numerical", q: "If a machine does 240 J of useful work at 60% efficiency, work input was:", options: ["400 J", "144 J", "300 J", "600 J"], ans: 0, why: "W_in = W_out / 0.6 = 240 / 0.6 = 400 J." }
+      ];
+
+      const GAP_BANK = [
+        { id: "SG01", topic: "Definition", q: "The force applied to a machine to overcome a load is called the _____.", answer: "effort", acceptedAnswers: ["effort"], why: "Effort (E) is the input force." },
+        { id: "SG02", topic: "Definition", q: "The resisting force overcome by a machine is called the _____.", answer: "load", acceptedAnswers: ["load"], why: "Load (L) is the output force." },
+        { id: "SG03", topic: "Work Input/Output", q: "Work input equals effort multiplied by the distance moved by the _____.", answer: "effort", acceptedAnswers: ["effort"], why: "W_in = E × d_E." },
+        { id: "SG04", topic: "Work Input/Output", q: "Work output equals load multiplied by the distance moved by the _____.", answer: "load", acceptedAnswers: ["load"], why: "W_out = L × d_L." },
+        { id: "SG05", topic: "Mechanical Energy", q: "Mechanical energy is the sum of kinetic energy and _____ energy.", answer: "potential", acceptedAnswers: ["potential"], why: "E_m = KE + PE." },
+        { id: "SG06", topic: "Conservation", q: "In an ideal frictionless machine, work output equals work _____.", answer: "input", acceptedAnswers: ["input"], why: "W_out = W_in in an ideal machine." },
+        { id: "SG07", topic: "Mechanical Advantage", q: "Mechanical advantage is the ratio of load to _____.", answer: "effort", acceptedAnswers: ["effort"], why: "MA = L / E." },
+        { id: "SG08", topic: "Mechanical Advantage", q: "Mechanical advantage is also known as the _____ ratio.", answer: "force", acceptedAnswers: ["force"], why: "MA compares two forces." },
+        { id: "SG09", topic: "Mechanical Advantage", q: "If a 50 N effort lifts a 300 N load, the MA is _____.", answer: "6", acceptedAnswers: ["6", "6.0"], why: "300 / 50 = 6." },
+        { id: "SG10", topic: "Velocity Ratio", q: "Velocity ratio equals effort distance divided by _____ distance.", answer: "load", acceptedAnswers: ["load"], why: "VR = d_E / d_L." },
+        { id: "SG11", topic: "Velocity Ratio", q: "Velocity ratio has no unit because it is a _____ of two lengths.", answer: "ratio", acceptedAnswers: ["ratio"], why: "Units cancel in d_E / d_L." },
+        { id: "SG12", topic: "Velocity Ratio", q: "In an ideal machine, MA is equal to _____.", answer: "VR", acceptedAnswers: ["vr", "velocity ratio"], why: "When η = 100%, MA = VR." },
+        { id: "SG13", topic: "Efficiency", q: "Efficiency equals (MA / VR) × _____%.", answer: "100", acceptedAnswers: ["100"], why: "Percentage efficiency multiplies the ratio by 100." },
+        { id: "SG14", topic: "Efficiency", q: "In any real machine, efficiency is always less than _____%.", answer: "100", acceptedAnswers: ["100"], why: "Friction and moving part weights waste energy." },
+        { id: "SG15", topic: "Efficiency", q: "Most wasted energy in real machines is lost as heat due to _____.", answer: "friction", acceptedAnswers: ["friction"], why: "Friction converts mechanical energy to heat." },
+        { id: "SG16", topic: "Levers", q: "The fixed pivot point of a lever is called the _____.", answer: "fulcrum", acceptedAnswers: ["fulcrum", "pivot"], why: "A lever rotates about its fulcrum." },
+        { id: "SG17", topic: "Levers", q: "In a _____ class lever, the fulcrum is between the load and the effort.", answer: "first", acceptedAnswers: ["first", "1st"], why: "1st class levers have L - F - E." },
+        { id: "SG18", topic: "Levers", q: "A wheelbarrow is an example of a _____ class lever.", answer: "second", acceptedAnswers: ["second", "2nd"], why: "Load is between fulcrum and effort." },
+        { id: "SG19", topic: "Levers", q: "A pair of tongs is an example of a _____ class lever.", answer: "third", acceptedAnswers: ["third", "3rd"], why: "Effort is between fulcrum and load." },
+        { id: "SG20", topic: "Levers", q: "The VR of a lever equals effort arm divided by _____ arm.", answer: "load", acceptedAnswers: ["load"], why: "VR = effort arm / load arm." },
+        { id: "SG21", topic: "Pulleys", q: "A single fixed pulley has a velocity ratio of _____.", answer: "1", acceptedAnswers: ["1", "one"], why: "It only changes direction of force." },
+        { id: "SG22", topic: "Pulleys", q: "A single movable pulley has a velocity ratio of _____.", answer: "2", acceptedAnswers: ["2", "two"], why: "Two rope segments support the load." },
+        { id: "SG23", topic: "Pulleys", q: "In a block and tackle system of 4 pulleys, the VR is _____.", answer: "4", acceptedAnswers: ["4", "four"], why: "VR equals number of supporting rope segments." },
+        { id: "SG24", topic: "Pulleys", q: "If a 4-pulley system has 75% efficiency, its MA is _____.", answer: "3", acceptedAnswers: ["3", "3.0"], why: "0.75 × 4 = 3." },
+        { id: "SG25", topic: "Pulleys", q: "A single fixed pulley is used to change the _____ of the applied force.", answer: "direction", acceptedAnswers: ["direction"], why: "Pulling down lifts the load up." },
+        { id: "SG26", topic: "Inclined Planes", q: "The VR of an inclined plane of length l and height h is l / _____.", answer: "h", acceptedAnswers: ["h", "height"], why: "VR = l / h." },
+        { id: "SG27", topic: "Inclined Planes", q: "In terms of angle θ, inclined plane VR = 1 / _____ θ.", answer: "sin", acceptedAnswers: ["sin", "sine"], why: "h = l sin θ, so l/h = 1/sin θ." },
+        { id: "SG28", topic: "Inclined Planes", q: "For a 30° ramp (sin 30° = 0.5), VR is _____.", answer: "2", acceptedAnswers: ["2", "2.0"], why: "1 / 0.5 = 2." },
+        { id: "SG29", topic: "Inclined Planes", q: "A 10 m ramp rising 2 m vertically has VR = _____.", answer: "5", acceptedAnswers: ["5", "5.0"], why: "10 / 2 = 5." },
+        { id: "SG30", topic: "Wheel & Axle", q: "The VR of a wheel (radius R) and axle (radius r) is R / _____.", answer: "r", acceptedAnswers: ["r"], why: "VR = 2πR / 2πr = R / r." },
+        { id: "SG31", topic: "Wheel & Axle", q: "If wheel radius is 45 cm and axle radius is 9 cm, VR = _____.", answer: "5", acceptedAnswers: ["5", "5.0"], why: "45 / 9 = 5." },
+        { id: "SG32", topic: "Screw Jack", q: "The axial distance between two successive screw threads is the _____.", answer: "pitch", acceptedAnswers: ["pitch"], why: "Pitch p is the advance per full turn." },
+        { id: "SG33", topic: "Screw Jack", q: "The VR of a screw jack is 2πr divided by _____.", answer: "p", acceptedAnswers: ["p", "pitch"], why: "VR = 2πr / p." },
+        { id: "SG34", topic: "Screw Jack", q: "For one full turn of a screw handle of length r, effort moves 2π_____.", answer: "r", acceptedAnswers: ["r"], why: "Circumference of circle is 2πr." },
+        { id: "SG35", topic: "Screw Jack", q: "Screw jacks are normally self-locking because of high _____ between threads.", answer: "friction", acceptedAnswers: ["friction"], why: "High friction prevents the load from slipping down." },
+        { id: "SG36", topic: "Gears", q: "Gear VR equals teeth on driven gear divided by teeth on _____ gear.", answer: "driver", acceptedAnswers: ["driver"], why: "VR = N_driven / N_driver." },
+        { id: "SG37", topic: "Gears", q: "A 12-tooth driver turning a 36-tooth driven gear has VR = _____.", answer: "3", acceptedAnswers: ["3", "3.0"], why: "36 / 12 = 3." },
+        { id: "SG38", topic: "Gears", q: "When VR > 1 in gears, output speed decreases while _____ increases.", answer: "torque", acceptedAnswers: ["torque", "force"], why: "Power = torque × angular speed." },
+        { id: "SG39", topic: "Hydraulic Jack", q: "Hydraulic jacks work on _____'s principle.", answer: "Pascal", acceptedAnswers: ["pascal", "pascals"], why: "Pascal's principle governs enclosed fluids." },
+        { id: "SG40", topic: "Hydraulic Jack", q: "For piston areas A (large) and a (small), hydraulic VR = A / _____.", answer: "a", acceptedAnswers: ["a"], why: "VR = A / a." },
+        { id: "SG41", topic: "Hydraulic Jack", q: "In terms of radii R and r, hydraulic jack VR = R² / _____.", answer: "r^2", acceptedAnswers: ["r^2", "r²", "r2"], why: "Area is proportional to radius squared." },
+        { id: "SG42", topic: "Hydraulic Jack", q: "If small piston radius is 3 cm and large is 12 cm, VR = _____.", answer: "16", acceptedAnswers: ["16", "16.0"], why: "(12/3)² = 4² = 16." },
+        { id: "SG43", topic: "Improving Efficiency", q: "Applying oil or grease to moving parts is called _____.", answer: "lubrication", acceptedAnswers: ["lubrication", "oiling", "greasing"], why: "Lubrication lowers sliding friction." },
+        { id: "SG44", topic: "Improving Efficiency", q: "Ball bearings replace sliding friction with _____ friction.", answer: "rolling", acceptedAnswers: ["rolling"], why: "Rolling friction is much smaller." },
+        { id: "SG45", topic: "Improving Efficiency", q: "Shaping moving bodies to cut through air smoothly is called _____.", answer: "streamlining", acceptedAnswers: ["streamlining"], why: "Streamlining reduces fluid drag." },
+        { id: "SG46", topic: "Numerical", q: "If work output is 160 J and work input is 200 J, efficiency is _____%.", answer: "80", acceptedAnswers: ["80", "80.0"], why: "(160 / 200) × 100% = 80%." },
+        { id: "SG47", topic: "Numerical", q: "If MA = 4 and VR = 5, efficiency is _____%.", answer: "80", acceptedAnswers: ["80", "80.0"], why: "(4 / 5) × 100% = 80%." },
+        { id: "SG48", topic: "Numerical", q: "A machine with 50% efficiency and VR = 6 has MA = _____.", answer: "3", acceptedAnswers: ["3", "3.0"], why: "0.5 × 6 = 3." },
+        { id: "SG49", topic: "Numerical", q: "If MA = 4 and load is 240 N, effort required is _____ N.", answer: "60", acceptedAnswers: ["60", "60.0"], why: "E = 240 / 4 = 60 N." },
+        { id: "SG50", topic: "Numerical", q: "Work done lifting a 10 N load vertically by 5 m is _____ J.", answer: "50", acceptedAnswers: ["50", "50.0"], why: "W = 10 × 5 = 50 J." }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildShuffledMcqs(count) {
+        return shuffleArray(MCQ_BANK).slice(0, count).map((item) => {
+          const pairs = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+          const shuffled = shuffleArray(pairs);
+          return {
+            id: item.id,
+            topic: item.topic,
+            q: item.q,
+            options: shuffled.map((p) => p.text),
+            correctIndex: shuffled.findIndex((p) => p.isCorrect),
+            why: item.why
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. FIREBASE SYNC, GATES, TELEMETRY & PROCTORED CBT LOGIC
+       * ------------------------------------------------------------------- */
+      async function syncAdminConfig(user) {
+        if (!firebaseReady || !db || !user) { setSyncPill(false, "Awaiting Sign-In"); return; }
+        const banners = [];
+        try {
+          const [globalSnap, assessSnap] = await Promise.all([
+            db.collection("platformSettings").doc("global").get().catch(() => null),
+            db.collection("assessments").doc(MODULE_ID).get().catch(() => null)
+          ]);
+          let maintenance = false;
+          if (globalSnap && globalSnap.exists) {
+            const g = globalSnap.data() || {};
+            if (g.platformName) document.querySelectorAll(".pm-brand-name").forEach((el) => { el.textContent = g.platformName; });
+            if (g.announcement) banners.push(`Announcement: ${String(g.announcement)}`);
+            if (g.maintenance === true || g.maintenance === "on" || g.maintenanceMode === true) {
+              maintenance = true;
+              banners.push("Maintenance Mode is active.");
+            }
+            if (g.security) Object.assign(state.security, g.security);
+          }
+          state.maintenanceActive = maintenance;
+          if (assessSnap && assessSnap.exists) {
+            const a = assessSnap.data() || {};
+            if (a.enabled === false || a.active === false) state.assessmentEnabled = false;
+            if (Number.isFinite(Number(a.durationMinutes))) state.durationMinutes = Math.floor(Number(a.durationMinutes));
+            if (typeof a.resultsReleased === "boolean") state.resultsReleased = a.resultsReleased;
+            if (typeof a.resultsWithheld === "boolean") state.resultsWithheld = a.resultsWithheld;
+            if (a.security) Object.assign(state.security, a.security);
+          }
+          setSyncPill(true, "Live Admin Sync");
+        } catch (err) {
+          setSyncPill(true, "Connected");
+        }
+        renderBanners(banners);
+      }
+
+      function applyNotesGateUI(messageText, nextState) {
+        state.notesEligibilityState = nextState;
+        const textEl = document.getElementById("notes-eligibility-text");
+        const badgeEl = document.getElementById("notes-eligibility-badge");
+        const heroEl = document.getElementById("hero-notes-status");
+        const reqBtn = document.getElementById("request-notes-btn");
+        const notesContainer = document.getElementById("notes-gated-container");
+
+        if (textEl) textEl.textContent = messageText;
+        if (nextState === "approved" && state.isNotesApproved && !state.maintenanceActive) {
+          if (badgeEl) { badgeEl.textContent = "Notes Unlocked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"; }
+          if (heroEl) { heroEl.textContent = "Unlocked (All 15 Sections Active)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5"; }
+          if (notesContainer && !state.exam.active) notesContainer.classList.remove("hidden");
+        } else {
+          if (notesContainer) notesContainer.classList.add("hidden");
+          if (badgeEl) { badgeEl.textContent = nextState === "pending" ? "Pending Approval" : "Locked"; badgeEl.className = "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800"; }
+          if (heroEl) { heroEl.textContent = nextState === "pending" ? "Pending Admin Approval" : "Locked (Admin Approval Required)"; heroEl.className = "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5"; }
+        }
+        if (reqBtn) {
+          reqBtn.disabled = !(Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error"));
+          reqBtn.textContent = nextState === "approved" ? "Lecture Notes Approved" : nextState === "pending" ? "Notes Request Pending" : "Request Lecture Notes Access";
+        }
+      }
+
+      function applyAssessmentGateUI(messageText, nextState) {
+        state.assessmentEligibilityState = nextState;
+        const statusEl = document.getElementById("eligibility-status-text");
+        const badgeEl = document.getElementById("eligibility-badge");
+        const heroEl = document.getElementById("hero-assess-status");
+        const reqBtn = document.getElementById("request-access-btn");
+        const startBtn = document.getElementById("open-rules-btn");
+
+        if (statusEl) statusEl.textContent = messageText;
+        if (badgeEl) {
+          badgeEl.textContent = nextState === "approved" ? "Assessment Approved" : nextState === "pending" ? "Pending Approval" : "Locked";
+          badgeEl.className = nextState === "approved"
+            ? "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900"
+            : "px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800";
+        }
+        if (heroEl) {
+          heroEl.textContent = nextState === "approved" ? "Approved (Ready to Begin)" : nextState === "pending" ? "Pending Admin Approval" : "Locked (Separate Approval Required)";
+          heroEl.className = nextState === "approved" ? "text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5" : "text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5";
+        }
+        if (reqBtn) {
+          reqBtn.disabled = !(Boolean(state.user) && !state.maintenanceActive && (nextState === "locked" || nextState === "error"));
+          reqBtn.textContent = nextState === "approved" ? "Assessment Access Approved" : nextState === "pending" ? "Request Pending Approval" : "Request Assessment Access";
+        }
+        if (startBtn) startBtn.disabled = !(state.isAssessmentApproved && nextState === "approved" && !state.maintenanceActive && state.assessmentEnabled);
+      }
+
+      async function fetchUidScopedDocs(collectionName, uid) {
+        const docsMap = new Map();
+        const byUid = await db.collection(collectionName).where("uid", "==", uid).get().catch(() => null);
+        if (byUid) byUid.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        if (docsMap.size === 0) {
+          const byUserId = await db.collection(collectionName).where("userId", "==", uid).get().catch(() => null);
+          if (byUserId) byUserId.forEach((doc) => docsMap.set(doc.id, { id: doc.id, ...doc.data() }));
+        }
+        return Array.from(docsMap.values());
+      }
+
+      async function evaluateStudentAccessAndResults(user) {
+        state.isNotesApproved = false;
+        state.isAssessmentApproved = false;
+        if (!user) {
+          setSyncPill(false, "Awaiting Sign-In");
+          applyNotesGateUI("Locked — Sign in with your PrepMode student account to request lecture notes access.", "locked");
+          applyAssessmentGateUI("Locked — Sign in with your PrepMode student account to request assessment access.", "locked");
+          return;
+        }
+        try {
+          await syncAdminConfig(user);
+          const userSnap = await db.collection("users").doc(user.uid).get().catch(() => null);
+          const uData = userSnap && userSnap.exists ? (userSnap.data() || {}) : {};
+          state.userData = uData;
+          const approvedFeatures = Array.isArray(uData.approvedFeatures) ? uData.approvedFeatures : [];
+          let hasPendingNotes = false, hasApprovedNotesReq = false, hasPendingExam = false, hasApprovedExamReq = false;
+          const reqDocs = await fetchUidScopedDocs("accessRequests", user.uid);
+          reqDocs.forEach((r) => {
+            if (r.featureKey === NOTES_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType === "lecture_notes")) {
+              if (r.status === "approved") hasApprovedNotesReq = true;
+              if (r.status === "pending") hasPendingNotes = true;
+            }
+            if (r.featureKey === EXAM_FEATURE_KEY || (r.moduleId === MODULE_ID && r.requestType !== "lecture_notes")) {
+              if (r.status === "approved") hasApprovedExamReq = true;
+              if (r.status === "pending") hasPendingExam = true;
+            }
+          });
+          state.isNotesApproved = approvedFeatures.includes(NOTES_FEATURE_KEY) || hasApprovedNotesReq;
+          applyNotesGateUI(
+            state.isNotesApproved ? "Approved — Simple Machines Lecture Notes & Simulators unlocked." : hasPendingNotes ? "Pending Approval — Awaiting admin approval." : "Locked — Request lecture notes access.",
+            state.isNotesApproved ? "approved" : hasPendingNotes ? "pending" : "locked"
+          );
+
+          const examApproved = approvedFeatures.includes(EXAM_FEATURE_KEY) || hasApprovedExamReq;
+          state.isAssessmentApproved = examApproved;
+          applyAssessmentGateUI(
+            examApproved ? `Approved — Ready to start (${state.durationMinutes} mins).` : hasPendingExam ? "Pending Approval — Awaiting admin approval." : "Locked — Request assessment access.",
+            examApproved ? "approved" : hasPendingExam ? "pending" : "locked"
+          );
+        } catch (err) {
+          applyNotesGateUI("Unable to verify status — Tap Refresh Status.", "error");
+          applyAssessmentGateUI("Unable to verify status — Tap Refresh Status.", "error");
+        }
+      }
+
+      async function submitAccessRequest(featureKey, requestType, successMsg) {
+        const user = (auth && auth.currentUser) || state.user;
+        if (!user) { showToast("Please sign in first to request access.", "warning"); return; }
+        try {
+          await db.collection("accessRequests").add({
+            uid: user.uid, userId: user.uid, studentName: getStudentDisplayName(user),
+            email: user.email || "", subject: SUBJECT_NAME, topic: TOPIC_NAME,
+            moduleId: MODULE_ID, featureKey, requestType, status: "pending",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showToast(successMsg, "success");
+          await evaluateStudentAccessAndResults(user);
+        } catch (err) {
+          showToast("Could not submit access request.", "warning");
+        }
+      }
+
+      document.getElementById("request-notes-btn").addEventListener("click", () => submitAccessRequest(NOTES_FEATURE_KEY, "lecture_notes", "Lecture Notes request submitted."));
+      document.getElementById("refresh-notes-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+      document.getElementById("request-access-btn").addEventListener("click", () => submitAccessRequest(EXAM_FEATURE_KEY, "assessment", "Assessment access request submitted."));
+      document.getElementById("refresh-eligibility-btn").addEventListener("click", () => evaluateStudentAccessAndResults((auth && auth.currentUser) || state.user));
+      document.getElementById("sign-out-btn").addEventListener("click", async () => { if (auth) await auth.signOut(); window.location.href = "index.html"; });
+
+      // Mobile drawer
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      document.getElementById("mobile-menu-btn").addEventListener("click", () => { drawer.classList.remove("-translate-x-full"); backdrop.classList.remove("hidden"); });
+      document.getElementById("close-drawer-btn").addEventListener("click", () => { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); });
+      backdrop.addEventListener("click", () => { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); });
+      document.querySelectorAll(".drawer-link").forEach((a) => a.addEventListener("click", () => { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); }));
+
+      // Exam rules modal
+      const rulesModal = document.getElementById("rules-modal");
+      const rulesCheck = document.getElementById("rules-agree-checkbox");
+      const beginExamBtn = document.getElementById("confirm-start-exam-btn");
+      document.getElementById("open-rules-btn").addEventListener("click", () => { rulesCheck.checked = false; beginExamBtn.disabled = true; rulesModal.classList.remove("hidden"); rulesModal.classList.add("flex"); });
+      document.getElementById("close-rules-modal-btn").addEventListener("click", () => { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); });
+      document.getElementById("cancel-rules-btn").addEventListener("click", () => { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); });
+      rulesCheck.addEventListener("change", () => { beginExamBtn.disabled = !rulesCheck.checked; });
+      beginExamBtn.addEventListener("click", () => { rulesModal.classList.add("hidden"); rulesModal.classList.remove("flex"); startExam(); });
+
+      function startExam() {
+        state.exam = {
+          active: true, submitting: false, submitted: false, cancelled: false,
+          section: "A", currentIndex: 0,
+          sectionAQuestions: buildShuffledMcqs(state.mcqCount),
+          sectionBQuestions: shuffleArray(GAP_BANK).slice(0, state.gapCount),
+          answersA: {}, answersB: {},
+          startedAtMs: Date.now(), endsAtMs: Date.now() + state.durationMinutes * 60000,
+          timerId: null, incidents: [], attemptNumber: 1
+        };
+        document.body.classList.add("exam-locked");
+        document.getElementById("notes-gate-section").classList.add("hidden");
+        document.getElementById("notes-gated-container").classList.add("hidden");
+        document.getElementById("assessment-gate-box").classList.add("hidden");
+        document.getElementById("active-exam-workspace").classList.remove("hidden");
+        renderQuestionUI();
+        state.exam.timerId = setInterval(() => {
+          const remMs = Math.max(0, state.exam.endsAtMs - Date.now());
+          const remSec = Math.ceil(remMs / 1000);
+          document.getElementById("exam-timer-display").textContent = `${String(Math.floor(remSec / 60)).padStart(2, "0")}:${String(remSec % 60).padStart(2, "0")}`;
+          if (remMs <= 0) submitExam();
+        }, 500);
+      }
+
+      function renderQuestionUI() {
+        const isA = state.exam.section === "A";
+        const qs = isA ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        const ans = isA ? state.exam.answersA : state.exam.answersB;
+        const idx = state.exam.currentIndex;
+        const q = qs[idx];
+        if (!q) return;
+        const offset = isA ? 0 : state.exam.sectionAQuestions.length;
+        document.getElementById("exam-section-badge").textContent = isA ? "SECTION A: 50 MCQs" : "SECTION B: 50 FILL-IN-THE-GAP";
+        const area = document.getElementById("question-render-area");
+        area.innerHTML = `<div class="text-xs font-bold text-cyan-700">Question ${offset + idx + 1} / 100 &bull; ${q.topic}</div><div class="text-base sm:text-lg font-bold text-slate-900 mt-1">${q.q}</div>`;
+        if (isA) {
+          const letters = ["A", "B", "C", "D"];
+          const list = document.createElement("div");
+          list.className = "space-y-2 mt-3";
+          q.options.forEach((opt, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `w-full text-left p-3 rounded-xl border-2 text-sm ${ans[q.id] === i ? "border-cyan-600 bg-cyan-50 font-semibold" : "border-slate-200 hover:border-cyan-300"}`;
+            btn.textContent = `${letters[i]}. ${opt}`;
+            btn.addEventListener("click", () => { ans[q.id] = i; renderQuestionUI(); });
+            list.appendChild(btn);
+          });
+          area.appendChild(list);
+        } else {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = ans[q.id] || "";
+          inp.placeholder = "Type answer...";
+          inp.className = "w-full mt-3 rounded-xl border-2 border-slate-300 px-3.5 py-2.5 text-sm";
+          inp.addEventListener("input", (e) => { ans[q.id] = e.target.value; });
+          area.appendChild(inp);
+        }
+        document.getElementById("submit-section-btn").textContent = isA ? "Switch to Section B" : "Submit Examination";
+      }
+
+      document.getElementById("prev-q-btn").addEventListener("click", () => { if (state.exam.currentIndex > 0) { state.exam.currentIndex--; renderQuestionUI(); } });
+      document.getElementById("next-q-btn").addEventListener("click", () => {
+        const qs = state.exam.section === "A" ? state.exam.sectionAQuestions : state.exam.sectionBQuestions;
+        if (state.exam.currentIndex < qs.length - 1) { state.exam.currentIndex++; renderQuestionUI(); }
+      });
+      document.getElementById("submit-section-btn").addEventListener("click", () => {
+        if (state.exam.section === "A") { state.exam.section = "B"; state.exam.currentIndex = 0; renderQuestionUI(); }
+        else submitExam();
+      });
+
+      function submitExam() {
+        clearInterval(state.exam.timerId);
+        let aScore = 0, bScore = 0;
+        state.exam.sectionAQuestions.forEach((q) => { if (state.exam.answersA[q.id] === q.correctIndex) aScore++; });
+        state.exam.sectionBQuestions.forEach((g) => {
+          const v = String(state.exam.answersB[g.id] || "").toLowerCase().trim();
+          if (v && g.acceptedAnswers.some((a) => a.toLowerCase().trim() === v)) bScore++;
+        });
+        const total = aScore + bScore;
+        document.body.classList.remove("exam-locked");
+        document.getElementById("active-exam-workspace").classList.add("hidden");
+        document.getElementById("notes-gate-section").classList.remove("hidden");
+        if (state.isNotesApproved) document.getElementById("notes-gated-container").classList.remove("hidden");
+        const box = document.getElementById("exam-results-workspace");
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="p-6 rounded-2xl bg-[#060d1f] text-white space-y-3 text-center">
+            <h3 class="text-xl font-extrabold">Examination Completed</h3>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-cyan-200">Section A (MCQ)</div><div class="text-lg font-bold">${aScore}/50</div></div>
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-indigo-200">Section B (Gap)</div><div class="text-lg font-bold">${bScore}/50</div></div>
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-emerald-200">Overall</div><div class="text-lg font-bold">${total}/100 (${total}%)</div></div>
+            </div>
+          </div>`;
+      }
+
+      if (firebaseReady && auth) {
+        auth.onAuthStateChanged(async (user) => {
+          state.user = user || null;
+          document.getElementById("user-display-name").textContent = user ? (user.displayName || user.email || "Student") : "Guest";
+          await evaluateStudentAccessAndResults(user);
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        initSimulators();
+        applyNotesGateUI("Locked — Sign in and request lecture notes access.", "locked");
+        applyAssessmentGateUI("Locked — Sign in and request assessment access.", "locked");
+      });
+    })();
+  </script>
+</body>
+</html>
